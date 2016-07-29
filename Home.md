@@ -55,7 +55,7 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
 * Eventually, the Java 9 module system [work has not started on this yet -- patches are welcome].
 
-[Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/5.-Advanced-topics#working-with-non-standard-classloaders).]
+[Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-non-standard-ClassLoaders).]
 
 Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format.
 
