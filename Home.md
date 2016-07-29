@@ -97,7 +97,9 @@ See Oracle's documentation on the [classfile format](http://docs.oracle.com/java
 
 ## Author
 
-Fast Classpath Scanner was written by Luke Hutchison -- https://github.com/lukehutch / [@LH](http://twitter.com/LH) on Twitter
+Fast Classpath Scanner was written by Luke Hutchison
+https://github.com/lukehutch
+[@LH](http://twitter.com/LH) on Twitter
 
 Please donate if this library makes your life easier:
 
