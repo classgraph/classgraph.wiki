@@ -41,8 +41,8 @@ FastClasspathScanner parses the classfile binary format directly for speed, rath
 2. FastClasspathScanner is extremely lightweight, as it does not depend on any classfile/bytecode parsing or manipulation libraries like [Javassist](http://jboss-javassist.github.io/javassist/) or [ObjectWeb ASM](http://asm.ow2.org/).
 3. FastClasspathScanner handles many [diverse and complicated means](https://github.com/lukehutch/fast-classpath-scanner/wiki#classpath-mechanisms-and-classloaders-handled-by-fastclasspathscanner) used to specify the classpath, and has a pluggable architecture for handling other classpath specification methods (in the general case, finding all classpath elements is not as simple as reading the `java.class.path` system property and/or getting the path URLs from the system `URLClassLoader`).
 4. FastClasspathScanner has built-in support for generating GraphViz visualizations of the classgraph, as shown above.
-5. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](#4-matching-classes-with-a-specific-annotation-or-meta-annotation) (e.g. if annotation `A` annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
-6. FastClasspathScanner can find all classes that have [fields of a given type](#6-find-all-classes-that-contain-a-field-of-a-given-type) (this feature is normally only found in an IDE, e.g. `References > Workspace` in Eclipse).
+5. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations) (e.g. if annotation `A` annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
+6. FastClasspathScanner can find all classes that have [fields of a given type](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.6.-Finding-classes-with-fields-of-a-given-type) (this feature is normally only found in an IDE, e.g. `References > Workspace` in Eclipse).
 
 ## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
 
@@ -55,9 +55,9 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
 * Eventually, the Java 9 module system [work has not started on this yet -- patches are welcome].
 
-[Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](#working-with-non-standard-classloaders).]
+[Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/5.-Advanced-topics#working-with-non-standard-classloaders).]
 
-Scanning is supported on Linux and Windows. (Mac OS X should work, please test and let me know.) 
+Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format.
 
 ## Downloading
 
