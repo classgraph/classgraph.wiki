@@ -1,5 +1,3 @@
-### Usage
-
 There are three different mechanisms for using FastClasspathScanner (these mechanisms can be used together if necessary):
 
 1. Add `MatchProcessors` to a new `FastClasspathScanner` instance, then call `FastClasspathScanner#scan()` to start the scan. If matching classes or files are found, the method `MatchProcessor#processMatch()` will be called.
