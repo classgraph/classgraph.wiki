@@ -51,6 +51,10 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 
 Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format.
 
+## Mailing List
+
+Feel free to subscribe to the [FastClasspathScanner-Users](https://groups.google.com/d/forum/fastclasspathscanner-users) email list for updates, or to ask questions.
+
 ## Downloading
 
 You can get a pre-built JAR (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~fast-classpath-scanner), or add the following Maven Central dependency:
