@@ -24,12 +24,9 @@ FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner for Ja
 
 ## How fast is FastClasspathScanner?
 
-FastClasspathScanner appears to be the fastest classpath scanning mechanism available today:
+FastClasspathScanner is the fastest classpath scanning mechanism available today. FastClasspathScanner parses the classfile binary format directly for speed, rather than using reflection, and the library has been carefully profiled, tuned and parallelized to overlap disk/SSD reads, jarfile decompression and classfile parsing across multiple threads. FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and is primarily limited by raw filesystem bandwidth.
 
-* FastClasspathScanner parses the classfile binary format directly for speed, rather than using reflection.
-* FastClasspathScanner has been carefully profiled, tuned and parallelized to overlap disk/SSD reads, jarfile decompression and classfile parsing across multiple threads, achieving close to the theoretical maximum possible speed for a classpath scanner, and is primarily limited by raw filesystem bandwidth.
-
-FastClasspathScanner is several times faster at scanning than [Reflections](https://github.com/ronmamo/reflections) and other similar libraries.
+In particular, FastClasspathScanner is several times faster at scanning than [Reflections](https://github.com/ronmamo/reflections).
 
 ## Benefits of FastClasspathScanner compared to other classpath scanning methods
 
