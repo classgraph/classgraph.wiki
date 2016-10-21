@@ -45,7 +45,7 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * The `java.class.path` system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
 * The standard Java `URLClassLoader`, and both standard and custom subclasses. (Some runtime environments override URLClassLoader for their own purposes, but do not set `java.class.path` -- FastClasspathScanner fetches classpath URLs from all visible URLClassLoaders.)
 * [Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
-* Jarfiles within jarfiles (to unlimited nesting depth), e.g. `project.jar!/BOOT-INF/lib/dependency.jar`, and classpath roots within jarfiles, e.g. `project.jar!/BOOT-INF/classes`, as required by The Spring classloader.
+* Jarfiles within jarfiles (to unlimited nesting depth), e.g. ```project.jar!/BOOT-INF/lib/dependency.jar```, and classpath roots within jarfiles, e.g. `project.jar!/BOOT-INF/classes`, as required by The Spring classloader.
 * The JBoss/WildFly classloader.
 * The WebLogic classloader.
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
