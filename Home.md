@@ -48,7 +48,7 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * The Spring classloader.
 * Jarfiles within jarfiles (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
-    `project.jar!/BOOT-INF/classes` , as required by The Spring classloader.
+    `project.jar!/BOOT-INF/classes` , as required by The Spring classloader and probably others.
 * The JBoss/WildFly classloader.
 * The WebLogic classloader.
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
