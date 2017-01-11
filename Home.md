@@ -52,6 +52,7 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * Jarfiles within jarfiles (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
     `project.jar!/BOOT-INF/classes` , as required by The Spring classloader and probably others.
+* Classes added to the `lib/ext` directory in the JRE (this is a rare but valid way to add classes to the classpath).
 * Eventually, the Java 9 module system [work has not started on this yet -- patches are welcome].
 
 [Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
