@@ -28,7 +28,7 @@ FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner for Ja
 FastClasspathScanner is the fastest classpath scanning mechanism available today:
 
 * FastClasspathScanner parses the classfile binary format directly to determine the class graph. This is significantly faster than reflection-based methods, because no classloading needs to be performed to determine how classes are related, and additionally, class static initializer blocks don't need to be called (which can be time consuming, and can cause side effects).
-* FastClasspathScanner has been carefully profiled, tuned and parallelized to overlap disk/SSD reads, jarfile decompression and classfile parsing across multiple threads. Consequently, FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and is primarily limited by raw filesystem bandwidth.
+* FastClasspathScanner has been carefully profiled, tuned and parallelized so that multiple threads are concurrently engaged in reading from disk/SSD, decompressing jarfiles, and parsing classfiles. Consequently, FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and scanning speed is primarily limited by raw filesystem bandwidth.
 * Wherever possible, lock-free datastructures were used to eliminate thread contention. Additionally, FastClasspathScanner opens multiple `java.lang.ZipFile` instances for a given jarfile, up to one per thread, in order to circumvent a per-file thread lock in the JRE `ZipFile` implementation.
 * FastClasspathScanner includes comprehensive mechanisms for whitelisting and blacklisting, so that only the necessary resources are scanned.
 
