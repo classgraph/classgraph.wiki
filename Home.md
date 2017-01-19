@@ -25,9 +25,14 @@ FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner for Ja
 
 ## How fast is FastClasspathScanner?
 
-FastClasspathScanner is the fastest classpath scanning mechanism available today. FastClasspathScanner parses the classfile binary format directly for speed, rather than using reflection, and the library has been carefully profiled, tuned and parallelized to overlap disk/SSD reads, jarfile decompression and classfile parsing across multiple threads. FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and is primarily limited by raw filesystem bandwidth.
+FastClasspathScanner is the fastest classpath scanning mechanism available today:
 
-In particular, FastClasspathScanner is several times faster at scanning than the widely-used library [Reflections](https://github.com/ronmamo/reflections) when you have a large classpath, particularly when your classpath consists of many directories or jarfiles, and/or the jarfiles on the classpath consist of a large number of classfiles. (FastClasspathScanner opens multiple `ZipFile` instances for different threads to access a given jarfile when there are many classfiles that need to be parsed within the jarfile. This is needed for multithreading, because `ZipFile` instances have a lock that allows only single-threaded access.)
+* FastClasspathScanner parses the classfile binary format directly for speed, which is significantly faster than reflection-based methods, because the classes don't need to be loaded or initialized to derive information about the relationships between them.
+* FastClasspathScanner has been carefully profiled, tuned and parallelized to overlap disk/SSD reads, jarfile decompression and classfile parsing across multiple threads. Consequently, FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and is primarily limited by raw filesystem bandwidth.
+* Wherever possible, lock-free datastructures were used to eliminate thread contention. Additionally, FastClasspathScanner opens multiple `java.lang.ZipFile` instances for a given jarfile, up to one per thread, in order to circumvent a per-file thread lock in the JRE `ZipFile` implementation.
+* FastClasspathScanner includes comprehensive mechanisms for whitelisting and blacklisting, so that only the necessary resources are scanned.
+
+In particular, FastClasspathScanner is several times faster at scanning than the widely-used library [Reflections](https://github.com/ronmamo/reflections) with a large classpath, particularly for classpaths consisting of many directories or jarfiles, and/or for jarfiles containing a large number of classfiles.
 
 ## Benefits of FastClasspathScanner compared to other classpath scanning methods
 
