@@ -34,6 +34,14 @@ FastClasspathScanner is the fastest classpath scanning mechanism available today
 
 In particular, FastClasspathScanner is typically several times faster at scanning than the widely-used library [Reflections](https://github.com/ronmamo/reflections), particularly for classpaths consisting of many directories or jarfiles, and/or for jarfiles containing a large number of classfiles.
 
+#### Note on benchmarking classpath scanners
+
+Each application has a different classpath structure (in terms of number of jars, number of directories, depth of directories, total number of classfiles, etc.), and different classpath scanners have different strengths and weaknesses, so relative benchmarks comparing classpath scanners will vary widely from classpath to classpath. If you care a lot about scanning performance, you should compare the speed of FastClasspathScanner to other scanners for your usecase specifically.
+
+FastClasspathScanner is able to handle a wider variety of [classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner/wiki#classpath-mechanisms-and-classloaders-handled-by-fastclasspathscanner) than most other classpath scanners, so it will typically scan more jars and/or directories on the classpath than other scanners.  Keep this in mind if you are running your own benchmarks to compare the speed of FastClasspathScanner to other scanners for your particular application purposes. For example, to ensure an accurate comparison, make sure you pass an appropriate [whitelisted package prefix](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#scan-spec) to the constructor of FastClasspathScanner, or even better, [manually override the classpath before scanning](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#manually-overriding-the-classpath), so that you're comparing apples to apples (i.e. so that the scanners you are comparing are scanning the same files).
+
+For benchmark results to be statistically significant, you will typically need a classpath several hundred MB in size, and/or several hundred jarfiles or directories. Also, it is helpful to compare performance of scanners for both zipped (jar) and unzipped (directory) classpaths. It may be helpful to compare speed on HDDs vs. SSDs. Finally, it may be helpful to compare "hot" and "cold" scans, with the classpath files respectively cached and not cached by the OS.
+
 ## Benefits of FastClasspathScanner compared to other classpath scanning methods
 
 1. FastClasspathScanner parses the classfile binary format directly, instead of using reflection, which makes scanning particularly fast. (Java reflection causes the classloader to load each class, which can take an order of magnitude more time than parsing the classfile directly, and can lead to unexpected behavior due to static initializer blocks of classes being called on class load.)
@@ -101,7 +109,13 @@ See Oracle's documentation on the [classfile format](http://docs.oracle.com/java
 ## Alternatives
 
 * [Reflections](https://github.com/ronmamo/reflections)
+* [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
 * [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
+* [Scannotation](http://scannotation.sourceforge.net/)
+* [ClassIndex](https://github.com/atteo/classindex) (compiletime annotation scanner/processor)
+* [Spring](http://spring.io/) has built-in classpath scanning
+* [Javassist](http://jboss-javassist.github.io/javassist/)
+* [ObjectWeb ASM](http://asm.ow2.org/)
 
 ## Author
 
