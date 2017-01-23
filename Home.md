@@ -42,6 +42,8 @@ For benchmark results to be statistically significant, you will probably need a 
 
 ## Benefits of FastClasspathScanner compared to other classpath scanning methods
 
+FastClasspathScanner has a number of advantages compared to most [other classpath scanning libraries](https://github.com/lukehutch/fast-classpath-scanner/wiki#alternatives):
+
 1. FastClasspathScanner parses the classfile binary format directly, instead of using reflection, which makes scanning particularly fast. (Java reflection causes the classloader to load each class, which can take an order of magnitude more time than parsing the classfile directly, and can lead to unexpected behavior due to static initializer blocks of classes being called on class load.)
 2. FastClasspathScanner is currently the only classpath scanning library that properly supports multithreaded scanning (overlapping disk/SSD reading, jar decompression, and classfile binary format parsing on different threads). Disk/SSD bandwidth is the bottleneck, making FastClasspathScanner the fastest possible solution for classpath scanning. (Note that [Reflections](https://github.com/ronmamo/reflections/) has some support for multithreaded scanning, but its implementation is currently [inefficient and buggy](https://github.com/ronmamo/reflections/issues/81).)
 2. FastClasspathScanner is extremely lightweight, as it does not depend on any classfile/bytecode parsing or manipulation libraries like [Javassist](http://jboss-javassist.github.io/javassist/) or [ObjectWeb ASM](http://asm.ow2.org/).
