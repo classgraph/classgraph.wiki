@@ -49,6 +49,8 @@ For benchmark results to be statistically significant, you will probably need a 
 4. FastClasspathScanner has built-in support for generating GraphViz visualizations of the classgraph, as shown above.
 5. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations) (e.g. if annotation `A` meta-annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
 6. FastClasspathScanner can find all classes that have [fields of a given type](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.6.-Finding-classes-with-fields-of-a-given-type) (this feature is normally only found in an IDE, e.g. `References > Workspace` in Eclipse).
+7. FastClasspathScanner is lightweight, and has no dependencies.
+8. FastClasspathScanner supports multiple [scanning mechanisms](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#scanning-mechanisms).
 
 ## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
 
