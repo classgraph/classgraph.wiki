@@ -67,7 +67,7 @@ FastClasspathScanner handles a number of classpath specification mechanisms, inc
 * The Apache Felix (OSGi reimplementation) classloader.
 * Jarfiles within jarfiles (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
-    `project.jar!/BOOT-INF/classes` , as required by The Spring classloader and probably others.
+    `project.jar!/BOOT-INF/classes` , as required by The Spring classloader, the Felix classloader, and probably others.
 * Classes added to the `lib/ext` directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
 * Eventually, the Java 9 module system ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
 
