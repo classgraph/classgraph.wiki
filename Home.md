@@ -95,6 +95,8 @@ Or use the "Clone or download" button at the top right of this page.
 
 ## Alternatives
 
+Some other classpath scanning mechanisms include:
+
 * [Reflections](https://github.com/ronmamo/reflections)
 * [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
 * [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
