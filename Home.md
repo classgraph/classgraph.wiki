@@ -115,7 +115,7 @@ Feel free to subscribe to the [FastClasspathScanner-Users](https://groups.google
 
 ## Downloading
 
-You can get a pre-built JAR (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~fast-classpath-scanner), or add the following Maven Central dependency:
+### Maven dependency
 
 ```xml
 <dependency>
@@ -125,7 +125,20 @@ You can get a pre-built JAR (usable in JRE 1.7 or later) from [Sonatype](https:/
 </dependency>
 ```
 
-Or use the "Clone or download" button at the top right of this page.
+### Pre-built JARs
+
+You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~fast-classpath-scanner).
+
+### Building from source
+
+The following commands will build the most recent version of FastClasspathScanner from git master. The compiled package will then be in the "fast-classpath-scanner/target" directory.
+
+```
+git clone https://github.com/lukehutch/fast-classpath-scanner.git
+cd fast-classpath-scanner
+export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
+mvn -Dmaven.test.skip=true package
+```
 
 ## Alternatives
 
