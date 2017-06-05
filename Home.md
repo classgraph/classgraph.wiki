@@ -152,7 +152,7 @@ Some other classpath scanning mechanisms include:
 * [Spring](http://spring.io/) has built-in classpath scanning
 * [Javassist](http://jboss-javassist.github.io/javassist/)
 * [ObjectWeb ASM](http://asm.ow2.org/)
-
+* [bndtools](https://github.com/bndtools/bnd), which is able to ["crawl"/parse the bytecode of class files](https://github.com/bndtools/bnd/blob/master/biz.aQute.bndlib/src/aQute/bnd/osgi/Clazz.java) to find all imports/dependencies, among other things. 
 ## Classfile format documentation
 
 See Oracle's documentation on the [classfile format](http://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html).
