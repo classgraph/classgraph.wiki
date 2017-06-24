@@ -57,7 +57,8 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 
 ## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
 
-FastClasspathScanner handles a number of classpath specification mechanisms:
+### FastClasspathScanner handles a number of classpath specification mechanisms:
+
 * The `java.class.path` system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
 * [Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
 * Jarfiles within jarfiles (to unlimited nesting depth), e.g.  
@@ -66,7 +67,8 @@ FastClasspathScanner handles a number of classpath specification mechanisms:
 * Classes added to the `lib/ext` directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
 * Eventually, the Java 9 module system ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
 
-FastClasspathScanner also supports a number of ClassLoader implementations, both standard and non-standard:
+### FastClasspathScanner also supports a number of ClassLoader implementations:
+
 * The standard Java `URLClassLoader`, and both standard and custom subclasses. (Some runtime environments override URLClassLoader for their own purposes, but do not set `java.class.path` -- FastClasspathScanner fetches classpath URLs from all visible URLClassLoaders.)
 * The Spring classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
 * The JBoss/WildFly classloader.
@@ -77,7 +79,7 @@ FastClasspathScanner also supports a number of ClassLoader implementations, both
 
 [Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
-Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format.
+Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format. (There is also really no concept of a classpath on Android; APKs are more like pre-linked assemblies.) 
 
 ## JavaDoc
 
