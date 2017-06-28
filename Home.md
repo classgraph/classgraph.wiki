@@ -71,7 +71,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 
 * The standard Java `URLClassLoader`, and both standard and custom subclasses. (Some runtime environments override URLClassLoader for their own purposes, but do not set `java.class.path` -- FastClasspathScanner fetches classpath URLs from all visible URLClassLoaders.)
 * The Spring classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
-* The JBoss/WildFly classloader.
+* The JBoss/WildFly classloader, including JARs and WARs nested inside EARs.
 * The WebLogic classloader.
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
 * The Apache Felix (OSGi reimplementation) classloader.
