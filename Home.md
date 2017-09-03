@@ -75,7 +75,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The WebLogic classloader.
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
 * The Apache Felix (OSGi reimplementation) classloader.
-* The traditional Websphere classloader.
+* The [traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1) classloader.
 * The Websphere Liberty classloader.
 
 [Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
