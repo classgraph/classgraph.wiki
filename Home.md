@@ -73,6 +73,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The Spring classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
 * The JBoss/WildFly classloader, including JARs and WARs nested inside EARs.
 * The WebLogic classloader.
+* The OSGi Eclipse DefaultClassLoader.
 * The OSGi Equinox classloader (e.g. for Eclipse PDE).
 * The Apache Felix (OSGi reimplementation) classloader.
 * The [traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1) classloader.
