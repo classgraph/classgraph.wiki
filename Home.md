@@ -157,9 +157,12 @@ Some other classpath scanning mechanisms include:
 * [Scannotation](http://scannotation.sourceforge.net/)
 * [ClassIndex](https://github.com/atteo/classindex) (compiletime annotation scanner/processor)
 * [Spring](http://spring.io/) has built-in classpath scanning
+* [Hibernate](http://hibernate.org/) has the class [`org.hibernate.ejb.packaging.Scanner`](https://www.programcreek.com/java-api-examples/index.php?api=org.hibernate.ejb.packaging.Scanner).
+* [extcos -- the Extended Component Scanner](https://sourceforge.net/projects/extcos/)
 * [Javassist](http://jboss-javassist.github.io/javassist/)
 * [ObjectWeb ASM](http://asm.ow2.org/)
 * [bndtools](https://github.com/bndtools/bnd), which is able to ["crawl"/parse the bytecode of class files](https://github.com/bndtools/bnd/blob/master/biz.aQute.bndlib/src/aQute/bnd/osgi/Clazz.java) to find all imports/dependencies, among other things. 
+
 ## Classfile format documentation
 
 See Oracle's documentation on the [classfile format](http://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html).
