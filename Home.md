@@ -75,7 +75,8 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The **Apache Felix** (OSGi reimplementation) classloader.
 * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
 * The **Websphere Liberty** classloader.
-* Eventually, the Java 9 module system ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
+* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` ClassLoader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (The standard Java classloader uses PARENT_FIRST delegation.)
+* Eventually, the Java 9 module system will be supported ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
 
 [Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
