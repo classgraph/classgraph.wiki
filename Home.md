@@ -57,27 +57,25 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 
 ## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
 
-### FastClasspathScanner handles a number of classpath specification mechanisms:
+### FastClasspathScanner handles a number of ClassLoaders and classpath specification mechanisms:
 
-* The `java.class.path` system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
-* [Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
-* Jarfiles within jarfiles (to unlimited nesting depth), e.g.  
+* The **standard Java `URLClassLoader`** and subclasses.
+* The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
+* Classes added to the **`lib/ext`** directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
+* **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
+* **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
     `project.jar!/BOOT-INF/classes` , as required by The Spring classloader, the Felix classloader, and probably others.
-* Classes added to the `lib/ext` directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
+* **Jarfiles specified using `http://` or `https://` URLs**. (Some ClassLoaders allow this: if present, these remote jars are downloaded to local temporary files. Note that if your classpath contains remote jars, they will be downloaded every time the classpath is scanned. Also note that both FastClasspathScanner and the ClassLoader will separately download the same jarfiles.)
+* The **Spring** classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
+* The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
+* The **WebLogic** classloader.
+* The **OSGi Eclipse** DefaultClassLoader.
+* The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
+* The **Apache Felix** (OSGi reimplementation) classloader.
+* The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
+* The **Websphere Liberty** classloader.
 * Eventually, the Java 9 module system ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
-
-### FastClasspathScanner also supports a number of ClassLoader implementations:
-
-* The standard Java `URLClassLoader`, and both standard and custom subclasses. (Some runtime environments override URLClassLoader for their own purposes, but do not set `java.class.path` -- FastClasspathScanner fetches classpath URLs from all visible URLClassLoaders.)
-* The Spring classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
-* The JBoss/WildFly classloader, including JARs and WARs nested inside EARs.
-* The WebLogic classloader.
-* The OSGi Eclipse DefaultClassLoader.
-* The OSGi Equinox classloader (e.g. for Eclipse PDE).
-* The Apache Felix (OSGi reimplementation) classloader.
-* The [traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1) classloader.
-* The Websphere Liberty classloader.
 
 [Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
