@@ -65,7 +65,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
 * **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
-    `project.jar!/BOOT-INF/classes` , as required by The Spring classloader, the Felix classloader, and probably others.
+    `project.jar!/BOOT-INF/classes` , as required by The Spring, JBoss, and Felix classloaders, and probably others.
 * **Jarfiles specified using `http://` or `https://` URLs**. (Some ClassLoaders allow this: if present, these remote jars are downloaded to local temporary files. Note that if your classpath contains remote jars, they will be downloaded every time the classpath is scanned. Also note that both FastClasspathScanner and the ClassLoader will separately download the same jarfiles.)
 * **Wildcarded classpath entries**, e.g. `lib/*` (which includes all jars and directories in `lib/` as separate classpath entries), which is allowed as of JDK 6. (Only whole-directory globs are currently supported, so `lib/proj*` doesn't work, but this should match the JRE's behavior.)
 * The **Spring** classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
@@ -76,7 +76,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The **Apache Felix** (OSGi reimplementation) classloader.
 * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
 * The **Websphere Liberty** classloader.
-* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` ClassLoader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java ClassLoaders use `PARENT_FIRST` delegation, i.e. you can't override system classes, because the system classes are loaded by the parent ClassLoader, and that ClassLoader has a chance to resolve the class before a ClassLoader would try to load a user class of the same name.)
+* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation, i.e. you can't override system classes, because the system classes are loaded by the parent classloader, and that classloader has a chance to resolve the class before a classloader would try to load a user class of the same name.)
 * Eventually, the Java 9 module system will be supported ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
 
 [Note that if you have a custom ClassLoader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
