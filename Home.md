@@ -67,6 +67,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
     `project.jar!/BOOT-INF/classes` , as required by The Spring classloader, the Felix classloader, and probably others.
 * **Jarfiles specified using `http://` or `https://` URLs**. (Some ClassLoaders allow this: if present, these remote jars are downloaded to local temporary files. Note that if your classpath contains remote jars, they will be downloaded every time the classpath is scanned. Also note that both FastClasspathScanner and the ClassLoader will separately download the same jarfiles.)
+* **Wildcarded classpath entries**, e.g. `lib/*` (which includes all jars and directories in `lib/` as separate classpath entries), which is allowed as of JDK 6. (Only whole-directory globs are currently supported, so `lib/proj*` doesn't work, but this should match the JRE's behavior.)
 * The **Spring** classloader, including properly handling nested classpaths (jars within jars) in an optimal way.
 * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
 * The **WebLogic** classloader.
