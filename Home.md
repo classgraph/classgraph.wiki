@@ -76,12 +76,12 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The **Apache Felix** (OSGi reimplementation) classloader.
 * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
 * The **Websphere Liberty** classloader.
-* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` ClassLoader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (The standard Java classloader uses PARENT_FIRST delegation.)
+* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` ClassLoader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java ClassLoaders use `PARENT_FIRST` delegation, i.e. you can't override system classes, because the system classes are loaded by the parent ClassLoader, and that ClassLoader has a chance to resolve the class before a ClassLoader would try to load a user class of the same name.)
 * Eventually, the Java 9 module system will be supported ([work has not started on this yet](https://github.com/lukehutch/fast-classpath-scanner/issues/36) -- patches are welcome).
 
-[Note that if you have a custom classloader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
+[Note that if you have a custom ClassLoader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
-Scanning works Linux, Windows and Mac OS X. Scanning does not currently work on Android, because the Dalvik classfile format is different from the Java classfile format. (There is also really no concept of a classpath on Android; APKs are more like pre-linked assemblies.) 
+Scanning works Linux, Windows and Mac OS X. Scanning [does not currently work on Android](https://github.com/lukehutch/fast-classpath-scanner/issues/24), because the Dalvik classfile format is different from the Java classfile format. (There is also really no concept of a classpath on Android; APKs are more like pre-linked assemblies.) 
 
 ## JavaDoc
 
