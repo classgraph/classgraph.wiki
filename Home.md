@@ -152,10 +152,12 @@ mvn -Dmaven.test.skip=true package
 
 Some other classpath scanning mechanisms include:
 
-* [Reflections](https://github.com/ronmamo/reflections)
+* [Reflections](https://github.com/ronmamo/reflections) -- note that this has a [nasty multithreading bug](https://github.com/ronmamo/reflections/issues/81#issuecomment-297121341) that has been open and left unresolved for a long time.
 * [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
 * [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
 * [Scannotation](http://scannotation.sourceforge.net/)
+* [Sclasner](https://github.com/xitrum-framework/sclasner)
+* [Annovention](https://github.com/ngocdaothanh/annovention)
 * [ClassIndex](https://github.com/atteo/classindex) (compiletime annotation scanner/processor)
 * [Spring](http://spring.io/) has built-in classpath scanning
 * [Hibernate](http://hibernate.org/) has the class [`org.hibernate.ejb.packaging.Scanner`](https://www.programcreek.com/java-api-examples/index.php?api=org.hibernate.ejb.packaging.Scanner).
