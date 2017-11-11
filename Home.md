@@ -152,7 +152,7 @@ mvn -Dmaven.test.skip=true package
 
 Some other classpath scanning mechanisms include:
 
-* [Reflections](https://github.com/ronmamo/reflections) -- note that this has a [nasty multithreading bug](https://github.com/ronmamo/reflections/issues/81#issuecomment-297121341) that has been open and left unresolved for a long time.
+* [Reflections](https://github.com/ronmamo/reflections).
 * [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
 * [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
 * [Scannotation](http://scannotation.sourceforge.net/)
