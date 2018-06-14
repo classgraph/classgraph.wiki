@@ -1,6 +1,6 @@
 # FastClasspathScanner
 
-FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner and annotation processor for Java, Scala, Kotlin, and other JVM languages. FastClasspathScanner has been [carefully optimized](https://github.com/lukehutch/fast-classpath-scanner/wiki#how-fast-is-fastclasspathscanner). The project is stable and actively maintained.
+FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner, module path scanner, and annotation processor for Java, Scala, Kotlin and other JVM languages. FastClasspathScanner can scan both the traditional classpath and the Java module path (Project Jigsaw / JDK 9+), but is backwards compatible with JDK 7 and JDK 8. FastClasspathScanner has been [carefully optimized](https://github.com/lukehutch/fast-classpath-scanner/wiki#how-fast-is-fastclasspathscanner). The project is stable and actively maintained.
 
 **What is classpath scanning?** Classpath scanning involves scanning directories and jar/zip files on the classpath to find files (especially classfiles) that meet certain criteria. In many ways, classpath scanning offers the *inverse of the Java class API and/or reflection:* for example, the Java class API can tell you the superclass of a given class, or give you the list of annotations on a class; classpath scanning can find all subclasses of a given class, or find all classes that are annotated with a given annotation.
 
@@ -49,18 +49,19 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 2. FastClasspathScanner is currently the only classpath scanning library that properly supports multithreaded scanning (overlapping disk/SSD reading, jar decompression, and classfile binary format parsing on different threads). Disk/SSD bandwidth is the bottleneck, making FastClasspathScanner the fastest possible solution for classpath scanning. (Note that [Reflections](https://github.com/ronmamo/reflections/) has some support for multithreaded scanning, but its implementation is currently [inefficient and buggy](https://github.com/ronmamo/reflections/issues/81).)
 2. FastClasspathScanner is extremely lightweight, as it does not depend on any classfile/bytecode parsing or manipulation libraries like [Javassist](http://jboss-javassist.github.io/javassist/) or [ObjectWeb ASM](http://asm.ow2.org/).
 3. FastClasspathScanner handles many [diverse and complicated means](https://github.com/lukehutch/fast-classpath-scanner/wiki#classpath-mechanisms-and-classloaders-handled-by-fastclasspathscanner) used to specify the classpath, and has a pluggable architecture for handling other classpath specification methods (in the general case, finding all classpath elements is not as simple as reading the `java.class.path` system property and/or getting the path URLs from the system `URLClassLoader`).
-4. FastClasspathScanner has built-in support for generating GraphViz visualizations of the classgraph, as shown above.
-5. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations) (e.g. if annotation `A` meta-annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
-6. FastClasspathScanner can find all classes that have [fields of a given type](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.6.-Finding-classes-with-fields-of-a-given-type) (this feature is normally only found in an IDE, e.g. `References > Workspace` in Eclipse).
+4. FastClasspathScanner has full support for scanning Java 9+ modules (Project Jigsaw) on the module path, in addition to scanning the traditional classpath. FastClasspathScanner is also itself modularized for use in JDK 9+ as a module, but is backwards compatible with JDK 7 and JDK 8.
+5. FastClasspathScanner has built-in support for generating GraphViz visualizations of the classgraph, as shown above.
+6. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations) (e.g. if annotation `A` meta-annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
 7. FastClasspathScanner is lightweight, and has no dependencies.
 8. FastClasspathScanner supports multiple [scanning mechanisms](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#scanning-mechanisms).
 
 ## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
 
-### FastClasspathScanner handles a number of ClassLoaders and classpath specification mechanisms:
+### FastClasspathScanner handles a number of ClassLoaders and classpath / module path specification mechanisms:
 
 * The **standard Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
+* The JDK 9+ module path (Project Jigsaw).
 * Classes added to the **`lib/ext`** directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
 * **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
 * **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
@@ -190,7 +191,7 @@ Please donate if this library makes your life easier:
 
 The MIT License (MIT)
 
-Copyright (c) 2016 Luke Hutchison
+Copyright (c) 2018 Luke Hutchison
  
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
  
