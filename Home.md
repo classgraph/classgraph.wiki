@@ -163,7 +163,7 @@ To use FastClasspathScanner as a Java module, add the jar dependency to your pro
 
 Some other classpath scanning mechanisms include:
 
-* [Reflections](https://github.com/ronmamo/reflections).
+* [Reflections](https://github.com/ronmamo/reflections)
 * [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
 * [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
 * [Scannotation](http://scannotation.sourceforge.net/)
