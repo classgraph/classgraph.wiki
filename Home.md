@@ -67,7 +67,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The **JDK 9+ module path (Project Jigsaw)**.
 * The **standard (now legacy) Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
-* Classes added to the **`lib/ext`** directory in the JRE (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
+* Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE, or any other `java.ext.dirs` extension directories (this is a rare but valid way to add classes to the classpath). (Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars, or specifically whitelist the jars you added to these directories](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).)
 * **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
 * **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
