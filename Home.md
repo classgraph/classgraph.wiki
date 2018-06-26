@@ -70,10 +70,10 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
   * Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars, or specifically whitelist the jars you added to these directories](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).
 * OS-specific site-wide `lib/` or `ext/` directories (i.e. directories where jarfiles may be installed such that they are accessible to all installed JREs and JDKs):
-  * `/usr/java/packages/lib/ext` on Linux
-  * `%SystemRoot%\Sun\Java\lib\ext` on Windows
+  * `/usr/java/packages` on Linux
+  * `%SystemRoot%\Sun\Java` or `%SystemRoot%\Oracle\Java` on Windows
   * `/System/Library/Java` on Mac OS X
-  * `/usr/jdk/packages/lib/ext` on Solaris
+  * `/usr/jdk/packages` on Solaris
 * **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
 * **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
     `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
