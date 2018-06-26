@@ -95,7 +95,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 
 [Note that if you have a custom ClassLoader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
-Scanning works Linux, Windows and Mac OS X. Scanning [does not currently work on Android](https://github.com/lukehutch/fast-classpath-scanner/issues/24), because the Dalvik classfile format is different from the Java classfile format. (There is also really no concept of a classpath on Android; APKs are more like pre-linked assemblies.) 
+Scanning works Linux, Windows, Mac OS X, and probably other versions of Unix such as Solaris. The classpath of Android projects can be scanned [at build-time](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#build-time-scanning-serializing-scanresult-to-json).
 
 ## JavaDoc
 
