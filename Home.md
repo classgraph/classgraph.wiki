@@ -64,7 +64,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 
 ### FastClasspathScanner handles a number of ClassLoaders and classpath / module path specification mechanisms:
 
-* The **JDK 9+ module path (Project Jigsaw)**.
+* The **JDK 9+ module path (Project Jigsaw)**. FastClasspathScanner uses [this mechanism](https://stackoverflow.com/questions/41932635/scanning-classpath-modulepath-in-runtime-in-java-9/45612376#45612376) to scan all visible modules, however it is entirely implemented with reflection, so that FastClasspathScanner can be compiled with JDK 7 for backwards compatibility.
 * The **standard (now legacy) Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
