@@ -93,7 +93,7 @@ FastClasspathScanner has a number of advantages compared to most [other classpat
 * The **Websphere Liberty** classloader.
 * The **Ant** classloader.
 * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
-* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation, i.e. you can't override system classes, because the system classes are loaded by the parent classloader, and that classloader has a chance to resolve the class before a classloader would try to load a user class of the same name.)
+* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
 
 [Note that if you have a custom ClassLoader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
 
