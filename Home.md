@@ -184,6 +184,7 @@ Some other classpath scanning mechanisms include:
 * [Sclasner](https://github.com/xitrum-framework/sclasner)
 * [Annovention](https://github.com/ngocdaothanh/annovention)
 * [ClassIndex](https://github.com/atteo/classindex) (compiletime annotation scanner/processor)
+* [Jandex](https://github.com/wildfly/Jandex) (Java annotation indexer, part of Wildfly)
 * [Spring](http://spring.io/) has built-in classpath scanning
 * [Hibernate](http://hibernate.org/) has the class [`org.hibernate.ejb.packaging.Scanner`](https://www.programcreek.com/java-api-examples/index.php?api=org.hibernate.ejb.packaging.Scanner).
 * [extcos -- the Extended Component Scanner](https://sourceforge.net/projects/extcos/)
