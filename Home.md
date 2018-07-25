@@ -1,220 +1,585 @@
-# FastClasspathScanner
+# FastClasspathScanner API
 
-FastClasspathScanner is an uber-fast, ultra-lightweight classpath scanner, module scanner, and annotation processor for Java, Scala, Kotlin and other JVM languages. FastClasspathScanner can scan the classpath and module path either at build-time (e.g. to implement annotation processing for Android), or dynamically at runtime. FastClasspathScanner handles a [huge number](https://github.com/lukehutch/fast-classpath-scanner/wiki#fastclasspathscanner-handles-a-number-of-classloaders-and-classpath--module-path-specification-mechanisms) of classpath specification mechanisms found in the wild.
+## General usage pattern
 
-FastClasspathScanner reads the classfile bytecode format directly for speed, to avoid the overhead of loading classes, and to avoid the overhead and side effects of initializing classes (causing static initializer blocks to be run). After scanning, you get a collection of wrapper objects representing each class, method, field, and annotation found during the scan. These can be queried in a range of ways to find classes matching given criteria, without ever loading the classes. You can even generate a [GraphViz visualization of the class graph](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png).
+1. **Create a new `FastClasspathScanner()` instance**, and configure it for scanning:
+    * Optionally call `.verbose()` to enable verbose logging to stderr.
+    * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
+    * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan. If you don't whitelist packages to scan, all packages will be scanned.
+3. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
+4. **Query the [`ScanResult`](#scanresult) object:**
+    * Get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
+      * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
+    * **And/or:** Get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) objects for resources (files) that match a given path, filename, or file extension.
+      * For [`Resource`](#resource) objects with matching paths, open the resource as a `ByteBuffer` or `InputStream`, or read the contents into a `byte[]` array.
 
-FastClasspathScanner can scan both the traditional classpath and the visible Java modules (Project Jigsaw / JDK 9+), but is also backwards and forwards compatible with JDK 7 and JDK 8. FastClasspathScanner has been [carefully optimized](https://github.com/lukehutch/fast-classpath-scanner/wiki#how-fast-is-fastclasspathscanner). The project is stable and actively maintained.
+## Example usage
 
-**What is classpath scanning?** Classpath scanning involves scanning directories and jar/zip files on the classpath to find files (especially classfiles) that meet certain criteria. In many ways, classpath scanning offers the *inverse of the Java class API and/or reflection:* for example, the Java class API can tell you the superclass of a given class, or give you the list of annotations on a class; classpath scanning can find all subclasses of a given class, or find all classes that are annotated with a given annotation.
+### Find classes annotated with `com.xyz.Route`
 
-**FastClasspathScanner is able to:**
+From a [`ScanResult`](#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](#classinfolist), consisting of [`ClassInfo`](#classinfo) objects:
 
-* [Find classes that subclass/extend a given class](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.1.-Finding-subclasses-or-superclasses).
-* [Find classes that implement an interface](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.2.-Finding-classes-that-implement-an-interface) or one of its subinterfaces, or whose superclasses implement the interface or one of its subinterfaces.
-* [Find interfaces that extend a given interface](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.3.-Finding-subinterfaces-or-superinterfaces) or one of its subinterfaces.
-* [Find classes that have a specific class annotation or meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations).
-* [Find classes that have methods with a given annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.5-Finding-classes-that-have-methods-or-fields-with-a-given-annotation).
-* [Find classes that have fields with a given annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.5-Finding-classes-that-have-methods-or-fields-with-a-given-annotation).
-* Read the constant literal initializer value in a classfile's constant pool for a [specified static final field](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.6.-Reading-constant-initializer-values-of-static-final-fields).
-* Determine the [containment hierarchy](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#getting-information-on-class-containment) between outer classes and inner classes (including anonymous inner classes).
-* Find files (even non-classfiles) anywhere on the classpath that have a [path that matches a given string or regular expression, or with a specific file extension](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.7.-Finding-classpath-files-based-on-filename-pattern).
-* Return a list of the [names of all classes, interfaces and/or annotations on the classpath](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.8.-Enumerating-all-classes-on-the-classpath).
-* Return a list of [all directories and files on the classpath](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#listing-classpath-elements) (i.e. all classpath elements) as a list of File objects, with the list deduplicated and filtered to include only classpath directories and files that actually exist, saving you from the complexities of working with the classpath and classloaders.
-* [Detect changes](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#detecting-changes-to-classpath-contents) to the files within the classpath since the first time the classpath was scanned.
-* [Serialize a class graph to JSON, and deserialize back from JSON](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#build-time-scanning-serializing-scanresult-to-json). This can be used for build-time scanning, for example to support Android, and it can also be used for analysis of the class graph. ([Example of serialized JSON, for the class graph shown below.](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph.json))
-* [Generate a GraphViz .dot file](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.9.-Generating-a-GraphViz-dot-file-from-the-classgraph) from the class graph for visualization purposes, as shown below. A class graph visualization depicts connections between classes, interfaces, annotations and meta-annotations, and connections between classes and the types of their fields.
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png"><img src="https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig.png" alt="Class graph visualization"/></a>
-</p>
-
-## How fast is FastClasspathScanner?
-
-FastClasspathScanner is the fastest classpath scanning mechanism available today:
-
-* FastClasspathScanner parses the classfile binary format directly to determine the class graph. This is significantly faster than reflection-based methods, because no classloading needs to be performed to determine how classes are related, and additionally, class static initializer blocks don't need to be called (which can be time consuming, and can cause side effects).
-* FastClasspathScanner has been carefully profiled, tuned and parallelized so that multiple threads are concurrently engaged in reading from disk/SSD, decompressing jarfiles, and parsing classfiles. Consequently, FastClasspathScanner runs at close to the theoretical maximum possible speed for a classpath scanner, and scanning speed is primarily limited by raw filesystem bandwidth.
-* Wherever possible, lock-free datastructures were used to eliminate thread contention. Additionally, FastClasspathScanner opens multiple `java.lang.ZipFile` instances for a given jarfile, up to one per thread, in order to circumvent a per-instance thread lock in the JRE `ZipFile` implementation.
-* FastClasspathScanner includes comprehensive mechanisms for [whitelisting and blacklisting](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#scan-spec), so that only the necessary resources are scanned.
-
-In particular, FastClasspathScanner is typically several times faster at scanning large classpaths consisting of many directories or jarfiles than the widely-used library [Reflections](https://github.com/ronmamo/reflections).
-
-#### Benchmarking FastClasspathScanner for your application
-
-If you want to compare FastClasspathScanner's performance to [alternative classpath scanners](https://github.com/lukehutch/fast-classpath-scanner/wiki#alternatives) in your own project, you should [manually override the classpath before scanning](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#manually-overriding-the-classpath), so that you're comparing apples to apples (i.e. so that the scanners are scanning the same files), because FastClasspathScanner is able to handle a wider variety of [classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner/wiki#classpath-mechanisms-and-classloaders-handled-by-fastclasspathscanner) than most other classpath scanners, so it will typically identify and scan more jars and/or directories on the classpath than other scanners. Also, you should use [Mechanism 2](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#mechanism-2) (to return class names) rather than [Mechanism 1](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#mechanism-1) (to return `Class<?>` references), so that the classloader is not called during scanning, and so that static initializer blocks of classes are not run, as this will impact scan time. Don't forget to [whitelist one or more package prefixes](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#whitelistingblacklisting-packages-and-their-subpackages) to scan only the relevant packages, if appropriate.
-
-For benchmark results to be statistically significant, you will probably need a classpath several hundred MB in size, consisting of hundreds of jarfiles or directories. Also be aware of variations in scan time caused by file content and metadata caching in "hot" vs. "cold" situations, both at the OS level and in the JVM. Performance will also scale differently for jars vs. directories, and for SSDs vs. HDDs.
-
-## Benefits of FastClasspathScanner compared to other classpath scanning methods
-
-FastClasspathScanner has a number of advantages compared to most [other classpath scanning libraries](https://github.com/lukehutch/fast-classpath-scanner/wiki#alternatives):
-
-1. FastClasspathScanner parses the classfile binary format directly, instead of using reflection, which makes scanning particularly fast. (Java reflection causes the classloader to load each class, which can take an order of magnitude more time than parsing the classfile directly, and can lead to unexpected behavior due to static initializer blocks of classes being called on class load.)
-2. FastClasspathScanner is currently the only classpath scanning library that properly supports multithreaded scanning (overlapping disk/SSD reading, jar decompression, and classfile binary format parsing on different threads). Disk/SSD bandwidth is the bottleneck, making FastClasspathScanner the fastest possible solution for classpath scanning. (Note that [Reflections](https://github.com/ronmamo/reflections/) has some support for multithreaded scanning, but its implementation is currently [inefficient and buggy](https://github.com/ronmamo/reflections/issues/81).)
-2. FastClasspathScanner is extremely lightweight, as it does not depend on any classfile/bytecode parsing or manipulation libraries like [Javassist](http://jboss-javassist.github.io/javassist/) or [ObjectWeb ASM](http://asm.ow2.org/).
-3. FastClasspathScanner has full support for scanning Java 9+ modules (Project Jigsaw) on the module path, in addition to scanning the traditional classpath. FastClasspathScanner is also itself modularized for use in JDK 9+ as a module, but is backwards compatible with JDK 7 and JDK 8.
-4. FastClasspathScanner handles many [diverse and complicated means](https://github.com/lukehutch/fast-classpath-scanner/wiki#classpath-mechanisms-and-classloaders-handled-by-fastclasspathscanner) used to specify the traditional classpath, and has a pluggable architecture for handling other classpath specification methods (in the general case, finding all classpath elements is not as simple as reading the `java.class.path` system property and/or getting the path URLs from the system `URLClassLoader`).
-5. FastClasspathScanner has built-in support for generating GraphViz visualizations of the classgraph, as shown above.
-6. FastClasspathScanner can find classes not just by annotation, but also by [meta-annotation](https://github.com/lukehutch/fast-classpath-scanner/wiki/3.4.-Finding-classes-with-specific-annotations-or-meta-annotations) (e.g. if annotation `A` meta-annotates annotation `B`, and annotation `B` annotates class `C`, you can find class `C` by scanning for classes annotated by annotation `A`). This makes annotations more powerful, as they can be used as a hierarchy of inherited traits (similar to how interfaces work in Java). In the graph above, the class `Figure` has the annotation `@UIWidget`, and the annotation class `UIWidget` has the annotation `@UIElement`, so by transitivity, `Figure` also has the meta-annotation `@UIElement`. 
-7. FastClasspathScanner is lightweight, and has no dependencies.
-8. FastClasspathScanner supports multiple [scanning mechanisms](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#scanning-mechanisms).
-
-## Classpath mechanisms and ClassLoaders handled by FastClasspathScanner
-
-### FastClasspathScanner handles a number of ClassLoaders and classpath / module path specification mechanisms:
-
-* The **JDK 9+ module path (Project Jigsaw)**. FastClasspathScanner uses [this mechanism](https://stackoverflow.com/questions/41932635/scanning-classpath-modulepath-in-runtime-in-java-9/45612376#45612376) to scan all visible modules, however it is entirely implemented with reflection, so that FastClasspathScanner can be compiled with JDK 7 for backwards compatibility.
-* The **standard (now legacy) Java `URLClassLoader`** and subclasses.
-* The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
-* Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
-  * Note however that if you use this method to add jars to the classpath, and you want FastClasspathScanner to scan your jars, you'll have to [un-blacklist the scanning of system jars, or specifically whitelist the jars you added to these directories](https://github.com/lukehutch/fast-classpath-scanner/wiki/2.-Constructor#un-blacklisting-system-jars).
-* OS-specific site-wide `lib/` or `ext/` directories (i.e. directories where jarfiles may be installed such that they are accessible to all installed JREs and JDKs):
-  * `/usr/java/packages` on Linux
-  * `%SystemRoot%\Sun\Java` or `%SystemRoot%\Oracle\Java` on Windows
-  * `/System/Library/Java` on Mac OS X
-  * `/usr/jdk/packages` on Solaris
-* **Jarfiles specified using `http://` or `https://` URLs**. (Some ClassLoaders allow this: if present, these remote jars are downloaded to local temporary files. Note that if your classpath contains remote jars, they will be downloaded every time the classpath is scanned. Also note that both FastClasspathScanner and the ClassLoader will separately download the same jarfiles.)
-* **ZipSFX (self-extracting) jarfiles**, i.e. zipfiles with a Bash script or `.exe` section prepended before the `PK` zipfile marker. (These can be created by Spring-Boot.)
-* **Wildcarded classpath entries**, e.g. `lib/*` (which includes all jars and directories in `lib/` as separate classpath entries), which is allowed as of JDK 6. (Only whole-directory globs are currently supported, so `lib/proj*` doesn't work, but this should match the JRE's behavior.)
-* **[Class-Path references](https://docs.oracle.com/javase/tutorial/deployment/jar/downman.html) in a jarfile's `META-INF/MANIFEST.MF`**, whereby jarfiles may add other external jarfiles to their own classpaths. FastClasspathScanner is able to determine the transitive closure of these references, breaking cycles if necessary.
-* **Jarfiles within jarfiles** (to unlimited nesting depth), e.g.  
-    `project.jar!/BOOT-INF/lib/dependency.jar` , and classpath roots within jarfiles, e.g.  
-    `project.jar!/BOOT-INF/classes` , as required by The Spring, JBoss, and Felix classloaders, and probably others.
-* The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
-  * Also handles a special case, where you want to scan a Spring-Boot jar (or WAR), but the scanner is [not itself running within that jar](https://github.com/lukehutch/fast-classpath-scanner/issues/209). In this case, there is no classloader accessible to the scanner that knows how to load classes from the jar, since Spring-Boot has its own classloader contained in the jar. The package root is at `BOOT-INF/classes` or `WEB-INF/classes`, not at the root of the jarfile, meaning that `URLClassLoader` cannot load classes from that jar (`URLClassLoader` requires the package root to be the root directory of the jar). If you try loading classes through FastClasspathScanner, the package root of the jar (e.g. `BOOT-INF/classes`) is extracted to a temporary directory by FastClasspathScanner, and a custom `URLClassLoader` is automatically created to handle loading classes from the package root.
-* **lib jars within jars**, at the jar paths `lib`, `BOOT-INF/lib`, `WEB-INF/lib`, or `WEB-INF/lib-provided`. FastClasspathScanner can locate lib jars to scan within these common paths, even when these jars are not explicitly listed on the classpath in the form `file:/path/to/my-spring-project.jar!/BOOT-INF/lib/libjar.jar`. This is needed if you are trying to scan a Spring-Boot jar (or WAR), but the scanner is not running within that jar, and you need to scan the lib dependencies within the jar, or load classes from a package root (`BOOT-INF/classes`) that depend upon classes in a lib directory (`BOOT-INF/lib`). These lib dependencies are implicitly added by the Spring-Boot classloader, so if you're not running within that classloader, FastClasspathScanner will automatically construct a classloader for you that simulates the Spring-Boot classloader, but can run outside the Spring-Boot jar.
-* **Bridging classloading across multiple different classloaders**: If you try to load a class from a jar that is handled by one classloader, and it depends upon a class that is defined in a jar handled by a different classloader, you will get a `ClassNotFoundException`, `UnsatisfiedLinkError`, `NoClassDefFoundError` etc. FastClasspathScanner can handle this case if you call `FastClasspathScanner#createClassLoaderForMatchingClasses()` before `#scan()`. It will create a new "bridging" `URLClassLoader` that is able to load all whitelisted classes discovered during the scan. This is helpful in cases where you have multiple classpath entries containing jars-within-jars (`BOOT-INF/lib/*.lib`) or jars with non-root package roots (`BOOT-INF/classes`), where these jars have interdependencies that span different classloaders.
-* The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
-* The **WebLogic** classloader.
-* The **OSGi Eclipse** DefaultClassLoader.
-* The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
-* The **Apache Felix** (OSGi reimplementation) classloader.
-* The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
-* The **Websphere Liberty** classloader.
-* The **Ant** classloader.
-* Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
-* FastClasspathScanner handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
-
-[Note that if you have a custom ClassLoader in your runtime that is not covered by one of the above cases, [you can add your own ClassLoaderHandler](https://github.com/lukehutch/fast-classpath-scanner/wiki/4.-Working-with-nonstandard-ClassLoaders).]
-
-Scanning works Linux, Windows, Mac OS X, and probably other versions of Unix such as Solaris. The classpath of Android projects can be scanned [at build-time](https://github.com/lukehutch/fast-classpath-scanner/wiki/1.-Usage#build-time-scanning-serializing-scanresult-to-json).
-
-## JavaDoc
-
-JavaDoc is available here: 
-
-* API entry point:
-  * [FastClasspathScanner](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/FastClasspathScanner.html)
-* MatchProcessors:
-  * Classes:
-    * [ClassMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/ClassMatchProcessor.html)
-    * [SubclassMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/SubclassMatchProcessor.html)
-  * Annotations:
-    * [ClassAnnotationMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/ClassAnnotationMatchProcessor.html)
-    * [FieldAnnotationMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/FieldAnnotationMatchProcessor.html)
-    * [MethodAnnotationMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/MethodAnnotationMatchProcessor.html)
-  * Interfaces:
-    * [SubinterfaceMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/SubinterfaceMatchProcessor.html)
-    * [ImplementingClassMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/ImplementingClassMatchProcessor.html)
-  * Fields:
-    * [StaticFinalFieldMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/StaticFinalFieldMatchProcessor.html)
-  * Files:
-    * [FileMatchProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/FileMatchProcessor.html)
-    * [FileMatchContentsProcessor](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/FileMatchContentsProcessor.html)
-    * [FileMatchProcessorWithContext](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/FileMatchProcessorWithContext.html)
-    * [FileMatchContentsProcessorWithContext](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/matchprocessor/FileMatchContentsProcessorWithContext.html)
-* Scan results:
-  * [ScanResult](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/scanner/ScanResult.html)
-  * [ClassInfo](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/scanner/ClassInfo.html)
-  * [MethodInfo](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/scanner/MethodInfo.html)
-  * [FieldInfo](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/scanner/FieldInfo.html)
-  * [AnnotationInfo](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/scanner/AnnotationInfo.html)
-* Exceptions:
-  * [MatchProcessorException](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/MatchProcessorException.html)
-  * [ScanInterruptedException](http://javadoc.io/page/io.github.lukehutch/fast-classpath-scanner/latest/io/github/lukehutch/fastclasspathscanner/ScanInterruptedException.html)
-
-## Mailing List
-
-Feel free to subscribe to the [FastClasspathScanner-Users](https://groups.google.com/d/forum/fastclasspathscanner-users) email list for updates, or to ask questions.
-
-There is also a [Gitter room](https://gitter.im/fast-classpath-scanner/Lobby) for discussion of FCS.
-
-## Downloading
-
-### Maven dependency
-
-```xml
-<dependency>
-    <groupId>io.github.lukehutch</groupId>
-    <artifactId>fast-classpath-scanner</artifactId>
-    <version>LATEST</version>
-</dependency>
+```java
+ScanResult scanResult =
+    new FastClasspathScanner()
+        .verbose()             // Enable verbose logging
+        .enableAllInfo()       // Scan classes, methods, fields, annotations
+        .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
+        .scan();
+ClassInfoList namesOfClassesWithRouteAnnotation =
+        scanResult.getClassesWithAnnotation("com.xyz.Route");
 ```
 
-### Pre-built JARs
+### Find the names of classes that implement interface `com.xyz.Widget`
 
-You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~fast-classpath-scanner).
+For convenience, you can get a list of class names from a [`ClassInfoList`](#classinfolist) by calling the `.getNames()` method, or a list of `Class<?>` references by calling the `.loadClasses()` method:
 
-### Building from source
-
-The following commands will build the most recent version of FastClasspathScanner from git master. The compiled package will then be in the "fast-classpath-scanner/target" directory.
-
+```java
+ClassInfoList widgetClasses =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getClassesImplementing("com.xyz.Widget");
+List<String> widgetClassNames = widgetClasses.getNames();
+List<Class<?>> widgetClassRefs = widgetClasses.loadClasses();
 ```
-git clone https://github.com/lukehutch/fast-classpath-scanner.git
-cd fast-classpath-scanner
-export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
-mvn -Dmaven.test.skip=true package
+
+There is also a convenience method for casting loaded class references to a superclass or interface type (although importantly, since using the class reference `Widget.class` will cause the `Widget` class to be loaded, it is important that `Widget` is loaded by the same classloader as the classes found by FastClasspathScanner, otherwise you will get a `ClassCastException`):
+
+```java
+List<Class<Widget>> widgetClassRefs = widgetClasses.loadClasses(Widget.class);
 ```
 
-### Use as a Java module
+### Find methods, fields, and annotations for class `com.xyz.Form`
 
-To use FastClasspathScanner as a Java module, add the jar dependency to your project using one of the above methods, then add the following to your `module-info.java`: 
+From a [`ClassInfo`](#classinfo) object, you can fetch a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects, a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects, and/or an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
 
-```    requires io.github.lukehutch.fastclasspathscanner;```
+```java
+ScanResult scanResult =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan();
+ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
+if (form != null) {
+   MethodInfoList formMethods = form.getMethodInfo();
+   FieldInfoList formFields = form.getFieldInfo();
+   AnnotationInfoList formAnnotations = form.getAnnotationInfo();
+   // ...
+}
+```
 
-## Alternatives
+### Find subclasses of `com.xyz.Box` with annotation `com.xyz.Checked`
 
-Some other classpath scanning mechanisms include:
+#### (1) Using `ClassInfo#intersect(ClassInfo)`:
 
-* [Reflections](https://github.com/ronmamo/reflections)
-* [Corn Classpath Scanner](https://sites.google.com/site/javacornproject/corn-cps)
-* [annotation-detector](https://github.com/rmuller/infomas-asl/tree/master/annotation-detector)
-* [Scannotation](http://scannotation.sourceforge.net/)
-* [Sclasner](https://github.com/xitrum-framework/sclasner)
-* [Annovention](https://github.com/ngocdaothanh/annovention)
-* [ClassIndex](https://github.com/atteo/classindex) (compiletime annotation scanner/processor)
-* [Jandex](https://github.com/wildfly/Jandex) (Java annotation indexer, part of Wildfly)
-* [Spring](http://spring.io/) has built-in classpath scanning
-* [Hibernate](http://hibernate.org/) has the class [`org.hibernate.ejb.packaging.Scanner`](https://www.programcreek.com/java-api-examples/index.php?api=org.hibernate.ejb.packaging.Scanner).
-* [extcos -- the Extended Component Scanner](https://sourceforge.net/projects/extcos/)
-* [Javassist](http://jboss-javassist.github.io/javassist/)
-* [ObjectWeb ASM](http://asm.ow2.org/)
-* [bndtools](https://github.com/bndtools/bnd), which is able to ["crawl"/parse the bytecode of class files](https://github.com/bndtools/bnd/blob/master/biz.aQute.bndlib/src/aQute/bnd/osgi/Clazz.java) to find all imports/dependencies, among other things. 
+[`ClassInfoList`](#classinfolist) provides union ("and"), intersection ("or"), and set difference / exclusion ("and-not") operators:
 
-## Classfile format documentation
+```java
+ScanResult scanResult =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan();
+ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
+ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
+ClassInfoList checkedBoxes = boxes.intersect(checked);
+```
 
-See Oracle's documentation on the [classfile format](http://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html).
+#### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
 
-## Author
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#classinfolist) to produce a subset [`ClassInfoList`](#classinfolist):
 
-FastClasspathScanner was written by Luke Hutchison:
+```java
+ClassInfoList checkedBoxes =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Box")
+        .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
+```
 
-* https://github.com/lukehutch
-* [@LH](http://twitter.com/LH) on Twitter
+### Find the direct subclasses of `com.xyz.Box`
 
-Please donate if this library makes your life easier:
+The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
-[![](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=luke.hutch@gmail.com&lc=US&item_name=Luke%20Hutchison&item_number=FastClasspathScanner&no_note=0&currency_code=USD&bn=PP-DonationsBF:btn_donateCC_LG.gif:NonHostedGuest)
+```java
+ClassInfoList directBoxes =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Box")
+        .directOnly();
+```
 
-## License
+### Read the content of all XML files in `META-INF/config`
 
-The MIT License (MIT)
+`.enableAllInfo()` is not needed if you are only scanning resources. Also, you can specify the whitelist using path separators (`/`) rather than package separators (`.`) by calling `.whitelistPaths()` rather than `.whitelistPackages()`. (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist.)
 
-Copyright (c) 2018 Luke Hutchison
- 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
- 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
- 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```java
+Map<String, String> pathToFileContent = new HashMap<>();
+new FastClasspathScanner()
+    .whitelistPaths("META-INF/config")
+    .scan()
+    .getResourcesWithExtension("xml")
+    .forEachByteArray((Resource res, byte[] fileContent) -> {
+        pathToFileContent.put(res.getPath(), new String(fileContent));
+    });
+```
+
+## Configuring the `FastClasspathScanner` instance
+
+After instantiating a `new FastClasspathScanner()`, you can call the following methods.
+
+Methods return `this` for method chaining, so you can call several of these methods in succession.
+
+* **Logging:**
+  * **`.verbose()`** enables logging to stderr.
+* **Enabling class scanning:** By default, classfiles are not scanned. (Resource paths are always scanned.)
+  * **`.enableAllInfo()`** calls each of the following eight methods for convenience. (You can instead call just the methods you need, to increase scanning speed.)
+    * **`.enableClassInfo()`** enables the scanning of classes.
+      * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
+    * **`.enableFieldInfo()`** enables the scanning of fields within classes.
+      * **`.ignoreFieldVisibility()`** ignores field visibility modifiers (by default only public fields are scanned).
+      * **`.enableStaticFinalFieldConstantInitializerValues()`** enables the scanning of constant initializer values assigned to static final fields in classes.
+    * **`.enableMethodInfo()`** enables the scanning of methods within classes.
+      * **`.ignoreMethodVisibility()`** ignores method visibility modifiers (by default only public methods are scanned).
+    * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
+* **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
+  * **Packages:** You can specify whitelist criteria using the package separator characer, `.` (useful for classfile scanning):
+    * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
+    * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages.
+    * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned.
+  * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `/` (useful for [`Resource`](#resource) scanning):
+    * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
+    * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. For example, you can specify `""` to scan the root directory of a classpath element for file resources, without scanning all sub-directories (which would include the whole jar).
+    * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned.
+  * **Classes:** You can whitelist/blacklist specific classes, not just packages:
+    * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package.
+    * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package.
+  * **Jars:**
+    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars are whitelisted). Only the leafname of the jar should be provided, not the full path.
+    * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned.
+    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default.
+    * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories.
+    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
+    * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
+  * **System jars / modules / packages:**
+    * **`.unBlacklistSystemPackages()`** enables system (JRE/JDK) jars, modules and packages to be scanned, e.g. the `rt.jar` JRE jar (for Java versions up to 8), the `java.*`, `jdk.*`, and `oracle.*` modules (for Java versions 9 or later), and all jars in the JRE/JDK `lib/` and `ext/` directories.
+  * **Classpath element types:**
+    * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
+    * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
+    * **`.disableModuleScanning()`** causes modules to not be scanned.
+* **Manually overriding the classpath:** If needed, you can scan something other than the classpath.
+  * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath.
+  * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements before scanning.
+  * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoaders to scan, overriding the context classloaders.
+
+See also [Advanced FastClasspathScanner configuration options](#advanced-fastclasspathscanner-configuration-options) below.
+
+## Starting the scan
+
+With a configured `FastClasspathScanner` instance, you can call one of the following methods to start the scan.
+
+* **Synchronous scanning (the standard scanning method):**
+  * **`.scan()`**, returns a [`ScanResult`](#scanresult).
+* **Asynchronous scanning:**
+  * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
+  * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
+* **Classpath resolution:** Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's extensive support for [different classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+  * **`.getClasspath()`**, returns the classpath as a path string.
+  * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
+  * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
+  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
+
+## Processing the result of the scan
+
+The `.scan()` method produces a [[`ScanResult`](#scanresult)](#scanresult), which can be queried for either classes or resources (or both).
+
+### `ScanResult`
+
+* **Querying classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
+  * **Querying for a specific named class:**
+    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](#classinfo) object for the named class, or returns null if it was not found during the scan.
+  * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects representing the classes.
+    * **`.getAllClasses()`** returns a list of all classes found during the scan.
+    * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
+    * **`.getAllAnnotations()`** returns a list of all annotations.
+    * **`.getAllInterfaces()`** returns a list of all non-annotation interfaces. (Annotations are interfaces, and can be implemented.)
+    * **`.getAllInterfacesAndAnnotations()`** returns a list of all interfaces and annotations (i.e. everything that can be implemented.)
+  * **Querying for all classes related to a named class:** These methods look up the named class by calling `getClassInfo(className)`, then if the result is non-null, call the corresponding method in the resulting [`ClassInfo`](#classinfo), returning a [`ClassInfoList`](#classinfolist), or the empty list if no results.
+    * **`.getSubclasses(String className)`** returns a list of classes that extend the named class.
+    * **`.getSuperclasses(String className)`** returns a list ofsuperclasses of the named class.
+    * **`.getInterfaces(String className)`** returns a list ofinterfaces implemented by the named class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface.
+    * **`.getClassesImplementing(String className)`** returns a list of classes that implement (or have superclasses that implement) the named interface (or one of its subinterfaces).
+    * **`.getClassesWithAnnotation(String className)`** returns a list of classes with the named class annotation or meta-annotation. 
+    * **`.getAnnotationsOnClass(String className)`** returns a list of annotations on the named class. (N.B. call `.enableAnnotationInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
+    * **`.getClassesWithMethodAnnotation(String className)`** returns a list of classes that have a method with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableMethodInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreMethodVisibility()` if you want to scan non-public annotations and/or non-public methods.)
+    * **`.getClassesWithFieldAnnotation(String className)`** returns a list of classes that have a field with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableFieldInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreFieldVisibility()` if you want to scan non-public annotations and/or non-public fields.)
+* **Querying resources:** These methods return a [`ResourceList`](#resourcelist) consisting of [`Resource`](#resource) objects for all the relevant file resources found in whitelisted packages during the scan.
+  * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
+  * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted packages.
+  * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted packages.
+  * **`.getResourcesWithExtension(String extension)`** returns a list of all resources with the given extension (e.g. `"xml"`) in whitelisted packages.
+  * **`.getResourcesMatchingPattern(Pattern pattern)`** returns a list of all resources with paths matching the given pattern in whitelisted packages.
+* **Serialization to JSON / deserialization from JSON:** A [`ScanResult`](#scanresult) can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since FastClasspathScanner cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized [`ScanResult`](#scanresult).) The serialized JSON can also be used for debugging, to quickly examine what FastClasspathScanner found through the scan.
+  * **`scanResult.toJSON([int indentWidth])`** serializes the [`ScanResult`](#scanresult) to JSON.
+  * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a [`ScanResult`](#scanresult).
+* **Classpath resolution:** You can get all the scanned classpath elements from a [`ScanResult`](#scanresult). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+  * **`.getClasspath()`**, returns the classpath as a path string.
+  * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
+  * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
+  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
+
+## Class scan result types
+
+### `ClassInfo`
+
+Holds information about a class.
+
+* **Properties:**
+  * **`.getName()`** returns the name of the class as a `String`.
+  * **`.getModifiers()`** returns the class modifier bits as an `int`.
+  * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
+  * **`.isPublic()`** returns `true` if the class is public.
+  * **`.isAbstract()`** returns `true` if the class is abstract.
+  * **`.isSynthetic()`** returns `true` if the class is synthetic.
+  * **`.isStatic()`** returns `true` if the class is static.
+  * **`.isFinal()`** returns `true` if the class is final.
+  * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a `ClassTypeSignature`, if available, otherwise returns null.
+* **Class type:**
+  * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
+  * **`.isAnnotation()`** returns `true` if the class is an annotation.
+  * **`.isInterface()`** returns `true` if the class is an interface that is not an annotation (annotations are interfaces, and can be implemented).
+  * **`.isInterfaceOrAnnotation()`** returns `true` if the class is an interface or an annotation (annotations are interfaces, and can be implemented).
+  * **`.isImplementedInterface()`** returns `true` if this class is an "implemented interface" (meaning a standard interface or an annotation that has been implemented by some class).
+  * **`.isEnum()`**  returns `true` if the class is an enum.
+  * **`.isInnerClass()`** returns `true` if the class is an inner class.
+  * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
+  * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
+* **Standard classes:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of [`ClassInfo`](#classinfo) objects matching the given criterion.
+  * **`.getSubclasses()`** returns all subclasses of the class.
+  * **`.getSuperclasses()`** returns all superclasses of the class.
+  * **`.getSuperclass()`** returns the single direct superclasses of the class, as a [`ClassInfo`](#classinfo) object, or null if none.
+  * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass.
+  * **`.getOuterClasses()`** returns the outer classes enclosing the class, if the class is an inner class.
+  * **`.getInnerClasses()`** returns the inner classes within the class, if the class is an outer class.
+  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined the class, if the class is an anonymous inner class, otherwise returns null.
+* **Interfaces:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of [`ClassInfo`](#classinfo) objects matching the given criterion.
+  * **`.getInterfaces()`** returns the interfaces implemented by the class.
+  * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
+  * **`.getClassesImplementing()`** returns all classes that implement this interface, if this class is an interface.
+* **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
+  * **`.getClassesWithAnnotation()`** returns all classes that are annotated with this annotation, if this class is an annotation.
+  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects (these do not include specific annotation parameters of the annotations).
+  * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
+  * **`.getAnnotationInfo()`** returns all annotations on this class, as [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
+  * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+* **Methods:** Unless otherwise indicated, these methods return a [`MethodInfoList`](#methodinfolist) consisting of [`MethodInfo`](#methodinfo) objects matching the given criterion. (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
+  * **`.getMethodInfo()`** returns methods of the class that are not constructors.
+  * **`.getMethodInfo(String methodName)`** returns methods with the given name in the class (constructors have the name `"<init>"`). May return more than one method, due to overloading.
+  * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
+  * **`.getConstructorInfo()`** returns constructors of the class.
+  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class.
+  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
+  * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
+  * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
+* **Fields:** Unless otherwise indicated, these methods return a [`FieldInfoList`](#fieldinfolist) consisting of [`FieldInfo`](#fieldinfo) objects matching the given criterion. (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
+  * **`.getFieldInfo()`** returns fields of the class.
+  * **`.getFieldInfo(String fieldName)`** returns the field with the given name in the class as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
+  * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
+  * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
+  * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field that has the named annotation.
+  * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
+* **Classloading:**
+  * **`.loadClass()`** loads the class if it is not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
+  * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class if it is not already loaded, casts the class reference to the requested superclass or interface type `T`, and returns a `Class<T>` reference.
+
+### `ClassInfoList`
+
+Extends `ArrayList<ClassInfo>` with the following convenience methods:
+
+* **Working with class names:**
+  * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
+  * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](#classinfo) object in this list, as a `List<string>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.
+  * **`.containsName(String className)`** returns `true` if a class of the given name is contained in this list.
+  * **`.get(String className)`** returns the [`ClassInfo`](#classinfo) object in this list with the requested name, if present, otherwise returns null.
+* **Filtering by class type**
+  * **`.getStandardClasses()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard classes (i.e. not interfaces or annotations).
+  * **`.getInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard interfaces (i.e. interfaces that are not annotations).
+  * **`.getInterfacesAndAnnotations()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are interfaces or annotations (annotations are interfaces, and can be implemented).
+  * **`.getImplementedInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are "implemented interfaces", i.e. interfaces or annotations that have been implemented by some class.
+  * **`.getAnnotations()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are annotations.
+  * **`.getEnums()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are enums.
+* **Set operations**
+  * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
+  * **`.union(ClassInfoList... others)`** returns a [`ClassInfoList`](#classinfolist) that is the union of this list and the others.
+  * **`.intersect(ClassInfoList... others)`** returns a [`ClassInfoList`](#classinfolist) that is the intersection of this list and the others.
+  * **`.exclude(ClassInfoList other)`** returns a [`ClassInfoList`](#classinfolist) that is the set difference of this list and the other (i.e. this \ other).
+* **Custom filtering**
+  * **`.filter(ClassInfoFilter filter)`** returns a [`ClassInfoList`](#classinfolist) that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
+* **Classloading:**
+  * **`.loadClasses()`** each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a list of `Class<?>` references.
+  * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type `T`, and returns a list of `Class<T>` references.
+* **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png)
+  * **`.generateGraphVizDotFile(File outputFile)`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list.
+
+### `MethodInfo`
+
+Holds information about the methods in a class.
+
+* **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
+  * **`.getName()`** returns the name of the method as a `String`.
+  * **`.getDefiningClassName()`** returns the name of the class the method was defined in as a `String`.
+  * **`.getDefiningClassInfo()`** returns the class the method was defined in as a [`ClassInfo`](#classinfo) object.
+  * **`.getModifiers()`** returns the method modifier bits as an `int`.
+  * **`.getModifiersStr()`** returns the method modifiers as a `String` (e.g. `"public static"`).
+  * **`.isConstructor()`** returns `true` if the method is a constructor.
+  * **`.isPublic()`** returns `true` if the method is public.
+  * **`.isStatic()`** returns `true` if the method is static.
+  * **`.isFinal()`** returns `true` if the method is final.
+  * **`.isSynchronized()`** returns `true` if the method is synchronized.
+  * **`.isBridge()`** returns `true` if the method is a bridge method.
+  * **`.isVarArgs()`** returns `true` if the method is a varargs method.
+  * **`.isNative()`** returns `true` if the method is a native method.
+* **Type:** The method result type can be obtained by calling the `.getResultType()` method of [`MethodTypeSignature`](#methodtypesignature) obtained from one of the following three calls. The type of a method parameter can be obtained from the parameter's [`MethodParameterInfo`](#methodparameterinfo) class, obtained using `.getParameterInfo()`.
+  * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature), if available, otherwise returns null.
+  * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature).
+  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
+* **Parameters:**
+  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter.
+* **Annotations:**
+  * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
+
+### `MethodParameterInfo`
+
+Holds information about the parameters of a method.
+
+* **`.getName()`** returns the method parameter name as a `String`.
+* **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
+* **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
+* **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
+* **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](#typesignature).
+* **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
+* **`.getAnnotationInfo()`** returns an array of `AnnotationInfo[]` objects for annotations on the method parameter, or the empty array if none.
+
+### `MethodInfoList`
+
+Extends `ArrayList<MethodInfo>` with the following convenience methods:
+
+* **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<string>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
+* **`.containsName(String methodName)`** returns `true` if a method of the given name is contained in this list.
+* **`.get(String methodName)`** returns the [`MethodInfo`](#methodinfo) object in this list with the requested name, if present, otherwise returns null.
+
+### `FieldInfo`
+
+Holds information about the fields in a class.
+
+* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` if you want to scan non-public fields.)
+  * **`.getName()`** returns the name of the field as a `String`.
+  * **`.getDefiningClassName()`** returns the name of the class the field was defined in as a `String`.
+  * **`.getDefiningClassInfo()`** returns the class the field was defined in as a [`ClassInfo`](#classinfo) object.
+  * **`.getModifiers()`** returns the field modifier bits as an `int`.
+  * **`.getModifiersStr()`** returns the field modifiers as a `String` (e.g. `"public static"`).
+  * **`.isPublic()`** returns `true` if the field is public.
+  * **`.isStatic()`** returns `true` if the field is static.
+  * **`.isFinal()`** returns `true` if the field is final.
+  * **`.isTransient()`** returns `true` if the field is transient.
+* **Type:**
+  * **`.getTypeSignature()`** returns the type signature of the field (including any generic type parameters) as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
+  * **`.getTypeDescriptor()`** returns the type descriptor of the field (without generic type parameters) as a [`TypeSignature`](#typesignature).
+  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the field, if available, otherwise returns the type descriptor.
+* **Constant initializer value:**
+  * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `FastClasspathScanner#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
+* **Annotations:**
+  * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](#annotationinfolist).
+
+### `FieldInfoList`
+
+Extends `ArrayList<FieldInfo>` with the following convenience methods:
+
+* **`.getNames()`** returns a list of the names of the fields in this list as a `List<String>`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
+* **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
+* **`.get(String fieldName)`** returns the [`FieldInfo`](#fieldinfo) object in this list with the requested name, if present, otherwise returns null.
+
+### `AnnotationInfo`
+
+Holds information about an annotation.
+
+* **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
+  * **`.getName()`** returns the name of the annotation as a `String`.
+  * **`.getClassInfo()`** returns the class of the annotation as a [`ClassInfo`](#classinfo) object.
+  * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
+* **Parameters:**
+  * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+  * **`.getDefaultParameterValues()`** returns the default parameter values of this annotation as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+
+### `AnnotationParameterValue`
+
+Holds an annotation parameter name and value.
+
+* **`.getName()`** returns the name of the annotation parameter as a `String`.
+* **`.getValue()`** returns the annotation parameter value as an `Object`. May be one of the following types:
+  * `String` for string constants
+  * `Integer`, `Long`, `Short`, `Boolean`, `Character`, `Float`, `Double` or `Byte` for primitive-typed constants
+  * [`AnnotationEnumValue`](#annotationenumvalue) for enum constants
+  * [`AnnotationClassRef`](#annotationclassref) for `Class<?>` references within annotations
+  * [`AnnotationInfo`](#annotationinfo) for nested annotations
+  * An array, with element type matching one of the types in this list, for array annotation parameter types.
+
+### `AnnotationEnumValue`
+
+Represents an enum constant in an annotation parameter value.
+
+* **`.getClassName()`** returns the name of the enum class as a `String`.
+* **`.getValueName()`** returns the name of the enum constant value as a `String`.
+* **`.getName()`** returns the fully-qualified name of the enum const value (i.e. `getClassName() + '.' + getConstValueName()`) as a `String`.
+* **`.loadClassAndReturnConstValue()`** loads the enum class, if it has not yet been loaded, instantiates the enum constants, and returns the enum constant value represented by this [`AnnotationEnumValue`](#annotationenumvalue).
+
+### `AnnotationClassRef`
+
+Represents a `Class<?>` reference in an annotation parameter value.
+
+* **`.getClassName()`** returns the name of the referenced class as a `String`.
+* **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning.
+* **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
+
+### `AnnotationInfoList`
+
+Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
+
+* **`.getNames()`** returns a list of the names of the annotations in this list, as a `List<String>`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
+* **`.containsName(String annotationName)`** returns `true` if the annotation of the given name is contained in this list.
+* **`.get(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object in this list with the requested name, if present, otherwise returns null.
+
+### Type signature classes
+
+Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by FastClasspathScanner into a hierarchy of type signature objects.
+
+#### `TypeSignature`
+
+A parsed type signature or type descriptor. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
+
+#### `ReferenceTypeSignature`
+
+A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) and [`ArrayTypeSignature`](#arraytypesignature).
+
+#### `ClassRefOrTypeVariableSignature`
+
+A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
+
+#### `ClassRefTypeSignature`
+
+* **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
+* **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
+* **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
+* **`.getSuffixes`** returns the class suffixes (for inner classes).
+* **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
+* **`.getClassInfo()`** returns a [`ClassInfo`](#classinfo) object for the referenced class, or null if the referenced class was not encountered during scanning.
+* **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
+
+#### `TypeArgument`
+
+* **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
+* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
+
+#### `TypeVariableSignature`
+
+* **`.getTypeVariableName()`** returns the name of the type variable as a `String`.
+
+#### `ArrayTypeSignature`
+
+* **`.getElementTypeSignature()`** returns the element type of the array.
+* **`.getNumArrayDims()`** returns the number of dimensions of the array.
+
+#### `BaseTypeSignature`
+
+* **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
+* **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
+
+#### `MethodTypeSignature`
+
+You can obtain the type signature for the return type of the method and any throws signatures using the following methods. To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per param, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
+
+* **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
+* **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
+
+## Resource scan result types
+
+### `Resource`
+
+In addition to scanning classes on the classpath, FastClasspathScanner can scan resources (files) in classpath elements. These resources can be filtered by path, filename, or file extension, and the content of a resource can be opened as a `ByteBuffer` or `InputStream`, or loaded in its entirety as a `byte[]` array. Behind the scenes, FastClasspathScanner tries to open resources as memory-mapped files wherever possible for speed.
+
+A [`Resource`](#resource) is a reference to a file found within a classath directory or jarfile, or within a module.
+
+* **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
+* **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+* **`.getURL()`** returns a `URL` for the resource.
+* **`.getLength()`** returns the length of the resource in bytes, or -1 if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
+* **`.open()`** opens the resource as an `InputStream`. Don't forget to call `Resource#close()` when you are finished.
+* **`.read()`** opens the resource as a `ByteBuffer`. Don't forget to call `Resource#close()` when you are finished.
+* **`.load()`** loads the entire content of the resource as a `byte[]` array. Don't forget to call `Resource#close()` when you are finished.
+* **`.close()`** closes the `InputStream` opened by `.open()`, or releases the `ByteBuffer` allocated by `.load()`.
+
+### `ResourceList`
+
+Extends `ArrayList<Resource>` with the following convenience methods:
+
+* **`.getPaths()`** returns a list of the paths of resources in this list, as a `List<String>`.
+* **`.getPaths()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
+* **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
+* **`.get(String fieldName)`** returns the [`FieldInfo`](#fieldinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
+  * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
+* **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
+  * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream)`
+* **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
+  * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
+
+## Advanced
+
+### Advanced `FastClasspathScanner` configuration options
+
+The following methods can be called on the `FastClasspathScanner` instance before calling `.scan()`:
+
+* **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
+* **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
+* **Class loading options:**
+  * **`.createClassLoaderForMatchingClasses()`** causes a new `URLClassLoader` to be created for all whitelisted classes found on the classpath. Can help resolve situations where classes can't be loaded due to a class and its related classes being handled by different classloaders, resulting in a `ClassNotFoundException`, `UnsatisfiedLinkError`, `NoClassDefFoundError`, `TypeNotPresentException`, etc.
+  * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `classInfo.loadClass()`. By default, classes are loaded but not initialized.
+  * **`.ignoreParentClassLoaders()`** causes URLs to be extracted from classloaders, but not their parents.
+* **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until JVM shutdown to clean up temporary files. May prevent `classInfo.loadClass()` from working.
+* **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
+* **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which FastClasspathScanner does not know how to fetch the classpath.
+
+### Reading modules directly
+
+Two reflection-based wrapper classes are provided, around `ModuleReference` and `ModuleReader` respectively, for backwards compatibility with JDK 7 and JDK 8. These classes provide some additional convenience methods over the JDK versions they wrap.
+
+#### `ModuleRef`
+
+Holds a reference to a module. This is an introspection-based wrapper for JPMS' `ModuleReference` class (for a `ResolvedModule`, which may be opened etc.).
+
+* **`.getName()`** returns the name of the module as a `String`.
+* **`.getLocation()`** returns the location of the module as a `URI`.
+* **`.getPackages()`** returns the packages in the module as a `List<String>`. (Does not include non-package directories.)
+* **`.isSystemModule()`** returns true if this is a system module (i.e. `java.*`, `jdk.*`, `javax.*`, `oracle.*`, etc.)
+* **`.open()`** returns a [`ModuleReaderProxy`](#modulereaderproxy) that can be used to read from the module. Make sure you call `.close()` on the [`ModuleReaderProxy`](#modulereaderproxy) when you have finished.
+
+#### `ModuleReaderProxy`
+
+Holds a reference to a module reader. This is an introspection-based wrapper for JPMS' `ModuleReader` class. This wrapper gives backwards compatibility with JDK 7 and JDK 8.
+
+* **`.list()`** returns the resource paths in the module as a `List<String>`.
+* **`.open(String path)`** opens the resource with the given path as an `InputStream`. Make sure you call `close()` on this `InputStream` when you have finished.
+* **`.read(String path)`** opens the resource with the given path as a `ByteBuffer`. Make sure you call `.release(byteBuffer)`when you have finished.
+* **`.release(ByteBuffer byteBuffer)`** releases a `ByteBuffer` after it was allocated by calling `.read(String path)`.
+* **`.close()`** closes the `ModuleReader`. Make sure you call this method when you have finished with the [`ModuleReaderProxy`](#modulereaderproxy).
+
