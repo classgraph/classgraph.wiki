@@ -52,7 +52,7 @@ List<String> widgetClassNames = widgetClasses.getNames();
 
 ### Get `Class<?>` references for subclasses of `com.xyz.Control`
 
-You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method on a `ClassInfo` object, or the  `.loadClasses()` method on a [`ClassInfoList`](#classinfolist).
+You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](#classinfolist) by calling the  `.loadClasses()` method:
 
 ```java
 ClassInfoList widgetClasses =
