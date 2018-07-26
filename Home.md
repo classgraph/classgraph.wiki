@@ -199,7 +199,7 @@ With a configured `FastClasspathScanner` instance, you can call one of the follo
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
 * **Classpath resolution:**
-  > 💡 Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's extensive support for [different classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+  > 💡 Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's support for [a wide range of classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
   * **`.getClasspath()`**, returns the classpath as a path string.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
@@ -239,7 +239,7 @@ The `.scan()` method produces a [[`ScanResult`](#scanresult)](#scanresult), whic
 * **Serialization to JSON / deserialization from JSON:** A [`ScanResult`](#scanresult) can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since FastClasspathScanner cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized [`ScanResult`](#scanresult).) The serialized JSON can also be used for debugging, to quickly examine what FastClasspathScanner found through the scan.
   * **`scanResult.toJSON([int indentWidth])`** serializes the [`ScanResult`](#scanresult) to JSON.
   * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a [`ScanResult`](#scanresult).
-* **Classpath resolution:** You can get all the scanned classpath elements from a [`ScanResult`](#scanresult). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
   * **`.getClasspath()`**, returns the classpath as a path string.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
