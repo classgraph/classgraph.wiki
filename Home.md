@@ -155,12 +155,12 @@ Methods return `this` for method chaining, so you can call several of these meth
       * **`.ignoreMethodVisibility()`** ignores method visibility modifiers (by default only public methods are scanned).
     * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
 * **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
-  * **Packages:** You can specify whitelist criteria using the package separator characer, `.` (useful for classfile scanning):
+  * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
     > ⚠️ **IMPORTANT:** It is usually a bad idea to use a `Class<?>` reference to produce package names for whitelisting, e.g. by calling `scanner.whitelistPackages(MyClass.class.getPackage().getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where one class in a package (here `MyClass`) is loaded by the classloader for the context that FastClasspathScanner is running in, but the classes returned by `ClassInfo#loadClass()` are loaded by a different classloader. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. The recommendation is to only ever whitelist packages using constant literal package name strings, and do 100% of classloading through FastClasspathScanner methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent refactoring from updating these class names, but the alternative is experiencing a range of weird exceptions.)
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages.
     * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned.
-  * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `/` (useful for [`Resource`](#resource) scanning):
+  * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](#resource) scanning):
     * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
     * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. For example, you can specify `""` to scan the root directory of a classpath element for file resources, without scanning all sub-directories (which would include the whole jar).
     * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned.
