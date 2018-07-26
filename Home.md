@@ -233,7 +233,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **Querying for a specific named class:**
     * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](#classinfo) object for the named class, or returns null if it was not found during the scan.
   * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects representing the classes.
-    > 💡 A [`ClassInfoList`](#classinfolist) can be further filtered by calling `ClassInfoList#filter(ClassInfoFilter)`.
+    > 💡 A [`ClassInfoList`](#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes found during the scan.
     * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
     * **`.getAllAnnotations()`** returns a list of all annotations.
@@ -250,7 +250,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
     * **`.getClassesWithMethodAnnotation(String className)`** returns a list of classes that have a method with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableMethodInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreMethodVisibility()` if you want to scan non-public annotations and/or non-public methods.)
     * **`.getClassesWithFieldAnnotation(String className)`** returns a list of classes that have a field with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableFieldInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreFieldVisibility()` if you want to scan non-public annotations and/or non-public fields.)
 * **Querying resources:** These methods return a [`ResourceList`](#resourcelist) consisting of [`Resource`](#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
-  > 💡 A [`ResourceList`](#resourcelist) can be further filtered by calling `ResourceList#filter(ResourceFilter)`.
+  > 💡 A [`ResourceList`](#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
