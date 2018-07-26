@@ -38,7 +38,7 @@ ClassInfoList namesOfClassesWithRouteAnnotation =
 
 ### Find the names of classes that implement interface `com.xyz.Widget`
 
-For convenience, you can get a list of class names from a [`ClassInfoList`](#classinfolist) by calling the `.getNames()` method, or a list of `Class<?>` references by calling the `.loadClasses()` method:
+For convenience, you can get a list of class names from a [`ClassInfoList`](#classinfolist) by calling the `.getNames()` method:
 
 ```java
 ClassInfoList widgetClasses =
@@ -48,13 +48,20 @@ ClassInfoList widgetClasses =
         .scan()
         .getClassesImplementing("com.xyz.Widget");
 List<String> widgetClassNames = widgetClasses.getNames();
-List<Class<?>> widgetClassRefs = widgetClasses.loadClasses();
 ```
 
-There is also a convenience method for casting loaded class references to a superclass or interface type (although importantly, since using the class reference `Widget.class` will cause the `Widget` class to be loaded, it is important that `Widget` is loaded by the same classloader as the classes found by FastClasspathScanner, otherwise you will get a `ClassCastException`, which will be thrown as `IllegalArgumentException`):
+### Get `Class<?>` refs for classes that extend `com.xyz.Control`
+
+You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method on a `ClassInfo` object, or the  `.loadClasses()` method on a [`ClassInfoList`](#classinfolist).
 
 ```java
-List<Class<Widget>> widgetClassRefs = widgetClasses.loadClasses(Widget.class);
+ClassInfoList widgetClasses =
+    new FastClasspathScanner()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Control");
+List<Class<?>> widgetClassRefs = widgetClasses.loadClasses();
 ```
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
