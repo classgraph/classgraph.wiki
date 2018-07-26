@@ -57,13 +57,13 @@ You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by call
 > 🛑 N.B. You should do all classloading through FastClasspathScanner, using these methods, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by FastClasspathScanner's own custom classloader (which can cause `ClassCastException` at weird places in your code, or worse).
 
 ```java
-ClassInfoList widgetClasses =
+ClassInfoList controlClasses =
     new FastClasspathScanner()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan()
         .getSubclasses("com.xyz.Control");
-List<Class<?>> widgetClassRefs = widgetClasses.loadClasses();
+List<Class<?>> controlClassRefs = controlClasses.loadClasses();
 ```
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
