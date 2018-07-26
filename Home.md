@@ -353,7 +353,7 @@ Holds information about the methods in a class.
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature), if available, otherwise returns null.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
-  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result of the method, as a [`TypeSignature`](#typesignature).
+  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](#typesignature).
   * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** gets the type of the parameter at index `parameterIndex`.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
