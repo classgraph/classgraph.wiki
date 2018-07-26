@@ -108,7 +108,7 @@ ClassInfoList checkedBoxes = boxes.intersect(checked);
 
 #### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
 
-Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#classinfolist) to produce a subset [`ClassInfoList`](#classinfolist):
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#classinfolist) to produce a new [`ClassInfoList`](#classinfolist) contanining a selected subset of elements:
 
 ```java
 ClassInfoList checkedBoxes =
