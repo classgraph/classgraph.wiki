@@ -1,5 +1,7 @@
 # FastClasspathScanner API
 
+This documentation is for Version 4 of FastClasspathScanner.
+
 ## General usage pattern
 
 1. **Create a new `FastClasspathScanner()` instance**, and configure it for scanning:
@@ -45,7 +47,7 @@ List<String> widgetClassNames = widgetClasses.getNames();
 List<Class<?>> widgetClassRefs = widgetClasses.loadClasses();
 ```
 
-There is also a convenience method for casting loaded class references to a superclass or interface type (although importantly, since using the class reference `Widget.class` will cause the `Widget` class to be loaded, it is important that `Widget` is loaded by the same classloader as the classes found by FastClasspathScanner, otherwise you will get a `ClassCastException`):
+There is also a convenience method for casting loaded class references to a superclass or interface type (although importantly, since using the class reference `Widget.class` will cause the `Widget` class to be loaded, it is important that `Widget` is loaded by the same classloader as the classes found by FastClasspathScanner, otherwise you will get a `ClassCastException`, which will be thrown as `IllegalArgumentException`):
 
 ```java
 List<Class<Widget>> widgetClassRefs = widgetClasses.loadClasses(Widget.class);
@@ -168,7 +170,7 @@ Methods return `this` for method chaining, so you can call several of these meth
     * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
   * **System jars / modules / packages:**
-    * **`.unBlacklistSystemPackages()`** enables system (JRE/JDK) jars, modules and packages to be scanned, e.g. the `rt.jar` JRE jar (for Java versions up to 8), the `java.*`, `jdk.*`, and `oracle.*` modules (for Java versions 9 or later), and all jars in the JRE/JDK `lib/` and `ext/` directories.
+    * **`.enableSystemPackages()`** enables system packages in JRE/JDK jars and modules to be scanned, e.g. the `rt.jar` JRE jar (for Java versions up to 8), the `java.*`, `jdk.*`, and `oracle.*` modules (for Java versions 9 or later), and all jars in the JRE/JDK `lib/` and `ext/` directories.
   * **Classpath element types:**
     * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
     * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
