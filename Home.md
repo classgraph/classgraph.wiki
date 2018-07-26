@@ -530,9 +530,9 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
 * **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
 * **`.getURL()`** returns a `URL` for the resource.
 * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
-* **`.open()`** opens the resource as an `InputStream`. Don't forget to call `Resource#close()` when you are finished reading from the `InputStream`.
-* **`.read()`** opens the resource as a `ByteBuffer`. Don't forget to call `Resource#close()` when you are finished reading from the `ByteBuffer`.
-* **`.load()`** loads the entire content of the resource as a `byte[]` array. Don't forget to call `Resource#close()` after `.load()`, to free the `InputStream` or `ByteBuffer` that the `byte[]` array was copied from.
+* **`.open()`** opens the resource as an `InputStream`. Don't forget to call `resource.close()` when you are finished reading from the `InputStream`.
+* **`.read()`** opens the resource as a `ByteBuffer`. Don't forget to call `resource.close()` when you are finished reading from the `ByteBuffer`.
+* **`.load()`** loads the entire content of the resource as a `byte[]` array. Don't forget to subsequently call `resource.close()`, to free the `InputStream` or `ByteBuffer` that the `byte[]` array was copied from.
 * **`.close()`** closes the underlying `InputStream` or releases the underlying `ByteBuffer` opened/allocated by `.open()`, `.read()` or `.load()`.
 
 ### `ResourceList`
