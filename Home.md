@@ -132,7 +132,9 @@ ClassInfoList directBoxes =
         .directOnly();
 ```
 
-### Read the content of all XML files in `META-INF/config`
+### Read the content of all XML resource files in `META-INF/config`
+
+This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
 
 `.enableAllInfo()` is not needed if you are only scanning resources. Also, you can specify the whitelist using path separators (`/`) rather than package separators (`.`) by calling `.whitelistPaths()` rather than `.whitelistPackages()`. (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist.)
 
