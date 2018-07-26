@@ -54,7 +54,7 @@ List<String> widgetClassNames = widgetClasses.getNames();
 
 You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](#classinfolist) by calling the  `.loadClasses()` method:
 
-> ⚠️ N.B. You should do all classloading through FastClasspathScanner, using these methods, otherwise you may end up with some classes loaded by the context classloader, and some by FastClasspathScanner's own custom classloader (which can cause `ClassCastException` or worse).
+> ⚠️ N.B. You should do all classloading through FastClasspathScanner, using these methods, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by FastClasspathScanner's own custom classloader (which can cause `ClassCastException` or worse).
 
 ```java
 ClassInfoList widgetClasses =
