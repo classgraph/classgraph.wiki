@@ -1,6 +1,6 @@
 # FastClasspathScanner API
 
-This documentation is for Version 4 of FastClasspathScanner.
+This documentation is for Version 4 of FastClasspathScanner. [See here](https://github.com/lukehutch/fast-classpath-scanner/releases/tag/fast-classpath-scanner-4.0.0-beta-1) for information on porting, and for info on how to obtain the Version 3 documentation.
 
 When FastClasspathScanner scans the classpath or module path, it produces [`ClassInfo`](#classinfo), [`MethodInfo`](#methodinfo), [`FieldInfo`](#fieldinfo) and [`AnnotationInfo`](#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. FastClasspathScanner reads the classfile bytecode format directly in order to create these wrapper objects.
 
