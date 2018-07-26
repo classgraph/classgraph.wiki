@@ -207,7 +207,7 @@ With a configured `FastClasspathScanner` instance, you can call one of the follo
 
 ## Processing the result of the scan
 
-The `.scan()` method produces a [`ScanResult`](#scanresult), which can be queried for either classes or resources (or both).
+The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both).
 
 ### `ScanResult`
 
@@ -236,10 +236,10 @@ The `.scan()` method produces a [`ScanResult`](#scanresult), which can be querie
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithExtension(String extension)`** returns a list of all resources with the given extension (e.g. `"xml"`) in whitelisted paths or packages.
   * **`.getResourcesMatchingPattern(Pattern pattern)`** returns a list of all resources with paths matching the given pattern in whitelisted paths or packages.
-* **Serialization to JSON / deserialization from JSON:** A [`ScanResult`](#scanresult) can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since FastClasspathScanner cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized [`ScanResult`](#scanresult).) The serialized JSON can also be used for debugging, to quickly examine what FastClasspathScanner found through the scan.
-  * **`scanResult.toJSON([int indentWidth])`** serializes the [`ScanResult`](#scanresult) to JSON.
-  * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a [`ScanResult`](#scanresult).
-* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+* **Serialization to JSON / deserialization from JSON:** A `ScanResult` can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since FastClasspathScanner cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized `ScanResult`.) The serialized JSON can also be used for debugging, to quickly examine what FastClasspathScanner found through the scan.
+  * **`scanResult.toJSON([int indentWidth])`** serializes the `ScanResult` to JSON.
+  * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a `ScanResult`.
+* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `FastClasspathScanner` and `ScanResult`.)
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
@@ -272,21 +272,21 @@ Holds information about a class.
   * **`.isInnerClass()`** returns `true` if the class is an inner class.
   * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
   * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
-* **Standard classes:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of [`ClassInfo`](#classinfo) objects matching the given criterion.
+* **Standard classes:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects matching the given criterion.
   * **`.getSubclasses()`** returns all subclasses of the class.
   * **`.getSuperclasses()`** returns all superclasses of the class.
-  * **`.getSuperclass()`** returns the single direct superclasses of the class, as a [`ClassInfo`](#classinfo) object, or null if none.
+  * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass.
   * **`.getOuterClasses()`** returns the outer classes enclosing the class, if the class is an inner class.
   * **`.getInnerClasses()`** returns the inner classes within the class, if the class is an outer class.
   * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined the class, if the class is an anonymous inner class, otherwise returns null.
-* **Interfaces:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of [`ClassInfo`](#classinfo) objects matching the given criterion.
+* **Interfaces:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects matching the given criterion.
   * **`.getInterfaces()`** returns the interfaces implemented by the class.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
   * **`.getClassesImplementing()`** returns all classes that implement this interface, if this class is an interface.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
-  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
-  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
+  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
+  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
   * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) consisting of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
@@ -296,16 +296,16 @@ Holds information about a class.
   * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
   * **`.getConstructorInfo()`** returns constructors of the class.
   * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class.
-  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
+  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
   * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
-  * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
+  * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** Unless otherwise indicated, these methods return a [`FieldInfoList`](#fieldinfolist) consisting of [`FieldInfo`](#fieldinfo) objects matching the given criterion. (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
   * **`.getFieldInfo()`** returns fields of the class.
   * **`.getFieldInfo(String fieldName)`** returns the field with the given name in the class as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
   * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
-  * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
+  * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
   * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field that has the named annotation.
-  * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
+  * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Classloading:**
   * **`.loadClass()`** loads the class if it is not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
   * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class if it is not already loaded, casts the class reference to the requested superclass or interface type `T`, and returns a `Class<T>` reference.
@@ -328,16 +328,17 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.getEnums()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are enums.
 * **Set operations**
   * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
-  * **`.union(ClassInfoList... others)`** returns a [`ClassInfoList`](#classinfolist) that is the union of this list and the others.
-  * **`.intersect(ClassInfoList... others)`** returns a [`ClassInfoList`](#classinfolist) that is the intersection of this list and the others.
-  * **`.exclude(ClassInfoList other)`** returns a [`ClassInfoList`](#classinfolist) that is the set difference of this list and the other (i.e. this \ other).
+  * **`.union(ClassInfoList... others)`** returns a `ClassInfoList` that is the union of this list and the others.
+  * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
+  * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
 * **Custom filtering**
-  * **`.filter(ClassInfoFilter filter)`** returns a [`ClassInfoList`](#classinfolist) that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
+  * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
+    * **ClassInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
 * **Classloading:**
   * **`.loadClasses()`** each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a list of `Class<?>` references.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type `T`, and returns a list of `Class<T>` references.
 * **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png)
-  * **`.generateGraphVizDotFile(File outputFile)`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list.
+  * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list.
 
 ### `MethodInfo`
 
@@ -358,7 +359,7 @@ Holds information about the methods in a class.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
 * **Parameters:**
-  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter.
+  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, or an empty array, if the method has no parameters.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature), if available, otherwise returns null.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature).
@@ -547,9 +548,9 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 
 * **`.getPaths()`** returns a list of the paths of resources in this list, as a `List<String>`.
 * **`.getPaths()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
-* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
-* **`.get(String fieldName)`** returns the [`FieldInfo`](#fieldinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.get(String fieldName)`** returns the [`Resource`](#resource) object in this list with the requested name, if present, otherwise returns null.
 * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
   * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
 * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
