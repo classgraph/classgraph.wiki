@@ -215,6 +215,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **Querying for a specific named class:**
     * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](#classinfo) object for the named class, or returns null if it was not found during the scan.
   * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects representing the classes.
+    > 💡 A [`ClassInfoList`](#classinfolist) can be further filtered by calling `ClassInfoList#filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes found during the scan.
     * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
     * **`.getAllAnnotations()`** returns a list of all annotations.
@@ -231,6 +232,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
     * **`.getClassesWithMethodAnnotation(String className)`** returns a list of classes that have a method with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableMethodInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreMethodVisibility()` if you want to scan non-public annotations and/or non-public methods.)
     * **`.getClassesWithFieldAnnotation(String className)`** returns a list of classes that have a field with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableFieldInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreFieldVisibility()` if you want to scan non-public annotations and/or non-public fields.)
 * **Querying resources:** These methods return a [`ResourceList`](#resourcelist) consisting of [`Resource`](#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
+  > 💡 A [`ResourceList`](#resourcelist) can be further filtered by calling `ResourceList#filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
@@ -326,14 +328,14 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.getImplementedInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are "implemented interfaces", i.e. interfaces or annotations that have been implemented by some class.
   * **`.getAnnotations()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are annotations.
   * **`.getEnums()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are enums.
+* **Filtering by predicate**
+  * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
+    * **ClassInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
 * **Set operations**
   * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
   * **`.union(ClassInfoList... others)`** returns a `ClassInfoList` that is the union of this list and the others.
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
-* **Custom filtering**
-  * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
-    * **ClassInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
 * **Classloading:**
   * **`.loadClasses()`** each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a list of `Class<?>` references.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type `T`, and returns a list of `Class<T>` references.
@@ -389,6 +391,8 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<string>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
 * **`.containsName(String methodName)`** returns `true` if a method of the given name is contained in this list.
 * **`.get(String methodName)`** returns the [`MethodInfo`](#methodinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
+  * **MethodInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
 
 ### `FieldInfo`
 
@@ -421,6 +425,8 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
 * **`.get(String fieldName)`** returns the [`FieldInfo`](#fieldinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.filter(FieldInfoFilter filter)`** returns a `FieldInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`FieldInfo`](#fieldinfo) object in the list.
+  * **FieldInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(FieldInfo fieldInfo)`.
 
 ### `AnnotationInfo`
 
@@ -472,6 +478,8 @@ Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
 * **`.containsName(String annotationName)`** returns `true` if the annotation of the given name is contained in this list.
 * **`.get(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](#annotationinfo) object in the list.
+  * **AnnotationInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
 
 ### Type signature classes
 
@@ -551,6 +559,8 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
 * **`.get(String fieldName)`** returns the [`Resource`](#resource) object in this list with the requested name, if present, otherwise returns null.
+* **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
+  * **ResourceFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
 * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
   * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
 * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
