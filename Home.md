@@ -19,6 +19,8 @@ FastClasspathScanner also produces [`Resource`](#resource) objects for all resou
     * **And/or:** Get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) objects for resources (files) that match a given path, filename, or file extension.
       * For [`Resource`](#resource) objects with matching paths, open the resource as a `ByteBuffer` or `InputStream`, or read the contents into a `byte[]` array.
 
+Note that you can scan either at runtime (the normal usecase) or [at build time](https://github.com/lukehutch/fast-classpath-scanner/wiki/Build-Time-Scanning) (for faster startup speed, or for Android, which does not use the standard Java bytecode format).
+
 ## Example usage
 
 ### Find classes annotated with `com.xyz.Route`
