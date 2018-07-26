@@ -194,10 +194,12 @@ With a configured `FastClasspathScanner` instance, you can call one of the follo
 
 * **Synchronous scanning (the standard scanning method):**
   * **`.scan()`**, returns a [`ScanResult`](#scanresult).
+  > 💡 This is almost always going to be the method you will want to use to start the scan. This causes FastClasspathScanner to scan in parallel with 6 threads.
 * **Asynchronous scanning:**
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
-* **Classpath resolution:** Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's extensive support for [different classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+* **Classpath resolution:**
+  > 💡 Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's extensive support for [different classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
   * **`.getClasspath()`**, returns the classpath as a path string.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
