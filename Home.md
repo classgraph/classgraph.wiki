@@ -136,7 +136,7 @@ ClassInfoList directBoxes =
 
 This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
 
-`.enableAllInfo()` is not needed if you are only scanning resources. Also, you can specify the whitelist using path separators (`/`) rather than package separators (`.`) by calling `.whitelistPaths()` rather than `.whitelistPackages()`. (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist. However, calling `.whitelistPackages()` also enables classfile scanning, so if you only need to scan for resource files, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.)
+`.enableAllInfo()` is not needed if you are only scanning resources. Also, you can specify the whitelist using path separators (`/`) rather than package separators (`.`) by calling `.whitelistPaths()` rather than `.whitelistPackages()`. (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist. However, calling `.whitelistPackages()` also implicitly enables classfile scanning, so if you only need to scan for resource files, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.)
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
