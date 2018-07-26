@@ -330,7 +330,7 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.getEnums()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are enums.
 * **Filtering by predicate**
   * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
-    * **ClassInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
+    * **`ClassInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
 * **Set operations**
   * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
   * **`.union(ClassInfoList... others)`** returns a `ClassInfoList` that is the union of this list and the others.
@@ -392,7 +392,7 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 * **`.containsName(String methodName)`** returns `true` if a method of the given name is contained in this list.
 * **`.get(String methodName)`** returns the [`MethodInfo`](#methodinfo) object in this list with the requested name, if present, otherwise returns null.
 * **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
-  * **MethodInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
+  * **`MethodInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
 
 ### `FieldInfo`
 
@@ -426,7 +426,7 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
 * **`.get(String fieldName)`** returns the [`FieldInfo`](#fieldinfo) object in this list with the requested name, if present, otherwise returns null.
 * **`.filter(FieldInfoFilter filter)`** returns a `FieldInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`FieldInfo`](#fieldinfo) object in the list.
-  * **FieldInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(FieldInfo fieldInfo)`.
+  * **`FieldInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(FieldInfo fieldInfo)`.
 
 ### `AnnotationInfo`
 
@@ -479,7 +479,7 @@ Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 * **`.containsName(String annotationName)`** returns `true` if the annotation of the given name is contained in this list.
 * **`.get(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object in this list with the requested name, if present, otherwise returns null.
 * **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](#annotationinfo) object in the list.
-  * **AnnotationInfoFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
+  * **`AnnotationInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
 
 ### Type signature classes
 
@@ -560,7 +560,7 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
 * **`.get(String fieldName)`** returns the [`Resource`](#resource) object in this list with the requested name, if present, otherwise returns null.
 * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
-  * **ResourceFilter** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
+  * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
 * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
   * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
 * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
