@@ -500,7 +500,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 #### `ArrayTypeSignature`
 
 * **`.getElementTypeSignature()`** returns the element type of the array.
-* **`.getNumArrayDims()`** returns the number of dimensions of the array.
+* **`.getNumDimensions()`** returns the number of dimensions of the array.
 
 #### `BaseTypeSignature`
 
