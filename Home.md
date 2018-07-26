@@ -273,7 +273,7 @@ Holds information about a class.
 
 * **Properties:**
   * **`.getName()`** returns the name of the class as a `String`.
-      > 🛑 **IMPORTANT:** Do not try to do your own classloading using e.g. `Class.forName(classInfo.getName())`. Each `ClassInfo` object has its own classloader associated with it, and in some cases, that classloader has been created dynamically (e.g. when scanning Spring-Boot jars on the classpath, but the scanner is not itself running within the Spring-Boot classloader). The correct way to load classes is by calling `ClassInfo#loadClass()`, or you can load a whole list of classes from a [`ClassInfoList`](#classinfolist) by calling `ClassInfoList#loadClasses()`.
+        > 🛑 **IMPORTANT:** Do not try to do your own classloading using e.g. `Class.forName(classInfo.getName())`. Each `ClassInfo` object has its own classloader associated with it, and in some cases, that classloader has been created dynamically (e.g. when scanning Spring-Boot jars on the classpath, but the scanner is not itself running within the Spring-Boot classloader). The correct way to load classes is by calling `ClassInfo#loadClass()`, or you can load a whole list of classes from a [`ClassInfoList`](#classinfolist) by calling `ClassInfoList#loadClasses()`.
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
