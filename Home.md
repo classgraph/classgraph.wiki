@@ -156,7 +156,7 @@ After instantiating a `new FastClasspathScanner()`, you can call the following m
 * **Logging:**
   * **`.verbose()`** enables logging to stderr.
 * **Enabling class scanning:**
-  > 💡 By default, classfiles are not scanned. You must call one of the methods below. (Whitelisting packages or classes also implicitly calls `.enableClassInfo()`.)
+  > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. (Whitelisting packages or classes also implicitly calls `.enableClassInfo()`, see below.)
 
   > 💡 Resources are always scanned. If you only need to scan resources and not classes, you should not call any of the following methods, for speed (and you should use `.whitelistPaths()` rather than `.whitelistPackages()`), so that classfile scanning is not enabled.
   * **`.enableAllInfo()`** calls each of the following eight methods for convenience. (You can instead call just the methods you need, to increase scanning speed.)
