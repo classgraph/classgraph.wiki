@@ -87,6 +87,8 @@ if (form != null) {
 
 ### Find subclasses of `com.xyz.Box` with annotation `com.xyz.Checked`
 
+This is a more complex query that requires a Boolean "and" operator. There is more than one way to accomplish this:
+
 #### (1) Using `ClassInfo#intersect(ClassInfo)`:
 
 [`ClassInfoList`](#classinfolist) provides union ("and"), intersection ("or"), and set difference / exclusion ("and-not") operators:
