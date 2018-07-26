@@ -275,10 +275,10 @@ Holds information about a class.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
   * **`.getClassesImplementing()`** returns all classes that implement this interface, if this class is an interface.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
-  * **`.getClassesWithAnnotation()`** returns all classes that are annotated with this annotation, if this class is an annotation.
-  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects (these do not include specific annotation parameters of the annotations).
+  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects.
+  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of [`ClassInfo`](#classinfo) objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
-  * **`.getAnnotationInfo()`** returns all annotations on this class, as [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
+  * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) consisting of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** Unless otherwise indicated, these methods return a [`MethodInfoList`](#methodinfolist) consisting of [`MethodInfo`](#methodinfo) objects matching the given criterion. (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
   * **`.getMethodInfo()`** returns methods of the class that are not constructors.
