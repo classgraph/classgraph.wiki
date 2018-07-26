@@ -1,4 +1,4 @@
-There are several different ways to perform build-time scanning, for example to support Android, which does not use the standard Java bytecode format (and does not actually have a runtime classpath).
+There are several different ways to perform build-time scanning. Build-time scanning can be used to achieve faster startup times at runtime, or to support Android, which does not use the standard Java bytecode format (and does not actually even have a runtime classpath).
 
 ## Serializing ScanResult to JSON
 
@@ -93,7 +93,7 @@ As an alternative to the `exec-maven-plugin`, as shown above, you could use the 
 
 ### Even faster runtime loading of build-time ScanResults
 
-Serialization and deserialization is generally faster than classpath scanning, though deserialization is 25% slower than serialization because the FastClasspathScanner deserializer looks up all generic type parameters to properly reconstruct the object graph. However, if startup performance is an issue at runtime, and if all you need is a list of classes matching a certain criterion (e.g. the names of classes annotated with a given annotation), then you should probably just save the list of names of matching classes at build time, rather than serializing the whole ScanResult to disk. For example, call a ScanResult summarization class like the following, using the same `exec-maven-plugin` Maven rule as shown above:
+Serialization and deserialization is generally faster than classpath scanning. However, if all you need is a list of classes matching certain criteria (e.g. the names of classes annotated with a given annotation), then there's no point in serializing the whole `ScanResult` -- you should probably just save the list of names of matching classes instead. For example:
 
 ```java
 public class BuildTimeScan {
