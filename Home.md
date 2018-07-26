@@ -207,7 +207,7 @@ With a configured `FastClasspathScanner` instance, you can call one of the follo
 
 ## Processing the result of the scan
 
-The `.scan()` method produces a [[`ScanResult`](#scanresult)](#scanresult), which can be queried for either classes or resources (or both).
+The `.scan()` method produces a [`ScanResult`](#scanresult), which can be queried for either classes or resources (or both).
 
 ### `ScanResult`
 
