@@ -347,12 +347,14 @@ Holds information about the methods in a class.
   * **`.isBridge()`** returns `true` if the method is a bridge method.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
-* **Type:** The method result type can be obtained by calling the `.getResultType()` method of [`MethodTypeSignature`](#methodtypesignature) obtained from one of the following three calls. The type of a method parameter can be obtained from the parameter's [`MethodParameterInfo`](#methodparameterinfo) class, obtained using `.getParameterInfo()`.
+* **Parameters:**
+  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter.
+* **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature), if available, otherwise returns null.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
-* **Parameters:**
-  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter.
+  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result of the method, as a [`TypeSignature`](#typesignature).
+  * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** gets the type of the parameter with index `parameterIndex`.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
 
