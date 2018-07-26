@@ -529,7 +529,7 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
 * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
 * **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
 * **`.getURL()`** returns a `URL` for the resource.
-* **`.getLength()`** returns the length of the resource in bytes, or -1 if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
+* **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
 * **`.open()`** opens the resource as an `InputStream`. Don't forget to call `Resource#close()` when you are finished.
 * **`.read()`** opens the resource as a `ByteBuffer`. Don't forget to call `Resource#close()` when you are finished.
 * **`.load()`** loads the entire content of the resource as a `byte[]` array. Don't forget to call `Resource#close()` when you are finished.
