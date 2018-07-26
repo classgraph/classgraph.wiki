@@ -193,8 +193,8 @@ See also [Advanced FastClasspathScanner configuration options](#advanced-fastcla
 With a configured `FastClasspathScanner` instance, you can call one of the following methods to start the scan.
 
 * **Synchronous scanning (the standard scanning method):**
-  * **`.scan()`**, returns a [`ScanResult`](#scanresult).
   > 💡 This is almost always going to be the method you will want to use to start the scan. This causes FastClasspathScanner to scan in parallel with 6 threads.
+  * **`.scan()`**, returns a [`ScanResult`](#scanresult).
 * **Asynchronous scanning:**
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
