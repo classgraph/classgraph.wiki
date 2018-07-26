@@ -114,7 +114,8 @@ public class BuildTimeScan {
                     .enableAnnotationInfo()
                     .ignoreClassVisibility()
                     .scan()
-                    .getNamesOfClassesWithAnnotation(MyAnnotation.class)) {
+                    .getClassesWithAnnotation("com.xyz.MyAnnotation")
+                    .getNames()) {
                 writer.println(className);
             }
         }
