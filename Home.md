@@ -200,7 +200,7 @@ With a configured `FastClasspathScanner` instance, you can call one of the follo
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
 * **Classpath resolution:**
   > 💡 Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's support for [a wide range of classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
-  * **`.getClasspath()`**, returns the classpath as a path string.
+  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
@@ -240,7 +240,7 @@ The `.scan()` method produces a [[`ScanResult`](#scanresult)](#scanresult), whic
   * **`scanResult.toJSON([int indentWidth])`** serializes the [`ScanResult`](#scanresult) to JSON.
   * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a [`ScanResult`](#scanresult).
 * **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
-  * **`.getClasspath()`**, returns the classpath as a path string.
+  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
