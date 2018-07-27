@@ -327,8 +327,11 @@ Holds information about a class.
   * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field that has the named annotation.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Classloading:**
-  * **`.loadClass()`** loads the class if it is not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
-  * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class if it is not already loaded, casts the class reference to the requested superclass or interface type `T`, and returns a `Class<T>` reference.
+  * **`.loadClass()`** loads the class (if it is not already loaded), using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
+  * **`.loadClass(boolean ignoreExceptions)`** loads the class, returning a `Class<?>` reference, unless there was an exception while trying to load the class, and `ignoreExceptions` is true, in which case returns `null`.
+  * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class, casts the class reference to the requested superclass or interface type `T`, and returns a `Class<T>` reference.
+  > 🛑 Only use this method (or the next method below) if the superclass or interface type is loaded by the same classloader as the loaded class. Otherwise you will get a `ClassCastException`.
+  * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads the class, casts the class reference to the requested superclass or interface type `T`, and returns a `Class<T>` reference. If `ignoreExceptions` is true, and an error occurs during either classloading or casting, returns `null`.
 
 ### `ClassInfoList`
 
@@ -355,8 +358,11 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
 * **Classloading:**
-  * **`.loadClasses()`** each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a list of `Class<?>` references.
+  * **`.loadClasses()`** loads each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `List` of `Class<?>` references.
+  * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type `T`, and returns a list of `Class<T>` references.
+  > 🛑 Only use this method (or the next method below) if the superclass or interface type is loaded by the same classloader as the loaded class. Otherwise you will get a `ClassCastException`.
+  * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type `T`, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
 * **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png)
   * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list.
 
