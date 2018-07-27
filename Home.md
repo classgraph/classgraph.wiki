@@ -610,7 +610,18 @@ The following methods can be called on the `FastClasspathScanner` instance befor
 
 ### Reading modules directly
 
-Two reflection-based wrapper classes are provided, around `ModuleReference` and `ModuleReader` respectively, for backwards compatibility with JDK 7 and JDK 8. These classes provide some additional convenience methods over the JDK versions they wrap.
+You can get a list of visible modules by calling
+
+```java
+List<ModuleRef> modules =
+    new FastClasspathScanner()
+        .enableSystemPackages() // Optional, to return system modules
+        .getModules();
+```
+
+Or you can call `scanResult.getModules()` after a scan has completed, to get a list of the modules that were scanned.
+
+Two reflection-based wrapper classes are provided for accessing modules, `ModuleRef` which proxies calls to `ModuleReference`, and `ModuleReaderProxy` which proxies calls to `ModuleReader`, for backwards compatibility when compiling code for JDK 7 and JDK 8. These proxy classes provide some additional convenience methods over the JDK versions they wrap.
 
 #### `ModuleRef`
 
