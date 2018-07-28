@@ -488,7 +488,7 @@ Represents an enum constant in an annotation parameter value.
 
 Represents a `Class<?>` reference in an annotation parameter value.
 
-* **`.getClassName()`** returns the name of the referenced class as a `String`.
+* **`.getName()`** returns the name of the referenced class as a `String`.
 * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
 
