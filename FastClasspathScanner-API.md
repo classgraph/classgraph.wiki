@@ -295,13 +295,14 @@ Holds information about a class.
   * **`.getSuperclasses()`** returns all superclasses of the class.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass.
-  * **`.getOuterClasses()`** returns the outer classes enclosing the class, if the class is an inner class.
-  * **`.getInnerClasses()`** returns the inner classes within the class, if the class is an outer class.
-  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined the class, if the class is an anonymous inner class, otherwise returns null.
+* **Inner classes:**
+  * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
+  * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class.
+  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
 * **Interfaces:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects matching the given criterion.
-  * **`.getInterfaces()`** returns the interfaces implemented by the class.
+  * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface. Returns the empty list if none.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
-  * **`.getClassesImplementing()`** returns all classes that implement this interface, if this class is an interface.
+  * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, otherwise returns the empty list.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
   * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
   * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
