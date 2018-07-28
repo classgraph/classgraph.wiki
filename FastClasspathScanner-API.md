@@ -412,7 +412,8 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 * **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<string>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
 * **`.containsName(String methodName)`** returns `true` if a method of the given name is contained in this list.
-* **`.get(String methodName)`** returns the [`MethodInfo`](#methodinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.get(String methodName)`** returns a new `MethodInfoList` consisting of the [`MethodInfo`](#methodinfo) objects in this list with the requested name, or the empty list if none. (There may be multiple methods in the list with a given name, due to overloading.)
+* **`.getSingleMethod(String methodName)`** returns the single [`MethodInfo`](#methodinfo) object in this list with the requested name, if there is exactly one method with the requested name. Returns null if there are no methods with the requested name. Throws `IllegalArgumentException` if there are two or more methods with the requested name.
 * **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
   * **`MethodInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
 
@@ -576,8 +577,9 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
 
 Extends `ArrayList<Resource>` with the following convenience methods:
 
-* **`.getPaths()`** returns a list of the paths of resources in this list, as a `List<String>`.
-* **`.getPaths()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
+* **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+* **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+* **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
 * **`.get(String fieldName)`** returns the [`Resource`](#resource) object in this list with the requested name, if present, otherwise returns null.
