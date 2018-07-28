@@ -279,7 +279,7 @@ Holds information about a class.
   * **`.isSynthetic()`** returns `true` if the class is synthetic.
   * **`.isStatic()`** returns `true` if the class is static.
   * **`.isFinal()`** returns `true` if the class is final.
-  * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a `ClassTypeSignature`, if available, otherwise returns null.
+  * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a [`ClassTypeSignature`](#classtypesignature), if available, otherwise returns null.
 * **Class type:**
   * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
   * **`.isAnnotation()`** returns `true` if the class is an annotation.
@@ -457,7 +457,7 @@ Holds information about an annotation.
 
 * **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
   * **`.getName()`** returns the name of the annotation as a `String`.
-  * **`.getClassInfo()`** returns the class of the annotation as a [`ClassInfo`](#classinfo) object.
+  * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the annotation class.
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
 * **Parameters:**
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
@@ -490,7 +490,7 @@ Represents an enum constant in an annotation parameter value.
 Represents a `Class<?>` reference in an annotation parameter value.
 
 * **`.getName()`** returns the name of the referenced class as a `String`.
-* **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning.
+* **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning. Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
 
 ### `AnnotationInfoList`
@@ -520,6 +520,12 @@ A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSi
 
 A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
 
+#### `ClassTypeSignature`
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
+* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
+* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
+
 #### `ClassRefTypeSignature`
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
@@ -527,7 +533,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 * **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
 * **`.getSuffixes`** returns the class suffixes (for inner classes).
 * **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
-* **`.getClassInfo()`** returns a [`ClassInfo`](#classinfo) object for the referenced class, or null if the referenced class was not encountered during scanning.
+* **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning. Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
 
 #### `TypeArgument`
@@ -537,7 +543,14 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 #### `TypeVariableSignature`
 
-* **`.getTypeVariableName()`** returns the name of the type variable as a `String`.
+* **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
+* **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
+
+#### `TypeParameter`
+
+* **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
+* **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
+* **`.getInterfaceBounds()`** returns the type parameter interface bounds as a `List` of [`ReferenceTypeSignature`](#referencetypesignature) objects. Returns the empty list if there are no interface bounds.
 
 #### `ArrayTypeSignature`
 
@@ -551,10 +564,10 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 #### `MethodTypeSignature`
 
-You can obtain the type signature for the return type of the method and any throws signatures using the following methods. To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per param, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
-
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
+* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
 
 ## Resource scan result types
 
