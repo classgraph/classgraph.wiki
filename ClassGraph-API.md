@@ -83,7 +83,7 @@ See also [Advanced ClassGraph configuration options](#advanced-classgraph-config
 With a configured `ClassGraph` instance, you can call one of the following methods to start the scan.
 
 * **Synchronous scanning (the standard scanning method):**
-  > 💡 This causes ClassGraph to scan in parallel with 6 threads, and blocks until scanning is complete.
+  > 💡 This causes ClassGraph to scan in parallel with the default number of worker threads (roughly 1.5-2x the number of available CPU threads). Blocks until scanning is complete.
   * **`.scan()`**, returns a [`ScanResult`](#scanresult).
 * **Asynchronous scanning:**
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
