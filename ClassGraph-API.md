@@ -19,6 +19,10 @@ ClassGraph also produces [`Resource`](#resource) objects for all resource files 
 
 Note that you can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
+## Code examples
+
+Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
+
 ## Configuring the `ClassGraph` instance
 
 After instantiating a `new ClassGraph()`, you can call the following methods. (Methods return `this` for method chaining, so you can call several of these methods in succession.)
