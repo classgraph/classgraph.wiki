@@ -1,4 +1,8 @@
-FastClasspathScanner was renamed to ClassGraph for the version 4 release. [The rationale behind the name change is described here.](https://groups.google.com/forum/#!topic/classgraph-users/aC_mVkTgrs0)
+FastClasspathScanner was renamed to ClassGraph for the version 4 release. There are several reasons behind the name change:
+
+1. Most importantly, the Java runtime environment is more or less deprecating the legacy classpath in favor of a fully modular future. FastClasspathScanner already has complete support for module scanning -- but "FastClasspathAndModulePathScanner" would not have been a good name.
+2. FastClasspathScanner has outgrown what it was created to do, which was to scan the classpath for annotations. It is now able to reconstruct the entire class graph, along with most type information, and information about methods and fields -- the name "ClassGraph" better reflects this. The new v4 API is pretty uniform and complete at this stage: https://github.com/classgraph/classgraph/wiki/ClassGraph-API
+3. "FastClasspathScanner" was never a good name to begin with :-)  It was too long to comfortably type or say.
 
 The version 4 release is the result of a huge amount of refactoring, code cleanup and API simplification. The resulting API is now much more flexible, powerful and uniform than the Version 3 API. [See the docs for the Version 4 API for an overview](https://github.com/classgraph/classgraph/wiki). Scanning speed has improved through the use of memory-mapped file buffers where possible, and through some optimization work.
 
