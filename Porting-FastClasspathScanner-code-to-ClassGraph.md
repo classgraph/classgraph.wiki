@@ -6,7 +6,9 @@ FastClasspathScanner was renamed to ClassGraph for the version 4 release. There 
 
 The version 4 release is the result of a huge amount of refactoring, code cleanup and API simplification. The resulting API is now much more flexible, powerful and uniform than the Version 3 API. [See the docs for the Version 4 API for an overview](https://github.com/classgraph/classgraph/wiki). Scanning speed has improved through the use of memory-mapped file buffers where possible, and through some optimization work.
 
-**Important:** All significant development will be continuing in Version 4 moving forward, so it is recommended that you port your code from the version 3 API to the version 4 API.
+If you want to stay on the old FastClasspathScanner v3 API, you should depend specifically on `fast-classpath-scanner` version 3.1.13. 
+
+**Important:** All significant development will be continuing in ClassGraph moving forward, and numerous bugs have been fixed between FastClasspathScanner version 3.1.13 and ClassGraph version 4. Therefore, it is highly recommended that you port your code from the FastClasspathScanner version 3 API to the ClassGraph version 4 API.
 
 ---
 
