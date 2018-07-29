@@ -1,0 +1,52 @@
+FastClasspathScanner was renamed to ClassGraph for the version 4 release. [The rationale behind the name change is described here.](https://groups.google.com/forum/#!topic/classgraph-users/aC_mVkTgrs0)
+
+The version 4 release is the result of a huge amount of refactoring, code cleanup and API simplification. The resulting API is now much more flexible, powerful and uniform than the Version 3 API. [See the docs for the Version 4 API for an overview](https://github.com/classgraph/classgraph/wiki). Scanning speed has improved through the use of memory-mapped file buffers where possible, and through some optimization work.
+
+**Important:** All significant development will be continuing in Version 4 moving forward, so it is recommended that you port your code from the version 3 API to the version 4 API.
+
+---
+
+**Porting from the version 3 to the version 4 API:**
+
+* The Maven group id has changed from `io.github.lukehutch.fast-classpath-scanner` to `io.github.classgraph`, and the artifact id has changed from `fast-classpath-scanner` to `classgraph`. The Maven dependency rule is now:
+    ```xml
+    <dependency>
+        <groupId>io.github.classgraph</groupId>
+        <artifactId>classgraph</artifactId>
+        <version>LATEST</version>
+    </dependency>
+    ```
+* The module name has changed to `io.github.classgraph` -- you will need to update your `requires` statement in a modular build to: `requires io.github.classgraph;`.
+* Package names have changed. "Organize Imports" in your IDE can fix some of these issues.
+* The name of the constructor of the main entry class must be manually changed though -- the constructor invocation has changed from `new FastClasspathScanner()` to `new ClassGraph()`.
+* The constructor no longer takes a "scan spec" with whitelisted and blacklisted packages (in fact, the `ClassGraph` constructor doesn't accept any parameters at all now).
+* Whitelisted and blacklisted packages are now given using `.whitelistPackages()` / `.blacklistPackages()`, as opposed to in arguments to the constructor.
+* Classfile scanning is now **disabled** by default. It is enabled by calling `.whitelistPackages()`, or `.enableClassInfo()`, or `.enableAllInfo()` (see the wiki link above). If you don't do this, you can't query the `ScanResult` for `ClassInfo` objects.
+* Only **public** classes are now scanned by default. Call `.ignoreClassVisibility()` or `.enableAllInfo()` to scan non-public classes.
+* Annotations are no longer scanned by default. Call `.enableAnnotationInfo()` or `.enableAllInfo()` to scan annotations.
+* **MatchProcessors** are no longer supported, and neither is looking up classes based on `Class<?>` references. They caused too many problems, due to the interactions between classloading and classpath scanning. You will need to convert your MatchProcessors to use the `ClassInfo` API (see the wiki).
+* `ScanResult#getClassNameToClassInfo()` is now replaced with a richer API for fetching `ClassInfo` objects from the `ScanResult`.
+  * e.g. `scanResult.getClassNameToClassInfo().get(className)` becomes 1scanResult.getClassInfo(className)`
+* All `getNamesOf...()` classes have been removed in favor of methods that return `ClassInfoList` lists of `ClassInfo` objects. However, you can call `ClassInfoList#getNames()` to get a list of the class names. e.g.:
+  * `scanResult.getNamesOfAllClasses()` becomes `scanResult.getAllClasses().getNames()`
+  * `scanResult.getNamesOfSubclassesOf(className)` becomes `scanResult.getSubclasses(className).getNames()`
+  * `scanResult.getClassNameToClassInfo().keySet()` becomes `scanResult.getAllClasses().getNames()`
+* You can now whitelist individual directories or packages to be scanned non-recursively (i.e. the directory or package is scanned, but not its sub-directories or sub-packages), e.g. `new ClassGraph(pkg).disableRecursiveScanning()` becomes `new ClassGraph().whitelistPackagesNonRecursive(pkg)`
+* Classpath-fetching methods have been renamed: `.getUniqueClasspathElementURLs()` becomes `.getClasspathElementURLs()`, etc.
+* To enable the scanning of system jars, packages and modules, `new FastClasspathScanner("!!")` becomes `new FastClasspathScanner().enableSystemPackages()`.
+* Some API methods have been simplified and unified, for example `ClassInfo#getClassName()` becomes `ClassInfo#getName()`; `MethodInfo#getMethodName()` becomes `MethodInfo#getName()`; `FieldInfo#getFieldName()` becomes `FieldInfo#getFieldName()`; etc.
+* Classloading methods have been renamed to indicate they trigger classloading, e.g. `ClassInfo#getClassRef()` becomes `ClassInfo#loadClass()`.
+* collections of `ClassInfo` results are now returned in a `ClassInfoList`, `MethodInfo` in a `MethodInfoList`, `FieldInfo` in a `FieldInfoList`, etc.
+* You can now generate a GraphViz graph from any `ClassInfoList`, to visualize the result of any filter criteria.
+  * e.g. `scanResult.generateClassGraphDotFile()` becomes `scanResult.getAllClasses().generateClassGraphDotFile(File file)`
+* FileMatchProcessors have been replaced with a new `Resource` and `ResourceInfo` system (see the API docs).
+
+---
+
+**To view the documentation for the older Version 3 API:**
+
+```bash
+git clone https://github.com/classgraph/classgraph.wiki.git
+cd classgraph.wiki
+git checkout v3
+```
