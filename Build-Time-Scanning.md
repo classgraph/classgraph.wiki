@@ -1,8 +1,8 @@
 There are several different ways to perform build-time scanning. Build-time scanning can be used to achieve faster startup times at runtime, or to support Android, which does not use the standard Java bytecode format (and does not actually even have a runtime classpath).
 
-## Serializing ScanResult to JSON
+## Option 1: Serializing ScanResult to JSON
 
-You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under ClassGraph (the Dalvik bytecode format is very different from the Java classfile format.) You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.
+You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under ClassGraph. (You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.)
 
 ```java
 // AT BUILD TIME:
@@ -18,11 +18,70 @@ String jsonStr = scanResult.toJSON(indentWidth);
 ScanResult scanResult = ScanResult.fromJSON(jsonStr);
 ```
 
+Create a build-time scanning class like the following:
+
+```java
+public class BuildTimeScan {
+    private static final String SCAN_ROOT = "com.xyz";
+    private static final boolean INDENT_JSON = true;
+    private static final String OUTPUT_FILENAME = "scanresult.json";
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) {
+            throw new RuntimeException("Please specify output directory");
+        }
+        String dir = args[0];
+        File jsonFile = new File(dir, OUTPUT_FILENAME);
+        try (PrintWriter writer = new PrintWriter(jsonFile)) {
+            String json =
+                new ClassGraph()
+                    .whitelistPackages(SCAN_ROOT)
+                    .enableAllInfo()
+                    .scan()
+                    .toJSON(INDENT_JSON ? 2 : 0);
+            writer.print(json);
+        }
+    }
+}
+```
+
+Then see the Maven configuration below for how to run this class at build-time.
+
+### Option 2: (The lightweight option) -- save only matching classnames
+
+Serialization and deserialization is generally faster than classpath scanning. However, if all you need is a list of classes matching certain criteria (e.g. the names of classes annotated with a given annotation), then there's no point in serializing the whole `ScanResult` -- you should probably just save the list of names of matching classes instead. For example:
+
+```java
+public class BuildTimeScan {
+    private static final String SCAN_ROOT = "com.xyz";
+    private static final String OUTPUT_FILENAME = "annotated-classes.txt";
+    
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) {
+            throw new RuntimeException("Please specify output directory");
+        }
+        String dir = args[0];
+        File jsonFile = new File(dir, OUTPUT_FILENAME);
+        try (PrintWriter writer = new PrintWriter(jsonFile)) {
+            for (String className :
+                new ClassGraph()
+                    .whitelistPackages(SCAN_ROOT)
+                    .enableClassInfo()
+                    .enableAnnotationInfo()
+                    .ignoreClassVisibility()
+                    .scan()
+                    .getClassesWithAnnotation("com.xyz.MyAnnotation")
+                    .getNames()) {
+                writer.println(className);
+            }
+        }
+    }
+}
+```
+
 ### Maven configuration of build-time scanning
 
-For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime. Also, the mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (the default context ClassLoader will be used to load classes after deserialization).
-
-To run a scan at build time using Maven, put the following in your `pom.xml` file:
+Once you have a build-time scanning class, put the following in your `pom.xml` file to actually run the scanner at build-time:
 
 ```xml
 <project>
@@ -61,64 +120,12 @@ To run a scan at build time using Maven, put the following in your `pom.xml` fil
     </dependencies>
 </project>
 ```
-
-Then create a build-time scanning class like the following:
-
-```java
-public class BuildTimeScan {
-    private static final String SCAN_ROOT = "com.xyz";
-    private static final boolean INDENT_JSON = true;
-    private static final String OUTPUT_FILENAME = "scanresult.json";
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            throw new RuntimeException("Please specify output directory");
-        }
-        String dir = args[0];
-        File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (PrintWriter writer = new PrintWriter(jsonFile)) {
-            String json =
-                new ClassGraph()
-                    .whitelistPackages(SCAN_ROOT)
-                    .enableAllInfo()
-                    .scan()
-                    .toJSON(INDENT_JSON ? 2 : 0);
-            writer.print(json);
-        }
-    }
-}
-```
-
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
 
-### Even faster runtime loading of build-time ScanResults
+**Notes:**
 
-Serialization and deserialization is generally faster than classpath scanning. However, if all you need is a list of classes matching certain criteria (e.g. the names of classes annotated with a given annotation), then there's no point in serializing the whole `ScanResult` -- you should probably just save the list of names of matching classes instead. For example:
+1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
+2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a `URLClassLoader` that can load the classes after deserialization, and failing that, the context ClassLoader will be used to load classes).
 
-```java
-public class BuildTimeScan {
-    private static final String SCAN_ROOT = "com.xyz";
-    private static final String OUTPUT_FILENAME = "annotated-classes.txt";
-    
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            throw new RuntimeException("Please specify output directory");
-        }
-        String dir = args[0];
-        File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (PrintWriter writer = new PrintWriter(jsonFile)) {
-            for (String className :
-                new ClassGraph()
-                    .whitelistPackages(SCAN_ROOT)
-                    .enableClassInfo()
-                    .enableAnnotationInfo()
-                    .ignoreClassVisibility()
-                    .scan()
-                    .getClassesWithAnnotation("com.xyz.MyAnnotation")
-                    .getNames()) {
-                writer.println(className);
-            }
-        }
-    }
-}
-```
+
+
