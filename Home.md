@@ -1,3 +1,5 @@
+ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and module path scanner for JVM languages.
+
 ## ClassGraph API
 
 * [See the API docs here](https://github.com/classgraph/classgraph/wiki/ClassGraph-API)
