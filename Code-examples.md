@@ -1,0 +1,129 @@
+Below are some examples of how to use the ClassGraph API.
+
+### Find classes annotated with `com.xyz.Route`
+
+From a [`ScanResult`](#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](#classinfolist), consisting of [`ClassInfo`](#classinfo) objects:
+
+```java
+ScanResult scanResult =
+    new ClassGraph()
+        .verbose()             // Enable verbose logging
+        .enableAllInfo()       // Scan classes, methods, fields, annotations
+        .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
+        .scan();
+ClassInfoList namesOfClassesWithRouteAnnotation =
+        scanResult.getClassesWithAnnotation("com.xyz.Route");
+```
+
+### Find the names of classes that implement interface `com.xyz.Widget`
+
+For convenience, you can get a list of class names from a [`ClassInfoList`](#classinfolist) by calling the `.getNames()` method:
+
+```java
+ClassInfoList widgetClasses =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getClassesImplementing("com.xyz.Widget");
+List<String> widgetClassNames = widgetClasses.getNames();
+```
+
+### Get `Class<?>` references for subclasses of `com.xyz.Control`
+
+You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](#classinfolist) by calling the  `.loadClasses()` method:
+
+> 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
+
+```java
+ClassInfoList controlClasses =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Control");
+List<Class<?>> controlClassRefs = controlClasses.loadClasses();
+```
+
+### Find methods, fields, and annotations for class `com.xyz.Form`
+
+From a [`ClassInfo`](#classinfo) object, you can fetch a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects, a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects, and/or an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
+
+```java
+ScanResult scanResult =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan();
+ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
+if (form != null) {
+   MethodInfoList formMethods = form.getMethodInfo();
+   FieldInfoList formFields = form.getFieldInfo();
+   AnnotationInfoList formAnnotations = form.getAnnotationInfo();
+   // ...
+}
+```
+
+### Find subclasses of `com.xyz.Box` with annotation `com.xyz.Checked`
+
+This is compound query that requires a Boolean "**and**" operator. There is more than one way to accomplish this:
+
+#### (1) Using `ClassInfo#intersect(ClassInfo)`:
+
+[`ClassInfoList`](#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
+
+```java
+ScanResult scanResult =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan();
+ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
+ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
+ClassInfoList checkedBoxes = boxes.intersect(checked);
+```
+
+#### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
+
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#classinfolist) to produce a new [`ClassInfoList`](#classinfolist) contanining a selected subset of elements:
+
+```java
+ClassInfoList checkedBoxes =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Box")
+        .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
+```
+
+### Find the direct subclasses of `com.xyz.Box`
+
+The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
+
+```java
+ClassInfoList directBoxes =
+    new ClassGraph()
+        .enableAllInfo()
+        .whitelistPackages("com.xyz")
+        .scan()
+        .getSubclasses("com.xyz.Box")
+        .directOnly();
+```
+
+### Read the content of all XML resource files in `META-INF/config`
+
+This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
+
+`.enableAllInfo()` is not needed if you are only scanning resources. Also, you can specify the whitelist using path separators (`/`) rather than package separators (`.`) by calling `.whitelistPaths()` rather than `.whitelistPackages()`. (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist. However, calling `.whitelistPackages()` also implicitly enables classfile scanning, so if you only need to scan for resource files, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.)
+
+```java
+Map<String, String> pathToFileContent = new HashMap<>();
+new ClassGraph()
+    .whitelistPaths("META-INF/config")
+    .scan()
+    .getResourcesWithExtension("xml")
+    .forEachByteArray((Resource res, byte[] fileContent) -> {
+        pathToFileContent.put(res.getPath(), new String(fileContent));
+    });
+```
