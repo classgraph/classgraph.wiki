@@ -22,17 +22,6 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and modu
 
 You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~io.github.classgraph).
 
-### Building from source
-
-The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
-
-```
-git clone https://github.com/classgraph/classgraph.git
-cd classgraph
-export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
-mvn -Dmaven.test.skip=true package
-```
-
 ## Use as a module
 
 To use ClassGraph as a Java module, add the jar dependency to your project's module path, then add the following to your `module-info.java`: 
@@ -51,3 +40,14 @@ In this case, if you manually added the ClassGraph jar to an Eclipse project, go
 
 If you are launching from the commandline, make sure both your project and ClassGraph are on the module path, not the classpath.  
 
+
+### Building from source
+
+The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
+
+```
+git clone https://github.com/classgraph/classgraph.git
+cd classgraph
+export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
+mvn -Dmaven.test.skip=true package
+```
