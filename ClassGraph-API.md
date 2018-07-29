@@ -4,6 +4,10 @@ When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](#c
 
 ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
 
+## Code examples
+
+Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
+
 ## General usage pattern
 
 1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
@@ -18,10 +22,6 @@ ClassGraph also produces [`Resource`](#resource) objects for all resource files 
       * For [`Resource`](#resource) objects with matching paths, open the resource as a `ByteBuffer` or `InputStream`, or read the contents into a `byte[]` array.
 
 Note that you can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
-
-## Code examples
-
-Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
 
 ## Configuring the `ClassGraph` instance
 
