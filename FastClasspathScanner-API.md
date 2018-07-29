@@ -1,12 +1,12 @@
-This documentation is for Version 4 of FastClasspathScanner. [See here](https://github.com/lukehutch/fast-classpath-scanner/releases/tag/fast-classpath-scanner-4.0.0-beta-1) for information on porting, and for info on how to obtain the Version 3 documentation.
+This documentation is for Version 4 of ClassGraph. [See here](https://github.com/classgraph/classgraph/releases/tag/classgraph-4.0.0-beta-1) for information on porting, and for info on how to obtain the Version 3 documentation.
 
-When FastClasspathScanner scans the classpath or module path, it produces [`ClassInfo`](#classinfo), [`MethodInfo`](#methodinfo), [`FieldInfo`](#fieldinfo) and [`AnnotationInfo`](#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. FastClasspathScanner reads the classfile bytecode format directly in order to create these wrapper objects.
+When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](#classinfo), [`MethodInfo`](#methodinfo), [`FieldInfo`](#fieldinfo) and [`AnnotationInfo`](#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. ClassGraph reads the classfile bytecode format directly in order to create these wrapper objects.
 
-FastClasspathScanner also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
+ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
 
 ## General usage pattern
 
-1. **Create a new `FastClasspathScanner()` instance**, and configure it for scanning:
+1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan. If you don't whitelist packages to scan, all packages will be scanned.
@@ -17,7 +17,7 @@ FastClasspathScanner also produces [`Resource`](#resource) objects for all resou
     * **And/or:** Get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) objects for resources (files) that match a given path, filename, or file extension.
       * For [`Resource`](#resource) objects with matching paths, open the resource as a `ByteBuffer` or `InputStream`, or read the contents into a `byte[]` array.
 
-Note that you can scan either at runtime (the normal usecase), or [at build time](https://github.com/lukehutch/fast-classpath-scanner/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+Note that you can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
 ## Example usage
 
@@ -27,7 +27,7 @@ From a [`ScanResult`](#scanresult), you can query for classes of a given type, p
 
 ```java
 ScanResult scanResult =
-    new FastClasspathScanner()
+    new ClassGraph()
         .verbose()             // Enable verbose logging
         .enableAllInfo()       // Scan classes, methods, fields, annotations
         .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
@@ -42,7 +42,7 @@ For convenience, you can get a list of class names from a [`ClassInfoList`](#cla
 
 ```java
 ClassInfoList widgetClasses =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan()
@@ -54,11 +54,11 @@ List<String> widgetClassNames = widgetClasses.getNames();
 
 You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](#classinfolist) by calling the  `.loadClasses()` method:
 
-> 🛑 N.B. You should do all classloading through FastClasspathScanner, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (FastClasspathScanner may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
+> 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
 
 ```java
 ClassInfoList controlClasses =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan()
@@ -72,7 +72,7 @@ From a [`ClassInfo`](#classinfo) object, you can fetch a [`MethodInfoList`](#met
 
 ```java
 ScanResult scanResult =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan();
@@ -95,7 +95,7 @@ This is compound query that requires a Boolean "**and**" operator. There is more
 
 ```java
 ScanResult scanResult =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan();
@@ -110,7 +110,7 @@ Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#cl
 
 ```java
 ClassInfoList checkedBoxes =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan()
@@ -124,7 +124,7 @@ The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](#class
 
 ```java
 ClassInfoList directBoxes =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan()
@@ -140,7 +140,7 @@ This is a different type of query that finds resources with a matching file path
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
-new FastClasspathScanner()
+new ClassGraph()
     .whitelistPaths("META-INF/config")
     .scan()
     .getResourcesWithExtension("xml")
@@ -149,9 +149,9 @@ new FastClasspathScanner()
     });
 ```
 
-## Configuring the `FastClasspathScanner` instance
+## Configuring the `ClassGraph` instance
 
-After instantiating a `new FastClasspathScanner()`, you can call the following methods. (Methods return `this` for method chaining, so you can call several of these methods in succession.)
+After instantiating a `new ClassGraph()`, you can call the following methods. (Methods return `this` for method chaining, so you can call several of these methods in succession.)
 
 * **Logging:**
   * **`.verbose()`** enables logging to stderr.
@@ -173,7 +173,7 @@ After instantiating a `new FastClasspathScanner()`, you can call the following m
 
   > 💡 However, **`.whitelistPackages()` also implicitly enables classfile scanning**, so if you only need to scan for resources and not classes, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.
   * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
-    > 🛑 **IMPORTANT:** It is usually a bad idea to use a `Class<?>` reference to produce package names for whitelisting, e.g. by calling `scanner.whitelistPackages(MyClass.class.getPackage().getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where one class in a package (here `MyClass`) is loaded by the classloader for the context that FastClasspathScanner is running in, but the classes returned by `ClassInfo#loadClass()` are loaded by a different classloader. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. The recommendation is to only ever whitelist packages using constant literal package name strings, and do 100% of classloading through FastClasspathScanner methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent refactoring from updating these class names, but it will save you from a range of weird exceptions.)
+    > 🛑 **IMPORTANT:** It is usually a bad idea to use a `Class<?>` reference to produce package names for whitelisting, e.g. by calling `scanner.whitelistPackages(MyClass.class.getPackage().getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where one class in a package (here `MyClass`) is loaded by the classloader for the context that ClassGraph is running in, but the classes returned by `ClassInfo#loadClass()` are loaded by a different classloader. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. The recommendation is to only ever whitelist packages using constant literal package name strings, and do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent refactoring from updating these class names, but it will save you from a range of weird exceptions.)
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages.
     * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned.
@@ -202,20 +202,20 @@ After instantiating a `new FastClasspathScanner()`, you can call the following m
   * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements before scanning.
   * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoaders to scan, overriding the context classloaders.
 
-See also [Advanced FastClasspathScanner configuration options](#advanced-fastclasspathscanner-configuration-options) below.
+See also [Advanced ClassGraph configuration options](#advanced-classgraph-configuration-options) below.
 
 ## Starting the scan
 
-With a configured `FastClasspathScanner` instance, you can call one of the following methods to start the scan.
+With a configured `ClassGraph` instance, you can call one of the following methods to start the scan.
 
 * **Synchronous scanning (the standard scanning method):**
-  > 💡 This causes FastClasspathScanner to scan in parallel with 6 threads, and blocks until scanning is complete.
+  > 💡 This causes ClassGraph to scan in parallel with 6 threads, and blocks until scanning is complete.
   * **`.scan()`**, returns a [`ScanResult`](#scanresult).
 * **Asynchronous scanning:**
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
 * **Classpath resolution:**
-  > 💡 Rather than perform a full scan, FastClasspathScanner can return all classpath elements resolved using FastClasspathScanner's support for [a wide range of classpath specification mechanisms](https://github.com/lukehutch/fast-classpath-scanner#classpath-specification-mechanisms-handled-by-fastclasspathscanner). (N.B. these same four methods are defined in both `FastClasspathScanner` and [`ScanResult`](#scanresult).)
+  > 💡 Rather than perform a full scan, ClassGraph can return all classpath elements resolved using ClassGraph's support for [a wide range of classpath specification mechanisms](https://github.com/classgraph/classgraph#classpath-specification-mechanisms-handled-by-classgraph). (N.B. these same four methods are defined in both `ClassGraph` and [`ScanResult`](#scanresult).)
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
@@ -238,7 +238,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
     * **`.getAllInterfaces()`** returns a list of all non-annotation interfaces. (Annotations are interfaces, and can be implemented.)
     * **`.getAllInterfacesAndAnnotations()`** returns a list of all interfaces and annotations (i.e. everything that can be implemented.)
   * **Querying for all classes related to a named class:** These methods look up the named class by calling `getClassInfo(className)`, then if the result is non-null, call the corresponding method in the resulting [`ClassInfo`](#classinfo), returning a [`ClassInfoList`](#classinfolist), or the empty list if no results.
-    > 🛑 **IMPORTANT:** It is usually a bad idea to use the name of a `Class<?>` reference as a query criterion, e.g. by calling `scanResult.getSubclasses(MySuperclass.class.getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where the query class (here `MySuperclass`) is loaded by the classloader for the context that FastClasspathScanner is running in, but the classes returned by `ClassInfo#loadClass()` are loaded by a different classloader. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. The recommendation is to only ever refer to classes using constant literal class name strings, and do 100% of classloading through FastClasspathScanner methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent refactoring from updating these class names, but it will save you from a range of weird exceptions.)
+    > 🛑 **IMPORTANT:** It is usually a bad idea to use the name of a `Class<?>` reference as a query criterion, e.g. by calling `scanResult.getSubclasses(MySuperclass.class.getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where the query class (here `MySuperclass`) is loaded by the classloader for the context that ClassGraph is running in, but the classes returned by `ClassInfo#loadClass()` are loaded by a different classloader. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. The recommendation is to only ever refer to classes using constant literal class name strings, and do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent refactoring from updating these class names, but it will save you from a range of weird exceptions.)
     * **`.getSubclasses(String className)`** returns a list of classes that extend the named class.
     * **`.getSuperclasses(String className)`** returns a list ofsuperclasses of the named class.
     * **`.getInterfaces(String className)`** returns a list ofinterfaces implemented by the named class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface.
@@ -254,10 +254,10 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithExtension(String extension)`** returns a list of all resources with the given extension (e.g. `"xml"`) in whitelisted paths or packages.
   * **`.getResourcesMatchingPattern(Pattern pattern)`** returns a list of all resources with paths matching the given pattern in whitelisted paths or packages.
-* **Serialization to JSON / deserialization from JSON:** A `ScanResult` can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since FastClasspathScanner cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized `ScanResult`.) The serialized JSON can also be used for debugging, to quickly examine what FastClasspathScanner found through the scan.
+* **Serialization to JSON / deserialization from JSON:** A `ScanResult` can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since ClassGraph cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized `ScanResult`.) The serialized JSON can also be used for debugging, to quickly examine what ClassGraph found through the scan.
   * **`scanResult.toJSON([int indentWidth])`** serializes the `ScanResult` to JSON.
   * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a `ScanResult`.
-* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `FastClasspathScanner` and `ScanResult`.)
+* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `ClassGraph` and `ScanResult`.)
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
@@ -362,7 +362,7 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
   * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
-* **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/lukehutch/fast-classpath-scanner/master/src/test/java/com/xyz/classgraph-fig.png)
+* **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
   * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list.
 
 ### `MethodInfo`
@@ -437,7 +437,7 @@ Holds information about the fields in a class.
   * **`.getTypeDescriptor()`** returns the type descriptor of the field (without generic type parameters) as a [`TypeSignature`](#typesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the field, if available, otherwise returns the type descriptor.
 * **Constant initializer value:**
-  * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `FastClasspathScanner#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
+  * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `ClassGraph#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](#annotationinfolist).
 
@@ -507,7 +507,7 @@ Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
 ### Type signature classes
 
-Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by FastClasspathScanner into a hierarchy of type signature objects.
+Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by ClassGraph into a hierarchy of type signature objects.
 
 #### `TypeSignature`
 
@@ -574,7 +574,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 ### `Resource`
 
-In addition to scanning classes on the classpath, FastClasspathScanner can scan resources (files) in classpath elements. These resources can be filtered by path, filename, or file extension, and the content of a resource can be opened as a `ByteBuffer` or `InputStream`, or loaded in its entirety as a `byte[]` array. Behind the scenes, FastClasspathScanner tries to open resources as memory-mapped files wherever possible for speed.
+In addition to scanning classes on the classpath, ClassGraph can scan resources (files) in classpath elements. These resources can be filtered by path, filename, or file extension, and the content of a resource can be opened as a `ByteBuffer` or `InputStream`, or loaded in its entirety as a `byte[]` array. Behind the scenes, ClassGraph tries to open resources as memory-mapped files wherever possible for speed.
 
 A [`Resource`](#resource) is a reference to a file found within a classath directory or jarfile, or within a module.
 
@@ -608,9 +608,9 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 
 ## Advanced
 
-### Advanced `FastClasspathScanner` configuration options
+### Advanced `ClassGraph` configuration options
 
-The following methods can be called on the `FastClasspathScanner` instance before calling `.scan()`:
+The following methods can be called on the `ClassGraph` instance before calling `.scan()`:
 
 * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
 * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
@@ -620,7 +620,7 @@ The following methods can be called on the `FastClasspathScanner` instance befor
   * **`.ignoreParentClassLoaders()`** causes URLs to be extracted from classloaders, but not their parents.
 * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until JVM shutdown to clean up temporary files. May prevent `classInfo.loadClass()` from working.
 * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
-* **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which FastClasspathScanner does not know how to fetch the classpath.
+* **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
 
 ### Reading modules directly
 
@@ -628,7 +628,7 @@ You can get a list of visible modules by calling
 
 ```java
 List<ModuleRef> modules =
-    new FastClasspathScanner()
+    new ClassGraph()
         .enableSystemPackages() // Optional, to return system modules
         .getModules();
 ```
@@ -656,3 +656,4 @@ Holds a reference to a module reader. This is an introspection-based wrapper for
 * **`.read(String path)`** opens the resource with the given path as a `ByteBuffer`. Make sure you call `.release(byteBuffer)`when you have finished.
 * **`.release(ByteBuffer byteBuffer)`** releases a `ByteBuffer` after it was allocated by calling `.read(String path)`.
 * **`.close()`** closes the `ModuleReader`. Make sure you call this method when you have finished with the [`ModuleReaderProxy`](#modulereaderproxy).
+

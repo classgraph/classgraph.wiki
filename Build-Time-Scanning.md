@@ -2,7 +2,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 
 ## Serializing ScanResult to JSON
 
-You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under FastClasspathScanner (the Dalvik bytecode format is very different from the Java classfile format.) You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.
+You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under ClassGraph (the Dalvik bytecode format is very different from the Java classfile format.) You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.
 
 ```java
 // AT BUILD TIME:
@@ -54,8 +54,8 @@ To run a scan at build time using Maven, put the following in your `pom.xml` fil
     </build>
     <dependencies>
         <dependency>
-            <groupId>io.github.lukehutch</groupId>
-            <artifactId>fast-classpath-scanner</artifactId>
+            <groupId>io.github.classgraph</groupId>
+            <artifactId>classgraph</artifactId>
             <version>LATEST</version>
         </dependency>
     </dependencies>
@@ -78,7 +78,7 @@ public class BuildTimeScan {
         File jsonFile = new File(dir, OUTPUT_FILENAME);
         try (PrintWriter writer = new PrintWriter(jsonFile)) {
             String json =
-                new FastClasspathScanner()
+                new ClassGraph()
                     .whitelistPackages(SCAN_ROOT)
                     .enableAllInfo()
                     .scan()
@@ -108,7 +108,7 @@ public class BuildTimeScan {
         File jsonFile = new File(dir, OUTPUT_FILENAME);
         try (PrintWriter writer = new PrintWriter(jsonFile)) {
             for (String className :
-                new FastClasspathScanner()
+                new ClassGraph()
                     .whitelistPackages(SCAN_ROOT)
                     .enableClassInfo()
                     .enableAnnotationInfo()

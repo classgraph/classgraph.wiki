@@ -1,7 +1,7 @@
-## FastClasspathScanner API
+## ClassGraph API
 
-* [See the API docs here](https://github.com/fast-classpath-scanner/fast-classpath-scanner/wiki/FastClasspathScanner-API)
-* [Browse the JavaDoc](https://javadoc.io/doc/io.github.fast-classpath-scanner/fast-classpath-scanner/)
+* [See the API docs here](https://github.com/classgraph/classgraph/wiki/ClassGraph-API)
+* [Browse the JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
 
 ## Downloading
 
@@ -9,42 +9,42 @@
 
 ```xml
 <dependency>
-    <groupId>io.github.fast-classpath-scanner</groupId>
-    <artifactId>fast-classpath-scanner</artifactId>
+    <groupId>io.github.classgraph</groupId>
+    <artifactId>classgraph</artifactId>
     <version>LATEST</version>
 </dependency>
 ```
 
 ### Pre-built JARs
 
-You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~io.github.fast-classpath-scanner).
+You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~io.github.classgraph).
 
 ### Building from source
 
-The following commands will build the most recent version of FastClasspathScanner from git master. The compiled package will then be in the "fast-classpath-scanner/target" directory.
+The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
 
 ```
-git clone https://github.com/fast-classpath-scanner/fast-classpath-scanner.git
-cd fast-classpath-scanner
+git clone https://github.com/classgraph/classgraph.git
+cd classgraph
 export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
 mvn -Dmaven.test.skip=true package
 ```
 
 ## Use as a module
 
-To use FastClasspathScanner as a Java module, add the jar dependency to your project's module path, then add the following to your `module-info.java`: 
+To use ClassGraph as a Java module, add the jar dependency to your project's module path, then add the following to your `module-info.java`: 
 
 ```
-requires io.github.fastclasspathscanner;
+requires io.github.classgraph;
 ```
 
-If when trying to run your code, you get the following exception, the problem is that the code you are trying to run is modular, but the FastClasspathScanner jar was added to the regular classpath, not the module path:
+If when trying to run your code, you get the following exception, the problem is that the code you are trying to run is modular, but the ClassGraph jar was added to the regular classpath, not the module path:
 
 ```
-java.lang.NoClassDefFoundError: io/github/fastclasspathscanner/FastClasspathScanner
+java.lang.NoClassDefFoundError: io/github/classgraph/ClassGraph
 ```  
 
-In this case, if you manually added the FastClasspathScanner jar to an Eclipse project, go to *Project Properties > Java Build Path > Libraries > Classpath > fast-classpath-scanner-X.Y.Z.jar*, open the dropdown, double click on *Is not modular*, and check the box at the top, *Defines one or more modules*, then *OK*, then *Apply and Save*.
+In this case, if you manually added the ClassGraph jar to an Eclipse project, go to *Project Properties > Java Build Path > Libraries > Classpath > classgraph-X.Y.Z.jar*, open the dropdown, double click on *Is not modular*, and check the box at the top, *Defines one or more modules*, then *OK*, then *Apply and Save*.
 
-If you are launching from the commandline, make sure both your project and FastClasspathScanner are on the module path, not the classpath.  
+If you are launching from the commandline, make sure both your project and ClassGraph are on the module path, not the classpath.  
 
