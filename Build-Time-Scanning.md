@@ -107,8 +107,10 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
           <!-- Make resources visible to build-time scanner -->
           <addResourcesToClasspath>true</addResourcesToClasspath>
           <!-- Avoid IllegalThreadStateException if you use 
-                   ForkJoinPool.commonPool() -- see:
-                       https://stackoverflow.com/a/25166013/3950982 -->
+               ForkJoinPool.commonPool() -- see:
+                   https://stackoverflow.com/a/25166013/3950982
+                   https://github.com/classgraph/classgraph/issues/221
+          -->
           <cleanupDaemonThreads>false</cleanupDaemonThreads>
         </configuration>
       </plugin>
