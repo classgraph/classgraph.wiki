@@ -38,7 +38,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
 
   > 💡 If you only need to scan resources files, and not classes, then for speed, you should not call any of the following methods. You should also use `.whitelistPaths()` rather than `.whitelistPackages()`, so that classfile scanning is not enabled.
 
-  > 💡 Important: on JDK 9+, to be able to scan packages, the package must *export* itself to the world or to ClassGraph. To load classes from a package, it must *open* itself to the world or to ClassGraph. [See more info here.](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph)
+  > 💡 **Important:** in JDK 9+, to be able to scan classes or resources in a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
   * **`.enableAllInfo()`** calls each of the following eight methods for convenience. (You can instead call just the methods you need, to increase scanning speed.)
     * **`.enableClassInfo()`** enables the scanning of classes.
       * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
@@ -207,6 +207,8 @@ Holds information about a class.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Classloading:**
     > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
+
+    > 💡 **Important:** in JDK 9+, to load classes from a package, the package must [`open` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
   * **`.loadClass()`** loads the class (if it is not already loaded), using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
   * **`.loadClass(boolean ignoreExceptions)`** loads the class, returning a `Class<?>` reference, unless there was an exception while trying to load the class, and `ignoreExceptions` is true, in which case returns `null`.
   * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference.
@@ -238,6 +240,8 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
 * **Classloading:**
     > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
+
+    > 💡 **Important:** in JDK 9+, to load classes from a package, the package must [`open` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
   * **`.loadClasses()`** loads each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `List` of `Class<?>` references.
   * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
