@@ -39,7 +39,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
   > 💡 If you only need to scan resources files, and not classes, then for speed, you should not call any of the following methods. You should also use `.whitelistPaths()` rather than `.whitelistPackages()`, so that classfile scanning is not enabled.
 
   > 💡 **Important:** in JDK 9+, to be able to scan classes or resources in a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
-  * **`.enableAllInfo()`** calls each of the following eight methods for convenience. (You can instead call just the methods you need, to increase scanning speed.)
+  * **`.enableAllInfo()`** calls each of the following eight methods for convenience, enabling all `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo` and `AnnotationInfo` to be populated for whitelisted classes.
+    > 💡 If you need to scan classfiles, but don't necessarily know yet what information about classes, methods, fields or annotations you might need, or you don't care too much about speed, always call `.enableAllInfo()`, to save yourself any surprises where classes, fields, methods or annotations end up missing from results. Once you decide to optimize for performance, you can instead call just the individual methods you need from the following list, to increase scanning speed.
     * **`.enableClassInfo()`** enables the scanning of classes.
       * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
         > 💡 As noted above, even if ignoring class visibility *within* a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph) for the package (and therefore the classfiles within the package) to be scannable.
