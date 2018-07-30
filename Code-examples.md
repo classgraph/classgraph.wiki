@@ -101,7 +101,7 @@ ClassInfoList checkedBoxes =
 
 ### Complex class filtering
 
-In general, complex class filtering is probably easiest performed using `ClassInfoList#filter(predicate)`.
+In general, complex class filtering is probably simplest to perform using `ClassInfoList#filter(predicate)`.
 
 ```java
 ClassInfoList filtered =
