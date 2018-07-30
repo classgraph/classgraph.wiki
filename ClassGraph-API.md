@@ -183,6 +183,7 @@ Holds information about a class.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
   * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects for the implementing classes. Returns the empty list if none.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
+  > 💡 ClassGraph handles meta-annotation transitively. For example, [in this class graph](https://github.com/classgraph/classgraph/blob/master/src/test/java/com/xyz/meta-annotation-fig.png), the class `A` has annotation `@F`, `B` has annotations `@F` and `@E`, and `C` has annotation `@G`. The annotation classes `F` and `E` are both meta-annotated with `@J`, and `E` is also meta-annotated with `@I`, etc. This means that the list of all annotations on `A` is `[J, F]`, and the list of all annotations on `B` is `[D, K, H, L, J, I, E]`.
   * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects.
   * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
@@ -249,7 +250,10 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
   * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
-* **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:** [(see example here)](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
+* **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:**
+  > [💡 See example 1 here](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
+
+  > [💡 See graph legend here](https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig-legend.png)
   * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.)
 
 ### `MethodInfo`
