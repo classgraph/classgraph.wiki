@@ -175,10 +175,6 @@ Holds information about a class.
   * **`.getSuperclasses()`** returns all superclasses of the class.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass (i.e. if the class is a subclass of the named superclass).
-* **Inner classes:**
-  * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
-  * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class.
-  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
 * **Interfaces:** Unless otherwise indicated, these methods return a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects matching the given criterion.
   * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface. Returns the empty list if none.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
@@ -205,6 +201,10 @@ Holds information about a class.
   * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
   * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field that has the named annotation.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
+* **Inner classes:**
+  * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
+  * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class.
+  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
 * **Classloading:**
     > 💡 **Important:** in JDK 9+, to load non-public classes from a package (or classes extending non-public superclasses, or implementing non-public interfaces), the packages containing the class' hierarchy must be [`open` to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
 
