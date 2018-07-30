@@ -26,7 +26,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
         * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects.
       * [`ClassInfoList`](#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
-      * Call methods `ResourceList#forEach...(...)` to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
+      * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
 ## Configuring the `ClassGraph` instance
 
