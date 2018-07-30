@@ -17,8 +17,9 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
 3. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
-4. **Query the [`ScanResult`](#scanresult) object:**
+4. **Query the [`ScanResult`](#scanresult) object:** (a [`ScanResult`](#scanresult) object can be queried as many times as necessary without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
+      * [`ClassInfoList`](#classinfolist) lists can be filtered using `ClassInfoList#filter(predicateFunction)` or combined using `ClassInfoList#union(ClassInfoList... others)`,  `ClassInfoList#intersect(ClassInfoList... others)`, or `ClassInfoList#exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](#classinfolist) representing the union, intersection or set different respectively.
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
         * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
           * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
