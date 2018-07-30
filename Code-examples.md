@@ -102,9 +102,7 @@ ClassInfoList checkedBoxes =
         .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
 ```
 
-### Complex class filtering
-
-In general, complex class filtering is probably simplest to perform using `ClassInfoList#filter(predicate)`.
+In the general case, complex class filtering will often simplest to perform using `ClassInfoList#filter(predicate)`.
 
 ```java
 ClassInfoList filtered =
@@ -119,7 +117,7 @@ ClassInfoList filtered =
         });
 ```
 
-### Find the direct subclasses of `com.xyz.Box`
+### Find the *direct* subclasses of `com.xyz.Box`
 
 The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
