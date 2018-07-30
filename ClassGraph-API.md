@@ -152,8 +152,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 Holds information about a class.
 
 * **Properties:**
-    > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())`. Each `ClassInfo` object has its own classloader associated with it, and in some cases, that classloader has been created dynamically (e.g. when scanning Spring-Boot jars on the classpath, but the scanner is not itself running within the Spring-Boot classloader). The correct way to load classes is by calling `ClassInfo#loadClass()`, or you can load a whole list of classes from a [`ClassInfoList`](#classinfolist) by calling `ClassInfoList#loadClasses()`.
   * **`.getName()`** returns the name of the class as a `String`.
+    > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())` -- always use `ClassInfo#loadClass()`, or you may load the class with the wrong classloader, which can cause difficult-to-debug problems.
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
@@ -178,14 +178,14 @@ Holds information about a class.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass (i.e. if the class is a subclass of the named superclass).
 * **Interfaces:**
-  * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects for the interfaces. Returns the empty list if none.
+  * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects for the interfaces. Returns the empty list if none.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
-  * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects for the implementing classes. Returns the empty list if none.
+  * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects for the implementing classes. Returns the empty list if none.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
-  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
-  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
+  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects.
+  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
-  * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) consisting of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
+  * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
   * **`.getMethodInfo()`** returns methods of the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
@@ -193,7 +193,7 @@ Holds information about a class.
   * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
   * **`.getConstructorInfo()`** returns constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
-  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
+  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
   * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
   * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
