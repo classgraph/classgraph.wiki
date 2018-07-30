@@ -42,6 +42,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
   * **`.enableAllInfo()`** calls each of the following eight methods for convenience. (You can instead call just the methods you need, to increase scanning speed.)
     * **`.enableClassInfo()`** enables the scanning of classes.
       * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
+        > 💡 As noted above, even if ignoring class visibility *within* a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph) for the classfile to be found.
     * **`.enableFieldInfo()`** enables the scanning of fields within classes.
       * **`.ignoreFieldVisibility()`** ignores field visibility modifiers (by default only public fields are scanned).
       * **`.enableStaticFinalFieldConstantInitializerValues()`** enables the scanning of constant initializer values assigned to static final fields in classes.
