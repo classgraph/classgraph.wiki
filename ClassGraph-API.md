@@ -348,7 +348,7 @@ Holds information about one concrete annotation instance, for an annotation on a
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
 * **Parameters:**
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
-  * **`.getDefaultParameterValues()`** returns the default parameter values of this annotation as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+  * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 
 ### `AnnotationParameterValue`
 
