@@ -206,9 +206,9 @@ Holds information about a class.
   * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field that has the named annotation.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Classloading:**
-    > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
-
     > 💡 **Important:** in JDK 9+, to load non-public classes from a package (or classes extending non-public superclasses, or implementing non-public interfaces), the packages containing the class' hierarchy must be [`open` to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
+
+    > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
   * **`.loadClass()`** loads the class (if it is not already loaded), using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
   * **`.loadClass(boolean ignoreExceptions)`** loads the class, returning a `Class<?>` reference, unless there was an exception while trying to load the class, and `ignoreExceptions` is true, in which case returns `null`.
   * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference.
@@ -239,9 +239,9 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
 * **Classloading:**
-    > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
-
     > 💡 **Important:** in JDK 9+, to load non-public classes from a package (or classes extending non-public superclasses, or implementing non-public interfaces), the packages containing the class' hierarchy must be [`open` to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
+
+    > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
   * **`.loadClasses()`** loads each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `List` of `Class<?>` references.
   * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
   * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
