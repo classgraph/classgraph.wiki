@@ -8,20 +8,24 @@ ClassGraph also produces [`Resource`](#resource) objects for all resource files 
 
 Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
 
+You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+
 ## General usage pattern
 
 1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
-    * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan. If you don't whitelist packages to scan, all packages will be scanned.
+    * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
 3. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
 4. **Query the [`ScanResult`](#scanresult) object:**
-    * Get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
+    * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
-    * **And/or:** Get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) objects for resources (files) that match a given path, filename, or file extension.
-      * For [`Resource`](#resource) objects with matching paths, open the resource as a `ByteBuffer` or `InputStream`, or read the contents into a `byte[]` array.
-
-Note that you can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+        * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
+          * Call `MethodInfo#getMethodParameterInfo()` to get info on the parametres of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
+        * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
+        * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects.
+    * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
+      * Open the content of [`Resource`](#resource) objects as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array.
 
 ## Configuring the `ClassGraph` instance
 
