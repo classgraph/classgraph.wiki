@@ -21,7 +21,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
         * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
-          * Call `MethodInfo#getMethodParameterInfo()` to get info on the parametres of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
+          * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
         * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
         * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
@@ -276,7 +276,7 @@ Holds information about the methods in a class.
 
 ### `MethodParameterInfo`
 
-Holds information about the parameters of a method.
+Holds information about one parameter of a method.
 
 * **`.getName()`** returns the method parameter name as a `String`.
 * **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
