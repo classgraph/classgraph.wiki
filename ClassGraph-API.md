@@ -340,7 +340,7 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
 ### `AnnotationInfo`
 
-Holds information about one concrete annotation instance on a class, field, method, or method parameter. This is the information about the concrete annotation, in the sense that it gives information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class itself.
+Holds information about one concrete annotation instance, for an annotation on a class, field, method, or method parameter. This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
 
 * **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
   * **`.getName()`** returns the name of the annotation as a `String`.
