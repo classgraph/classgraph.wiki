@@ -25,7 +25,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
         * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
         * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
-      * Open the content of [`Resource`](#resource) objects as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array.
+      * Call methods `ResourceList#forEach...(...)` to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
 ## Configuring the `ClassGraph` instance
 
