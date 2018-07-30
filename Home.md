@@ -47,12 +47,14 @@ If you are launching from the commandline, make sure both your project and Class
 
 ### Opening your module to ClassGraph
 
-The Java Platform Module System (in JDK 9+) enforces strict encapsulation on both classes and resources. ClassGraph reads classfiles directly, so to some degree it can get around visibility restrictions, as long as it can see the classfile (as a resource file). For example, since the classfiles are just like any other files from the point of listing resources, you can list non-public classes and non-public fields or methods of a class, as long as the package itself is public, and you call `ClassGraph#ignoreFieldVisibility()` and/or `ClassGraph#ignoreMethodVisibility()` before starting the scan. However, if you try to actually load a non-public class found by ClassGraph in a public package, the reflective call to instantiate the class may fail, since the class is not public. If the package is not visible (open), then the resources (including classfiles) in the package are not visible either.
+The Java Platform Module System (in JDK 9+) enforces strict encapsulation on both classes and resources. ClassGraph reads classfiles directly, so to some degree it can get around visibility restrictions, as long as the module <i>exports</i> the package that the classfile is contained within, since classfiles are just like any other files from the point of view of listing resources. If the classfile can be read, even if the class itself is non-public or its fields or methods are non-public, ClassGraph can still build `ClassInfo`, `FieldInfo`, `MethodInfo` objects etc., as long as you call `ClassGraph#ignoreClassVisibility()`, `ClassGraph#ignoreFieldVisibility()` and/or `ClassGraph#ignoreMethodVisibility()` before starting the scan.
+
+However, if you try to actually load a non-public class found by ClassGraph in package that is <i>exported but not opened<i> to ClassGraph or to the world, by calling `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, then the reflective call to instantiate the class will fail if the class and its superclasses are not public. (In other words, in general, listing and reading resources requires `exports`, but reflection requires `open`/`opens`.)
 
 So the "tl;dr" version is:
 
-1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be exported (opened), either to ClassGraph or to the world.
-2. If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and <i>the class is not public, or its superclasses are not all public<i>, the package or the module must be exported (opened), either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
+1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be *exported*, either to ClassGraph or to the world.
+2. If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and <i>the class and its superclasses are not all public<i>, the package or the module must be *opened*, either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
 
 Your options for opening the module or package to ClassGraph or to the world, given a module name of `your.module`, are:
 
