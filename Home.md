@@ -54,7 +54,7 @@ However, if you try to actually load a non-public class found by ClassGraph in p
 So the "tl;dr" version is:
 
 1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be *exported*, either to ClassGraph or to the world.
-2. If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and <i>the class and its superclasses are not all public<i>, the package or the module must be *opened*, either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
+2. If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and *the class and its superclasses are not all public*, the package or the module must be *opened*, either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
 
 Your options for opening the module or package to ClassGraph or to the world, given a module name of `your.module`, are:
 
