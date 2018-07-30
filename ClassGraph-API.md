@@ -250,7 +250,7 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
 Holds information about the methods in a class.
 
 * **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
-  * **`.getName()`** returns the name of the method as a `String`.
+  * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
   * **`.getDefiningClassName()`** returns the name of the class the method was defined in as a `String`.
   * **`.getDefiningClassInfo()`** returns the class the method was defined in as a [`ClassInfo`](#classinfo) object.
   * **`.getModifiers()`** returns the method modifier bits as an `int`.
