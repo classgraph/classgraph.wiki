@@ -143,7 +143,7 @@ ClassInfoList metaAnnotations =
         .filter(ci -> !ci.getClassesWithAnnotation().isEmpty());
 ```
 
-## (1) Reading resource files
+## (2) Reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
 
