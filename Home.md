@@ -25,6 +25,10 @@ You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://
 
 ## Use as a module
 
+The ClassGraph jarfile includes a `module-info.class` file, which means that it can be added to your project as a Java module. In fact, in JDK 9+, if you are trying to call ClassGraph from code in a named module, you cannot ClassGraph *must* be added to the module path as a module, rather than included in the traditional classpath (you can't call non-modular code from modular code).
+
+### Requiring the ClassGraph module
+
 To use ClassGraph as a Java module, add the jar dependency to your project's module path, then add the following to your `module-info.java`: 
 
 ```
@@ -39,8 +43,17 @@ java.lang.NoClassDefFoundError: io/github/classgraph/ClassGraph
 
 In this case, if you manually added the ClassGraph jar to an Eclipse project, go to *Project Properties > Java Build Path > Libraries > Classpath > classgraph-X.Y.Z.jar*, open the dropdown, double click on *Is not modular*, and check the box at the top, *Defines one or more modules*, then *OK*, then *Apply and Save*.
 
-If you are launching from the commandline, make sure both your project and ClassGraph are on the module path, not the classpath.  
+If you are launching from the commandline, make sure both your project and ClassGraph are on the module path, not the classpath.
 
+### Opening your module to ClassGraph
+
+The Java Platform Module System (in JDK 9+) enforces strict encapsulation on both classes and resources. ClassGraph reads classfiles directly, so to some degree it can get around visibility restrictions, for example you can list non-public fields and methods of a class if `ClassGraph#ignoreFieldVisibility()` and/or `ClassGraph#ignoreMethodVisibility()` were called, and it can even scan non-public classes in publicly-visible ("opens") packages, since the classfiles are just like any other files from the point of listing resources. However, if the package is not visible, then the classfiles in the package are not visible either. Reflective calls to instantiate classes will also fail if the package is not opened to ClassGraph.
+
+So the "tl;dr" version is:
+
+(1) If you want ClassGraph to be able to scan anything whatsoever in a package, the package or the module must be exported (opened), either to ClassGraph or to the world.
+
+(2) If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and <i>the class is not public, or its superclasses are not all public<i>, the package or the module must be exported (opened), either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
 
 ### Building from source
 
