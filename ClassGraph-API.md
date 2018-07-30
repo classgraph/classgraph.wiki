@@ -172,9 +172,9 @@ Holds information about a class.
   * **`.isInnerClass()`** returns `true` if the class is an inner class.
   * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
   * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
-* **Standard classes:*
-  * **`.getSubclasses()`** returns all subclasses of the class, as a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects.
-  * **`.getSuperclasses()`** returns all superclasses of the class, as a [`ClassInfoList`](#classinfolist) consisting of `ClassInfo` objects.
+* **Standard classes:**
+  * **`.getSubclasses()`** returns all subclasses of the class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects representing the subclasses.
+  * **`.getSuperclasses()`** returns all superclasses of the class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects representing the superclasses.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass (i.e. if the class is a subclass of the named superclass).
 * **Interfaces:**
