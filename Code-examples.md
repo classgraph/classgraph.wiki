@@ -1,6 +1,6 @@
-Below are some examples of how to use the ClassGraph API.
+Below are some examples of how to use the ClassGraph API, (1) for scanning classfiles, and (2) for scanning for resources files with a given filename or path.
 
-## Scanning classfiles
+## (1) Scanning classfiles
 
 ### Find classes annotated with `com.xyz.Route`
 
@@ -142,7 +142,7 @@ ClassInfoList metaAnnotations =
         .filter(ci -> !ci.getClassesWithAnnotation().isEmpty());
 ```
 
-## Reading resource files
+## (1) Reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
 
@@ -160,3 +160,4 @@ new ClassGraph()
         pathToFileContent.put(res.getPath(), new String(fileContent));
     });
 ```
+
