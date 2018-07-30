@@ -131,7 +131,7 @@ ClassInfoList metaAnnotations =
 
 This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
 
-If you only need to scan resources and not classes, `.enableClassInfo()` (or `.enableAllInfo()`) should not be called, for speed. Also, if you don't need to scan classes, you should specify the whitelist by calling `.whitelistPaths()` and using path separators (`/`), rather than by calling `.whitelistPackages()` and using package separators (`.`). (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist. However, calling `.whitelistPackages()` also implicitly calls `.enableClassInfo()`.)
+If you only need to scan resources and not classes, `.enableClassInfo()` or `.enableAllInfo()` should not be called, for speed. Also, if you don't need to scan classes, you should specify the whitelist by calling `.whitelistPaths()` and using path separators (`/`), rather than by calling `.whitelistPackages()` and using package separators (`.`). (Path and package whitelists work the same way internally, you can just choose one way or the other of specifying the whitelist/blacklist. However, calling `.whitelistPackages()` also implicitly calls `.enableClassInfo()`.)
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
