@@ -1,4 +1,4 @@
-Below are some examples of how to use the ClassGraph API, (1) for scanning classfiles, and (2) for scanning for resources files with a given filename or path.
+Below are some examples of how to use the ClassGraph API: **(1)** for scanning classfiles, and **(2)** for scanning for resources files with a given filename or path.
 
 ## (1) Scanning classfiles
 
