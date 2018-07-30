@@ -174,7 +174,7 @@ Holds information about a class.
   * **`.getSubclasses()`** returns all subclasses of the class.
   * **`.getSuperclasses()`** returns all superclasses of the class.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
-  * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass.
+  * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass (i.e. if the class is a subclass of the named superclass).
 * **Inner classes:**
   * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
   * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class.
