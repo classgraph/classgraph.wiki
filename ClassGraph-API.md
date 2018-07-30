@@ -188,16 +188,16 @@ Holds information about a class.
   * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) consisting of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** Unless otherwise indicated, these methods return a [`MethodInfoList`](#methodinfolist) consisting of [`MethodInfo`](#methodinfo) objects matching the given criterion. (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
-  * **`.getMethodInfo()`** returns methods of the class that are not constructors.
+  * **`.getMethodInfo()`** returns methods of the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodInfo(String methodName)`** returns methods with the given name in the class (constructors have the name `"<init>"`). May return more than one method, due to overloading.
   * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
-  * **`.getConstructorInfo()`** returns constructors of the class.
-  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class.
+  * **`.getConstructorInfo()`** returns constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
   * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
   * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** Unless otherwise indicated, these methods return a [`FieldInfoList`](#fieldinfolist) consisting of [`FieldInfo`](#fieldinfo) objects matching the given criterion. (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
-  * **`.getFieldInfo()`** returns fields of the class.
+  * **`.getFieldInfo()`** returns fields of the class, as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
   * **`.getFieldInfo(String fieldName)`** returns the field with the given name in the class as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
   * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
   * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
