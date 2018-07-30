@@ -102,7 +102,7 @@ ClassInfoList checkedBoxes =
         .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
 ```
 
-In the general case, complex class filtering will often simplest to perform using `ClassInfoList#filter(predicate)`, for example:
+Filter criteria can be arbitrarily complex, for example:
 
 ```java
 ClassInfoList filtered =
