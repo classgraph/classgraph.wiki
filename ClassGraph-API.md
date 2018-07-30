@@ -253,7 +253,7 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
 
 ### `MethodInfo`
 
-Holds information about the methods in a class.
+Holds information about one method of a class.
 
 * **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
   * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
@@ -306,7 +306,7 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
 ### `FieldInfo`
 
-Holds information about the fields in a class.
+Holds information about one field of a class.
 
 * **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
@@ -340,7 +340,7 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
 ### `AnnotationInfo`
 
-Holds information about an annotation.
+Holds information about one concrete annotation instance on a class, field, method, or method parameter. This is the information about the concrete annotation, in the sense that it gives information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class itself.
 
 * **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
   * **`.getName()`** returns the name of the annotation as a `String`.
