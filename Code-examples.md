@@ -162,3 +162,10 @@ new ClassGraph()
     });
 ```
 
+There are several methods in [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) for getting resources matching given criteria:
+  * `.getAllResources()`
+  * `.getResourcesWithPath(String resourcePath)`
+  * `.getResourcesWithLeafName(String leafName)`
+  * `.getResourcesWithExtension(String extension)`
+  * `.getResourcesMatchingPattern(Pattern pattern)`
+
