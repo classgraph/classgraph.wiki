@@ -1,5 +1,7 @@
 Below are some examples of how to use the ClassGraph API.
 
+## Scanning classfiles
+
 ### Find classes annotated with `com.xyz.Route`
 
 From a [`ScanResult`](#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](#classinfolist), consisting of [`ClassInfo`](#classinfo) objects:
@@ -110,6 +112,20 @@ ClassInfoList directBoxes =
         .getSubclasses("com.xyz.Box")
         .directOnly();
 ```
+
+### Find all meta-annotations
+
+A meta-annotation annotates an annotation.
+
+```java
+ClassInfoList metaAnnotations =
+    new ClassGraph()
+        .enableAllInfo()
+        .getAllAnnotations()
+        .filter(ci -> !ci.getClassesWithAnnotation().isEmpty());
+```
+
+## Reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
 
