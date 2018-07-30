@@ -17,7 +17,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
 3. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
-4. **Query the [`ScanResult`](#scanresult) object:** (a [`ScanResult`](#scanresult) object can be queried as many times as necessary without re-running the scan)
+4. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
         * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
