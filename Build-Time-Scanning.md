@@ -85,39 +85,38 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
 
 ```xml
 <project>
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>1.6.0</version>
-                <executions>
-                    <execution>
-                        <phase>process-classes</phase>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <!-- The main class of your build-time scanning code -->
-                    <mainClass>com.xyz.BuildTimeScan</mainClass>
-                    <!-- Pass the build output directory as a commandline param -->
-                    <commandlineArgs>
-                        ${project.build.outputDirectory}
-                    </commandlineArgs>
-                    <addResourcesToClasspath>true</addResourcesToClasspath>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
-    <dependencies>
-        <dependency>
-            <groupId>io.github.classgraph</groupId>
-            <artifactId>classgraph</artifactId>
-            <version>LATEST</version>
-        </dependency>
-    </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>1.6.0</version>
+        <executions>
+          <execution>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <!-- The main class of your build-time scanning code -->
+          <mainClass>com.xyz.BuildTimeScan</mainClass>
+          <!-- Pass the build output directory as a commandline param -->
+          <commandlineArgs>${project.build.outputDirectory}</commandlineArgs>
+          <addResourcesToClasspath>true</addResourcesToClasspath>
+          <cleanupDaemonThreads>false</cleanupDaemonThreads>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.classgraph</groupId>
+      <artifactId>classgraph</artifactId>
+      <version>LATEST</version>
+    </dependency>
+  </dependencies>
 </project>
 ```
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
