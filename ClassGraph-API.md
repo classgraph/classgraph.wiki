@@ -255,6 +255,9 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
 
   > [💡 See graph legend here](https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig-legend.png)
   * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.)
+    > 💡 Note that you need to call `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.ignoreFieldVisibility()`, and/or `.ignoreMethodVisibility()`, for relevant information to be shown in the output graph.
+
+    > 💡 To show method parameter names, you have to have invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
 
 ### `MethodInfo`
 
