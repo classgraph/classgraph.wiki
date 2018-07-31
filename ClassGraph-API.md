@@ -257,7 +257,7 @@ Extends `ArrayList<ClassInfo>` with the following convenience methods:
   * **`.generateGraphVizDotFile(File outputFile)`** can be called on any `ClassInfoList` to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.)
     > 💡 Note that you need to call `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.ignoreFieldVisibility()`, and/or `.ignoreMethodVisibility()`, for relevant information to be shown in the output graph.
 
-    > 💡 To show method parameter names, you have to have invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
+    > 💡 Method parameter names will only be visible in the GraphViz output if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
 
 ### `MethodInfo`
 
@@ -293,6 +293,7 @@ Holds information about one method of a class.
 Holds information about one parameter of a method.
 
 * **`.getName()`** returns the method parameter name as a `String`.
+  > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
 * **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
 * **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
 * **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
