@@ -20,10 +20,10 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 4. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
-        * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
+        * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
           * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
-        * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
-        * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects.
+        * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
+        * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects.
       * [`ClassInfoList`](#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
@@ -176,32 +176,32 @@ Holds information about a class.
   * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
   * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
 * **Standard classes:**
-  * **`.getSubclasses()`** returns all subclasses of the class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects representing the subclasses.
-  * **`.getSuperclasses()`** returns all superclasses of the class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects representing the superclasses.
+  * **`.getSubclasses()`** returns all subclasses of the class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects representing the subclasses.
+  * **`.getSuperclasses()`** returns all superclasses of the class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects representing the superclasses.
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(superclassName)`** returns `true` if the class extends the named superclass (i.e. if the class is a subclass of the named superclass).
 * **Interfaces:**
-  * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects for the interfaces. Returns the empty list if none.
+  * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects for the interfaces. Returns the empty list if none.
   * **`.implementsInterface(interfaceName)`** returns `true` if the class implements the named interface.
-  * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects for the implementing classes. Returns the empty list if none.
+  * **`.getClassesImplementing()`** returns the list of the classes (and their subclasses) that implement this interface, if this is an interface, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects for the implementing classes. Returns the empty list if none.
 * **Annotations:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
   > 💡 ClassGraph handles meta-annotation transitively. For example, [in this class graph](https://github.com/classgraph/classgraph/blob/master/src/test/java/com/xyz/meta-annotation-fig.png), the class `A` has annotation `@F`, `B` has annotations `@F` and `@E`, and `C` has annotation `@G`. The annotation classes `F` and `E` are both meta-annotated with `@J`, and `E` is also meta-annotated with `@I`, etc. This means that the list of all annotations on `A` is `[J, F]`, and the list of all annotations on `B` is `[D, K, H, L, J, I, E]`.
-  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects.
-  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
+  * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
+  * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
-  * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) list of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
+  * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
-  * **`.getMethodInfo()`** returns methods of the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodInfo()`** returns methods of the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodInfo(String methodName)`** returns methods with the given name in the class (constructors have the name `"<init>"`). May return more than one method, due to overloading.
   * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
-  * **`.getConstructorInfo()`** returns constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
-  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) list of [`MethodInfo`](#methodinfo) objects.
-  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) list of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
+  * **`.getConstructorInfo()`** returns constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
   * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
   * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
-  * **`.getFieldInfo()`** returns fields of the class, as a [`FieldInfoList`](#fieldinfolist) list of [`FieldInfo`](#fieldinfo) objects.
+  * **`.getFieldInfo()`** returns fields of the class, as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
   * **`.getFieldInfo(String fieldName)`** returns the field with the given name in the class as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
   * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
   * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
@@ -219,6 +219,10 @@ Holds information about a class.
   * **`.loadClass(boolean ignoreExceptions)`** loads the class, returning a `Class<?>` reference, unless there was an exception while trying to load the class, and `ignoreExceptions` is true, in which case returns `null`.
   * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference.
   * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference. If `ignoreExceptions` is true, and an error occurs during either classloading or casting, returns `null`.
+* **Location:**
+  * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.
+  * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
+  * **`.getModuleRef()`** returns the [`ModuleRef`](#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
 
 ### `ClassInfoList`
 
