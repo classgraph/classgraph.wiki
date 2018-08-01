@@ -474,7 +474,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 ### `Resource`
 
-In addition to scanning classes on the classpath, ClassGraph can scan resources (files) in classpath elements. These resources can be filtered by path, filename, or file extension, and the content of a resource can be opened as a `ByteBuffer` or `InputStream`, or loaded in its entirety as a `byte[]` array. Behind the scenes, ClassGraph tries to open resources as memory-mapped files wherever possible for speed.
+In addition to scanning classes on the classpath, ClassGraph records all resources (files) encountered in whitelisted packages during the scan. Any of these resources can be read as an `InputStream` or `ByteBuffer`, or loaded as a `byte[]` array. Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed.
 
 A [`Resource`](#resource) is a reference to a file found within a classath directory or jarfile, or within a module.
 
