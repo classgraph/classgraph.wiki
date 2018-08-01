@@ -16,7 +16,8 @@ ScanResult scanResult =
         .enableAllInfo()       // Scan classes, methods, fields, annotations
         .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
         .scan();
-ClassInfoList namesOfClassesWithRouteAnnotation =
+
+ClassInfoList routes =
         scanResult.getClassesWithAnnotation("com.xyz.Route");
 ```
 
