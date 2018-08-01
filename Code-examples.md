@@ -32,6 +32,7 @@ ClassInfoList widgetClasses =
         .whitelistPackages("com.xyz")
         .scan()
         .getClassesImplementing("com.xyz.Widget");
+
 List<String> widgetClassNames = widgetClasses.getNames();
 ```
 
@@ -48,6 +49,7 @@ ClassInfoList controlClasses =
         .whitelistPackages("com.xyz")
         .scan()
         .getSubclasses("com.xyz.Control");
+
 List<Class<?>> controlClassRefs = controlClasses.loadClasses();
 ```
 
@@ -61,6 +63,7 @@ ScanResult scanResult =
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan();
+
 ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
 if (form != null) {
    MethodInfoList formMethods = form.getMethodInfo();
@@ -84,6 +87,7 @@ ScanResult scanResult =
         .enableAllInfo()
         .whitelistPackages("com.xyz")
         .scan();
+
 ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
 ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
 ClassInfoList checkedBoxes = boxes.intersect(checked);
