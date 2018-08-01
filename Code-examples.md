@@ -7,7 +7,7 @@ Below are some examples of how to use the ClassGraph API:
 
 ### Find classes annotated with `com.xyz.Route`
 
-From a [`ScanResult`](#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](#classinfolist), consisting of [`ClassInfo`](#classinfo) objects:
+From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects:
 
 ```java
 ScanResult scanResult =
@@ -23,7 +23,7 @@ ClassInfoList routes =
 
 ### Find the names of classes that implement interface `com.xyz.Widget`
 
-For convenience, you can get a list of class names from a [`ClassInfoList`](#classinfolist) by calling the `.getNames()` method:
+For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the `.getNames()` method:
 
 ```java
 ClassInfoList widgetClasses =
@@ -38,7 +38,7 @@ List<String> widgetClassNames = widgetClasses.getNames();
 
 ### Get `Class<?>` references for subclasses of `com.xyz.Control`
 
-You can get `Class<?>` references from [`ClassInfo`](#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](#classinfolist) by calling the  `.loadClasses()` method:
+You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the  `.loadClasses()` method:
 
 > 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
 
@@ -55,7 +55,7 @@ List<Class<?>> controlClassRefs = controlClasses.loadClasses();
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
 
-From a [`ClassInfo`](#classinfo) object, you can fetch a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects, a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects, and/or an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
+From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
 
 ```java
 ScanResult scanResult =
@@ -79,7 +79,7 @@ This is compound query that requires a Boolean "**and**" operator. There is more
 
 #### (1) Using `ClassInfo#intersect(ClassInfo)`:
 
-[`ClassInfoList`](#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
+[`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
 
 ```java
 ScanResult scanResult =
@@ -95,7 +95,7 @@ ClassInfoList checkedBoxes = boxes.intersect(checked);
 
 #### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
 
-Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](#classinfolist) to produce a new [`ClassInfoList`](#classinfolist) contanining a selected subset of elements:
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) contanining a selected subset of elements:
 
 ```java
 ClassInfoList checkedBoxes =
@@ -124,7 +124,7 @@ ClassInfoList filtered =
 
 ### Find the *direct* subclasses of `com.xyz.Box`
 
-The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
+The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
 ```java
 ClassInfoList directBoxes =
@@ -173,4 +173,3 @@ There are several methods in [`ScanResult`](https://github.com/classgraph/classg
   * `.getResourcesWithLeafName(String leafName)`
   * `.getResourcesWithExtension(String extension)`
   * `.getResourcesMatchingPattern(Pattern pattern)`
-
