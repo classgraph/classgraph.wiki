@@ -110,6 +110,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ### `ScanResult`
 
+A `ScanResult` holds all the [`ClassInfo`](#classinfo) objects and [`Resource`](#resource) objects found during a scan.
+
 * **Querying classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
     * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](#classinfo) object for the named class, or returns null if it was not found during the scan.
