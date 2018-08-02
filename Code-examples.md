@@ -140,7 +140,7 @@ ClassInfoList directBoxes =
 
 ### Find all meta-annotations
 
-A meta-annotation annotates an annotation.
+A meta-annotation annotates an annotation. For an annotation class `classInfo`, the classes it annotates can be found by calling `classInfo.getClassesWithAnnotation()`, returning a `ClassInfoList`. That list can be filtered for only annotation classes by then calling `.getAnnotations()`, returning the set of classes annotated by `classInfo` that are themselves annotations.
 
 ```java
 ClassInfoList metaAnnotations =
