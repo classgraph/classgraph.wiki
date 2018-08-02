@@ -109,7 +109,7 @@ ClassInfoList checkedBoxes =
 
 #### General class filtering
 
-In the general case, filter criteria can be arbitrarily complex, for example:
+Filter criteria can be arbitrarily complex, for example:
 
 ```java
 ClassInfoList filtered =
