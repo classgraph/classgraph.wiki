@@ -120,7 +120,7 @@ ClassInfoList filtered =
         .filter(classInfo -> {
             (classInfo.isInterface() || classInfo.isAbstract())
             && classInfo.hasAnnotation("com.xyz.Widget")
-            && hasMethod("open")
+            && classInfo.hasMethod("open")
         });
 ```
 
