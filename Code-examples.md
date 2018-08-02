@@ -147,7 +147,7 @@ ClassInfoList metaAnnotations =
     new ClassGraph()
         .enableAllInfo()
         .getAllAnnotations()
-        .filter(ci -> !ci.getClassesWithAnnotation().isEmpty());
+        .filter(ci -> !ci.getClassesWithAnnotation().getAnnotations().isEmpty());
 ```
 
 ## (2) Reading resource files
