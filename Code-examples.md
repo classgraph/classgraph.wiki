@@ -107,7 +107,7 @@ ClassInfoList checkedBoxes =
         .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
 ```
 
-#### General class filtering
+### Filtering classes for complex criteria
 
 Filter criteria can be arbitrarily complex, for example:
 
