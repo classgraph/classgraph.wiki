@@ -66,10 +66,27 @@ ScanResult scanResult =
 
 ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
 if (form != null) {
-   MethodInfoList formMethods = form.getMethodInfo();
-   FieldInfoList formFields = form.getFieldInfo();
-   AnnotationInfoList formAnnotations = form.getAnnotationInfo();
-   // ...
+    MethodInfoList formMethods = form.getMethodInfo();
+    for (MethonInfo mi : formMethods) {
+        String methodName = mi.getName();
+        MethodParameterInfo[] mpi = mi.getParameterInfo();
+        for (int i = 0; i < mpi.length; i++) {
+            // ... Look at method parameter info for parameter i,
+            // eg. mpi[i].getTypeSignatureOrTypeDescriptor()
+        }
+    } 
+    FieldInfoList formFields = form.getFieldInfo();
+    for (FieldInfo fi : formFields) {
+        String fieldName = fi.getName();
+        TypeSignature fieldType = fi.getTypeSignatureOrTypeDescriptor();
+        // ...
+    }
+    AnnotationInfoList formAnnotations = form.getAnnotationInfo();
+    for (AnnotationInfo ai : formAnnotations) {
+        String annotationName = ai.getName();
+        List<AnnotationParameterValue> annotationParamVals = ai.getParameterValues();
+        // ...
+    }
 }
 ```
 
