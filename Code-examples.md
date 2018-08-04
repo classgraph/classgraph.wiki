@@ -71,8 +71,9 @@ if (form != null) {
         String methodName = mi.getName();
         MethodParameterInfo[] mpi = mi.getParameterInfo();
         for (int i = 0; i < mpi.length; i++) {
-            // ... Look at method parameter info for parameter i,
-            // eg. mpi[i].getTypeSignatureOrTypeDescriptor()
+            String parameterName = mpi[i].getName();
+            TypeSignature parameterType = mpi[i].getTypeSignatureOrTypeDescriptor();
+            // ...
         }
     } 
     FieldInfoList formFields = form.getFieldInfo();
