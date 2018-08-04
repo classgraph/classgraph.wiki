@@ -482,14 +482,19 @@ In addition to scanning classes on the classpath, ClassGraph records all resourc
 
 A [`Resource`](#resource) is a reference to a file found within a classath directory or jarfile, or within a module.
 
-* **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
-* **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
-* **`.getURL()`** returns a `URL` for the resource.
-* **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
-* **`.open()`** opens the resource as an `InputStream`. Don't forget to call `resource.close()` when you are finished reading from the `InputStream`.
-* **`.read()`** opens the resource as a `ByteBuffer`. Don't forget to call `resource.close()` when you are finished reading from the `ByteBuffer`.
-* **`.load()`** loads the entire content of the resource as a `byte[]` array. Don't forget to subsequently call `resource.close()`, to free the `InputStream` or `ByteBuffer` that the `byte[]` array was copied from.
-* **`.close()`** closes the underlying `InputStream` or releases the underlying `ByteBuffer` opened/allocated by `.open()`, `.read()` or `.load()`.
+* **Reading resource metadata:**
+  * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
+  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+  * **`.getURL()`** returns a `URL` for the resource.
+  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
+* **Reading resource content:**
+  > 💡 The best way to read from resources is by filtering a [`ResourceList`](#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
+
+  > 💡 However, if you want to read the contents of a `Resource` manually, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from the resource.
+  * **`.open()`** opens the resource as an `InputStream`.
+  * **`.read()`** opens the resource as a `ByteBuffer`.
+  * **`.load()`** loads the entire content of the resource as a `byte[]` array.
+  * **`.close()`** closes the underlying `InputStream` or releases/unmaps the underlying `ByteBuffer` for the `Resource`.
 
 ### `ResourceList`
 
@@ -499,8 +504,6 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
 * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
-* **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
-* **`.get(String fieldName)`** returns the [`Resource`](#resource) object in this list with the requested name, if present, otherwise returns null.
 * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
   * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
 * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
