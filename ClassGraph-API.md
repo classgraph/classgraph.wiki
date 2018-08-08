@@ -148,7 +148,7 @@ A `ScanResult` holds all the [`ClassInfo`](#classinfo) objects and [`Resource`](
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
-* ** Freeing resources:**
+* **Freeing resources:**
   * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by `ScanResult#finalize()` (or as a final option, by a shutdown hook). This can lead to long GC pauses.
     > 🛑 If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`.
 
