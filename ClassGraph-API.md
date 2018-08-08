@@ -16,7 +16,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
-2. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
+2. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object. The `ScanResult` should be assigned to a local variable in a try-with-resources block, so that the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) are freed/deleted once the `ScanResult` is no longer needed.
 3. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
@@ -27,7 +27,6 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
       * [`ClassInfoList`](#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
-4. The [`ScanResult`](#scanresult) and all associated resources (including any temporary files created by unzipping nested jars) are freed/deleted by `ScanResult#finalize()`. This can lead to long GC pauses. If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, to free all resources.
 
 ## Configuring the `ClassGraph` instance
 
