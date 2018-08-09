@@ -494,6 +494,8 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
   > 💡 The best way to read from resources is by filtering a [`ResourceList`](#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
 
   > 💡 However, if you want to read the contents of a `Resource` manually, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from the resource.
+
+  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
   * **`.open()`** opens the resource as an `InputStream`.
   * **`.read()`** opens the resource as a `ByteBuffer`.
   * **`.load()`** loads the entire content of the resource as a `byte[]` array.
@@ -503,18 +505,22 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
 
 Extends `ArrayList<Resource>` with the following convenience methods:
 
-* **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
-* **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
-* **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
-* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
-* **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
-  * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
-* **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
-  * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
-* **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
-  * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream)`
-* **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
-  * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
+* **Reading resource metadata for each [`Resource`](#resource) in the list:**
+  * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
+  * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each [`Resource`](#resource) location.
+* **Filtering [`Resource`](#resource) elements:**
+  * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
+    * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
+* **Reading content of each [`Resource`](#resource) in the list:**
+  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
+  * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
+    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
+  * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
+    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream)`
+  * **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
+    * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
 
 ## Advanced
 
