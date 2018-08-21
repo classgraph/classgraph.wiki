@@ -23,7 +23,9 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
         * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
           * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per parameter.
+          * Call `MethodInfo#getAnnotationInfo()` to get the annotations on a method as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects.
         * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
+          * Call `FieldInfo#getAnnotationInfo()` to the annotations on a field as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects.
         * Call `ClassInfo#getAnnotationInfo()` to get info on the annotations on a class as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects.
       * [`ClassInfoList`](#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
