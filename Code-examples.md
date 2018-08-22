@@ -36,7 +36,7 @@ ClassInfoList widgetClasses =
 List<String> widgetClassNames = widgetClasses.getNames();
 ```
 
-> 🛑 Note that in this example, the `ScanResult` is not assigned in a try-with-resources block. This means that any temporary files created by the call to `.scan()` (e.g. to extract inner jars from within jars) will remain in the system temporary directory until garbage collection causes `ScanResult#finalize()` to be run. This can lead to longer-than-expected GC pauses. For this reason, it is always recommended that you extract the `ScanResult` to a variable declaration in a try-with-resources block. The alternative is to call `ScanResult#close()` yourself once you have finished with the `ScanResult` (or simply expect the next GC after the `ScanResult` goes out of scope to take longer than a standard GC, as any temporary files are being deleted).
+> 🛑 Note that in this example, the `ScanResult` is not assigned in a try-with-resources block. This means that any temporary files created by the call to `.scan()` (e.g. to extract nested jars from within jars) will remain in the system temporary directory until garbage collection causes `ScanResult#finalize()` to be run. This can lead to longer-than-expected GC pauses. For this reason, it is always recommended that you extract the `ScanResult` to a variable declaration in a try-with-resources block. The alternative is to call `ScanResult#close()` yourself once you have finished with the `ScanResult` (or simply expect the next GC after the `ScanResult` goes out of scope to take longer than a standard GC, as any temporary files are being deleted).
 
 ### Get `Class<?>` references for subclasses of `com.xyz.Control`
 
