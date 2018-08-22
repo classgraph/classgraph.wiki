@@ -81,6 +81,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
     * **`.enableSystemPackages()`** enables system packages in JRE/JDK jars and modules to be scanned, e.g. the `rt.jar` JRE jar (for Java versions up to 8), the `java.*`, `jdk.*`, and `oracle.*` modules (for Java versions 9 or later), and all jars in the JRE/JDK `lib/` and `ext/` directories.
   * **Classpath element types:**
     * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
+      * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned.
     * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
     * **`.disableModuleScanning()`** causes modules to not be scanned.
 * **Manually overriding the classpath:** If needed, you can scan something other than the classpath.
