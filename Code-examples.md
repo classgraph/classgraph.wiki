@@ -74,7 +74,8 @@ try (ScanResult scanResult =
             MethodParameterInfo[] mpi = mi.getParameterInfo();
             for (int i = 0; i < mpi.length; i++) {
                 String parameterName = mpi[i].getName();
-                TypeSignature parameterType = mpi[i].getTypeSignatureOrTypeDescriptor();
+                TypeSignature parameterType = 
+                        mpi[i].getTypeSignatureOrTypeDescriptor();
                 // ...
             }
         } 
@@ -87,7 +88,8 @@ try (ScanResult scanResult =
         AnnotationInfoList formAnnotations = form.getAnnotationInfo();
         for (AnnotationInfo ai : formAnnotations) {
             String annotationName = ai.getName();
-            List<AnnotationParameterValue> annotationParamVals = ai.getParameterValues();
+            List<AnnotationParameterValue> annotationParamVals = 
+                    ai.getParameterValues();
             // ...
         }
     }
