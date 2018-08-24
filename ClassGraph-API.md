@@ -233,7 +233,7 @@ Holds information about a class.
 
 ### `ClassInfoList`
 
-A list of [`ClassInfo`](#classinfo) objects. The list is *deduplicated*, and is also *sorted in order of class name*, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost outer class.
+A list of [`ClassInfo`](#classinfo) objects. The list is *deduplicated* (it is produced from a `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are *sorted in order of class name*, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost outer class.
 
 `ClassInfoList` extends `ArrayList<ClassInfo>` with the following convenience methods:
 
