@@ -233,7 +233,9 @@ Holds information about a class.
 
 ### `ClassInfoList`
 
-Extends `ArrayList<ClassInfo>` with the following convenience methods:
+A list of [`ClassInfo`](#classinfo) objects. The list is *deduplicated*, and is also *sorted in order of class name*, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost outer class.
+
+`ClassInfoList` extends `ArrayList<ClassInfo>` with the following convenience methods:
 
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
