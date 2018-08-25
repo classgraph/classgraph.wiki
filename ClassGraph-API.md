@@ -537,7 +537,6 @@ The following methods can be called on the `ClassGraph` instance before calling 
 * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
 * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
 * **Class loading options:**
-  * **`.createClassLoaderForMatchingClasses()`** causes a new `URLClassLoader` to be created for all whitelisted classes found on the classpath. Can help resolve situations where classes can't be loaded due to a class and its related classes being handled by different classloaders, resulting in a `ClassNotFoundException`, `UnsatisfiedLinkError`, `NoClassDefFoundError`, `TypeNotPresentException`, etc.
   * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `classInfo.loadClass()`. By default, classes are loaded but not initialized.
   * **`.ignoreParentClassLoaders()`** causes URLs to be extracted from classloaders, but not their parents.
 * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until JVM shutdown to clean up temporary files. May prevent `classInfo.loadClass()` from working.
