@@ -122,10 +122,11 @@ try (ScanResult scanResult =
 Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) contanining a selected subset of elements:
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfoList checkedBoxes = scanResult
         .getSubclasses("com.xyz.Box")
         .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
@@ -138,10 +139,11 @@ try (ScanResult scanResult = new ClassGraph()
 Filter criteria can be arbitrarily complex, for example:
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfoList filtered = scanResult
         .filter(classInfo -> {
             (classInfo.isInterface() || classInfo.isAbstract())
@@ -157,10 +159,11 @@ try (ScanResult scanResult = new ClassGraph()
 The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfoList directBoxes = scanResult
         .getSubclasses("com.xyz.Box")
         .directOnly();
@@ -173,9 +176,10 @@ try (ScanResult scanResult = new ClassGraph()
 A meta-annotation annotates an annotation. For the `ClassInfo` of an annotation class, `ci`, the classes it annotates can be found by calling `ci.getClassesWithAnnotation()`, returning a `ClassInfoList`. That list can be filtered for only annotation classes by then calling `.getAnnotations()`, returning the list of classes annotated by `ci` that are themselves annotations. Checking if that list is empty tests whether or not `ci` is a meta-annotation:
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
-        .enableAllInfo()
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .enableAllInfo()
+            .scan()) {
     ClassInfoList metaAnnotations = scanResult
         .getAllAnnotations()
         .filter(ci -> !ci.getClassesWithAnnotation().getAnnotations().isEmpty());
@@ -193,9 +197,10 @@ If you only need to scan resources and not classes, `.enableClassInfo()` or `.en
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
-try (ScanResult scanResult = new ClassGraph()
-        .whitelistPaths("META-INF/config")
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .whitelistPaths("META-INF/config")
+            .scan()) {
     scanResult
         .getResourcesWithExtension("xml")
         .forEachByteArray((Resource res, byte[] fileContent) -> {
