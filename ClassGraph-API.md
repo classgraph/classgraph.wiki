@@ -314,7 +314,7 @@ Holds information about one parameter of a method.
 * **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
 * **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](#typesignature).
 * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
-* **`.getAnnotationInfo()`** returns an array of `AnnotationInfo[]` objects for annotations on the method parameter, or the empty array if none.
+* **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
 
 ### `MethodInfoList`
 
