@@ -11,11 +11,11 @@ From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-A
 
 ```java
 try (ScanResult scanResult =
-    new ClassGraph()
-        .verbose()             // Enable verbose logging
-        .enableAllInfo()       // Scan classes, methods, fields, annotations
-        .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
-        .scan()) {
+        new ClassGraph()
+            .verbose()             // Enable verbose logging
+            .enableAllInfo()       // Scan classes, methods, fields, annotations
+            .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
+            .scan()) {
     ClassInfoList routes =
             scanResult.getClassesWithAnnotation("com.xyz.Route");
     // ...
@@ -46,10 +46,10 @@ You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgra
 
 ```java
 try (ScanResult scanResult =
-    new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfoList controlClasses = scanResult.getSubclasses("com.xyz.Control");
     List<Class<?>> controlClassRefs = controlClasses.loadClasses();
     // ...
@@ -62,10 +62,10 @@ From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-AP
 
 ```java
 try (ScanResult scanResult =
-    new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
     if (form != null) {
         MethodInfoList formMethods = form.getMethodInfo();
@@ -106,10 +106,10 @@ This is compound query that requires a Boolean "**and**" operator. There is more
 
 ```java
 try (ScanResult scanResult =
-    new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()) {
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
     ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
     ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
     ClassInfoList checkedBoxes = boxes.intersect(checked);
