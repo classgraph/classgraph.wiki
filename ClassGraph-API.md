@@ -17,7 +17,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
 2. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
-    > 💡 The `ScanResult` should be assigned to a local variable in a try-with-resources block, so that the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) are freed/deleted once the `ScanResult` is no longer needed. (See example usage on the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.)
+    > 💡 The `ScanResult` should be assigned to a local variable in a try-with-resources block, so that the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) are freed/deleted once the `ScanResult` is no longer needed. (See example usage on the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.) See also [`ScanResult` lifecycle](#scanresult-lifecycle) below.
 3. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
@@ -153,7 +153,22 @@ A `ScanResult` holds all the [`ClassInfo`](#classinfo) objects and [`Resource`](
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
 * **Freeing resources:**
   * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by `ScanResult#finalize()` (or as a final option, by a shutdown hook). This can lead to long GC pauses.
-    > 🛑 If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`.
+    > 🛑 If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`. See also [`ScanResult` lifecycle](#scanresult-lifecycle) below.
+
+### `ScanResult` lifecycle
+
+The recommended usecase is to assign the `ScanResult` in a try-with-resources block, so that all resources used by the `ScanResult` are freed as soon as the `ScanResult` is no longer needed, and so that that happens in the main thread, rather than in a cleanup thread called by the garbage collector, or in a shutdown hook.
+
+However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, including for the lifetime of your program, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
+
+The cleanup steps performed when you close the `ScanResult` object are:
+
+1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
+2. References to `ClassInfo` and `Resource` objects (and things they reference) are dropped from the `ScanResult`, to enable garbage collection;
+3. Any temporary files are deleted (created by unzipping nested jars from within jars, so that they can be scanned, or, more obscurely, resulting from jars being downloaded from http(s) classpath elements);
+4. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
+
+Once you close a `ScanResult`, an attempt to use its API will throw an exception. If you try to use a `Resource`, `ClassInfo`, `MethodInfo`, `FieldInfo`, `AnnotationInfo` or related class after the `ScanResult` has been closed, the behavior is undefined (in particular, classloading via `ClassInfo#loadClass()` etc. will probably fail).
 
 ## Class scan result types
 
