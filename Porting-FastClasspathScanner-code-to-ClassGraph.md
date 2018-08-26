@@ -22,7 +22,10 @@ If you want to stay on the old FastClasspathScanner v3 API, you should depend sp
         <version>LATEST</version>
     </dependency>
     ```
-* The module name has changed to `io.github.classgraph` -- you will need to update your `requires` statement in the `module-info.java` of a modular project to: `requires io.github.classgraph;`.
+* The module name has changed to `io.github.classgraph` -- you will need to update your `requires` statement in the `module-info.java` of a modular project to:
+    ```
+    requires io.github.classgraph;
+    ```
 * Package names have changed. "Organize Imports" in your IDE can fix some of these issues.
 * The name of the constructor of the main entry class must be manually changed though -- the constructor invocation has changed from `new FastClasspathScanner()` to `new ClassGraph()`.
 * The constructor no longer takes a "scan spec" with whitelisted and blacklisted packages (in fact, the `ClassGraph` constructor doesn't accept any parameters at all now).
