@@ -102,7 +102,7 @@ With a configured `ClassGraph` instance, you can call one of the following metho
   * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
   * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](#scanresult) on success, and `failureHandler` on failure.
 * **Classpath resolution:**
-  > 💡 Rather than perform a full scan, ClassGraph can return all classpath elements resolved using ClassGraph's support for [a wide range of classpath specification mechanisms](https://github.com/classgraph/classgraph#classpath-specification-mechanisms-handled-by-classgraph). (N.B. these same four methods are defined in both `ClassGraph` and [`ScanResult`](#scanresult).)
+  > 💡 Rather than perform a full scan, ClassGraph can return all classpath elements resolved using ClassGraph's support for [a wide range of classpath specification mechanisms](https://github.com/classgraph/classgraph#classpath-specification-mechanisms-handled-by-classgraph). (N.B. these same four methods are defined in both `ClassGraph` and [`ScanResult`](#scanresult), except that the `ClassGraph` versions do not extract nested jarfiles, but the [`ScanResult`](#scanresult) versions do return URLs/files for nested jars, if any nested jars were extracted during classpath scanning.)
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
@@ -146,7 +146,7 @@ A `ScanResult` holds all the [`ClassInfo`](#classinfo) objects and [`Resource`](
 * **Serialization to JSON / deserialization from JSON:** A `ScanResult` can also be serialized/deserialized for build-time scanning or annotation processing, e.g. for providing Android compatibility, since ClassGraph cannot read Dalvik classfiles. (Note though that if all you need is a list of classes that satisfy certain criteria, it is much more efficient to just store the list of class names of matching classes to a file, rather than the entire serialized `ScanResult`.) The serialized JSON can also be used for debugging, to quickly examine what ClassGraph found through the scan.
   * **`scanResult.toJSON([int indentWidth])`** serializes the `ScanResult` to JSON.
   * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a `ScanResult`.
-* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both `ClassGraph` and `ScanResult`.)
+* **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both [`ClassGraph`](#classgraph) and `ScanResult`, except that the [`ClassGraph`](#classgraph) versions do not extract nested jarfiles, but the `ScanResult` versions do return URLs/files for nested jars, if any nested jars were extracted during classpath scanning.)
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
