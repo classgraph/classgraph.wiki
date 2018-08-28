@@ -510,6 +510,9 @@ A [`Resource`](#resource) is a reference to a file found within a classath direc
   * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
   * **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
   * **`.getURL()`** returns a `URL` for the resource.
+  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a module.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource.
+  * **`.getModuleRef()`** returns a [`ModuleRef`](#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
 * **Reading resource content:**
   > 💡 The best way to read from resources is by filtering a [`ResourceList`](#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
@@ -578,6 +581,7 @@ Two reflection-based wrapper classes are provided for accessing modules, `Module
 Holds a reference to a module. This is an introspection-based wrapper for JPMS' `ModuleReference` class (for a `ResolvedModule`, which may be opened etc.).
 
 * **`.getName()`** returns the name of the module as a `String`.
+* **`.getRawVersion()`** returns the raw version of the module as a `String`, or null if there was no version information available.
 * **`.getLocation()`** returns the location of the module as a `URI`.
 * **`.getPackages()`** returns the packages in the module as a `List<String>`. (Does not include non-package directories.)
 * **`.isSystemModule()`** returns true if this is a system module (i.e. `java.*`, `jdk.*`, `javax.*`, `oracle.*`, etc.)
