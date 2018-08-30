@@ -33,7 +33,9 @@ If you want to stay on the old FastClasspathScanner v3 API, you should depend sp
 * Classfile scanning is now **disabled** by default. It is enabled by calling `.whitelistPackages()`, or `.enableClassInfo()`, or `.enableAllInfo()` (see the wiki link above). If you don't do this, you can't query the `ScanResult` for `ClassInfo` objects.
 * Only **public** classes are now scanned by default. Call `.ignoreClassVisibility()` or `.enableAllInfo()` to scan non-public classes.
 * Annotations are no longer scanned by default. Call `.enableAnnotationInfo()` or `.enableAllInfo()` to scan annotations.
+* You can now call `.disableNestedJarScanning()` if you don't care about scanning lib jars within jars.
 * **MatchProcessors** are no longer supported, and neither is looking up classes based on `Class<?>` references. They caused too many problems, due to the interactions between classloading and classpath scanning. You will need to convert your MatchProcessors to use the `ClassInfo` API (see the wiki).
+* `ScanResult` should be assigned in a try-with-resources block so that resources are freed after you have finished with the results of the scan (see code examples in the documentation).
 * `ScanResult#getClassNameToClassInfo()` is now replaced with a richer API for fetching `ClassInfo` objects from the `ScanResult`.
   * e.g. `scanResult.getClassNameToClassInfo().get(className)` becomes 1scanResult.getClassInfo(className)`
 * All `getNamesOf...()` classes have been removed in favor of methods that return `ClassInfoList` lists of `ClassInfo` objects. However, you can call `ClassInfoList#getNames()` to get a list of the class names. e.g.:
