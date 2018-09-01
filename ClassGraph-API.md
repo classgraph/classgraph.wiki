@@ -309,6 +309,8 @@ Holds information about one method of a class.
   * **`.isBridge()`** returns `true` if the method is a bridge method.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
+  * **`.hasBody()`** returns `true` if the method has a body (or implementation).
+  * **`.isDefault()`** returns `true` if the method is a default method on an interface.  
 * **Parameters:**
   * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, or an empty array, if the method has no parameters.
 * **Type:**
