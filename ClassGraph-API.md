@@ -187,6 +187,7 @@ Holds information about a class.
   * **`.isStatic()`** returns `true` if the class is static.
   * **`.isFinal()`** returns `true` if the class is final.
   * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a [`ClassTypeSignature`](#classtypesignature), if available, otherwise returns null.
+    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of superclasses or interfaces, or their fields or methods, by substituting type arguments for type parameters. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
 * **Class type:**
   * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
   * **`.isAnnotation()`** returns `true` if the class is an annotation.
@@ -315,10 +316,11 @@ Holds information about one method of a class.
   * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, or an empty array, if the method has no parameters.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature), if available, otherwise returns null.
+    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the result types or parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](#methodtypesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
-  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](#typesignature).
-  * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex` (assuming there is at least one parameter).
+  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](#typesignature), assuming `.getTypeSignatureOrTypeDescriptor()` does not return `null`.
+  * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`, assuming there is at least one parameter.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
 
@@ -331,6 +333,7 @@ Holds information about one parameter of a method.
 * **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
 * **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
 * **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
+  > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
 * **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](#typesignature).
 * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
 * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
@@ -363,6 +366,7 @@ Holds information about one field of a class.
   * **`.isTransient()`** returns `true` if the field is transient.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the field (including any generic type parameters) as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
+    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of fields. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeDescriptor()`** returns the type descriptor of the field (without generic type parameters) as a [`TypeSignature`](#typesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the field, if available, otherwise returns the type descriptor.
 * **Constant initializer value:**
