@@ -237,13 +237,13 @@ Holds information about a class.
   * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class.
   * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
 * **Classloading:**
-    > 🛑 Make sure that you are not trying to load classes using `ClassInfo#loadClass()` or similar after the ScanResult goes out of scope and is garbage collected, or ScanResult#close() is called. The ScanResult must still exist for classloading to succeed.
+    > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
 
     > 💡 In JDK 9+, to load non-public classes from a package (or classes extending non-public superclasses, or implementing non-public interfaces), the packages containing the class' hierarchy must be [`open` to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
   * **`.loadClass()`** loads the class (if it is not already loaded), using the classloader associated with the classpath element where this classfile was found, and returns a `Class<?>` reference.
     * **`.loadClass(boolean ignoreExceptions)`** loads the class, returning a `Class<?>` reference, unless there was an exception while trying to load the class, and `ignoreExceptions` is true, in which case returns `null`.
     * **`.loadClass(Class<T> superclassOrInterfaceType)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference.
-      > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
+      > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference. If `ignoreExceptions` is true, and an error occurs during either classloading or casting, returns `null`.
 * **Location:**
   * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.
@@ -277,13 +277,13 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
 * **Classloading:**
-    > 🛑 Make sure that you are not trying to load classes using `ClassInfo#loadClass()` or similar after the ScanResult goes out of scope and is garbage collected, or ScanResult#close() is called. The ScanResult must still exist for classloading to succeed.
+    > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
 
     > 💡 In JDK 9+, to load non-public classes from a package (or classes extending non-public superclasses, or implementing non-public interfaces), the packages containing the class' hierarchy must be [`open` to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
   * **`.loadClasses()`** loads each class in the list, if not already loaded, using the classloader associated with the classpath element where this classfile was found, and returns a `List` of `Class<?>` references.
     * **`.loadClasses(boolean ignoreExceptions)`** loads each class in the class, returning a`List` of `Class<?>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded.
     * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
-      > 🛑 Only use the methods taking a `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
+      > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
 * **Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:**
   > [💡 See example graph output here](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
@@ -420,7 +420,7 @@ Represents an enum constant in an annotation parameter value.
 * **`.getValueName()`** returns the name of the enum constant value as a `String`.
 * **`.getName()`** returns the fully-qualified name of the enum const value (i.e. `getClassName() + "." + getConstValueName()`) as a `String`.
 * **`.loadClassAndReturnConstValue()`** loads the enum class, if it has not yet been loaded, instantiates the enum constants, and returns the enum constant value represented by this [`AnnotationEnumValue`](#annotationenumvalue).
-  > 🛑 Make sure that you are not trying to load classes after the ScanResult goes out of scope and is garbage collected, or ScanResult#close() is called. The ScanResult must still exist for classloading to succeed.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClassAndReturnConstValue(boolean ignoreExceptions)`** loads the enum class and returns the enum constant value, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
 ### `AnnotationClassRef`
@@ -430,7 +430,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
 * **`.getName()`** returns the name of the referenced class as a `String`.
 * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning. Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
-  > 🛑 Make sure that you are not trying to load classes after the ScanResult goes out of scope and is garbage collected, or ScanResult#close() is called. The ScanResult must still exist for classloading to succeed.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
 ### `AnnotationInfoList`
@@ -475,7 +475,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 * **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
 * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning. Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
-  > 🛑 Make sure that you are not trying to load classes after the ScanResult goes out of scope and is garbage collected, or ScanResult#close() is called. The ScanResult must still exist for classloading to succeed.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
 #### `TypeArgument`
