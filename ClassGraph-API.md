@@ -17,7 +17,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
 2. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
-    > 💡 The `ScanResult` should be assigned to a local variable in a try-with-resources block, so that the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) are freed/deleted once the `ScanResult` is no longer needed. (See example usage on the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.) See also [`ScanResult` lifecycle](#scanresult-lifecycle) below.
+    > 💡 The `ScanResult` should be assigned to a local variable in a try-with-resources block (or use the `ScanResult` inside a `.use{...}` block in Kotlin, or close the `ScanResult` in a `finally` block in Scala), so that the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) are freed/deleted once the `ScanResult` is no longer needed. (See example usage on the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.) See also [`ScanResult` lifecycle](#scanresult-lifecycle) below.
 3. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
     * Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](#classinfolist) lists of [`ClassInfo`](#classinfo) objects for classes of interest
       * Query the [`ClassInfo`](#classinfo) objects for class properties or class relationships of interest.
@@ -157,7 +157,7 @@ A `ScanResult` holds all the [`ClassInfo`](#classinfo) objects and [`Resource`](
 
 ### `ScanResult` lifecycle
 
-The recommended usecase is to assign the `ScanResult` in a try-with-resources block, so that all resources used by the `ScanResult` are freed as soon as the `ScanResult` is no longer needed, and so that that happens in the main thread, rather than in a cleanup thread called by the garbage collector, or in a shutdown hook.
+The recommended usecase is to assign the `ScanResult` in a try-with-resources block (or use the `ScanResult` inside a `.use{...}` block in Kotlin, or close the `ScanResult` in a `finally` block in Scala), so that all resources used by the `ScanResult` are freed as soon as the `ScanResult` is no longer needed, and so that that happens in the main thread, rather than in a cleanup thread called by the garbage collector, or in a shutdown hook.
 
 However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, including for the lifetime of your program, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
 
