@@ -18,25 +18,25 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 * [Processing the result of the scan](#processing-the-result-of-the-scan)
   * [`ScanResult`](#scanresult)
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
-    * [The cleanup steps performed by `ScanResult#close()`:](#the-cleanup-steps-performed-by-scanresult-close)
+    * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresult-close)
 * [**Class scan result types**](#class-scan-result-types)
-  * Classes
+  * [Classes](#classes)
     * [`ClassInfo`](#classinfo)
     * [`ClassInfoList`](#classinfolist)
-  * Methods
+  * [Methods](#methods)
     * [`MethodInfo`](#methodinfo)
     * [`MethodParameterInfo`](#methodparameterinfo)
     * [`MethodInfoList`](#methodinfolist)
-  * Fields
+  * [Fields](#fields)
     * [`FieldInfo`](#fieldinfo)
     * [`FieldInfoList`](#fieldinfolist)
-  * Annotations
+  * [Annotations](#annotations)
     * [`AnnotationInfo`](#annotationinfo)
     * [`AnnotationParameterValue`](#annotationparametervalue)
     * [`AnnotationEnumValue`](#annotationenumvalue)
     * [`AnnotationClassRef`](#annotationclassref)
     * [`AnnotationInfoList`](#annotationinfolist)
-  * Type signatures
+  * [Type signatures](#type-signatures)
     * [`TypeSignature`](#typesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
     * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
@@ -210,7 +210,7 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading via `ClassInfo#loadClass()` or similar will probably fail.
 
-#### The cleanup steps performed by `ScanResult#close()`:
+#### The cleanup steps performed by `ScanResult#close()`
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
 2. References to `ClassInfo` and `Resource` objects (and things they reference) are dropped from the `ScanResult`, to enable garbage collection;
@@ -219,7 +219,9 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 ## Class scan result types
 
-### `ClassInfo`
+### Classes
+
+#### `ClassInfo`
 
 Holds information about a class.
 
@@ -298,7 +300,7 @@ Holds information about a class.
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
 
-### `ClassInfoList`
+#### `ClassInfoList`
 
 A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are sorted in order of class name, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost.
 
@@ -341,7 +343,9 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
     > 💡 Method parameter names will only be visible in the GraphViz output if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
 
-### `MethodInfo`
+### Methods
+
+#### `MethodInfo`
 
 Holds information about one method of a class.
 
@@ -395,7 +399,7 @@ Holds information about one parameter of a method.
   * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method parameter has the named annotation.
 
-### `MethodInfoList`
+#### `MethodInfoList`
 
 Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
@@ -407,7 +411,9 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 * **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
   * **`MethodInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
 
-### `FieldInfo`
+### Fields
+
+#### `FieldInfo`
 
 Holds information about one field of a class.
 
@@ -434,7 +440,7 @@ Holds information about one field of a class.
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
-### `FieldInfoList`
+#### `FieldInfoList`
 
 Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
@@ -445,7 +451,9 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 * **`.filter(FieldInfoFilter filter)`** returns a `FieldInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`FieldInfo`](#fieldinfo) object in the list.
   * **`FieldInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(FieldInfo fieldInfo)`.
 
-### `AnnotationInfo`
+### Annotations
+
+#### `AnnotationInfo`
 
 Holds information about one concrete annotation instance, for an annotation on a class, field, method, or method parameter. This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
 
@@ -457,7 +465,7 @@ Holds information about one concrete annotation instance, for an annotation on a
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
   * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 
-### `AnnotationParameterValue`
+#### `AnnotationParameterValue`
 
 Holds an annotation parameter name and value.
 
@@ -470,7 +478,7 @@ Holds an annotation parameter name and value.
   * [`AnnotationInfo`](#annotationinfo) for nested annotations
   * An array, with element type matching one of the types in this list, for array annotation parameter types.
 
-### `AnnotationEnumValue`
+#### `AnnotationEnumValue`
 
 Represents an enum constant in an annotation parameter value.
 
@@ -481,7 +489,7 @@ Represents an enum constant in an annotation parameter value.
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClassAndReturnConstValue(boolean ignoreExceptions)`** loads the enum class and returns the enum constant value, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-### `AnnotationClassRef`
+#### `AnnotationClassRef`
 
 Represents a `Class<?>` reference in an annotation parameter value.
 
@@ -491,7 +499,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-### `AnnotationInfoList`
+#### `AnnotationInfoList`
 
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
