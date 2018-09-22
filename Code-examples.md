@@ -69,7 +69,7 @@ try (ScanResult scanResult =
     ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
     if (form != null) {
         MethodInfoList formMethods = form.getMethodInfo();
-        for (MethonInfo mi : formMethods) {
+        for (MethodInfo mi : formMethods) {
             String methodName = mi.getName();
             MethodParameterInfo[] mpi = mi.getParameterInfo();
             for (int i = 0; i < mpi.length; i++) {
