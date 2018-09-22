@@ -19,7 +19,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
   * [`ScanResult`](#scanresult)
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
     * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresultclose)
-* [**Class scan result types**](#class-scan-result-types)
+* [**Class scan results**](#class-scan-results)
   * [Classes](#classes)
     * [`ClassInfo`](#classinfo)
     * [`ClassInfoList`](#classinfolist)
@@ -48,7 +48,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * [`ArrayTypeSignature`](#arraytypesignature)
     * [`BaseTypeSignature`](#basetypesignature)
     * [`MethodTypeSignature`](#methodtypesignature)
-* [**Resource scan result types**](#resource-scan-result-types)
+* [**Resource scan results**](#resource-scan-results)
   * [`Resource`](#resource)
   * [`ResourceList`](#resourcelist)
 * [Advanced](#advanced)
@@ -217,7 +217,7 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 3. Any temporary files are deleted (created by unzipping nested jars from within jars, so that they can be scanned, or, more obscurely, resulting from jars being downloaded from http(s) classpath elements);
 4. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
 
-# Class scan result types
+# Class scan results
 
 ## Classes
 
@@ -577,7 +577,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
 * To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
 
-# Resource scan result types
+# Resource scan results
 
 ### `Resource`
 
