@@ -10,6 +10,49 @@ Make sure you see the [code examples](https://github.com/classgraph/classgraph/w
 
 You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
+## Contents
+
+* [General usage pattern](#general-usage-pattern)
+* [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
+* [Starting the scan](#starting-the-scan)
+* [Processing the result of the scan](#processing-the-result-of-the-scan)
+  * [`ScanResult`](#scanresult)
+  * [`ScanResult` lifecycle](#scanresult-lifecycle)
+    * [The cleanup steps performed by `ScanResult#close()`:](#the-cleanup-steps-performed-by-scanresult-close)
+* [**Class scan result types**](#class-scan-result-types)
+  * [`ClassInfo`](#classinfo)
+  * [`ClassInfoList`](#classinfolist)
+  * [`MethodInfo`](#methodinfo)
+  * [`MethodParameterInfo`](#methodparameterinfo)
+  * [`MethodInfoList`](#methodinfolist)
+  * [`FieldInfo`](#fieldinfo)
+  * [`FieldInfoList`](#fieldinfolist)
+  * [`AnnotationInfo`](#annotationinfo)
+  * [`AnnotationParameterValue`](#annotationparametervalue)
+  * [`AnnotationEnumValue`](#annotationenumvalue)
+  * [`AnnotationClassRef`](#annotationclassref)
+  * [`AnnotationInfoList`](#annotationinfolist)
+  * [Type signature classes](#type-signature-classes)
+    * [`TypeSignature`](#typesignature)
+    * [`ReferenceTypeSignature`](#referencetypesignature)
+    * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
+    * [`ClassTypeSignature`](#classtypesignature)
+    * [`ClassRefTypeSignature`](#classreftypesignature)
+    * [`TypeArgument`](#typeargument)
+    * [`TypeVariableSignature`](#typevariablesignature)
+    * [`TypeParameter`](#typeparameter)
+    * [`ArrayTypeSignature`](#arraytypesignature)
+    * [`BaseTypeSignature`](#basetypesignature)
+    * [`MethodTypeSignature`](#methodtypesignature)
+* [**Resource scan result types**](#resource-scan-result-types)
+  * [`Resource`](#resource)
+  * [`ResourceList`](#resourcelist)
+* [Advanced](#advanced)
+  * [Advanced `ClassGraph` configuration options](#advanced-classgraph-configuration-options)
+  * [Reading modules directly](#reading-modules-directly)
+    * [`ModuleRef`](#moduleref)
+    * [`ModuleReaderProxy`](#modulereaderproxy)
+
 ## General usage pattern
 
 1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
