@@ -18,7 +18,6 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 * [Processing the result of the scan](#processing-the-result-of-the-scan)
   * [`ScanResult`](#scanresult)
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
-    * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresultclose)
 * [**Class scan results**](#class-scan-results)
   * [Classes](#classes)
     * [`ClassInfo`](#classinfo)
