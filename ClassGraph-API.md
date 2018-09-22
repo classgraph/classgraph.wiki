@@ -177,8 +177,9 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 Holds information about a class.
 
 * **Properties:**
-  * **`.getName()`** returns the name of the class as a `String`.
+  * **`.getName()`** returns the fully-qualified name of the class as a `String`.
     > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())` -- always use `ClassInfo#loadClass()`, or you may end up loading the class with the wrong classloader, which can cause difficult-to-debug problems.
+    * **`.getSimpleName()`** returns the simple name of the class as a `String` (i.e. the name of the class without the package prefix).
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
