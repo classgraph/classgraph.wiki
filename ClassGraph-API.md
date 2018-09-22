@@ -18,7 +18,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 * [Processing the result of the scan](#processing-the-result-of-the-scan)
   * [`ScanResult`](#scanresult)
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
-    * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresult-close)
+    * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresultclose)
 * [**Class scan result types**](#class-scan-result-types)
   * [Classes](#classes)
     * [`ClassInfo`](#classinfo)
@@ -221,7 +221,7 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 ### Classes
 
-#### `ClassInfo`
+### `ClassInfo`
 
 Holds information about a class.
 
@@ -300,7 +300,7 @@ Holds information about a class.
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
 
-#### `ClassInfoList`
+### `ClassInfoList`
 
 A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are sorted in order of class name, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost.
 
@@ -345,7 +345,7 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
 ### Methods
 
-#### `MethodInfo`
+### `MethodInfo`
 
 Holds information about one method of a class.
 
@@ -399,7 +399,7 @@ Holds information about one parameter of a method.
   * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method parameter has the named annotation.
 
-#### `MethodInfoList`
+### `MethodInfoList`
 
 Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
@@ -413,7 +413,7 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
 ### Fields
 
-#### `FieldInfo`
+### `FieldInfo`
 
 Holds information about one field of a class.
 
@@ -440,7 +440,7 @@ Holds information about one field of a class.
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
-#### `FieldInfoList`
+### `FieldInfoList`
 
 Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
@@ -453,7 +453,7 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
 ### Annotations
 
-#### `AnnotationInfo`
+### `AnnotationInfo`
 
 Holds information about one concrete annotation instance, for an annotation on a class, field, method, or method parameter. This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
 
@@ -465,7 +465,7 @@ Holds information about one concrete annotation instance, for an annotation on a
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
   * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 
-#### `AnnotationParameterValue`
+### `AnnotationParameterValue`
 
 Holds an annotation parameter name and value.
 
@@ -478,7 +478,7 @@ Holds an annotation parameter name and value.
   * [`AnnotationInfo`](#annotationinfo) for nested annotations
   * An array, with element type matching one of the types in this list, for array annotation parameter types.
 
-#### `AnnotationEnumValue`
+### `AnnotationEnumValue`
 
 Represents an enum constant in an annotation parameter value.
 
@@ -489,7 +489,7 @@ Represents an enum constant in an annotation parameter value.
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClassAndReturnConstValue(boolean ignoreExceptions)`** loads the enum class and returns the enum constant value, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-#### `AnnotationClassRef`
+### `AnnotationClassRef`
 
 Represents a `Class<?>` reference in an annotation parameter value.
 
@@ -499,7 +499,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-#### `AnnotationInfoList`
+### `AnnotationInfoList`
 
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
@@ -510,29 +510,29 @@ Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 * **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](#annotationinfo) object in the list.
   * **`AnnotationInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
 
-### Type signature classes
+### Type signatures
 
 Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by ClassGraph into a hierarchy of type signature objects.
 
-#### `TypeSignature`
+### `TypeSignature`
 
 A parsed type signature or type descriptor. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
 
-#### `ReferenceTypeSignature`
+### `ReferenceTypeSignature`
 
 A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) and [`ArrayTypeSignature`](#arraytypesignature).
 
-#### `ClassRefOrTypeVariableSignature`
+### `ClassRefOrTypeVariableSignature`
 
 A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
 
-#### `ClassTypeSignature`
+### `ClassTypeSignature`
 
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
 * **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
 * **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
-#### `ClassRefTypeSignature`
+### `ClassRefTypeSignature`
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
 * **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
@@ -544,33 +544,33 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-#### `TypeArgument`
+### `TypeArgument`
 
 * **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
 * **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
 
-#### `TypeVariableSignature`
+### `TypeVariableSignature`
 
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
 * **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
 
-#### `TypeParameter`
+### `TypeParameter`
 
 * **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
 * **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
 * **`.getInterfaceBounds()`** returns the type parameter interface bounds as a `List` of [`ReferenceTypeSignature`](#referencetypesignature) objects. Returns the empty list if there are no interface bounds.
 
-#### `ArrayTypeSignature`
+### `ArrayTypeSignature`
 
 * **`.getElementTypeSignature()`** returns the element type of the array.
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
 
-#### `BaseTypeSignature`
+### `BaseTypeSignature`
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
 * **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
 
-#### `MethodTypeSignature`
+### `MethodTypeSignature`
 
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
