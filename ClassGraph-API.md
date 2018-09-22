@@ -57,7 +57,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * [`ModuleRef`](#moduleref)
     * [`ModuleReaderProxy`](#modulereaderproxy)
 
-## General usage pattern
+# General usage pattern
 
 1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
     * Optionally call `.verbose()` to enable verbose logging to stderr.
@@ -78,7 +78,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * **And/or:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](#resourcelist) lists of [`Resource`](#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
-## Configuring the `ClassGraph` instance
+# Configuring the `ClassGraph` instance
 
 After instantiating a `new ClassGraph()`, you can call the following methods. (Methods return `this` for method chaining, so you can call several of these methods in succession.)
 
@@ -138,7 +138,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
 
 See also [Advanced ClassGraph configuration options](#advanced-classgraph-configuration-options) below.
 
-## Starting the scan
+# Starting the scan
 
 With a configured `ClassGraph` instance, you can call one of the following methods to start the scan.
 
@@ -155,7 +155,7 @@ With a configured `ClassGraph` instance, you can call one of the following metho
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](#moduleref) objects.
 
-## Processing the result of the scan
+# Processing the result of the scan
 
 The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both).
 
@@ -217,9 +217,9 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 3. Any temporary files are deleted (created by unzipping nested jars from within jars, so that they can be scanned, or, more obscurely, resulting from jars being downloaded from http(s) classpath elements);
 4. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
 
-## Class scan result types
+# Class scan result types
 
-### Classes
+## Classes
 
 ### `ClassInfo`
 
@@ -343,7 +343,7 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
     > 💡 Method parameter names will only be visible in the GraphViz output if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
 
-### Methods
+## Methods
 
 ### `MethodInfo`
 
@@ -411,7 +411,7 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 * **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
   * **`MethodInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
 
-### Fields
+## Fields
 
 ### `FieldInfo`
 
@@ -451,7 +451,7 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 * **`.filter(FieldInfoFilter filter)`** returns a `FieldInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`FieldInfo`](#fieldinfo) object in the list.
   * **`FieldInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(FieldInfo fieldInfo)`.
 
-### Annotations
+## Annotations
 
 ### `AnnotationInfo`
 
@@ -510,7 +510,7 @@ Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 * **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](#annotationinfo) object in the list.
   * **`AnnotationInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
 
-### Type signatures
+## Type signatures
 
 Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by ClassGraph into a hierarchy of type signature objects.
 
@@ -577,7 +577,7 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
 * To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
 
-## Resource scan result types
+# Resource scan result types
 
 ### `Resource`
 
@@ -625,7 +625,7 @@ Extends `ArrayList<Resource>` with the following convenience methods:
   * **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
     * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
 
-## Advanced
+# Advanced
 
 ### Advanced `ClassGraph` configuration options
 
@@ -640,7 +640,7 @@ The following methods can be called on the `ClassGraph` instance before calling 
 * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
 * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
 
-### Reading modules directly
+## Reading modules directly
 
 You can get a list of visible modules by calling
 
