@@ -145,11 +145,10 @@ try (ScanResult scanResult =
             .whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList filtered = scanResult
-        .filter(classInfo -> {
+        .filter(classInfo ->
             (classInfo.isInterface() || classInfo.isAbstract())
-            && classInfo.hasAnnotation("com.xyz.Widget")
-            && classInfo.hasMethod("open")
-        });
+                && classInfo.hasAnnotation("com.xyz.Widget")
+                && classInfo.hasMethod("open"));
     // ...
 }
 ```
