@@ -215,20 +215,21 @@ Holds information about a class.
   * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
-  > 🛑 Note that these methods return only *declared methods*, i.e. you will need to iterate through superclasses and interfaces looking for non-private methods if you want to find methods that are inherited from superclasses and/or interfaces (including default methods in interfaces, for JDK 8+).
-  * **`.getMethodInfo()`** returns methods declared by the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
-  * **`.getMethodInfo(String methodName)`** returns methods with the given name declared by the class (constructors have the name `"<init>"`). May return more than one method, due to overloading.
-  * **`.hasMethod(String fieldName)`** returns `true` if this class declares a method with the given name.
-  * **`.getConstructorInfo()`** returns constructors declared by class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
-  * **`.getMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  > 💡 The `getDeclared...()` versions of the following methods only return methods defined in the base class, i.e. they exclude default methods defined in any interfaces implemented by the class, and they exclude methods inherited from the class' superclasses.
+  * **`.getMethodInfo()`** / **`.getDeclaredMethodInfo()`** returns the methods declared by the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodInfo(String methodName)`** / **`.getDeclaredMethodInfo(String methodName)`** returns methods with the given name declared by the class (constructors have the name `"<init>"`). May return more than one method, due to overloading.
+  * **`.getConstructorInfo()`** / **`.getDeclaredConstructorInfo()`** returns constructors declared by class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  * **`.getMethodAndConstructorInfo()`** / **`.getDeclaredMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
+  * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
   * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
   * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
+  * **`.hasMethodParameterAnnotation(String methodName)`** returns `true` if this class has a method with a parameter that has the named annotation.
   * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
-  > 🛑 Note that these methods return only *declared fields*, i.e. you will need to iterate through superclasses looking for non-private fields if you want to find fields that are inherited from superclasses.
-  * **`.getFieldInfo()`** returns fields declared by the class, as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
-  * **`.getFieldInfo(String fieldName)`** returns the field declared by the class with the given name, as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
-  * **`.hasField(String methodName)`** returns `true` if this class declares a field with the given name.
+  > 💡 The `getDeclared...()` versions of the following methods only return fields defined in the base class, i.e. they exclude fields inherited from the class' superclasses.
+  * **`.getFieldInfo()`** / **`.getDeclaredFieldInfo()`** returns fields declared by the class, as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
+  * **`.getFieldInfo(String fieldName)`** / **`.getDeclaredFieldInfo(String fieldName)`** returns the field declared by the class with the given name, as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
+  * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
   * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
   * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class declares a field with the named annotation.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
@@ -323,20 +324,28 @@ Holds information about one method of a class.
   * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`, assuming there is at least one parameter.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
+  * **`.hasAnnotation(String annotationName)`** returns `true` if the method has the named annotation.
+  * **`.hasParameterAnnotation(String annotationName)`** returns `true` if the method has a parameter with the named annotation.
+* **Classloading / reflection:**
+  * **`.loadClassAndGetMethod()`** loads the defining class, then gets the `java.lang.reflection.Method` object for this method.
 
 ### `MethodParameterInfo`
 
 Holds information about one parameter of a method.
 
-* **`.getName()`** returns the method parameter name as a `String`.
-  > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
-* **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
-* **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
-* **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
-  > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
-* **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](#typesignature).
-* **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
-* **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
+* **Properties:**
+  * **`.getName()`** returns the method parameter name as a `String`.
+    > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
+  * **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
+  * **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
+* **Type:**
+  * **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](#typesignature), if available, otherwise returns null.
+    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
+  * **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](#typesignature).
+  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
+* **Annotations:**
+  * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
+  * **`.hasAnnotation(String annotationName)`** returns `true` if the method parameter has the named annotation.
 
 ### `MethodInfoList`
 
@@ -373,6 +382,9 @@ Holds information about one field of a class.
   * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `ClassGraph#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](#annotationinfolist).
+  * **`.hasAnnotation(String annotationName)`** returns `true` if the field has the named annotation.
+* **Classloading / reflection:**
+  * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
 ### `FieldInfoList`
 
