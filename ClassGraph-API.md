@@ -18,7 +18,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 * [Processing the result of the scan](#processing-the-result-of-the-scan)
   * [`ScanResult`](#scanresult)
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
-    * [The cleanup steps performed by `ScanResult#close()`:](#the-cleanup-steps-performed-by-scanresult-close)
+    * [The cleanup steps performed by `ScanResult#close()`](#the-cleanup-steps-performed-by-scanresult-close)
 * [**Class scan result types**](#class-scan-result-types)
   * [`ClassInfo`](#classinfo)
   * [`ClassInfoList`](#classinfolist)
@@ -206,7 +206,7 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading via `ClassInfo#loadClass()` or similar will probably fail.
 
-#### The cleanup steps performed by `ScanResult#close()`:
+#### The cleanup steps performed by `ScanResult#close()`
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
 2. References to `ClassInfo` and `Resource` objects (and things they reference) are dropped from the `ScanResult`, to enable garbage collection;
