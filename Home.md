@@ -1,4 +1,4 @@
-<img align="left" alt="ClassGraph Logo" height="240" src="https://github.com/classgraph/classgraph/wiki/ClassGraphLogo.png"><img align="right" alt="Duke Award Logo" height="240" src="https://github.com/classgraph/classgraph/wiki/Duke.png">
+<img align="left" alt="ClassGraph Logo" height="240" src="https://github.com/classgraph/classgraph/wiki/ClassGraphLogo.png"><img align="right" alt="Duke Award Logo" height="240" src="https://github.com/classgraph/classgraph/wiki/Duke-noborder.png">
 
 
 ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and module path scanner for JVM languages.
