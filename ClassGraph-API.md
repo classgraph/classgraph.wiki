@@ -2,7 +2,7 @@ This documentation is for Version 4 of **ClassGraph** (formerly **FastClasspathS
 
 When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](#classinfo), [`MethodInfo`](#methodinfo), [`FieldInfo`](#fieldinfo) and [`AnnotationInfo`](#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. ClassGraph reads the classfile bytecode format directly in order to create these information objects.
 
-ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
+ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found du and similar methods.ring the scan. These can be used to open or load resource files from the classpath.
 
 ## Code examples
 
@@ -222,7 +222,7 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 ### `ClassInfo`
 
-Holds information about a class.
+Holds information about a class. Obtained by calling `ScanResult#getAllClasses()` and related methods.
 
 * **Properties:**
   * **`.getName()`** / **`.getSimpleName()`** returns the name of the class as a `String`. (`.getName()` includes the package prefix, `.getSimpleName()` does not.)
@@ -581,9 +581,11 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 ### `Resource`
 
-In addition to scanning classes on the classpath, ClassGraph records all resources (files) encountered in whitelisted packages during the scan. Any of these resources can be read as an `InputStream` or `ByteBuffer`, or loaded as a `byte[]` array. Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed.
+A reference to a file found within a classath directory or jarfile, or within a module. Obtained by calling `ScanResult#getAllResources()` and related methods.
 
-A [`Resource`](#resource) is a reference to a file found within a classath directory or jarfile, or within a module.
+In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in whitelisted packages during the scan (including classfiles and non-class files). The content of any resource file, or resource files with paths matching a certain pattern, can be read after the scan.
+
+Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
 
 * **Reading resource metadata:**
   * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
