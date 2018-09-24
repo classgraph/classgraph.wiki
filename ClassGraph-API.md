@@ -225,9 +225,8 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 Holds information about a class.
 
 * **Properties:**
-  * **`.getName()`** returns the fully-qualified name of the class as a `String`.
+  * **`.getName()`** / **`.getSimpleName()`** returns the name of the class as a `String`. (`.getName()` includes the package prefix, `.getSimpleName()` does not.)
     > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())` -- always use `ClassInfo#loadClass()`, or you may end up loading the class with the wrong classloader, which can cause difficult-to-debug problems.
-    * **`.getSimpleName()`** returns the simple name of the class as a `String` (i.e. the name of the class without the package prefix).
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
@@ -264,23 +263,23 @@ Holds information about a class.
   * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
-  > 💡 The `getDeclared...()` versions of the following methods only return methods defined in the base class, i.e. they exclude default methods defined in any interfaces implemented by the class, and they exclude methods inherited from the class' superclasses.
+  > 💡 The `.getDeclared...()` and `.hasDeclared...()` versions of the following methods only apply to methods defined in the base class, i.e. they exclude default methods defined in any interfaces implemented by the class, and methods inherited from the class' superclasses.
   * **`.getMethodInfo()`** / **`.getDeclaredMethodInfo()`** returns the methods of the class that are not constructors, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodInfo(String methodName)`** / **`.getDeclaredMethodInfo(String methodName)`** returns methods of the class with the given name (constructors have the name `"<init>"`). May return more than one method, due to overloading.
   * **`.getConstructorInfo()`** / **`.getDeclaredConstructorInfo()`** returns constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
   * **`.getMethodAndConstructorInfo()`** / **`.getDeclaredMethodAndConstructorInfo()`** returns methods and constructors of the class, as a [`MethodInfoList`](#methodinfolist) of [`MethodInfo`](#methodinfo) objects.
-  * **`.hasMethod(String fieldName)`** returns `true` if this class has a method with the given name.
-  * **`.getMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
-  * **`.hasMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
-  * **`.hasMethodParameterAnnotation(String methodName)`** returns `true` if this class has a method with a parameter that has the named annotation.
+  * **`.hasMethod(String fieldName)`** / **`.hasDeclaredMethod(String fieldName)`** returns `true` if this class has a method with the given name.
+  * **`.getMethodAnnotations()`** / **`.getDeclaredMethodAnnotations()`** returns the union of classes annotating any methods in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`MethodInfo`](#methodinfo) instance to get details on specific method annotation instances.
+  * **`.hasMethodAnnotation(String methodName)`** / **`.hasDeclaredMethodAnnotation(String methodName)`** returns `true` if this class has a method that has the named annotation.
+  * **`.hasMethodParameterAnnotation(String methodName)`** / **`.hasDeclaredMethodParameterAnnotation(String methodName)`** returns `true` if this class has a method with a parameter that has the named annotation.
   * **`.getClassesWithMethodAnnotation()`** if this is an annotation class, returns all classes that have this class as a method annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Fields:** N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` to scan non-public fields.)
-  > 💡 The `getDeclared...()` versions of the following methods only return fields defined in the base class, i.e. they exclude fields inherited from the class' superclasses.
+  > 💡 The `.getDeclared...()` and `.hasDeclared...()` versions of the following methods only apply to fields defined in the base class, i.e. they exclude fields inherited from the class' superclasses.
   * **`.getFieldInfo()`** / **`.getDeclaredFieldInfo()`** returns fields of the class, as a [`FieldInfoList`](#fieldinfolist) of [`FieldInfo`](#fieldinfo) objects.
   * **`.getFieldInfo(String fieldName)`** / **`.getDeclaredFieldInfo(String fieldName)`** returns the field of the class that has the given name, as a [`FieldInfo`](#fieldinfo) object, or null if the named field doesn't exist.
-  * **`.hasField(String methodName)`** returns `true` if this class has a field with the given name.
-  * **`.getFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
-  * **`.hasFieldAnnotation(String annotationName)`** returns `true` if this class has a field with the named annotation.
+  * **`.hasField(String methodName)`** / **`.hasDeclaredField(String methodName)`** returns `true` if this class has a field with the given name.
+  * **`.getFieldAnnotations()`** / **`.getDeclaredFieldAnnotations()`** returns the union of classes annotating any fields in this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects. These annotations do not contain specific annotation parameters -- call `.getAnnotationInfo()` on a [`FieldInfo`](#fieldinfo) instance to get details on specific field annotation instances.
+  * **`.hasFieldAnnotation(String annotationName)`** / **`.hasDeclaredFieldAnnotation(String annotationName)`** returns `true` if this class has a field with the named annotation.
   * **`.getClassesWithFieldAnnotation()`** if this is an annotation class, returns all classes that have this class as a field annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
 * **Inner classes:**
   * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
