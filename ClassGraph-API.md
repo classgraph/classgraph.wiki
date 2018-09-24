@@ -16,26 +16,27 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 * [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
 * [Starting the scan](#starting-the-scan)
 * [Processing the result of the scan](#processing-the-result-of-the-scan)
-  * [`ScanResult`](#scanresult)
+  * [`ScanResult`](#scanresult) -- the scan result class. Use the `ScanResult` object to obtain references to [`ClassInfo`](#classinfo) or [`Resource`](#resource) objects.
   * [`ScanResult` lifecycle](#scanresult-lifecycle)
 * [**Class scan results**](#class-scan-results)
   * [Classes](#classes)
-    * [`ClassInfo`](#classinfo)
+    * [`ClassInfo`](#classinfo) -- the class metadata class. Use `ClassInfo` objects to obtain references to [`AnnotationInfo`](#annotationinfo), [`MethodInfo`](#methodinfo), [`MethodParameterInfo`](#methodparameterinfo) or [`FieldInfo`](#fieldinfo) objects.
     * [`ClassInfoList`](#classinfolist)
   * [Methods](#methods)
-    * [`MethodInfo`](#methodinfo)
-    * [`MethodParameterInfo`](#methodparameterinfo)
+    * [`MethodInfo`](#methodinfo) -- the method metadata class. Use `MethodInfo` objects to obtain references to [`MethodParameterInfo`](#methodparameterinfo) objects, and/or [`AnnotationInfo`](#annotationinfo) objects for method annotations.
+    * [`MethodParameterInfo`](#methodparameterinfo) -- the method parameter metadata class. Use `MethodParameterInfo` objects to obtain references to [`AnnotationInfo`](#annotationinfo) objects for method parameter annotations.
     * [`MethodInfoList`](#methodinfolist)
-  * [Fields](#fields)
+  * [Fields](#fields) -- the field metadata class. Use `FieldInfo` objects to obtain references to [`AnnotationInfo`](#annotationinfo) objects for field annotations.
     * [`FieldInfo`](#fieldinfo)
     * [`FieldInfoList`](#fieldinfolist)
   * [Annotations](#annotations)
-    * [`AnnotationInfo`](#annotationinfo)
+    * [`AnnotationInfo`](#annotationinfo) -- the annotation metadata class. Use `AnnotationInfo` objects to obtain references to [`AnnotationParameterValue`](#annotationparametervalue) objects for parameter values for specific annotation instances.
+    * [`MethodInfoList`](#methodinfolist)
     * [`AnnotationParameterValue`](#annotationparametervalue)
     * [`AnnotationEnumValue`](#annotationenumvalue)
     * [`AnnotationClassRef`](#annotationclassref)
     * [`AnnotationInfoList`](#annotationinfolist)
-  * [Type signatures](#type-signatures)
+  * [Type signatures](#type-signatures) -- classes, methods and fields can all be queried for their non-generic type descriptor and (if available) their generic type signature.
     * [`TypeSignature`](#typesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
     * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
@@ -48,7 +49,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * [`BaseTypeSignature`](#basetypesignature)
     * [`MethodTypeSignature`](#methodtypesignature)
 * [**Resource scan results**](#resource-scan-results)
-  * [`Resource`](#resource)
+  * [`Resource`](#resource) -- the main metadata class for resource files encountered in whitelisted packages or paths during a scan. The content of a `Resource` can be read.
   * [`ResourceList`](#resourcelist)
 * [Advanced](#advanced)
   * [Advanced `ClassGraph` configuration options](#advanced-classgraph-configuration-options)
