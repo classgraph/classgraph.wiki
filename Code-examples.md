@@ -1,7 +1,7 @@
 Below are some examples of how to use the ClassGraph API:
 
 * (1) for [scanning classfiles](#1-scanning-classfiles); and
-* (2) for [reading resource files](#1-reading-resource-files) with a given filename or path.
+* (2) for [reading resource files](#2-reading-resource-files) with a given filename or path.
 
 ## (1) Scanning classfiles
 
