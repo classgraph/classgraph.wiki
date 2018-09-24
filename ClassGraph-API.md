@@ -345,7 +345,7 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
 ### `MethodInfo`
 
-Holds information about one method of a class.
+Holds information about one method of a class. Obtained by calling `ClassInfo#getMethodInfo()` and similar methods.
 
 * **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
   * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
@@ -381,7 +381,7 @@ Holds information about one method of a class.
 
 ### `MethodParameterInfo`
 
-Holds information about one parameter of a method.
+Holds information about one parameter of a method. Obtained by calling `MethodInfo#getParameterInfo()`.
 
 * **Properties:**
   * **`.getName()`** returns the method parameter name as a `String`.
@@ -413,7 +413,7 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
 ### `FieldInfo`
 
-Holds information about one field of a class.
+Holds information about one field of a class. Obtained by calling `ClassInfo#getFieldInfo()` and similar methods.
 
 * **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
@@ -453,7 +453,9 @@ Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
 ### `AnnotationInfo`
 
-Holds information about one concrete annotation instance, for an annotation on a class, field, method, or method parameter. This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
+Holds information about one concrete annotation instance, for an annotation on a class, field, method, or method parameter.  Obtained by calling `ClassInfo#getAnnotationInfo()`, `FieldInfo#getAnnotationInfo()`, `MethodInfo#getAnnotationInfo()`, and `MethodParameterInfo#getAnnotationInfo()`.
+
+This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
 
 * **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
   * **`.getName()`** returns the name of the annotation as a `String`.
