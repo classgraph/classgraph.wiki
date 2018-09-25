@@ -143,8 +143,10 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
   * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath or module path elements before scanning.
   * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoader(s) to scan, overriding the context classloaders, the classpath, and the module path.
   * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
+  * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
   * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
   * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer`.
+  * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
 
 See also [Advanced ClassGraph configuration options](#advanced-classgraph-configuration-options) below.
 
@@ -646,9 +648,7 @@ The following methods can be called on the `ClassGraph` instance before calling 
 
 * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
 * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
-* **Class loading options:**
-  * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
-  * **`.ignoreParentClassLoaders()`** causes URLs to be extracted from classloaders, but not their parents.
+* **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
 * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until JVM shutdown to clean up temporary files. May prevent `ClassInfo#loadClass()` from working.
 * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
 * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
