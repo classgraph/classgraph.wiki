@@ -141,6 +141,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
 * **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
   * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath and the module path.
   * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath or module path elements before scanning.
+    * **`ClasspathElementFilter`** is a `FunctionalInterface` with the single abstract method `boolean includeClasspathElement(String classpathElementPathStr)`.
   * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoader(s) to scan, overriding the context classloaders, the classpath, and the module path.
   * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
   * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
