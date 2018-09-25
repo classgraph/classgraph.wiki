@@ -150,7 +150,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
   * **Module path / layers:**
     > 💡 (See also `.whitelistModules(moduleName)` / `.blacklistModules(moduleName)`)
     * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
-    * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer`.
+    * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to the list of module layers to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer.
     * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
 
 See also [Advanced ClassGraph configuration options](#advanced-classgraph-configuration-options) below.
