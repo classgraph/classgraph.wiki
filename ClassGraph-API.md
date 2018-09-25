@@ -139,15 +139,18 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
     * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
     * **`.disableModuleScanning()`** causes modules to not be scanned.
 * **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
-  * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath and the module path.
-  * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements based on their directory or jarfile path.
-    * **`ClasspathElementFilter`** is a `FunctionalInterface` with the single abstract method `boolean includeClasspathElement(String classpathElementPathStr)`.
-  * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoader(s) to scan, overriding the context classloaders, the classpath, and the module path.
-  * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
-  * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
-  * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
-  * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer`.
-  * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
+  * **Classpath:**
+    * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath and the module path.
+    * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements based on their directory or jarfile path.
+      * **`ClasspathElementFilter`** is a `FunctionalInterface` with the single abstract method `boolean includeClasspathElement(String classpathElementPathStr)`.
+  * **ClassLoaders:**
+    * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoader(s) to scan, overriding the context classloaders, the classpath, and the module path.
+    * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
+    * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
+  * **Module path / layers:** (see also `.whitelistModules(moduleName)` / `.blacklistModules(moduleName)`)
+    * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
+    * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer`.
+    * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
 
 See also [Advanced ClassGraph configuration options](#advanced-classgraph-configuration-options) below.
 
