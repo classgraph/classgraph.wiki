@@ -1,8 +1,8 @@
 ClassGraph handles the following classpath and module path specification mechanisms:
 
 * The **JDK 9+ module path (Project Jigsaw)**. ClassGraph uses [this mechanism](https://stackoverflow.com/questions/41932635/scanning-classpath-modulepath-in-runtime-in-java-9/45612376#45612376) to scan all visible modules, however it is entirely implemented with reflection, so that ClassGraph can be compiled with JDK 7 for backwards compatibility.
-* The **standard (now legacy) Java `URLClassLoader`** and subclasses.
   * ClassGraph also supports multi-release jars: If a path `META-INF/versions/X` exists, where `X` is an integer greater than or equal to 9, and less than or equal to the running JVM version, then this path is used as the scanning (and classloading) root for the jarfile.
+* The **standard (now legacy) Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
   * Note however that if you use this method to add jars to the classpath, and you want ClassGraph to scan your jars, you'll have to un-blacklist the scanning of system jars, or specifically whitelist the lib/ext jars you want to scan (see the documentation for info).
