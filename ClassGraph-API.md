@@ -132,7 +132,11 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
     * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
   * **System jars / modules / packages:**
-    * **`.enableSystemPackages()`** enables system packages in JRE/JDK jars and modules to be scanned, e.g. the `rt.jar` JRE jar (for Java versions up to 8), the `java.*`, `jdk.*`, and `oracle.*` modules (for Java versions 9 or later), and all jars in the JRE/JDK `lib/` and `ext/` directories.
+    * **`.enableSystemPackages()`** enables system packages, directories, modules and jars to be scanned. The following are not scanned by default, for efficiency, but scanning is enabled if `.enableSystemPackages()` is called:
+      * Any package or module with the name prefix `java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`, `sun.*`
+      * Jars in the JRE `lib/` and `ext/` directories.
+      * The `rt.jar` JRE jar (up to and including Java 8)
+      * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
   * **Classpath element types:**
     * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
       * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars.
