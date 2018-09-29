@@ -2,7 +2,7 @@ This documentation is for Version 4 of **ClassGraph** (formerly **FastClasspathS
 
 When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](#classinfo), [`MethodInfo`](#methodinfo), [`FieldInfo`](#fieldinfo) and [`AnnotationInfo`](#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. ClassGraph reads the classfile bytecode format directly in order to create these information objects.
 
-ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found du and similar methods.ring the scan. These can be used to open or load resource files from the classpath.
+ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
 
 ## Code examples
 
