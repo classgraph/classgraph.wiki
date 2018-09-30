@@ -282,6 +282,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getClassesWithAnnotation()`** if this class is an annotation, returns all classes that are annotated with this annotation, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects.
   * **`.getAnnotations()`** returns all annotations on this class, as a [`ClassInfoList`](#classinfolist) of `ClassInfo` objects (these do not include specific annotation parameters of the annotations -- call `.getAnnotationInfo()` instead if you need annotation parameter values).
   * **`.hasAnnotation(String annotationName)`** returns `true` if this class has the named annotation.
+  * **`.getAnnotation(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object for the named class annotation, or null if none.
   * **`.getAnnotationInfo()`** returns all annotations on this class, as an [`AnnotationInfoList`](#annotationinfolist) of [`AnnotationInfo`](#annotationinfo) objects, which contain the specific annotation parameters of each annotation.
   * **`.getAnnotationDefaultParameterValues()`** if this is an annotation class, and it has default parameter values, returns the default parameter values as a `List` of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Methods:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` to scan non-public methods.)
@@ -397,6 +398,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method has the named annotation.
+  * **`.getAnnotation(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object for the named method annotation, or null if none.
   * **`.hasParameterAnnotation(String annotationName)`** returns `true` if the method has a parameter with the named annotation.
 * **Classloading / reflection:**
   * **`.loadClassAndGetMethod()`** loads the defining class, then gets the `java.lang.reflection.Method` object for this method.
@@ -418,6 +420,7 @@ Holds information about one parameter of a method. Obtained by calling `MethodIn
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](#annotationInfoList) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method parameter has the named annotation.
+  * **`.getAnnotation(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object for the named method parameter annotation, or null if none.
 
 ### `MethodInfoList`
 
@@ -457,6 +460,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the field has the named annotation.
+  * **`.getAnnotation(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object for the named field annotation, or null if none.
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
@@ -697,4 +701,3 @@ Holds a reference to a module reader. This is an introspection-based wrapper for
 * **`.read(String path)`** opens the resource with the given path as a `ByteBuffer`. Make sure you call `.release(byteBuffer)`when you have finished.
 * **`.release(ByteBuffer byteBuffer)`** releases a `ByteBuffer` after it was allocated by calling `.read(String path)`.
 * **`.close()`** closes the `ModuleReader`. Make sure you call this method when you have finished with the [`ModuleReaderProxy`](#modulereaderproxy).
-
