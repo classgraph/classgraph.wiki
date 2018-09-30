@@ -11,8 +11,8 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 The following code prints the name of all classes annotated with an annotation of the form `@Route("/pages/home.html")`, along with the annotation parameter value. This is accomplished without loading or initializing any of the scanned classes:
 
 ```java
-String routeAnnotation = "com.xyz.Route";
 String pkg = "com.xyz";
+String routeAnnotation = pkg + ".Route";
 
 try (ScanResult scanResult =
         new ClassGraph()
