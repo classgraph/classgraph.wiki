@@ -4,11 +4,32 @@ When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](#c
 
 ClassGraph also produces [`Resource`](#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
 
-## Code examples
-
-Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
-
 You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+
+## Example usage
+
+The following code prints the name of all classes annotated with an annotation of the form `@Route("/pages/home.html")`, along with the annotation parameter value. This is accomplished without loading or initializing any of the scanned classes:
+
+```java
+String routeAnnotation = "com.xyz.Route";
+String pkg = "com.xyz";
+
+try (ScanResult scanResult =
+        new ClassGraph()
+            .verbose()
+            .enableAllInfo()             // Scan classes, methods, fields, annotations
+            .whitelistPackages(pkg)      // Scan com.xyz and subpackages
+            .scan()) {                   // Start the scan
+    for (ClassInfo routeClassInfo : scanResult.getClassesWithAnnotation(routeAnnotation)) {
+        AnnotationInfo routeAnnotationInfo = routeClassInfo.getAnnotationInfo(routeAnnotation);
+        List<AnnotationParameterValue> routeParamVals = routeAnnotationInfo.getParameterValues();
+        String route = routeParamVals.get(0).getValue();   // @Route has one required parameter
+        System.out.println(routeClassInfo.getName() + " is annotated with route " + route);
+    }
+}
+```
+
+Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for more examples of how to use the ClassGraph API.
 
 ## Contents
 
