@@ -12,9 +12,9 @@ From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-A
 ```java
 try (ScanResult scanResult =
         new ClassGraph()
-            .verbose()             // Enable verbose logging
-            .enableAllInfo()       // Scan classes, methods, fields, annotations
-            .whitelistPackages("com.xyz")    // Scan com.xyz and subpackages
+            .verbose()                      // Enable verbose logging
+            .enableAllInfo()                // Scan classes, methods, fields, annotations
+            .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
             .scan()) {
     ClassInfoList routes =
             scanResult.getClassesWithAnnotation("com.xyz.Route");
