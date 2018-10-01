@@ -18,7 +18,7 @@ try (ScanResult scanResult =
         new ClassGraph()
             .verbose()
             .enableAllInfo()             // Scan classes, methods, fields, annotations
-            .whitelistPackages(pkg)      // Scan com.xyz and subpackages (omit to scan all packages)
+            .whitelistPackages(pkg)      // Scan com.xyz and subpackages (omit to scan all)
             .scan()) {                   // Start the scan
     for (ClassInfo routeClassInfo : scanResult.getClassesWithAnnotation(routeAnnotation)) {
         AnnotationInfo routeAnnotationInfo = routeClassInfo.getAnnotationInfo(routeAnnotation);
