@@ -13,7 +13,6 @@ The following code prints the name of all classes annotated with an annotation o
 ```java
 String pkg = "com.xyz";
 String routeAnnotation = pkg + ".Route";
-
 try (ScanResult scanResult =
         new ClassGraph()
             .verbose()
@@ -30,7 +29,19 @@ try (ScanResult scanResult =
 }
 ```
 
-Make sure you see the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for more examples of how to use the ClassGraph API.
+The following code finds all JSON files in `META-INF/config`, and calls the method `readJson(String path, String content)` with the path and content of each file.
+
+```java
+try (ScanResult scanResult =
+        new ClassGraph().whitelistPathsNonRecursive("META-INF/config").scan()) {
+    scanResult.getResourcesWithExtension("json")
+            .forEachByteArray((Resource res, byte[] fileContent) -> {
+        readJson(res.getPath(), new String(fileContent, "UTF-8"));
+    });
+}
+```
+
+See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for more examples.
 
 ## Contents
 
