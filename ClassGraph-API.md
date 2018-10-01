@@ -91,7 +91,7 @@ Make sure you see the [code examples](https://github.com/classgraph/classgraph/w
 1. **Create a new `ClassGraph()` instance**, and configure it for scanning:
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
-    * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't whitelist any packages or paths to scan, all packages or paths will be scanned.
+    * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't call either of these methods, then all packages or paths will be scanned.
 2. **Perform the scan, by calling `.scan()`**, to produce a [`ScanResult`](#scanresult) object.
     > 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. (See example usage on the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.) See also [`ScanResult` lifecycle](#scanresult-lifecycle) below.
 3. **Query the [`ScanResult`](#scanresult) object:** (the [`ScanResult`](#scanresult) object can be queried repeatedly without re-running the scan)
@@ -137,10 +137,12 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
   * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
     > 🛑 **IMPORTANT:** It is much better to whitelist or blacklist packages or classes using string literals (`"com.xyz.pkg"`) rather than using a `Class` reference (`com.xyz.pkg.Cls.class.getPackage().getName()`), since using `Class` references can cause a class to be loaded into the context classloader for the context that ClassGraph is running in, and that class may be incompatible with the classes returned by `ClassInfo#loadClass()`, since they may be loaded by a different classloader than classes loaded by ClassGraph. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. Make sure you do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`.
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`). Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
+      > 💡 Omit this call to scan all packages.
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
     * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. Automatically calls `.enableClassInfo()`, so call `.blacklistPaths()` instead if  you don't need to scan classes.
   * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](#resource) scanning):
     * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
+      > 💡 Omit this call to scan all paths.
     * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. For example, you can specify `""` to scan the root directory of a classpath element for file resources, without scanning all sub-directories (which would include the whole jar).
     * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned.
   * **Classes:** You can whitelist/blacklist specific classes, not just packages:
