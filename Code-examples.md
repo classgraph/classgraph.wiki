@@ -220,7 +220,7 @@ try (ScanResult scanResult =
     scanResult
         .getResourcesWithExtension("xml")
         .forEachByteArray((Resource res, byte[] fileContent) -> {
-            pathToFileContent.put(res.getPath(), new String(fileContent, "UTF-8"));
+            pathToFileContent.put(res.getPath(), new String(fileContent, StandardCharsets.UTF_8));
         });
 }
 ```
