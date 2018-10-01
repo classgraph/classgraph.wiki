@@ -188,7 +188,20 @@ try (ScanResult scanResult =
 
 ### Scanning specific URLs
 
-Rather than scanning all detected classloaders and modules, you can scan specific URLs by calling either `.overrideClassLoaders(new URLClassLoader(urls))` or simply `.overrideClasspath(urls)` before `.scan()`.
+Rather than scanning all detected classloaders and modules, you can scan specific URLs by calling either `.overrideClassLoaders(new URLClassLoader(urls))` or simply `.overrideClasspath(urls)` before `.scan()`:
+
+```java
+public void scan(URL[] urls) {
+    try (ScanResult scanResult =
+            new ClassGraph()
+                .enableAllInfo()
+                .overrideClassLoaders(new URLClassLoader(urls))
+                .scan()) {
+        // ...
+    }
+}
+```
+
 
 ## (2) Reading resource files
 
