@@ -186,6 +186,10 @@ try (ScanResult scanResult =
 }
 ```
 
+### Scanning specific URLs
+
+Rather than scanning all detected classloaders and modules, you can scan specific URLs by calling either `.overrideClassLoaders(new URLClassLoader(urls))` or simply `.overrideClasspath(urls)` before `.scan()`.
+
 ## (2) Reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
