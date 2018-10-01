@@ -165,6 +165,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
     * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
     * **`.disableModuleScanning()`** causes modules to not be scanned.
 * **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
+  > 💡 If you are overriding the classpath or the scanned classloaders, and you want to scan all packages, remember that simply not calling `.whitelistPackages(pkgs)` means "scan everything".
   * **Classpath:**
     * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath and the module path.
     * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements based on their directory or jarfile path.
