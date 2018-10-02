@@ -408,8 +408,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
 
 * **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
   * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
-  * **`.getDefiningClassName()`** returns the name of the class the method was defined in as a `String`.
-  * **`.getDefiningClassInfo()`** returns the class the method was defined in as a [`ClassInfo`](#classinfo) object.
+  * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the declaring class (i.e. the class that declares the method).
   * **`.getModifiers()`** returns the method modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the method modifiers as a `String` (e.g. `"public static"`).
   * **`.isConstructor()`** returns `true` if the method is a constructor.
@@ -478,8 +477,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 * **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
-  * **`.getDefiningClassName()`** returns the name of the class the field was defined in as a `String`.
-  * **`.getDefiningClassInfo()`** returns the class the field was defined in as a [`ClassInfo`](#classinfo) object.
+  * **`.getClassInfo()`** returns the [`ClassInfo`](#classinfo) object for the declaring class (i.e. the class that declares the field).
   * **`.getModifiers()`** returns the field modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the field modifiers as a `String` (e.g. `"public static"`).
   * **`.isPublic()`** returns `true` if the field is public.
