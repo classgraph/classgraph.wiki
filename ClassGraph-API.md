@@ -689,6 +689,7 @@ Extends `ArrayList<Resource>` with the following convenience methods:
     * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
   * **`.classFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](#resource) paths end with ".class". 
   * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](#resource) paths do not end with ".class".
+* **Finding resources with duplicate paths:**
   * **`.findDuplicatePaths()`** returns all [`Resource`](#resource) elements in this `ResourceList` with duplicated paths, as a `List<Entry<String, ResourceList>>` set of `Entry` pairs, with the  path as the key, and the `ResourceList` (consisting of two or more [`Resource`](#resource) elements) as the value.
 * **Reading content of each [`Resource`](#resource) in the list:**
   > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
