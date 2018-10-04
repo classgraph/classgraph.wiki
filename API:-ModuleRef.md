@@ -25,7 +25,7 @@ Holds a reference to a module. This is an introspection-based wrapper for JPMS' 
 * **`.getLocation()`** returns the location of the module as a `URI`.
 * **`.getPackages()`** returns the packages in the module as a `List<String>`. (Does not include non-package directories.)
 * **`.isSystemModule()`** returns true if this is a system module (i.e. `java.*`, `jdk.*`, `javax.*`, `oracle.*`, etc.)
-* **`.open()`** returns a [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#modulereaderproxy) that can be used to read from the module. Make sure you call `.close()` on the [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#modulereaderproxy) when you have finished.
+* **`.open()`** returns a [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy) that can be used to read from the module. Make sure you call `.close()` on the [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy) when you have finished.
 
 ## `ModuleReaderProxy`
 
@@ -35,4 +35,4 @@ Holds a reference to a module reader. This is an introspection-based wrapper for
 * **`.open(String path)`** opens the resource with the given path as an `InputStream`. Make sure you call `close()` on this `InputStream` when you have finished.
 * **`.read(String path)`** opens the resource with the given path as a `ByteBuffer`. Make sure you call `.release(byteBuffer)`when you have finished.
 * **`.release(ByteBuffer byteBuffer)`** releases a `ByteBuffer` after it was allocated by calling `.read(String path)`.
-* **`.close()`** closes the `ModuleReader`. Make sure you call this method when you have finished with the [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#modulereaderproxy).
+* **`.close()`** closes the `ModuleReader`. Make sure you call this method when you have finished with the [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy).
