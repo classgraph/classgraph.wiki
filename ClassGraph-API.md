@@ -44,7 +44,7 @@ try (ScanResult scanResult =
 
 See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for more examples.
 
-# General usage pattern
+## General usage pattern
 
 1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/API:-Constructor#configuring-the-classgraph-instance):
     * Optionally call `.verbose()` to enable verbose logging to stderr.
