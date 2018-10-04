@@ -1,6 +1,12 @@
 See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
 
-### Obtaining module references
+### Contents
+
+* [Obtaining module references](#obtaining-module-references)
+* [`ModuleRef`](#moduleref)
+* [`ModuleReaderProxy`](#modulereaderproxy)
+
+## Obtaining module references
 
 You can get a list of visible modules by calling
 
@@ -14,11 +20,6 @@ List<ModuleRef> modules =
 Or you can call `scanResult.getModules()` after a scan has completed, to get a list of the modules that were scanned.
 
 Two reflection-based wrapper classes are provided for accessing modules, `ModuleRef` which proxies calls to `ModuleReference`, and `ModuleReaderProxy` which proxies calls to `ModuleReader`, for backwards compatibility when compiling code for JDK 7 and JDK 8. These proxy classes provide some additional convenience methods over the JDK versions they wrap.
-
-### Contents
-
-* [`ModuleRef`](#moduleref)
-* [`ModuleReaderProxy`](#modulereaderproxy)
 
 ## `ModuleRef`
 
