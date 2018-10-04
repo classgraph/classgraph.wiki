@@ -366,13 +366,13 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
 * **Converting to `Map`:**
   * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object.
-* **Filtering for direct relationships:**
-  * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](#classinfo) object in this list, as a `List<string>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.
   * **`.containsName(String className)`** returns `true` if a class of the given name is contained in this list.
   * **`.get(String className)`** returns the [`ClassInfo`](#classinfo) object in this list with the requested name, if present, otherwise returns null.
+* **Filtering for direct relationships:**
+  * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
 * **Filtering by class type**
   * **`.getStandardClasses()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard classes (i.e. not interfaces or annotations).
   * **`.getInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard interfaces (i.e. interfaces that are not annotations).
