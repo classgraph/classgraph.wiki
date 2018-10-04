@@ -11,7 +11,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 * **Querying classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
-    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class, or returns null if it was not found during the scan.
+    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class, or returns null if the named class was not found during the scan.
   * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects representing the classes.
     > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes found during the scan.
