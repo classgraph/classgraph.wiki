@@ -5,9 +5,7 @@
 
 ## Configuring the `ClassGraph` instance
 
-After instantiating a `new ClassGraph()`, you can call the following methods.
-
-Methods return `this` for method chaining, so you can call several of these methods in succession.
+After instantiating a `new ClassGraph()`, you can call the following methods. Methods return `this` for method chaining, so you can call several of these methods in succession.
 
 * **Logging:**
   * **`.verbose()`** enables logging to stderr.
