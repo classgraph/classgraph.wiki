@@ -37,7 +37,8 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
 Extends `ArrayList<Resource>` with the following convenience methods:
 
 * **Converting to `Map`:**
-  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` mapping a [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) path to a `ResourceList` of resources with that path. If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values may contain more than one elemnet. See also `.findDuplicatePaths()`.
+  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` that maps paths to a `ResourceList` of resources that have each path.
+    > 💡 If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values will contain more than one element. See also `.findDuplicatePaths()`.
 * **Reading resource metadata for each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) in the list:**
   * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) in the list. Returns a `List<String>`.
   * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element (instead of relative to the package root) by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) in the list. Returns a `List<String>`.
