@@ -366,6 +366,8 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
 * **Converting to `Map`:**
   * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object.
+* **Filtering for direct relationships:**
+  * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](#classinfo) object in this list, as a `List<string>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.
@@ -382,7 +384,6 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
   * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (starting with `is`, `has`, `extends`, and `implements`) that you can use in a `ClassInfoFilter`.
     * **`ClassInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
 * **Set operations**
-  * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
   * **`.union(ClassInfoList... others)`** returns a `ClassInfoList` that is the union of this list and the others.
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. this \ other).
