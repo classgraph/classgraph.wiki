@@ -27,7 +27,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * **`.ignoreMethodVisibility()`** ignores method visibility modifiers (by default only public methods are scanned).
     * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
 * **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
-  > 💡 **If no packages, classes or paths are whitelisted, then all packages or paths are scanned.** Note that package and path whitelisting work the same internally, they just accept different separator characters.
+  > 💡 **If no packages, classes or paths are whitelisted, then all packages or paths are scanned.** Note that package and path whitelisting/blacklisting work the same internally, they just accept different separator characters (`'.'` for packages, `'/'` for paths), meaning that if you whitelist/blacklist a path, the corresponding package is whitelisted/blacklisted, and vice versa.
 
   > 💡 However, **`.whitelistPackages()` also implicitly enables classfile scanning**, so if you only need to scan for resources and not classes, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.
   * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
