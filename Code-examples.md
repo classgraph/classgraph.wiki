@@ -147,12 +147,19 @@ try (ScanResult scanResult =
             .whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList filtered = scanResult
+        .getAllClasses()
         .filter(classInfo ->
             (classInfo.isInterface() || classInfo.isAbstract())
                 && classInfo.hasAnnotation("com.xyz.Widget")
                 && classInfo.hasMethod("open"));
     // ...
 }
+```
+
+Note that some of the `ClassInfo` predicate methods do not take a parameter, so they can also be used directly as function references in place of a `ClassInfoFilter`, e.g.:
+
+```java
+ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
 ```
 
 ### Find the *direct* subclasses of `com.xyz.Box`
