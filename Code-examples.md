@@ -3,7 +3,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [Scanning classfiles](#1-scanning-classfiles)
-* [Reading resource files](#2-reading-resource-files)
+* [Finding and reading resource files](#2-reading-resource-files)
 
 ## Scanning classfiles
 
@@ -205,7 +205,7 @@ public void scan(URL[] urls) {
 ```
 
 
-## Reading resource files
+## Finding and reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
 
