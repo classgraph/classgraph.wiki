@@ -1,3 +1,7 @@
+See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
+
+### Obtaining module references
+
 You can get a list of visible modules by calling
 
 ```java
