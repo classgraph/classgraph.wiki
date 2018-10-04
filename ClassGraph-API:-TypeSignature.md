@@ -1,0 +1,78 @@
+Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by ClassGraph into a hierarchy of type signature objects.
+
+### Contents
+
+* [`TypeSignature`](#typesignature)
+* [`ReferenceTypeSignature`](#referencetypesignature)
+* [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
+* [`ClassTypeSignature`](#classtypesignature)
+* [`ClassRefTypeSignature`](#classreftypesignature)
+* [`TypeArgument`](#typeargument)
+* [`TypeVariableSignature`](#typevariablesignature)
+* [`TypeParameter`](#typeparameter)
+* [`ArrayTypeSignature`](#arraytypesignature)
+* [`BaseTypeSignature`](#basetypesignature)
+* [`MethodTypeSignature`](#methodtypesignature)
+
+## `TypeSignature`
+
+A parsed type signature or type descriptor. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
+
+## `ReferenceTypeSignature`
+
+A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) and [`ArrayTypeSignature`](#arraytypesignature).
+
+## `ClassRefOrTypeVariableSignature`
+
+A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
+
+## `ClassTypeSignature`
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
+* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
+* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
+
+## `ClassRefTypeSignature`
+
+* **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
+* **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
+* **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
+* **`.getSuffixes`** returns the class suffixes (for inner classes).
+* **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
+* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) object to be created for it), otherwise returns null if the referenced class is an "external class" that was not encountered during scanning. Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
+* **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) must still exist for classloading to succeed.
+  * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
+
+## `TypeArgument`
+
+* **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
+* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
+
+## `TypeVariableSignature`
+
+* **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
+* **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
+
+## `TypeParameter`
+
+* **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
+* **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
+* **`.getInterfaceBounds()`** returns the type parameter interface bounds as a `List` of [`ReferenceTypeSignature`](#referencetypesignature) objects. Returns the empty list if there are no interface bounds.
+
+## `ArrayTypeSignature`
+
+* **`.getElementTypeSignature()`** returns the element type of the array.
+* **`.getNumDimensions()`** returns the number of dimensions of the array.
+
+## `BaseTypeSignature`
+
+* **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
+* **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
+
+## `MethodTypeSignature`
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
+* **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
+* **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
+* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-MethodInfo#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
