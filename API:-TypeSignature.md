@@ -1,4 +1,6 @@
-Internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) are parsed by ClassGraph into a hierarchy of type signature objects.
+See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
+
+ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into a hierarchy of type signature objects.
 
 ### Contents
 
