@@ -4,6 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`ClassInfo`](#classinfo)
 * [`ClassInfoList`](#classinfolist)
+* [Generating a GraphViz .dot file for class graph visualization](#generating-a-graphviz-dot-file-for-class-graph-visualization)
 
 ## `ClassInfo`
 
@@ -122,7 +123,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
       > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
 
-### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization:
+### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
 
 **`ClassInfoList#generateGraphVizDotFile(File outputFile)`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.)
 
