@@ -1,0 +1,103 @@
+### Contents
+
+* [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
+* [Starting the scan](#starting-the-scan)
+
+## Configuring the `ClassGraph` instance
+
+After instantiating a `new ClassGraph()`, you can call the following methods. (Methods return `this` for method chaining, so you can call several of these methods in succession.)
+
+* **Logging:**
+  * **`.verbose()`** enables logging to stderr.
+* **Enabling class scanning:**
+  > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. (Whitelisting packages or classes also implicitly calls `.enableClassInfo()`, see below.)
+
+  > 💡 If you only need to scan resources files, and not classes, then for speed, you should not call any of the following methods. You should also use `.whitelistPaths()` rather than `.whitelistPackages()`, so that classfile scanning is not enabled.
+
+  > 💡 **Important:** in JDK 9+, to be able to scan classes or resources in a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
+  * **`.enableAllInfo()`** calls each of the following eight methods for convenience, enabling all relevant [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-FieldInfo#fieldinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-MethodInfo#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-MethodInfo#methodparameterinfo) and [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-AnnotationInfo#annotationinfo) objects to be created from the classfiles for whitelisted classes, for both public and non-public classes, fields, methods and annotations.
+    > 💡 If you need to scan classfiles, but don't necessarily know yet what information about classes, methods, fields or annotations you might need, or you don't care too much about speed, always call `.enableAllInfo()`, to save yourself any surprises where classes, fields, methods or annotations end up missing from results. Once you decide to optimize for performance, you can instead call just the individual methods you need from the following list, to increase scanning speed.
+    * **`.enableClassInfo()`** enables the scanning of classes.
+      * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
+        > 💡 As noted above, in modular (JPMS / Project Jigsaw / JDK 9+) projects, the classes in a package are not visible to  ClassGraph unless the package or module [`export`s itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#opening-your-module-to-classgraph).
+    * **`.enableFieldInfo()`** enables the scanning of fields within classes.
+      * **`.ignoreFieldVisibility()`** ignores field visibility modifiers (by default only public fields are scanned).
+      * **`.enableStaticFinalFieldConstantInitializerValues()`** enables the scanning of constant initializer values assigned to static final fields in classes. These can be obtained from the [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-FieldInfo#fieldinfo) object for the field.
+    * **`.enableMethodInfo()`** enables the scanning of methods within classes.
+      * **`.ignoreMethodVisibility()`** ignores method visibility modifiers (by default only public methods are scanned).
+    * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
+* **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
+  > 💡 **If no packages, classes or paths are whitelisted, then all packages or paths are scanned.** Note that package and path whitelisting work the same internally, they just accept different separator characters.
+
+  > 💡 However, **`.whitelistPackages()` also implicitly enables classfile scanning**, so if you only need to scan for resources and not classes, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.
+  * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
+    > 🛑 **IMPORTANT:** It is much better to whitelist or blacklist packages or classes using string literals (`"com.xyz.pkg"`) rather than using a `Class` reference (`com.xyz.pkg.Cls.class.getPackage().getName()`), since using `Class` references can cause a class to be loaded into the context classloader for the context that ClassGraph is running in, and that class may be incompatible with the classes returned by `ClassInfo#loadClass()`, since they may be loaded by a different classloader than classes loaded by ClassGraph. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. Make sure you do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`.
+    * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`). Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
+      > 💡 Omit this call to scan all packages.
+    * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
+    * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. Automatically calls `.enableClassInfo()`, so call `.blacklistPaths()` instead if  you don't need to scan classes.
+  * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) scanning):
+    * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
+      > 💡 Omit this call to scan all paths.
+    * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. For example, you can specify `""` to scan the root directory of a classpath element for file resources, without scanning all sub-directories (which would include the whole jar).
+    * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned.
+  * **Classes:** You can whitelist/blacklist specific classes, not just packages:
+    * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package.
+    * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package.
+  * **Jars:**
+    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars are whitelisted). Only the leafname of the jar should be provided, not the full path.
+    * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned.
+    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default.
+    * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories.
+    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
+    * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
+  * **System jars / modules / packages:**
+    * **`.enableSystemPackages()`** enables system packages, directories, modules and jars to be scanned. The following are not scanned by default, for efficiency, but scanning is enabled if `.enableSystemPackages()` is called:
+      * Any package or module with the name prefix `java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`, `sun.*`
+      * Jars in the JRE `lib/` and `ext/` directories.
+      * The `rt.jar` JRE jar (up to and including Java 8)
+      * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
+  * **Classpath element types:**
+    * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
+      * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars. (This call is also necessary if your runtime environment doesn't have a writable temp dir, since inner jars have to be extracted to temporary files before they can be scanned.)
+    * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
+    * **`.disableModuleScanning()`** causes modules to not be scanned.
+* **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
+  > 💡 If you are overriding the classpath or the scanned classloaders, and you want to scan all packages, remember that simply not calling `.whitelistPackages(pkgs)` means "scan everything".
+  * **Classpath:**
+    * **`.overrideClasspath(String|URL... classpath)`** allows you to specify which paths to scan, overriding the classpath and the module path.
+    * **`.filterClasspathElements(ClasspathElementFilter filter)`** allows you to selectively include or exclude classpath elements based on their directory or jarfile path.
+      * **`ClasspathElementFilter`** is a `FunctionalInterface` with the single abstract method `boolean includeClasspathElement(String classpathElementPathStr)`.
+  * **ClassLoaders:**
+    * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classLoader(s) to scan, overriding the context classloaders, the classpath, and the module path.
+    * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
+    * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
+  * **Module path / layers:**
+    > 💡 (See also `.whitelistModules(moduleName)` / `.blacklistModules(moduleName)`)
+    * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
+    * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to the list of module layers to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer.
+    * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
+  * **Advanced:**
+    * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
+    * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
+    * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
+    * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up. May prevent `ClassInfo#loadClass()` from working.
+    * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
+    * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
+
+## Starting the scan
+
+With a configured `ClassGraph` instance, you can call one of the following methods to start the scan.
+
+* **Synchronous scanning (the standard scanning method):**
+  > 💡 This causes ClassGraph to scan in parallel with the default number of worker threads (roughly 1.5-2x the number of available CPU threads). Blocks until scanning is complete.
+  * **`.scan()`**, returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult).
+* **Asynchronous scanning:**
+  * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
+  * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) on success, and `failureHandler` on failure.
+* **Classpath resolution:**
+  > 💡 Rather than perform a full scan, ClassGraph can return all classpath elements resolved using ClassGraph's support for [a wide range of classpath specification mechanisms](https://github.com/classgraph/classgraph#classpath-specification-mechanisms-handled-by-classgraph). (N.B. these same four methods are defined in both `ClassGraph` and [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult), except that the `ClassGraph` versions do not extract nested jarfiles, but the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) versions do return URLs/files for nested jars, if any nested jars were extracted during classpath scanning.)
+  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
+  * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
+  * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
+  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#moduleref) objects.
