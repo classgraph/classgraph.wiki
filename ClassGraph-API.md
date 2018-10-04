@@ -65,7 +65,7 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
     * **And/or** [**for resource scan results:**](#resource-scan-results) Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
-## API documentation Index
+## API Index
 
 * [Configuring the `ClassGraph` instance](https://github.com/classgraph/classgraph/wiki/API:-Constructor#configuring-the-classgraph-instance)
 * [Starting the scan](https://github.com/classgraph/classgraph/wiki/API:-Constructor#starting-the-scan)
