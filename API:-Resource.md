@@ -1,3 +1,5 @@
+See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
+
 ### Contents
 
 * [`Resource`](#resource)
