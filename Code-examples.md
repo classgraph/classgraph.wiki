@@ -236,7 +236,11 @@ There are several methods in [`ScanResult`](https://github.com/classgraph/classg
 
 It can be useful to know when the same class is defined multiple times in the classpath. ClassGraph only returns one `ClassInfo` object for any given fully-qualified class name, which corresponds to the first instance of the class encountered in the module path or classpath (and any other definitions are ignored, in order to emulate the "masking" or "shadowing" semantics of the JRE). However, classfiles are returned in the list of all resources encountered during the scan, whether duplicated or not (since a classfile is technically a resource).
 
-Therefore, you can find all duplicated classfiles by calling:
+Calling `ResourceList#classFilesOnly()` returns another `ResourceList` consisting of only the `Resource` elements whose path ends in `".class"`.
+
+Calling `ResourceList#findDuplicatePaths()` returns a `List<Entry<String, ResourceList>>` where the entry key is the path, and the entry value is a `ResourceList` consisting of two or more `Resource` objects for the duplicated resources.
+
+Therefore, you can print the classpath / module path URLs for all duplicated classfiles as follows:
 
 ```java
 for (Entry<String, ResourceList> dup :
@@ -248,4 +252,3 @@ for (Entry<String, ResourceList> dup :
 }
 ```
 
-The returned list will consist of `Entry` objects where the key is the path, and the value is a `ResourceList` consisting of two or more `Resource` objects for the duplicated classfiles. Printing the URLs of these `Resource` objects can help you figure out how the classes are being duplicated.
