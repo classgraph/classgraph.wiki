@@ -656,7 +656,7 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
 
 * **Reading resource metadata:**
   * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
-  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource, relative to the classpath element, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
   * **`.getURL()`** returns a `URL` for the resource.
   * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a module.
   * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource.
@@ -681,7 +681,7 @@ Extends `ArrayList<Resource>` with the following convenience methods:
   * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` mapping a [`Resource`](#resource) path to a `ResourceList` of resources with that path. If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values may contain more than one elemnet. See also `.findDuplicatePaths()`.
 * **Reading resource metadata for each [`Resource`](#resource) in the list:**
   * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
-  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element (instead of relative to the package root) by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
   * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each [`Resource`](#resource) location.
 * **Filtering [`Resource`](#resource) elements:**
