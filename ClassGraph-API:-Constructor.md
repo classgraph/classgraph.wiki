@@ -77,13 +77,13 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
     * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to the list of module layers to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer.
     * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
-  * **Advanced:**
-    * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
-    * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
-    * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
-    * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up. May prevent `ClassInfo#loadClass()` from working.
-    * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
-    * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
+* **Advanced:**
+  * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
+  * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
+  * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
+  * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up. May prevent `ClassInfo#loadClass()` from working.
+  * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
+  * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
 
 ## Starting the scan
 
