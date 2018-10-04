@@ -1,3 +1,8 @@
+## Contents
+
+* [`ClassInfo`](#classinfo)
+* [`ClassInfoList`](#classinfolist)
+
 ### `ClassInfo`
 
 Holds information about a class. Obtained by calling `ScanResult#getAllClasses()` and related methods.
