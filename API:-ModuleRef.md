@@ -17,7 +17,7 @@ List<ModuleRef> modules =
         .getModules();
 ```
 
-Or you can call `scanResult.getModules()` after a scan has completed, to get a list of the modules that were scanned.
+Or you can call `scanResult.getModules()` after a scan has completed to get a list of the modules that were scanned.
 
 Two reflection-based wrapper classes are provided for accessing modules, `ModuleRef` which proxies calls to `ModuleReference`, and `ModuleReaderProxy` which proxies calls to `ModuleReader`, for backwards compatibility when compiling code for JDK 7 and JDK 8. These proxy classes provide some additional convenience methods over the JDK versions they wrap.
 
