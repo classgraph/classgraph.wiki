@@ -373,17 +373,17 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
   * **`.get(String className)`** returns the [`ClassInfo`](#classinfo) object in this list with the requested name, if present, otherwise returns null.
 * **Filtering for direct relationships:**
   * **`.directOnly()`** returns the subset of [`ClassInfo`](#classinfo) items that were obtained by *direct relationship*. For example, `classInfo.getInterfaces()` returns all interfaces implemented by a class, but `classInfo.getInterfaces().directOnly()` returns only the interfaces *directly implemented* by the class.
-* **Filtering by class type**
+* **Filtering by class type:**
   * **`.getStandardClasses()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard classes (i.e. not interfaces or annotations).
   * **`.getInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are standard interfaces (i.e. interfaces that are not annotations).
   * **`.getInterfacesAndAnnotations()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are interfaces or annotations (annotations are interfaces, and can be implemented).
   * **`.getImplementedInterfaces()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are "implemented interfaces", i.e. interfaces or annotations that have been implemented by some class.
   * **`.getAnnotations()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are annotations.
   * **`.getEnums()`** returns the subset of [`ClassInfo`](#classinfo) objects in the list that are enums.
-* **Filtering by predicate**
+* **Filtering by predicate:**
   * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](#classinfo) (with names starting with `is`, `has`, `extends`, and `implements`) that you can use directly in place of a custom `ClassInfoFilter`, e.g. `.filter(ClassInfo::isInterface)`, or as part of a `ClassInfoFilter`, e.g. `.filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"))`.
     * **`ClassInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(ClassInfo classInfo)`.
-* **Set operations**
+* **Set operations:**
   * **`.union(ClassInfoList... others)`** returns a `ClassInfoList` that is the union of this list and the others.
   * **`.intersect(ClassInfoList... others)`** returns a `ClassInfoList` that is the intersection of this list and the others.
   * **`.exclude(ClassInfoList other)`** returns a `ClassInfoList` that is the set difference of this list and the other (i.e. `this \ other`).
