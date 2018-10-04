@@ -239,8 +239,13 @@ It can be useful to know when the same class is defined multiple times in the cl
 Therefore, you can find all duplicated classfiles by calling:
 
 ```java
-List<Entry<String, ResourceList>> dups =
-        new ClassGraph().scan().getAllResources().classFilesOnly().findDuplicatePaths();
+for (Entry<String, ResourceList> dup :
+        new ClassGraph().scan().getAllResources().classFilesOnly().findDuplicatePaths()) {
+    System.out.println(dup.getKey());                // Classfile path
+    for (Resource res : dup.getValue()) {
+        System.out.println(" -> " + res.getURL());   // Resource URL, showing classpath element
+    }
+}
 ```
 
 The returned list will consist of `Entry` objects where the key is the path, and the value is a `ResourceList` consisting of two or more `Resource` objects for the duplicated classfiles. Printing the URLs of these `Resource` objects can help you figure out how the classes are being duplicated.
