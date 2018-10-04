@@ -1,4 +1,4 @@
-## Contents
+### Contents
 
 * [`ClassInfo`](#classinfo)
 * [`ClassInfoList`](#classinfolist)
