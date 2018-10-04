@@ -232,9 +232,11 @@ There are several methods in [`ScanResult`](https://github.com/classgraph/classg
   * `.getResourcesWithExtension(String extension)`
   * `.getResourcesMatchingPattern(Pattern pattern)`
 
-### Find all duplicate classfile definitions in the classpath or module path
+### Find all duplicate class definitions in the classpath or module path
 
-It can be useful to know when the same class is defined multiple times in the classpath. ClassGraph only returns one `ClassInfo` object for any given fully-qualified class name, which corresponds to the first instance of the class encountered in the module path or classpath (and any other definitions are ignored, in order to emulate the "masking" or "shadowing" semantics of the JRE). However, classfiles are returned in the list of all resources encountered during the scan, whether duplicated or not (since a classfile is technically a resource).
+It can be useful to know when the same class is defined multiple times in the classpath or module path.
+
+In the `ScanResult`, ClassGraph only returns one `ClassInfo` object for any given fully-qualified class name, which corresponds to the first instance of the class encountered in the classpath or module path (any later definitions of the same class are ignored, in order to emulate the "masking" or "shadowing" semantics of the JRE). However, `ScanResult#getAllResources()` returns a `ResourceList` that includes `Resource` objects for both non-classfiles and classfiles (since a classfile is technically a resource).
 
 Calling `ResourceList#classFilesOnly()` returns another `ResourceList` consisting of only the `Resource` elements whose path ends in `".class"`.
 
