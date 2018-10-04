@@ -175,7 +175,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. (M
       * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
   * **Classpath element types:**
     * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
-      * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars.
+      * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars. (This call is also necessary if your runtime environment doesn't have a writable temp dir, since inner jars have to be extracted to temporary files before they can be scanned.)
     * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
     * **`.disableModuleScanning()`** causes modules to not be scanned.
 * **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
@@ -709,7 +709,7 @@ The following methods can be called on the `ClassGraph` instance before calling 
 * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
 * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
 * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
-* **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until JVM shutdown to clean up temporary files. May prevent `ClassInfo#loadClass()` from working.
+* **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up. May prevent `ClassInfo#loadClass()` from working.
 * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
 * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
 
