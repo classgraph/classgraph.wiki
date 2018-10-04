@@ -3,7 +3,7 @@
 * [`ClassInfo`](#classinfo)
 * [`ClassInfoList`](#classinfolist)
 
-### `ClassInfo`
+## `ClassInfo`
 
 Holds information about a class. Obtained by calling `ScanResult#getAllClasses()` and related methods.
 
@@ -82,7 +82,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
 
-### `ClassInfoList`
+## `ClassInfoList`
 
 A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) objects. The list is deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) objects in the list are sorted in order of class name, with two exceptions: `ClassInfo#getSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, and `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost.
 
