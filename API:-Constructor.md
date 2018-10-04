@@ -51,6 +51,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned.
     * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default.
     * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories.
+  * **Modules:**
     * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
   * **System jars / modules / packages:**
