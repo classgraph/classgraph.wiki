@@ -681,7 +681,7 @@ Extends `ArrayList<Resource>` with the following convenience methods:
   * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` mapping a [`Resource`](#resource) path to a `ResourceList` of resources with that path. If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values may contain more than one elemnet. See also `.findDuplicatePaths()`.
 * **Reading resource metadata for each [`Resource`](#resource) in the list:**
   * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
-  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
   * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](#resource) object in this list, producing a `List<string>` of `String` representations of each [`Resource`](#resource) location.
 * **Filtering [`Resource`](#resource) elements:**
