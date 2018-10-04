@@ -1,3 +1,5 @@
+See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
+
 ### Contents
 
 * [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
