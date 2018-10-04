@@ -364,6 +364,8 @@ A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassI
 
 `ClassInfoList` extends `ArrayList<ClassInfo>` with the following convenience methods:
 
+* **Converting to `Map`:**
+  * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object.
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](#classinfo) object in this list, as a `List<string>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.
@@ -462,9 +464,10 @@ Holds information about one parameter of a method. Obtained by calling `MethodIn
 
 Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
+* **`.asMap()`** returns the `MethodInfoList` as a `Map<String, MethodInfoList>` mapping the method name to a `MethodInfoList` of methods with that name. (There may be multiple methods in the list with a given name, due to overloading.)
 * **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<string>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
-* **`.containsName(String methodName)`** returns `true` if a method of the given name is contained in this list.
+* **`.containsName(String methodName)`** returns `true` if one or more methods of the given name is contained in this list.
 * **`.get(String methodName)`** returns a new `MethodInfoList` consisting of the [`MethodInfo`](#methodinfo) objects in this list with the requested name, or the empty list if none. (There may be multiple methods in the list with a given name, due to overloading.)
 * **`.getSingleMethod(String methodName)`** returns the single [`MethodInfo`](#methodinfo) object in this list with the requested name, if there is exactly one method with the requested name. Returns null if there are no methods with the requested name. Throws `IllegalArgumentException` if there are two or more methods with the requested name.
 * **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](#methodinfo) object in the list.
@@ -503,6 +506,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 Extends `ArrayList<FieldInfo>` with the following convenience methods:
 
+* **`.asMap()`** returns the `FieldInfoList` as a `Map<String, FieldInfo>` mapping the field name to the corresponding [`FieldInfo`](#fieldinfo) object.
 * **`.getNames()`** returns a list of the names of the fields in this list as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<string>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
 * **`.containsName(String fieldName)`** returns `true` if a field of the given name is contained in this list.
@@ -564,6 +568,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
 
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
+* **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping the annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
 * **`.getNames()`** returns a list of the names of the annotations in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
 * **`.containsName(String annotationName)`** returns `true` if the annotation of the given name is contained in this list.
@@ -671,6 +676,8 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
 
 Extends `ArrayList<Resource>` with the following convenience methods:
 
+* **Converting to `Map`:**
+  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` mapping a [`Resource`](#resource) path to a `ResourceList` of resources with that path. If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values may contain more than one elemnet. See also `.findDuplicatePaths()`.
 * **Reading resource metadata for each [`Resource`](#resource) in the list:**
   * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
   * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](#resource) in the list. Returns a `List<String>`.
@@ -679,6 +686,9 @@ Extends `ArrayList<Resource>` with the following convenience methods:
 * **Filtering [`Resource`](#resource) elements:**
   * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](#resource) in the list.
     * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
+  * **`.classFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](#resource) paths end with ".class". 
+  * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](#resource) paths do not end with ".class".
+  * **`.findDuplicatePaths()`** returns all [`Resource`](#resource) elements in this `ResourceList` with duplicated paths, as a `List<Entry<String, ResourceList>>` set of `Entry` pairs, with the  path as the key, and the `ResourceList` (consisting of two or more [`Resource`](#resource) elements) as the value.
 * **Reading content of each [`Resource`](#resource) in the list:**
   > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
   * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
