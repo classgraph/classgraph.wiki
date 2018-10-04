@@ -1,0 +1,58 @@
+### Contents
+
+* [`Resource`](#resource)
+* [`ResourceList`](#resourcelist)
+
+## `Resource`
+
+A reference to a file found within a classath directory or jarfile, or within a module. Obtained by calling `ScanResult#getAllResources()` and related methods.
+
+In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in whitelisted packages during the scan (including classfiles and non-class files). The content of any resource file, or resource files with paths matching a certain pattern, can be read after the scan.
+
+Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
+
+* **Reading resource metadata:**
+  * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
+  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+  * **`.getURL()`** returns a `URL` for the resource.
+  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a module.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource.
+  * **`.getModuleRef()`** returns a [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
+  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
+* **Reading resource content:**
+  > 💡 The best way to read from resources is by filtering a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
+
+  > 💡 However, if you want to read the contents of a `Resource` manually, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from the resource.
+
+  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
+  * **`.open()`** opens the resource as an `InputStream`.
+  * **`.read()`** opens the resource as a `ByteBuffer`.
+  * **`.load()`** loads the entire content of the resource as a `byte[]` array.
+  * **`.close()`** closes the underlying `InputStream` or releases/unmaps the underlying `ByteBuffer` for the `Resource`.
+
+## `ResourceList`
+
+Extends `ArrayList<Resource>` with the following convenience methods:
+
+* **Converting to `Map`:**
+  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` mapping a [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) path to a `ResourceList` of resources with that path. If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values may contain more than one elemnet. See also `.findDuplicatePaths()`.
+* **Reading resource metadata for each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) in the list:**
+  * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) in the list. Returns a `List<String>`.
+  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element (instead of relative to the package root) by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) in the list. Returns a `List<String>`.
+  * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`.
+  * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) object in this list, producing a `List<string>` of `String` representations of each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) location.
+* **Filtering [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) elements:**
+  * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) in the list.
+    * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
+  * **`.classFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) paths end with ".class". 
+  * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) paths do not end with ".class".
+* **Finding resources with duplicate paths:**
+  * **`.findDuplicatePaths()`** returns all [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) elements in this `ResourceList` with duplicated paths, as a `List<Entry<String, ResourceList>>` set of `Entry` pairs, with the  path as the key, and the `ResourceList` (consisting of two or more [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) elements) as the value.
+* **Reading content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) in the list:**
+  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
+  * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
+    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
+  * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
+    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream)`
+  * **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
+    * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
