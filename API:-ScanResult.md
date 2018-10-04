@@ -5,19 +5,19 @@
 
 ## `ScanResult`
 
-The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) objects found during a scan.
+The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
 
 * **Querying classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
-    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) object for the named class, or returns null if it was not found during the scan.
-  * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo) objects representing the classes.
-    > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
+    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class, or returns null if it was not found during the scan.
+  * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects representing the classes.
+    > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes found during the scan.
     * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
     * **`.getAllAnnotations()`** returns a list of all annotations.
     * **`.getAllInterfaces()`** returns a list of all non-annotation interfaces. (Annotations are interfaces, and can be implemented.)
     * **`.getAllInterfacesAndAnnotations()`** returns a list of all interfaces and annotations (i.e. everything that can be implemented.)
-  * **Querying for all classes related to a named class:** These methods look up the named class by calling `getClassInfo(className)`, then if the result is non-null, call the corresponding method in the resulting [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfo), returning a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ClassInfo#classinfolist), or the empty list if no results.
+  * **Querying for all classes related to a named class:** These methods look up the named class by calling `getClassInfo(className)`, then if the result is non-null, call the corresponding method in the resulting [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo), returning a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist), or the empty list if no results.
     > 🛑 **IMPORTANT:** It is usually a bad idea to use the name of a `Class<?>` reference as a query criterion, e.g. by calling `scanResult.getSubclasses(MySuperclass.class.getName())`. The reason is that any use of a `Class<?>` reference causes the class to be loaded, and it is possible to end up in a situation where the query class (here `MySuperclass`) is loaded by the context classloader, but the classes returned by `ClassInfo#loadClass()` may be loaded by a different classloader. This can lead to a `ClassCastException`, where a class can't be cast to its own superclass. It is best to only ever refer to classes using constant literal class name strings, and do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`. (Yes, using constant literal class name strings will prevent IDE refactoring from updating these class names, but it will save you from trouble in the long run.)
     * **`.getSubclasses(String className)`** returns a list of classes that extend the named class.
     * **`.getSuperclasses(String className)`** returns a list of superclasses of the named class.
@@ -27,8 +27,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
     * **`.getAnnotationsOnClass(String className)`** returns a list of annotations on the named class. (N.B. call `.enableAnnotationInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
     * **`.getClassesWithMethodAnnotation(String className)`** returns a list of classes that have a method with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableMethodInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreMethodVisibility()` if you want to scan non-public annotations and/or non-public methods.)
     * **`.getClassesWithFieldAnnotation(String className)`** returns a list of classes that have a field with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableFieldInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreFieldVisibility()` if you want to scan non-public annotations and/or non-public fields.)
-* **Querying resources:** These methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
-  > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-Resource#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
+* **Querying resources:** These methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
+  > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
@@ -41,10 +41,10 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
-  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ModuleRef#moduleref) objects.
+  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
 * **Freeing resources:**
   * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by `ScanResult#finalize()` (or as a final option, by a shutdown hook). This can lead to long GC pauses.
-    > 🛑 If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`. See also [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/ClassGraph-API:-ScanResult#scanresult-lifecycle) below.
+    > 🛑 If you do not want to suffer unpredictably long GC pauses, make sure you call `ScanResult#close()` when you have finished with the `ScanResult`. See also [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
 
 ## `ScanResult` lifecycle
 
