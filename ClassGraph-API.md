@@ -111,6 +111,6 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
   * [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource)
     * (The main metadata class for resource files encountered in whitelisted packages or paths during a scan.)
   * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist)
-* [Reading modules directly](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#reading-modules-directly)
+* [Obtaining module references](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#obtaining-module-references)
   * [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref)
   * [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy)
