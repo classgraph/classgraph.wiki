@@ -61,10 +61,10 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * The `rt.jar` JRE jar (up to and including Java 8)
       * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
   * **Classpath element types:**
-    * **`.disableJarScanning()`** causes jar classpath entries to not be scanned.
+    * **`.disableJarScanning()`** stops ClassGraph from scanning jars on the traditional classpath.
       * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars. (This call is also necessary if your runtime environment doesn't have a writable temp dir, since inner jars have to be extracted to temporary files before they can be scanned.)
-    * **`.disableDirScanning()`** causes directory classpath entries to not be scanned.
-    * **`.disableModuleScanning()`** causes modules to not be scanned.
+    * **`.disableDirScanning()`** stops ClassGraph from scanning directories on the traditional classpath.
+    * **`.disableModuleScanning()`** stops ClassGraph from scanning modules.
 * **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
   > 💡 If you are overriding the classpath or the scanned classloaders, and you want to scan all packages, remember that simply not calling `.whitelistPackages(pkgs)` means "scan everything".
   * **Classpath:**
