@@ -1,12 +1,11 @@
 See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
 
-Below are some examples of how to use the ClassGraph API:
+### Contents
 
-(1) for [scanning classfiles](#1-scanning-classfiles); and
+* [Scanning classfiles](#1-scanning-classfiles)
+* [Reading resource files](#2-reading-resource-files)
 
-(2) for [reading resource files](#2-reading-resource-files) with a given filename or path.
-
-## (1) Scanning classfiles
+## Scanning classfiles
 
 ### Find classes annotated with `com.xyz.Route`
 
@@ -206,7 +205,7 @@ public void scan(URL[] urls) {
 ```
 
 
-## (2) Reading resource files
+## Reading resource files
 
 ### Read the content of all XML resource files in `META-INF/config`
 
