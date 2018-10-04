@@ -17,8 +17,8 @@ Two reflection-based wrapper classes are provided for accessing modules, `Module
 
 ### Contents
 
-* `ModuleRef`(#moduleref)
-* `ModuleReaderProxy`(#modulereaderproxy)
+* [`ModuleRef`](#moduleref)
+* [`ModuleReaderProxy`](#modulereaderproxy)
 
 ## `ModuleRef`
 
