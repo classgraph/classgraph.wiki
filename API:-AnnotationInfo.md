@@ -43,7 +43,7 @@ Represents an enum constant in an annotation parameter value.
 * **`.getClassName()`** returns the name of the enum class as a `String`.
 * **`.getValueName()`** returns the name of the enum constant value as a `String`.
 * **`.getName()`** returns the fully-qualified name of the enum const value (i.e. `getClassName() + "." + getConstValueName()`) as a `String`.
-* **`.loadClassAndReturnConstValue()`** loads the enum class, if it has not yet been loaded, instantiates the enum constants, and returns the enum constant value represented by this [`AnnotationEnumValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationenumvalue).
+* **`.loadClassAndReturnConstValue()`** loads the enum class, if it has not yet been loaded, instantiates the enum constants, and returns the enum constant represented by this annotation parameter value.
   > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) must still exist for classloading to succeed.
   * **`.loadClassAndReturnConstValue(boolean ignoreExceptions)`** loads the enum class and returns the enum constant value, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
