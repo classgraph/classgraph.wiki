@@ -8,41 +8,7 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
 
 ## Example usage
 
-The following code prints the name of all classes in the package `com.xyz` or its subpackages, anywhere on the classpath or module path, that are annotated with an annotation of the form `@com.xyz.Route("/pages/home.html")`, along with the annotation parameter value. This is accomplished without loading or initializing any of the scanned classes.
-
-
-```java
-String pkg = "com.xyz";
-String routeAnnotation = pkg + ".Route";
-try (ScanResult scanResult =
-        new ClassGraph()
-            .verbose()
-            .enableAllInfo()             // Scan classes, methods, fields, annotations
-            .whitelistPackages(pkg)      // Scan com.xyz and subpackages (omit to scan all)
-            .scan()) {                   // Start the scan
-    for (ClassInfo routeClassInfo : scanResult.getClassesWithAnnotation(routeAnnotation)) {
-        AnnotationInfo routeAnnotationInfo = routeClassInfo.getAnnotationInfo(routeAnnotation);
-        List<AnnotationParameterValue> routeParamVals = routeAnnotationInfo.getParameterValues();
-        // @com.xyz.Route has one required parameter
-        String route = (String) routeParamVals.get(0).getValue();
-        System.out.println(routeClassInfo.getName() + " is annotated with route " + route);
-    }
-}
-```
-
-The following code finds all JSON files in `META-INF/config` in all ClassLoaders or modules, and calls the method `readJson(String path, String content)` with the path and content of each file.
-
-```java
-try (ScanResult scanResult =
-        new ClassGraph().whitelistPathsNonRecursive("META-INF/config").scan()) {
-    scanResult.getResourcesWithExtension("json")
-            .forEachByteArray((Resource res, byte[] fileContent) -> {
-        readJson(res.getPath(), new String(fileContent, StandardCharsets.UTF_8));
-    });
-}
-```
-
-See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for more examples.
+See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
 
 ## General usage pattern
 
