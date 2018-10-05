@@ -60,5 +60,5 @@ However, you can keep a `ScanResult` open as long as you need access to any `Cla
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
 2. References to `ClassInfo` and `Resource` objects (and things they reference) are dropped from the `ScanResult`, to enable garbage collection;
-3. Any temporary files are deleted (created by unzipping nested jars from within jars, so that they can be scanned, or, more obscurely, resulting from jars being downloaded from http(s) classpath elements);
+3. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted (this will cause any future calls to `ClassInfo#loadClass()` and related methods to fail for nested jars that were extracted to temporary files);
 4. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
