@@ -6,10 +6,6 @@ ClassGraph also produces [`Resource`](https://github.com/classgraph/classgraph/w
 
 You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
-## Example usage
-
-See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
-
 ## General usage pattern
 
 1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/API:-Constructor#configuring-the-classgraph-instance):
@@ -30,6 +26,10 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
       * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or** [**for resource scan results:**](#resource-scan-results) Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
+
+## Usage examples
+
+See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
 
 ## API Index
 
