@@ -15,7 +15,7 @@ In general, metadata objects are obtained hierarchically in the following struct
 
 * Construct a `new ClassGraph()` and configure it
 * `ClassGraph#scan()` returns `ScanResult`
-  * `ScanResult#getAllClasses()`, `#getAllInterfaces()`, etc. return `ClassInfoList` (extends `List<ClassInfo>`) for classes found in whitelisted packages
+  * `ScanResult#getAllClasses()` etc. returns `ClassInfoList` (extends `List<ClassInfo>`) for classes found in whitelisted packages
     * `ClassInfo` has methods for reading class name, type signature, class type, etc.
     * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`) for the annotations on the class
       * `AnnotationInfo` has method for reading annotation name
