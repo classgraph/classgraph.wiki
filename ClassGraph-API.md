@@ -13,6 +13,7 @@ ClassGraph scans the classpath and module path to find resource files, and also 
 
 In general, metadata objects are obtained hierarchically in the following structure:
 
+* Construct a `new ClassGraph()` and configure it
 * `ClassGraph#scan()` returns `ScanResult`
   * `ScanResult#getAllClasses()`, `#getAllInterfaces()`, etc. returns `ClassInfoList` (extends `List<ClassInfo>`)
     * `ClassInfo` has methods for reading class name, type signature, class type (standard class / interface / annotation), etc.
