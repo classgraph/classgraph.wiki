@@ -16,10 +16,10 @@ In general, metadata objects are obtained hierarchically in the following struct
 * Construct a `new ClassGraph()` and configure it
 * `ClassGraph#scan()` returns `ScanResult`
   * `ScanResult#getAllClasses()`, `#getAllInterfaces()`, etc. return `ClassInfoList` (extends `List<ClassInfo>`)
-    * `ClassInfo` has methods for reading class name, type signature, class type (standard class / interface / annotation), etc.
+    * `ClassInfo` has methods for reading class name, type signature, class type, etc.
     * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`)
       * `AnnotationInfo` has method for reading annotation name
-      * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>` for annotation param vals
+      * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>`
         * `AnnotationParameterValue` has a key and a value
     * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`)
       * `MethodInfo` has methods for reading method name, type signature, etc.
