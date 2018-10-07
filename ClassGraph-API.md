@@ -1,3 +1,5 @@
+See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.
+
 This documentation is for Version 4 of **ClassGraph** (formerly **FastClasspathScanner**). [See here](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph) for information on porting FastClasspathScanner v3 code to the ClassGraph v4 API, and for info on how to obtain the older FastClasspathScanner version 3 documentation.
 
 When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) and [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. ClassGraph reads the classfile bytecode format directly in order to create these information objects.
