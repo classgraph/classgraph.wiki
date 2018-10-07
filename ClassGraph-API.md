@@ -29,7 +29,7 @@ In general, metadata objects are obtained hierarchically in the following struct
     * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`) for the fields in the class
       * `FieldInfo` has methods for reading field name, type signature, etc.
       * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for annotations on the field
-  * `ScanResult#getAllResources()`, `#getResourcesWithPath(String path)`, etc. => `ResourceList` (extends `List<Resource>`)
+  * `ScanResult#getAllResources()`, `#getResourcesWithPath(String path)`, etc. returns `ResourceList` (extends `List<Resource>`) for resources in whitelisted directories or packages
     * `Resource` objects can be opened as a `ByteBuffer` or `InputStream`, or read in their entirety as a `byte[]` array
 
 This is explained in more detail in the next section.
