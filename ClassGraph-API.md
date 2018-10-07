@@ -1,12 +1,37 @@
 See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page.
 
-This documentation is for Version 4 of **ClassGraph** (formerly **FastClasspathScanner**). [See here](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph) for information on porting FastClasspathScanner v3 code to the ClassGraph v4 API, and for info on how to obtain the older FastClasspathScanner version 3 documentation.
+### Contents
 
-When ClassGraph scans the classpath or module path, it produces [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) and [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects for any classfiles that are scanned. These wrapper objects store information about class metadata and class relationships, without requiring the classes to be loaded. ClassGraph reads the classfile bytecode format directly in order to create these information objects.
+* [API introduction](#api-introduction)
+* [General usage pattern](#general-usage-pattern)
+* [API index](#api-index)
+* [Documentation for legacy API (FastClasspathScanner)](#documentation-for-legacy-api-fastclasspathscanner)
 
-ClassGraph also produces [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects for all resource files that are found during the scan. These can be used to open or load resource files from the classpath.
+## API Introduction
 
-You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+ClassGraph scans the classpath and module path to find resource files, and also to find classfiles, if classfile scanning is enabled (e.g. via `.enableClassInfo()` or `.enableAllInfo()`). The metadata objects for all scanned resources and classfiles are stored in a `ScanResult` object returned by calling `ClassGraph#scan()`.
+
+In general, metadata objects are obtained hierarchically in the following structure:
+
+* `ClassGraph#scan()` returns `ScanResult`
+  * `ScanResult#getAllClasses()`, `#getAllInterfaces()`, etc. returns `ClassInfoList` (extends `List<ClassInfo>`)
+    * `ClassInfo` has methods for reading class name, type signature, class type (standard class / interface / annotation), etc.
+    * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`)
+      * `AnnotationInfo` has method for reading annotation name
+      * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>` for annotation param vals
+        * `AnnotationParameterValue` has a key and a value
+    * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`)
+      * `MethodInfo has methods for reading method name, type signature, etc.
+      * `MethodInfo#getAnnotationInfo()` returns `AnnotationInfoList` for method annotations
+      * `MethodInfo#getMethodParameterInfo()` returns `List<MethodParameterInfo>` for method parameters
+        * `MethodParameterInfo` has methods for reading method parameter annotations, types, names, etc.
+    * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`)
+      * `FieldInfo has methods for reading field name, type signature, etc.
+      * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for field annotations
+  * `ScanResult#getAllResources()`, `#getResourcesWithPath(String path)`, etc. => `ResourceList` (extends `List<Resource>`)
+    * `Resource` objects can be opened as a `ByteBuffer` or `InputStream`, or read in their entirety as a `byte[]` array
+
+This is explained in more detail in the next section.
 
 ## General usage pattern
 
@@ -29,9 +54,9 @@ You can scan either at runtime (the normal usecase), or [at build time](https://
     * **And/or** [**for resource scan results:**](#resource-scan-results) Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) (file) objects matching a given path or filename pattern.
       * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
-## Usage examples
+You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
-See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for examples of how to use the ClassGraph API.
+See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for specific examples of how to use the ClassGraph API.
 
 ## API Index
 
@@ -82,3 +107,7 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
 * [Obtaining module references](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#obtaining-module-references)
   * [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref)
   * [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy)
+
+## Documentation for legacy API (FastClasspathScanner)
+
+*Note on legacy code: This documentation is for Version 4 of **ClassGraph** (formerly **FastClasspathScanner**). [See here](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph) for information on porting FastClasspathScanner v3 code to the ClassGraph v4 API, and for info on how to obtain the older FastClasspathScanner version 3 documentation.*
