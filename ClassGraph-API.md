@@ -17,18 +17,18 @@ In general, metadata objects are obtained hierarchically in the following struct
 * `ClassGraph#scan()` returns `ScanResult`
   * `ScanResult#getAllClasses()`, `#getAllInterfaces()`, etc. return `ClassInfoList` (extends `List<ClassInfo>`)
     * `ClassInfo` has methods for reading class name, type signature, class type, etc.
-    * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`)
+    * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`) for the annotations on the class
       * `AnnotationInfo` has method for reading annotation name
       * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>`
         * `AnnotationParameterValue` has a key and a value
-    * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`)
+    * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`) for the methods in the class
       * `MethodInfo` has methods for reading method name, type signature, etc.
-      * `MethodInfo#getAnnotationInfo()` returns `AnnotationInfoList` for method annotations
+      * `MethodInfo#getAnnotationInfo()` returns `AnnotationInfoList` for annotations on the method
       * `MethodInfo#getMethodParameterInfo()` returns `List<MethodParameterInfo>` for method parameters
-        * `MethodParameterInfo` has methods for reading method parameter annotations, types, names, etc.
-    * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`)
+        * `MethodParameterInfo` has methods for reading annotations, types, names, etc. for each method parameter
+    * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`) for the fields in the class
       * `FieldInfo` has methods for reading field name, type signature, etc.
-      * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for field annotations
+      * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for annotations on the field
   * `ScanResult#getAllResources()`, `#getResourcesWithPath(String path)`, etc. => `ResourceList` (extends `List<Resource>`)
     * `Resource` objects can be opened as a `ByteBuffer` or `InputStream`, or read in their entirety as a `byte[]` array
 
