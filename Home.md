@@ -5,10 +5,12 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and modu
 
 ## ClassGraph API
 
-* [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API)
-* [JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
-* [Code examples](https://github.com/classgraph/classgraph/wiki/Code-examples)
-* [Notes on porting from the FastClasspathScanner v3 API to the ClassGraph v4 API](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph)
+* **Start here:**
+  * [Code examples](https://github.com/classgraph/classgraph/wiki/Code-examples)
+  * [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API)
+* **Additional documentation:**
+  * [JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
+  * [Notes on porting from the FastClasspathScanner v3 API to the ClassGraph v4 API](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph)
 
 ## Downloading
 
