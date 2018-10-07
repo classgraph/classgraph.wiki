@@ -21,12 +21,12 @@ In general, metadata objects are obtained hierarchically in the following struct
       * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>` for annotation param vals
         * `AnnotationParameterValue` has a key and a value
     * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`)
-      * `MethodInfo has methods for reading method name, type signature, etc.
+      * `MethodInfo` has methods for reading method name, type signature, etc.
       * `MethodInfo#getAnnotationInfo()` returns `AnnotationInfoList` for method annotations
       * `MethodInfo#getMethodParameterInfo()` returns `List<MethodParameterInfo>` for method parameters
         * `MethodParameterInfo` has methods for reading method parameter annotations, types, names, etc.
     * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`)
-      * `FieldInfo has methods for reading field name, type signature, etc.
+      * `FieldInfo` has methods for reading field name, type signature, etc.
       * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for field annotations
   * `ScanResult#getAllResources()`, `#getResourcesWithPath(String path)`, etc. => `ResourceList` (extends `List<Resource>`)
     * `Resource` objects can be opened as a `ByteBuffer` or `InputStream`, or read in their entirety as a `byte[]` array
