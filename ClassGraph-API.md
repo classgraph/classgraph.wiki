@@ -2,37 +2,9 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 
 ### Contents
 
-* [API introduction](#api-introduction)
 * [General usage pattern](#general-usage-pattern)
 * [API index](#api-index)
 * [Documentation for legacy API (FastClasspathScanner)](#documentation-for-legacy-api-fastclasspathscanner)
-
-## API Introduction
-
-ClassGraph scans the classpath and module path to find resource files, and also to find classfiles, if classfile scanning is enabled (e.g. via `.enableClassInfo()` or `.enableAllInfo()`). The metadata objects for all scanned resources and classfiles are stored in a `ScanResult` object returned by calling `ClassGraph#scan()`.
-
-In general, metadata objects are obtained hierarchically in the following structure:
-
-* Construct a `new ClassGraph()` and configure it
-* `ClassGraph#scan()` returns `ScanResult`
-  * `ScanResult#getAllClasses()` etc. returns `ClassInfoList` (extends `List<ClassInfo>`) for classes found in whitelisted packages
-    * `ClassInfo` has methods for reading class name, type signature, class type, etc.
-    * `ClassInfo#getAnnotationInfo()` returns `AnnotationInfoList` (extends `List<AnnotationInfo>`) for the annotations on the class
-      * `AnnotationInfo` has method for reading annotation name
-      * `AnnotationInfo#getParameterValues()` returns `List<AnnotationParameterValue>`
-        * `AnnotationParameterValue` has a key and a value
-    * `ClassInfo#getMethodInfo()` returns `MethodInfoList` (extends `List<MethodInfo>`) for the methods in the class
-      * `MethodInfo` has methods for reading method name, type signature, etc.
-      * `MethodInfo#getAnnotationInfo()` returns `AnnotationInfoList` for annotations on the method
-      * `MethodInfo#getMethodParameterInfo()` returns `List<MethodParameterInfo>` for method parameters
-        * `MethodParameterInfo` has methods for reading annotations, types, names, etc. for each method parameter
-    * `ClassInfo#getFieldInfo()` returns `FieldInfoList` (extends `List<FieldInfo`) for the fields in the class
-      * `FieldInfo` has methods for reading field name, type signature, etc.
-      * `FieldInfo#getAnnotationInfo()` returns `AnnotationInfoList` for annotations on the field
-  * `ScanResult#getAllResources()` etc. returns `ResourceList` (extends `List<Resource>`) for resources in whitelisted directories or packages
-    * `Resource` objects can be opened as a `ByteBuffer` or `InputStream`, or read in their entirety as a `byte[]` array
-
-This is explained in more detail in the next section.
 
 ## General usage pattern
 
