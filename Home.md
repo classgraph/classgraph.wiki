@@ -106,9 +106,11 @@ Your options for opening the module or package to ClassGraph or to the world, gi
 
 ## Use with a `SecurityManager`
 
-ClassGraph needs to obtain a stacktrace to find all ClassLoaders and/or modules. If you are using a `SecurityManager`, to enable ClassGraph to get a stacktrace:
+ClassGraph needs to obtain a stacktrace to find all ClassLoaders and/or modules. Most of the time, this will work fine out of the box. The exception is if you are using a `SecurityManager`.
+
+If you are using a `SecurityManager`, then to enable ClassGraph to get a stacktrace:
 
 * In JDK 9+: you will need to grant `RuntimePermission("getStackWalkerWithClassReference")` to the ClassGraph module.
 * In JDK 7 or 8: you will need to grant `RuntimePermission("createSecurityManager")`.
 
-There is a fallback mode that will attempt to use `Exception#getStackTrace()` if the above permissions fail, but if you use a `SecurityManager`, ClassGraph may fail if the above permissions are not granted.
+There is a fallback methanism that will attempt to use `Exception#getStackTrace()` if the above permissions fail, but ClassGraph may fail to find the classpath or module path if the above permissions are not granted to runtime environments that do have a `SecurityManager` installed.
