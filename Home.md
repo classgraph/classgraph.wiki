@@ -28,6 +28,17 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and modu
 
 You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~io.github.classgraph).
 
+### Building from source
+
+The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
+
+```
+git clone https://github.com/classgraph/classgraph.git
+cd classgraph
+export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
+mvn -Dmaven.test.skip=true package
+```
+
 ## Use as a module
 
 The ClassGraph jarfile includes a `module-info.class` file, which means that it can be added to your project as a Java module. In fact, in JDK 9+, if you are trying to call ClassGraph from code in a named module, you cannot ClassGraph *must* be added to the module path as a module, rather than included in the traditional classpath (you can't call non-modular code from modular code).
@@ -84,13 +95,11 @@ Your options for opening the module or package to ClassGraph or to the world, gi
     }
   ```
 
-### Building from source
+## Use with a `SecurityManager`
 
-The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
+ClassGraph needs to obtain a stacktrace to find all ClassLoaders and/or modules. If you are using a `SecurityManager`, to enable ClassGraph to get a stacktrace:
 
-```
-git clone https://github.com/classgraph/classgraph.git
-cd classgraph
-export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
-mvn -Dmaven.test.skip=true package
-```
+* In JDK 9+: you will need to grant `RuntimePermission("getStackWalkerWithClassReference")` to the ClassGraph module.
+* In JDK 7 or 8: you will need to grant `RuntimePermission("createSecurityManager")`.
+
+There is a fallback mode that will attempt to use `Exception#getStackTrace()` if the above permissions fail, but if you use a `SecurityManager`, ClassGraph may fail if the above permissions are not granted.
