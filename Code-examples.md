@@ -24,21 +24,23 @@ try (ScanResult scanResult =
 }
 ```
 
+> 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
+
 ### Find the names of classes that implement interface `com.xyz.Widget`
 
 For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the `.getNames()` method:
 
 ```java
-ClassInfoList widgetClasses =
-    new ClassGraph()
-        .enableAllInfo()
-        .whitelistPackages("com.xyz")
-        .scan()
-        .getClassesImplementing("com.xyz.Widget");
-List<String> widgetClassNames = widgetClasses.getNames();
+try (ScanResult scanResult =
+        new ClassGraph()
+            .enableAllInfo()
+            .whitelistPackages("com.xyz")
+            .scan()) {
+    ClassInfoList widgetClasses = scanResult.getClassesImplementing("com.xyz.Widget");
+    List<String> widgetClassNames = widgetClasses.getNames();
+    // ...
+}
 ```
-
-> 🛑 Note that in this example, the `ScanResult` is not assigned in a try-with-resources block. This means that any temporary files created by the call to `.scan()` (e.g. to extract nested jars from within jars) will remain in the system temporary directory until garbage collection causes `ScanResult#finalize()` to be run. This can lead to longer-than-expected GC pauses. For this reason, it is always recommended that you extract the `ScanResult` to a variable declaration in a try-with-resources block. The alternative is to call `ScanResult#close()` yourself once you have finished with the `ScanResult` (or simply expect the next GC after the `ScanResult` goes out of scope to take longer than a standard GC, as any temporary files are being deleted). For more information, see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult-lifecycle).
 
 ### Get `Class<?>` references for subclasses of `com.xyz.Control`
 
