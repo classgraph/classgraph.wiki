@@ -50,13 +50,60 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-It is recommended to auto-close the `ScanResult` once it is no longer needed, i.e. the `ScanResult` should be assigned in a try-with-resources block in Java, or the `ScanResult` should be used inside a `.use{...}` block in Kotlin, or inside a `.withCloseable {...}` block in Groovy, or the `ScanResult` should be closed in a `finally` block in Scala, so that `ScanResult#close()` is called after the last usage of the `ScanResult` and its derived objects (`ClassInfo`, `MethodInfo`, `FieldInfo`, `Resource`, etc.). This is so that all resources used by the `ScanResult` are freed as soon as the `ScanResult` is no longer needed, also ensuring that this happens in the main thread, rather than in the JVM's finalizer thread (called by the garbage collector), or in a shutdown hook (called on JVM shutdown). Failing to manually close (or auto-close) the `ScanResult` can result in longer than expected garbage collection pauses when the `ScanResult` goes out of scope and is garbage collected.
+`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles or to release direct-mapped `ByteBuffer`s or `FileChannel`s. To prevent resource leaks, `ScanResult` objects call their own `close()` method in a finalizer method (which is run when the `ScanResult` is garbage collected), and they also register a shutdown hook so that `close()` is called on JVM shutdown.
+
+To prevent the `ScanResult` reference holding temporary resources longer than needed, and also to prevent resources being freed while they are still needed (e.g. to prevent temporary files from being removed while you still need to load classes from those temporary files), you should explicitly manage the lifecycle of the `ScanResult` instance. You need to hold a `ScanResult` reference as long as you still need to use the `ScanResult` (so that it is not garbage collected), and you should call the `close()` method right before the `ScanResult` instance goes out of scope. The best way to do that is with a "try-with-resources" block or equivalent, as shown below.
 
 However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, including for the lifetime of your program, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
 
-🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading via `ClassInfo#loadClass()` or similar will probably fail.
+🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will probably fail.
 
-#### The cleanup steps performed by `ScanResult#close()`
+### Try-with-resources equivalents:
+
+#### Java:
+
+```java
+try (ScanResult scanResult = new ClassGraph().scan()) {
+    // Use scanResult here
+}
+```
+
+#### Kotlin:
+
+```kotlin
+new ClassGraph().scan().use { scanResult ->
+    // Use scanResult here
+}
+```
+
+#### Groovy:
+
+```groovy
+new ClassGraph().scan().withCloseable { scanResult ->
+    // Use scanResult here
+}
+```
+
+#### Scala:
+
+```scala
+val scanResult = new ClassGraph().scan()
+try {
+    // Use scanResult here
+} finally {
+    scanResult.close()
+}
+```
+
+### Consequences of failing to manage the `ScanResult` lifecycle
+
+Failing to correctly manage the `ScanResult` lifecycle can cause at least the following issues:
+
+1. It is possible for `ScanResult` to be freed anytime after the last direct reference to the `ScanResult` is used. For example, if you call `List<Class<?>> classes = new ClassGraph().enableClassInfo().scan().getAllClasses().loadClasses()`, after `getAllClasses()` the `ScanResult` reference returned by `.scan()` is no longer needed, so the finalizer can be called anytime, including immediately. This causes temporary file to be removed, disabling classloading. Consequently, `.loadClasses()` can or will fail. It is especially true garbage collection happens immediately after last usage of an object if you have enabled escape analysis via the JVM option `-XX:+DoEscapeAnalysis`.
+2. If you leave it up to the garbage collector to call the `ScanResult` finalizer in the finalizer thread, garbage collection pauses can take longer than expected as objects are "woken up" in preparation for finalization.
+3. If you forget to close `Resource` objects, you will leak file descriptors and/or memory-mapped buffer allocations. Properly calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed.
+
+### The cleanup steps performed by `ScanResult#close()`
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
 2. References to `ClassInfo` and `Resource` objects (and things they reference) are dropped from the `ScanResult`, to enable garbage collection;
