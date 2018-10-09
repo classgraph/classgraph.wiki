@@ -97,7 +97,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will probably fail.
 
-Closing the `ScanResult` as soon as you no longer needed it will also reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger, since at least in the case of Eclipse, [shutdown hooks are not run when you stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016).
+Closing the `ScanResult` as soon as you no longer needed it will also reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger (at least in the case of Eclipse, [shutdown hooks are not run when you stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016).)
 
 However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
 
