@@ -99,7 +99,11 @@ try {
 
 Failing to correctly manage the `ScanResult` lifecycle can cause at least the following issues:
 
-1. It is possible for `ScanResult` to be freed anytime after the last direct reference to the `ScanResult` is used. For example, if you call `List<Class<?>> classes = new ClassGraph().enableClassInfo().scan().getAllClasses().loadClasses()`, after `getAllClasses()` the `ScanResult` reference returned by `.scan()` is no longer needed, so the finalizer can be called anytime, including immediately. This causes temporary file to be removed, disabling classloading. Consequently, `.loadClasses()` can or will fail. It is especially true garbage collection happens immediately after last usage of an object if you have enabled escape analysis via the JVM option `-XX:+DoEscapeAnalysis`.
+1. It is possible for `ScanResult` to be freed anytime after the last direct reference to the `ScanResult` is used. For example, if you call
+  ```java
+  List<Class<?>> classes = new ClassGraph().enableClassInfo().scan().getAllClasses().loadClasses();
+  ```
+  then after the call to `.getAllClasses()`, the `ScanResult` reference returned by `.scan()` is no longer needed, so the finalizer can be called anytime, including immediately. This can cause temporary file to be removed, disabling classloading, and `.loadClasses()` can or will fail. It is especially true that garbage collection will happen immediately after last usage of an object if you have enabled escape analysis via the JVM option `-XX:+DoEscapeAnalysis`.
 2. If you leave it up to the garbage collector to call the `ScanResult` finalizer in the finalizer thread, garbage collection pauses can take longer than expected as objects are "woken up" in preparation for finalization.
 3. If you forget to close `Resource` objects, you will leak file descriptors and/or memory-mapped buffer allocations. Properly calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed.
 
