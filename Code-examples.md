@@ -258,9 +258,10 @@ Therefore, you can print the classpath / module path URLs for all duplicated cla
 
 ```java
 for (Entry<String, ResourceList> dup :
-        new ClassGraph().scan()
+        new ClassGraph()
+            .scan()
             .getAllResources()
-            .classFilesOnly()                      // Or remove to find all duplicated resources
+            .classFilesOnly()                      // Or remove for all duplicated resources
             .findDuplicatePaths()) {
     System.out.println(dup.getKey());              // Classfile path
     for (Resource res : dup.getValue()) {
