@@ -54,8 +54,6 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 To prevent the `ScanResult` reference holding temporary resources longer than needed, and also to prevent resources being freed while they are still needed (e.g. to prevent temporary files from being removed while you still need to load classes from those temporary files), you should explicitly manage the lifecycle of the `ScanResult` instance. You need to hold a `ScanResult` reference as long as you still need to use the `ScanResult` (so that it is not garbage collected), and you should call the `close()` method right before the `ScanResult` instance goes out of scope. The best way to do that is with a "try-with-resources" block or equivalent:
 
-### Try-with-resources equivalents:
-
 #### Java:
 
 ```java
@@ -82,20 +80,24 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 #### Scala:
 
+[Scala does not yet have try-with-resources.](https://contributors.scala-lang.org/t/adding-try-with-resource-to-scala/1641) You will need to close the `ScanResult in a `finally` block. It is best to put `val scanResult = ...` inside a block too, so that the reference is not maintained after the `finally` block is executed.
+
 ```scala
-val scanResult = new ClassGraph().scan()
-try {
-    // Use scanResult here
-} finally {
-    scanResult.close()
+{
+  val scanResult = new ClassGraph().scan()
+  try {
+      // Use scanResult here
+  } finally {
+      scanResult.close()
+  }
 }
 ```
 
-Also closing the `ScanResult` as soon as you no longer needed it will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger, since at least in the case of Eclipse, [shutdown hooks are not run when you stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016).
+🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will probably fail.
+
+Closing the `ScanResult` as soon as you no longer needed it will also reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger, since at least in the case of Eclipse, [shutdown hooks are not run when you stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016).
 
 However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
-
-🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will probably fail.
 
 ### Consequences of failing to manage the `ScanResult` lifecycle
 
