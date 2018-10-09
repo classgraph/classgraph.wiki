@@ -8,11 +8,11 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 
 ## General usage pattern
 
-1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/API:-Constructor#configuring-the-classgraph-instance):
+1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#configuring-the-classgraph-instance):
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't call either of these methods, then all packages or paths will be scanned.
-2. **Start the scan, by [calling `.scan()`](https://github.com/classgraph/classgraph/wiki/API:-Constructor#starting-the-scan)**, to produce a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object.
+2. **Start the scan, by [calling `.scan()`](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#starting-the-scan)**, to produce a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object.
     > 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
 3. **Query the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object:** (the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object can be queried repeatedly without re-running the scan)
     * [**For class scan results:**](#class-scan-results) Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for classes of interest
@@ -33,8 +33,8 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
 
 ## API Index
 
-* [Configuring the `ClassGraph` instance](https://github.com/classgraph/classgraph/wiki/API:-Constructor#configuring-the-classgraph-instance)
-* [Starting the scan](https://github.com/classgraph/classgraph/wiki/API:-Constructor#starting-the-scan)
+* [Configuring the `ClassGraph` instance](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#configuring-the-classgraph-instance)
+* [Starting the scan](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#starting-the-scan)
 * **Processing the result of the scan:**
   * [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult)
     * (The scan result class. Use the `ScanResult` object to obtain references to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) or [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects.)
