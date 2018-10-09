@@ -52,7 +52,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 `ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles or to release direct-mapped `ByteBuffer`s or `FileChannel`s. To prevent resource leaks, `ScanResult` objects call their own `close()` method in a finalizer method (which is run when the `ScanResult` is garbage collected), and they also register a shutdown hook so that `close()` is called on JVM shutdown.
 
-To prevent the `ScanResult` reference holding temporary resources longer than needed, and also to prevent resources being freed while they are still needed (e.g. to prevent temporary files from being removed while you still need to load classes from those temporary files), you should explicitly manage the lifecycle of the `ScanResult` instance. You need to hold a `ScanResult` reference as long as you still need to use the `ScanResult` (so that it is not garbage collected), and you should call the `close()` method right before the `ScanResult` instance goes out of scope. =
+To prevent the `ScanResult` reference holding temporary resources longer than needed, and also to prevent resources being freed while they are still needed (e.g. to prevent temporary files from being removed while you still need to load classes from those temporary files), you should explicitly manage the lifecycle of the `ScanResult` instance. You need to hold a `ScanResult` reference as long as you still need to use the `ScanResult` (so that it is not garbage collected), and you should call the `close()` method right before the `ScanResult` instance goes out of scope.
 
 The best way to manage the `ScanResult` lifecycle is therefore with a "try-with-resources" block or equivalent:
 
@@ -82,7 +82,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 #### Scala:
 
-[Scala does not yet have try-with-resources.](https://contributors.scala-lang.org/t/adding-try-with-resource-to-scala/1641) You will need to close the `ScanResult in a `finally` block. It is best to put `val scanResult = ...` inside a block too, so that the reference is not maintained after the `finally` block is executed.
+[Scala does not yet have try-with-resources.](https://contributors.scala-lang.org/t/adding-try-with-resource-to-scala/1641) You will need to close the `ScanResult` in a `finally` block. It is best to put `val scanResult = ...` inside a block too, so that the reference is not maintained after the `finally` block is executed.
 
 ```scala
 {
