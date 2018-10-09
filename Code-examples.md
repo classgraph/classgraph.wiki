@@ -265,7 +265,7 @@ for (Entry<String, ResourceList> dup :
             .findDuplicatePaths()) {
     System.out.println(dup.getKey());              // Classfile path
     for (Resource res : dup.getValue()) {
-        System.out.println(" -> " + res.getURL()); // Resource URL shows classpath element
+        System.out.println(" -> " + res.getURL()); // Resource URL showing classpath element
     }
 }
 ```
