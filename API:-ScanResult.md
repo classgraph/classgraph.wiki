@@ -93,6 +93,8 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
+### Effect of `ScanResult#close()`
+
 > 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects *obtained from* a `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will fail once `ScanResult#close()` has been called, since the classloader needs access to any temporary files created during scanning in order to load classfiles from nested jarfiles.
 
 Closing the `ScanResult` as soon as you no longer needed it will also minimize the amount of time that temporary files are kept on disk, which, compared to waiting for the shutdown hook to run, which will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger. (At least in the case of Eclipse, [shutdown hooks are not run when you manually stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes.)
