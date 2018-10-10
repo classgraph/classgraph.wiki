@@ -93,7 +93,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-### Effect of `ScanResult#close()`
+### The effect of calling `ScanResult#close()`
 
 > 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects *obtained from* a `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will fail once `ScanResult#close()` has been called, since the classloader needs access to any temporary files created during scanning in order to load classfiles from nested jarfiles.
 
@@ -101,7 +101,7 @@ Closing the `ScanResult` as soon as you no longer needed it will also minimize t
 
 However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're willing to rely on the shutdown hook, and as long as you're not running a potentially unlimited number of scans while keeping references to results of all previous scans (which would cause memory and temporary files to leak until resources are exhausted).
 
-If you forget to close `Resource` objects, you will also leak file descriptors and/or memory-mapped buffer allocations. Properly calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed, since `ScanResult#close()` closes all `Resource` objects in the `ScanResult`.
+If you forget to close `Resource` objects, you will also leak file descriptors and/or memory-mapped buffer allocations. Calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed, since `ScanResult#close()` closes all `Resource` objects in the `ScanResult`.
 
 ### The cleanup steps performed by `ScanResult#close()`
 
