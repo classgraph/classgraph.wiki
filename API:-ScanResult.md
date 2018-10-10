@@ -103,7 +103,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 Calling `ScanResult#close()` performs the following steps:
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, any mapped `FileChannel` / `ByteBuffer` instances are released, and any open module references are closed;
-2. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted (this will cause any future calls to `ClassInfo#loadClass()` and related methods to fail for nested jars that were extracted to temporary files);
-3. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
+2. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted;
+3. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook;
 4. The `ScanResult` is marked as closed, so any further calls to its methods (other than `close()` itself, which is idempotent) will throw an `IllegalArgumentException`.
     > 🛑 **Important:** This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`.
