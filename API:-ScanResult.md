@@ -53,9 +53,9 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 A `ScanResult`instance holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including:
 
 * temporary files on disk (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned -- these are kept on disk after the scan has completed in case you need to load classes using `ClassInfo#loadClass()` or similar);
-* file descriptors for `InputStreams` obtained from `Resource` objects that were not properly closed;
-* `ByteBuffer` or `FileChannel` instances obtained from `Resource` objects that were not properly closed;
-* module references for open modules.
+* file descriptors for `InputStreams` obtained from `Resource` objects that were not properly closed by calling `Resource#close()`;
+* memory-mapped `ByteBuffer` or `FileChannel` instances obtained from `Resource` objects that were not properly unmapped by calling `Resource#close()`;
+* module references for any modules that were opened for reading during the scan.
 
 `ScanResult` defines a shutdown hook to free up these resources on JVM shutdown. However, relying on the shutdown hook can be problematic, for example if you kill the running program in the Eclipse debugger [shutdown hooks are not run](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes. Therefore, it's better to free the resources held by `ScanResult` as soon as they are no longer needed, by explicitly calling `ScanResult#close()`, or, even better, assigning the `ScanResult` in a try-with-resources block or equivalent:
 
