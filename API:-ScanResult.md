@@ -50,7 +50,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles or to release direct-mapped `ByteBuffer`s or `FileChannel`s. To prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`. (Failing that, `ScanResult` also registers a shutdown hook so that `close()` is called on JVM shutdown.)
+`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles and open module references, or to release any direct-mapped `ByteBuffer` or `FileChannel` instances. To prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`. (Failing that, `ScanResult` also registers a shutdown hook so that `close()` is called on JVM shutdown.)
 
 To prevent the `ScanResult` reference holding temporary resources longer than needed, you should explicitly manage the lifecycle of the `ScanResult` instance. The best way to manage the `ScanResult` lifecycle is to use a "try-with-resources" block or equivalent:
 
@@ -105,7 +105,7 @@ If you forget to close `Resource` objects, you will also leak file descriptors a
 
 ### The cleanup steps performed by `ScanResult#close()`
 
-1. Any `InputStream` instances opened on `Resource` objects are closed, and any mapped `FileChannel` / `ByteBuffer` instances are released;
+1. Any `InputStream` instances opened on `Resource` objects are closed, any mapped `FileChannel` / `ByteBuffer` instances are released, and any open module references are closed;
 2. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted (this will cause any future calls to `ClassInfo#loadClass()` and related methods to fail for nested jars that were extracted to temporary files);
 3. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
 4. The `ScanResult` is marked as closed, so any further calls to its methods (other than `close()` itself, which is idempotent) will throw an `IllegalArgumentException`. This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult`, notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` (these will also throw `IllegalArgumentException` after `ScanResult#close()`).
