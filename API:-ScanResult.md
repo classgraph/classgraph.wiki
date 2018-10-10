@@ -45,16 +45,19 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
   * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
 * **Freeing resources:**
-  * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by `ScanResult#finalize()` (or as a final option, by a shutdown hook). This can lead to long GC pauses.
+  * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by a shutdown hook.
     > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
 
 ## `ScanResult` lifecycle
 
-`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles and open module references, or to release any direct-mapped `ByteBuffer` or `FileChannel` instances.
+`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including:
 
-You can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're willing to rely on the shutdown hook, and as long as you're not running a potentially unlimited number of scans while keeping references to results of all previous scans (which would cause memory and temporary files to leak until resources are exhausted). However, it is strongly recommended to close the `ScanResult` as soon as you no longer need it, to minimize the amount of time that resources are held by the `ScanResult` compared to waiting for the shutdown hook to run. In particular, this will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger, since at least in the case of Eclipse, [shutdown hooks are not run when you manually stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016). Shutdown hooks are also not run if the JVM crashes.
+* temporary files on disk (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned -- these are kept on disk after the scan has completed in case you need to load classes using `ClassInfo#loadClass()` or similar);
+* file descriptors for `InputStreams` obtained from `Resource` objects that were not properly closed;
+* `ByteBuffer` or `FileChannel` instances obtained from `Resource` objects that were not properly closed;
+* module references for open modules.
 
-Therefore to prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`, by assigning the `ScanResult` in a "try-with-resources" block or equivalent:
+`ScanResult` defines a shutdown hook to free up these resources on JVM shutdown. However, relying on the shutdown hook can be problematic, for example if you kill the running program in the Eclipse debugger [shutdown hooks are not run](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes. Therefore, it's better to free the resources held by `ScanResult` as soon as they are no longer needed, by explicitly calling `ScanResult#close()`, or, even better, assigning the `ScanResult` in a try-with-resources block or equivalent:
 
 #### Java:
 
