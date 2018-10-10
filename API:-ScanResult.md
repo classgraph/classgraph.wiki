@@ -50,11 +50,9 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles or to release direct-mapped `ByteBuffer`s or `FileChannel`s. To prevent resource leaks, `ScanResult` objects call their own `close()` method in a finalizer method (which is run when the `ScanResult` is garbage collected), and they also register a shutdown hook so that `close()` is called on JVM shutdown.
+`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles or to release direct-mapped `ByteBuffer`s or `FileChannel`s. To prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`. (Failing that, `ScanResult` also registers a shutdown hook so that `close()` is called on JVM shutdown.)
 
-To prevent the `ScanResult` reference holding temporary resources longer than needed, and also to prevent resources being freed while they are still needed (e.g. to prevent temporary files from being removed while you still need to load classes from those temporary files), you should explicitly manage the lifecycle of the `ScanResult` instance. You need to hold a `ScanResult` reference as long as you still need to use the `ScanResult` (so that it is not garbage collected), and you should call the `close()` method right before the `ScanResult` instance goes out of scope.
-
-The best way to manage the `ScanResult` lifecycle is therefore with a "try-with-resources" block or equivalent:
+To prevent the `ScanResult` reference holding temporary resources longer than needed, you should explicitly manage the lifecycle of the `ScanResult` instance. The best way to manage the `ScanResult` lifecycle is to use a "try-with-resources" block or equivalent:
 
 #### Java:
 
@@ -95,23 +93,13 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects originally obtained from the `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will probably fail.
+🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects *obtained from* a `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will fail once `ScanResult#close()` has been called, since the classloader needs access to any temporary files created during scanning in order to load classfiles from nested jarfiles.
 
-Closing the `ScanResult` as soon as you no longer needed it will also minimize the amount of time that temporary files are kept on disk, which, compared to waiting for shutdown hooks to run, will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger (at least in the case of Eclipse, [shutdown hooks are not run when you stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016)).
+Closing the `ScanResult` as soon as you no longer needed it will also minimize the amount of time that temporary files are kept on disk, which, compared to waiting for the shutdown hook to run, which will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger. (At least in the case of Eclipse, [shutdown hooks are not run when you manually stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes.)
 
-However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're not running a potentially unlimited number of subsequent scans while keeping references to results of all previous scans (which would cause memory consumption to grow without bound).
+However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're willing to rely on the shutdown hook, and as long as you're not running a potentially unlimited number of scans while keeping references to results of all previous scans (which would cause memory and temporary files to leak until resources are exhausted).
 
-### Consequences of failing to manage the `ScanResult` lifecycle
-
-Failing to correctly manage the `ScanResult` lifecycle can cause at least the following issues:
-
-1. It is possible for `ScanResult` to be freed anytime after the last direct reference to the `ScanResult` is used. For example, if you call
-    ```java
-    var classes = new ClassGraph().enableClassInfo().scan().getAllClasses().loadClasses();
-    ```
-    then after the call to `.getAllClasses()`, the `ScanResult` reference returned by `.scan()` is no longer needed, so the finalizer can be called anytime, including immediately. This can cause temporary file to be removed, disabling classloading, and `.loadClasses()` can or will fail. It is especially true that garbage collection will happen immediately after last usage of an object if you have enabled escape analysis via the JVM option `-XX:+DoEscapeAnalysis`.
-2. If you leave it up to the garbage collector to call the `ScanResult` finalizer in the finalizer thread, garbage collection pauses can take longer than expected as objects are "woken up" in preparation for finalization.
-3. If you forget to close `Resource` objects, you will leak file descriptors and/or memory-mapped buffer allocations. Properly calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed.
+If you forget to close `Resource` objects, you will also leak file descriptors and/or memory-mapped buffer allocations. Properly calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed, since `ScanResult#close()` closes all `Resource` objects in the `ScanResult`.
 
 ### The cleanup steps performed by `ScanResult#close()`
 
