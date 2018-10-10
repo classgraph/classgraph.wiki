@@ -50,7 +50,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including:
+A `ScanResult`instance holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including:
 
 * temporary files on disk (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned -- these are kept on disk after the scan has completed in case you need to load classes using `ClassInfo#loadClass()` or similar);
 * file descriptors for `InputStreams` obtained from `Resource` objects that were not properly closed;
