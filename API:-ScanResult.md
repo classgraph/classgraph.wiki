@@ -50,9 +50,11 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles and open module references, or to release any direct-mapped `ByteBuffer` or `FileChannel` instances. To prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`. (Failing that, `ScanResult` also registers a shutdown hook so that `close()` is called on JVM shutdown.)
+`ScanResult` holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including temporary files (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned), and also `Resource` objects that may need to be closed to free up file handles and open module references, or to release any direct-mapped `ByteBuffer` or `FileChannel` instances.
 
-To prevent the `ScanResult` reference holding temporary resources longer than needed, you should explicitly manage the lifecycle of the `ScanResult` instance. The best way to manage the `ScanResult` lifecycle is to use a "try-with-resources" block or equivalent:
+You can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're willing to rely on the shutdown hook, and as long as you're not running a potentially unlimited number of scans while keeping references to results of all previous scans (which would cause memory and temporary files to leak until resources are exhausted). However, it is strongly recommended to close the `ScanResult` as soon as you no longer need it, to minimize the amount of time that resources are held by the `ScanResult` compared to waiting for the shutdown hook to run. In particular, this will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger, since at least in the case of Eclipse, [shutdown hooks are not run when you manually stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016). Shutdown hooks are also not run if the JVM crashes.
+
+Therefore to prevent resource leaks, you should call `ScanResult#close()` when you have finished with a `ScanResult`, by assigning the `ScanResult` in a "try-with-resources" block or equivalent:
 
 #### Java:
 
@@ -95,17 +97,10 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 ### The effect of calling `ScanResult#close()`
 
-> 🛑 **Important:** Once you close a `ScanResult`, any attempts to call its methods will throw an exception, and calling methods on objects *obtained from* a `ScanResult` (such as objects of type `Resource`, `ClassInfo`, `MethodInfo`, `MethodParameterInfo`, `FieldInfo`, `AnnotationInfo` etc.) will have undefined behavior, or may throw an exception. In particular, classloading (via `ClassInfo#loadClass()`, `ClassInfoList#loadClasses()`, etc.) will fail once `ScanResult#close()` has been called, since the classloader needs access to any temporary files created during scanning in order to load classfiles from nested jarfiles.
-
-Closing the `ScanResult` as soon as you no longer needed it will also minimize the amount of time that temporary files are kept on disk, which, compared to waiting for the shutdown hook to run, which will reduce the chance that temporary files will accumulate in your temporary directory if you stop the running program in a debugger. (At least in the case of Eclipse, [shutdown hooks are not run when you manually stop a running program](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes.)
-
-However, you can keep a `ScanResult` open as long as you need access to any `ClassInfo` objects or `Resource` objects, *including for the lifetime of your program*, as long as you're willing to rely on the shutdown hook, and as long as you're not running a potentially unlimited number of scans while keeping references to results of all previous scans (which would cause memory and temporary files to leak until resources are exhausted).
-
-If you forget to close `Resource` objects, you will also leak file descriptors and/or memory-mapped buffer allocations. Calling `ScanResult#close()` or using the `ScanResult` in a try-with-resources block or equivalent will ensure these are properly closed when they are no longer needed, since `ScanResult#close()` closes all `Resource` objects in the `ScanResult`.
-
-### The cleanup steps performed by `ScanResult#close()`
+Calling `ScanResult#close()` performs the following steps:
 
 1. Any `InputStream` instances opened on `Resource` objects are closed, any mapped `FileChannel` / `ByteBuffer` instances are released, and any open module references are closed;
 2. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted (this will cause any future calls to `ClassInfo#loadClass()` and related methods to fail for nested jars that were extracted to temporary files);
 3. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook.
-4. The `ScanResult` is marked as closed, so any further calls to its methods (other than `close()` itself, which is idempotent) will throw an `IllegalArgumentException`. This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult`, notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` (these will also throw `IllegalArgumentException` after `ScanResult#close()`).
+4. The `ScanResult` is marked as closed, so any further calls to its methods (other than `close()` itself, which is idempotent) will throw an `IllegalArgumentException`.
+    > 🛑 **Important:** This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult`, notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()`: these methods will also throw `IllegalArgumentException` after `ScanResult#close()`.
