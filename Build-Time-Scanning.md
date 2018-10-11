@@ -8,6 +8,8 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
   * [Including scanning code directly in `pom.xml`](#including-scanning-code-directly-in-pomxml)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
+  * [Gradle code](#gradle-code)
+  * [Android code](#android-code)
 
 ## Build-time scanning in Maven
 
