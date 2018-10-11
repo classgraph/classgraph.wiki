@@ -15,7 +15,11 @@ There are several different ways to perform build-time scanning. Build-time scan
 
 ### Option 1: Serializing ScanResult to JSON
 
-You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under ClassGraph. (You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.)
+You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan.
+
+Serializing the entire `ScanResult` (as opposed to just the names of classes matching certain criteria) is useful when you need to preserve multiple different types of metadata from the scan.
+
+The serialized JSON is also useful for debugging, since it contains all information obtained by the scan.
 
 ```java
 // AT BUILD TIME:
