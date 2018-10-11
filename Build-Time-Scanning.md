@@ -55,7 +55,12 @@ public class BuildTimeScan {
 }
 ```
 
-Then see the Maven configuration below for how to run this class at build-time.
+See [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning) below for how to run this class at build-time.
+
+#### Notes:
+
+1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
+2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
 
 ### Option 2: Saving only matching classnames
 
@@ -134,12 +139,9 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
 </project>
 ```
 
+#### To include the scanning code directly in the Maven build rule
+
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
-
-#### Notes:
-
-1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
-2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
 
 ## Build-time scanning in Gradle for Android
 
