@@ -149,6 +149,8 @@ As an alternative to the `exec-maven-plugin`, as shown above, you could use the 
 
 Build-time scanning can be performed for Android projects using the following Grade code. You will need to customize the code after the comments in square brackets.
 
+### Gradle code
+
 ```groovy
 buildscript {
     repositories {
@@ -216,6 +218,15 @@ afterEvaluate { project ->
 }
 ```
 
+In case the names of properties of one of the build tasks changes, the following code snippet was useful in finding out the properties supported by the two Gradle tasks `compileDebugJavaWithJavac` and `mergeDebugResources` (substitute a task name for `TASK_NAME`, or leave out `.TASK_NAME` altogether to list all the available tasks as properties of `project.tasks`):
+
+```groovy
+println project.tasks.TASK_NAME.properties.entrySet()*.toString()
+        .sort().toString().replaceAll(", ","\n")
+```
+
+### Android code
+
 The scan results (consisting of, for this example, a list of names of classes that have the annotation `@com.example.myapplication.annotations.MyAnnotation`) can be read in the Android code as follows:
 
 ```java
@@ -232,11 +243,4 @@ try (BufferedReader reader = new BufferedReader(new InputStreamReader(
 } catch (Exception e) {
     // ...
 }
-```
-
-In case the names of properties of one of the build tasks changes, the following code snippet was useful in finding out the properties supported by the two Gradle tasks `compileDebugJavaWithJavac` and `mergeDebugResources` (substitute a task name for `TASK_NAME`, or leave out `.TASK_NAME` altogether to list all the available tasks as properties of `project.tasks`):
-
-```groovy
-println project.tasks.TASK_NAME.properties.entrySet()*.toString()
-        .sort().toString().replaceAll(", ","\n")
 ```
