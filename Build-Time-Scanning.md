@@ -170,7 +170,7 @@ afterEvaluate { project ->
     def mergeTask = project.tasks.mergeDebugResources
 
     compileTask.doLast {
-        // [Set these as needed]
+        // [Set your parameters here]
         def packageToScan = "com.example.myapplication"
         def annotationName = "com.example.myapplication.annotations.MyAnnotation"
         def scanResultFilename = "scan_result.txt"
@@ -185,13 +185,14 @@ afterEvaluate { project ->
 
         println "Scanning " + classPackageRoot
         new io.github.classgraph.ClassGraph()
+                // [Configure your ClassGraph instance here]
                 .overrideClasspath(classPackageRoot)
                 .whitelistPackages(packageToScan)
                 .enableAllInfo()
                  // .verbose()
                 .scan()
                 .withCloseable { scanResult ->
-            // [Get the scan results you're interested in]
+            // [Get the scan results you're interested in here]
             def resultList = scanResult.getClassesWithAnnotation(annotationName)
             // Write the results to the output file
             def outputFile = new File(scanResultPath)
