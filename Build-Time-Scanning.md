@@ -234,7 +234,7 @@ println project.tasks.TASK_NAME.properties.entrySet()*.toString()
 
 ### Android code
 
-The scan results (consisting of a list of names of classes that have the annotation `@com.example.myapplication.annotations.MyAnnotation`, in this example) can be read in the Android code as follows:
+The scan results (consisting of a list of names of classes that have the annotation `@com.example.myapplication.annotations.MyAnnotation`, in this example) can be read in an Android app as follows:
 
 ```java
 String scanResultFilename = "scan_result";  // Drop the filename extension, if any
