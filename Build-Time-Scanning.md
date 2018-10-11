@@ -42,14 +42,14 @@ public class BuildTimeScan {
         }
         String dir = args[0];
         File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (PrintWriter writer = new PrintWriter(jsonFile)) {
-            String json =
-                new ClassGraph()
+        try (ScanResult scanResult = new ClassGraph()
                     .whitelistPackages(SCAN_ROOT)
                     .enableAllInfo()
-                    .scan()
-                    .toJSON(INDENT_JSON ? 2 : 0);
-            writer.print(json);
+                    .scan()) {
+            String scanResultJson = scanResult.toJSON(INDENT_JSON ? 2 : 0);
+            try (PrintWriter writer = new PrintWriter(jsonFile)) {
+                writer.print(scanResultJson);
+            }
         }
     }
 }
@@ -72,17 +72,15 @@ public class BuildTimeScan {
         }
         String dir = args[0];
         File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (PrintWriter writer = new PrintWriter(jsonFile)) {
-            for (String className :
-                new ClassGraph()
+        try (ScanResult scanResult = new ClassGraph()
                     .whitelistPackages(SCAN_ROOT)
-                    .enableClassInfo()
-                    .enableAnnotationInfo()
-                    .ignoreClassVisibility()
-                    .scan()
-                    .getClassesWithAnnotation("com.xyz.MyAnnotation")
-                    .getNames()) {
-                writer.println(className);
+                    .enableAllInfo()
+                    .scan()) {
+            try (PrintWriter writer = new PrintWriter(jsonFile)) {
+                for (String className :
+                        scanResult.getClassesWithAnnotation("com.xyz.MyAnnotation").getNames()) {
+                    writer.println(className);
+                }
             }
         }
     }
