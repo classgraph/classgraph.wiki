@@ -1,6 +1,16 @@
 There are several different ways to perform build-time scanning. Build-time scanning can be used to achieve faster startup times at runtime, or to support Android, which does not use the standard Java bytecode format (and does not actually even have a runtime classpath).
 
-## Option 1: Serializing ScanResult to JSON
+### Contents
+
+* [Build-time scanning in Maven](#build-time-scanning-in-maven)
+  * [Option 1: Serializing ScanResult to JSON](#option-1:-serializing-scanresult-to-json)
+  * [Option 2: Saving only matching classnames](#option-2:-saving-only-matching-classnames)
+  * [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning)
+* [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
+
+## Build-time scanning in Maven
+
+### Option 1: Serializing ScanResult to JSON
 
 You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan. This is useful for Android builds, since the Android runtime does not have a notion of a classpath, and the Dalvik bytecode format is not supported under ClassGraph. (You can also use the serialized JSON as a debugging method, to see details for all the classes that were found during scanning.)
 
@@ -47,9 +57,9 @@ public class BuildTimeScan {
 
 Then see the Maven configuration below for how to run this class at build-time.
 
-### Option 2: (The lightweight option) -- save only matching classnames
+### Option 2: Saving only matching classnames
 
-Serialization and deserialization is generally faster than classpath scanning. However, if all you need is a list of classes matching certain criteria (e.g. the names of classes annotated with a given annotation), then there's no point in serializing the whole `ScanResult` -- you should probably just save the list of names of matching classes instead. For example:
+A much faster and lighter weight alternative to serializing the entire `ScanResult` is to save only the names of objects of interest that match some criterion (e.g. only the names of classes annotated with a specific annotation).
 
 ```java
 public class BuildTimeScan {
@@ -125,12 +135,106 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
   </dependencies>
 </project>
 ```
+
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
 
-**Notes:**
+#### Notes:
 
 1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
 2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
 
+## Build-time scanning in Gradle for Android
 
+Build-time scanning can be performed for Android projects using the following Grade code:
 
+```groovy
+buildscript {
+    repositories {
+        jcenter()
+    }
+    dependencies {
+        // [Put latest ClassGraph version number here]
+        classpath 'io.github.classgraph:classgraph:4.2.12'
+    }
+}
+
+afterEvaluate { project ->
+    // Get some task references
+    def compileTask = project.tasks.compileDebugJavaWithJavac
+    def mergeTask = project.tasks.mergeDebugResources
+
+    compileTask.doLast {
+        // [Set these as needed]
+        def packageToScan = "com.example.myapplication"
+        def annotationName = "com.example.myapplication.annotations.MyAnnotation"
+        def scanResultFilename = "scan_result.txt"
+
+        // Create a temporary raw resource directory for saving the scan result to
+        def scanResultDir = compileTask.temporaryDir.toString() + "/res/raw/"
+        new File(scanResultDir).mkdirs()
+        def scanResultPath = scanResultDir + scanResultFilename
+
+        // Get location where .class files were compiled to
+        def classPackageRoot = compileTask.destinationDir
+
+        println "Scanning " + classPackageRoot
+        new io.github.classgraph.ClassGraph()
+                .overrideClasspath(classPackageRoot)
+                .whitelistPackages(packageToScan)
+                .enableAllInfo()
+                 // .verbose()
+                .scan()
+                .withCloseable { scanResult ->
+            // [Get the scan results you're interested in]
+            def resultList = scanResult.getClassesWithAnnotation(annotationName)
+            // Write the results to the output file
+            def outputFile = new File(scanResultPath)
+            outputFile.withWriter { writer ->
+                resultList.each { ci ->
+                    // Write name of annotated class to output file
+                    writer.println ci.getName()
+                }
+            }
+            println "Wrote scan result to " + outputFile
+                    + " ; size = " + outputFile.length()
+        }
+
+        // Run AAPT2 to convert the raw resource file into a .flat file
+        def aapt2Path = mergeTask.buildTools.getPath(
+                com.android.sdklib.BuildToolInfo.PathId.AAPT2)
+        def flatFileOutputPrefix = mergeTask.outputDir.toString() + "/"
+        def cmd = [aapt2Path, "compile", "-o", flatFileOutputPrefix, scanResultPath]
+        println "Executing: " + cmd.join(" ")
+        def exec = cmd.execute()
+        exec.in.eachLine {line -> println line}
+        exec.err.eachLine {line -> System.err.println "ERROR: " + line}
+        exec.waitFor()
+        println "Wrote compiled resource as a .flat file to " + flatFileOutputPrefix
+    }
+}
+```
+
+The resource (consisting of a list of classes with the annotation `@com.example.myapplication.annotations.MyAnnotation`) can be read in Android using:
+
+```java
+String scanResultFilename = "scan_result";  // Drop the filename extension, if any
+
+List<String> annotatedClassNames = new ArrayList<>();
+try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+        getResources().openRawResource(
+            getResources().getIdentifier(
+                    scanResultFilename, "raw", getPackageName()))))) {
+    for (String line; (line = reader.readLine()) != null; ) {
+        annotatedClassNames.add(line);
+    }
+} catch (Exception e) {
+    // ...
+}
+```
+
+In case the names of properties of one of the build tasks changes, the following code snippet was useful in finding out the properties supported by the two Gradle tasks `compileDebugJavaWithJavac` and `mergeDebugResources` (substitute a task name for `TASK_NAME`, or leave out `.TASK_NAME` altogether to list all the available tasks as properties of `project.tasks`):
+
+```groovy
+println project.tasks.TASK_NAME.properties.entrySet()*.toString()
+        .sort().toString().replaceAll(", ","\n")
+```
