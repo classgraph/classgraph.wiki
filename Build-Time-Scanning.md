@@ -216,7 +216,7 @@ afterEvaluate { project ->
 }
 ```
 
-The resource (consisting of a list of classes with the annotation `@com.example.myapplication.annotations.MyAnnotation`) can be read in Android using:
+The scan results (consisting of, for this example, a list of names of classes that have the annotation `@com.example.myapplication.annotations.MyAnnotation`) can be read in the Android code as follows:
 
 ```java
 String scanResultFilename = "scan_result";  // Drop the filename extension, if any
