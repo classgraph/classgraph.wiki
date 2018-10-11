@@ -26,8 +26,8 @@ The serialized JSON is also useful for debugging, since it contains all informat
 
 // To serialize a ScanResult:
 String jsonStr = scanResult.toJSON();
-// or, to prettyprint/indent the JSON, e.g. using indentWidth = 2
-String jsonStr = scanResult.toJSON(indentWidth);
+// or, to prettyprint/indent the JSON
+String jsonStrIndented = scanResult.toJSON(/* indentWidth = */ 2);
 
 // AT RUNTIME:
 
