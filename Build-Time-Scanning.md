@@ -3,8 +3,8 @@ There are several different ways to perform build-time scanning. Build-time scan
 ### Contents
 
 * [Build-time scanning in Maven](#build-time-scanning-in-maven)
-  * [Option 1: Serializing ScanResult to JSON](#option-1:-serializing-scanresult-to-json)
-  * [Option 2: Saving only matching classnames](#option-2:-saving-only-matching-classnames)
+  * [Option 1: Serializing ScanResult to JSON](#option-1-serializing-scanresult-to-json)
+  * [Option 2: Saving only matching classnames](#option-2-saving-only-matching-classnames)
   * [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
 
