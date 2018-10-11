@@ -5,7 +5,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 * [Build-time scanning in Maven](#build-time-scanning-in-maven)
   * [Option 1: Serializing ScanResult to JSON](#option-1-serializing-scanresult-to-json)
   * [Option 2: Saving only matching classnames](#option-2-saving-only-matching-classnames)
-  * [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning)
+  * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
   * [Including scanning code directly in `pom.xml`](#including-scanning-code-directly-in-pomxml)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
 
@@ -56,7 +56,7 @@ public class BuildTimeScan {
 }
 ```
 
-See [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning) below for how to run this class at build-time.
+See [Maven configuration of build-time scanning](#maven-configuration-for-build-time-scanning) below for how to run this class at build-time.
 
 #### Notes:
 
@@ -94,7 +94,7 @@ public class BuildTimeScan {
 }
 ```
 
-### Maven configuration of build-time scanning
+### Maven configuration for build-time scanning
 
 Once you have a build-time scanning class, put the following in your `pom.xml` file to actually run the scanner at build-time:
 
