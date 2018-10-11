@@ -6,6 +6,7 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Option 1: Serializing ScanResult to JSON](#option-1-serializing-scanresult-to-json)
   * [Option 2: Saving only matching classnames](#option-2-saving-only-matching-classnames)
   * [Maven configuration of build-time scanning](#maven-configuration-of-build-time-scanning)
+  * [Including scanning code directly in `pom.xml`](#including-scanning-code-directly-in-pom-xml)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
 
 ## Build-time scanning in Maven
@@ -83,7 +84,8 @@ public class BuildTimeScan {
                     .scan()) {
             try (PrintWriter writer = new PrintWriter(jsonFile)) {
                 for (String className :
-                        scanResult.getClassesWithAnnotation("com.xyz.MyAnnotation").getNames()) {
+                        scanResult.getClassesWithAnnotation("com.xyz.MyAnnotation")
+                                .getNames()) {
                     writer.println(className);
                 }
             }
@@ -139,7 +141,7 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
 </project>
 ```
 
-#### To include the scanning code directly in the Maven build rule
+### Including scanning code directly in `pom.xml`
 
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
 
