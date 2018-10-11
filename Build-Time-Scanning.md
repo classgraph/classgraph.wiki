@@ -143,7 +143,7 @@ As an alternative to the `exec-maven-plugin`, as shown above, you could use the 
 
 ## Build-time scanning in Gradle for Android
 
-Build-time scanning can be performed for Android projects using the following Grade code:
+Build-time scanning can be performed for Android projects using the following Grade code. You will need to customize the code after the comments in square brackets.
 
 ```groovy
 buildscript {
