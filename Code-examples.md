@@ -32,13 +32,8 @@ try (ScanResult scanResult =
 From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .verbose()                      // Enable verbose logging
-            .enableAllInfo()                // Scan classes, methods, fields, annotations
-            .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
-
     ClassInfoList routeClassInfoList = scanResult.getClassesWithAnnotation("com.xyz.Route");
     for (ClassInfo routeClassInfo : routeClassInfoList) {
         // Get the Route annotation on the class
@@ -65,10 +60,7 @@ try (ScanResult scanResult =
 For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the `.getNames()` method:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList widgetClasses = scanResult.getClassesImplementing("com.xyz.Widget");
     List<String> widgetClassNames = widgetClasses.getNames();
@@ -83,10 +75,7 @@ You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgra
 > 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList controlClasses = scanResult.getSubclasses("com.xyz.Control");
     List<Class<?>> controlClassRefs = controlClasses.loadClasses();
@@ -99,10 +88,7 @@ try (ScanResult scanResult =
 From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
     if (form != null) {
@@ -143,10 +129,7 @@ This is compound query that requires a Boolean "**and**" operator. There is more
 [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
     ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
@@ -160,10 +143,7 @@ try (ScanResult scanResult =
 Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) contanining a selected subset of elements:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList checkedBoxes = scanResult
         .getSubclasses("com.xyz.Box")
@@ -177,10 +157,7 @@ try (ScanResult scanResult =
 Filter criteria can be arbitrarily complex, for example:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList filtered = scanResult
         .getAllClasses()
@@ -203,10 +180,7 @@ ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
 The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
-            .whitelistPackages("com.xyz")
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList directBoxes = scanResult
         .getSubclasses("com.xyz.Box")
@@ -220,9 +194,7 @@ try (ScanResult scanResult =
 A meta-annotation annotates an annotation. For the `ClassInfo` of an annotation class, `ci`, the classes it annotates can be found by calling `ci.getClassesWithAnnotation()`, returning a `ClassInfoList`. That list can be filtered for only annotation classes by then calling `.getAnnotations()`, returning the list of classes annotated by `ci` that are themselves annotations. Checking if that list is empty tests whether or not `ci` is a meta-annotation:
 
 ```java
-try (ScanResult scanResult =
-        new ClassGraph()
-            .enableAllInfo()
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
     ClassInfoList metaAnnotations = scanResult
         .getAllAnnotations()
@@ -237,9 +209,7 @@ Rather than scanning all detected classloaders and modules, you can scan specifi
 
 ```java
 public void scan(URL[] urls) {
-    try (ScanResult scanResult =
-            new ClassGraph()
-                .enableAllInfo()
+    try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
                 .overrideClassLoaders(new URLClassLoader(urls))
                 .scan()) {
         // ...
@@ -258,8 +228,7 @@ If you only need to scan resources and not classes, `.enableClassInfo()` or `.en
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
-try (ScanResult scanResult =
-        new ClassGraph()
+try (ScanResult scanResult = new ClassGraph()
             .whitelistPaths("META-INF/config")
             .scan()) {
     scanResult
@@ -292,10 +261,9 @@ Therefore, you can print the classpath / module path URLs for all duplicated cla
 
 ```java
 for (Entry<String, ResourceList> dup :
-        new ClassGraph()
-            .scan()
+        new ClassGraph().scan()
             .getAllResources()
-            .classFilesOnly()                      // Or remove for all duplicated resources
+            .classFilesOnly()                      // Or remove for all resource types
             .findDuplicatePaths()) {
     System.out.println(dup.getKey());              // Classfile path
     for (Resource res : dup.getValue()) {
