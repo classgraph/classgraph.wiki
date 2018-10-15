@@ -5,6 +5,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 * [`AnnotationInfo`](#annotationinfo)
 * [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfolist)
 * [`AnnotationParameterValue`](#annotationparametervalue)
+* [`AnnotationParameterValueList`](#annotationparametervaluelist)
 * [`AnnotationEnumValue`](#annotationenumvalue)
 * [`AnnotationClassRef`](#annotationclassref)
 * [`AnnotationInfoList`](#annotationinfolist)
@@ -20,8 +21,8 @@ This is the information about a *concrete* annotation in the sense that it conta
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the annotation class.
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
 * **Parameters:**
-  * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as a `List` of [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationparametervalue) objects.
-  * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as a `List` of [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationparametervalue) objects.
+  * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+  * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 
 ## `AnnotationParameterValue`
 
@@ -31,10 +32,20 @@ Holds an annotation parameter name and value.
 * **`.getValue()`** returns the annotation parameter value as an `Object`. May be one of the following types:
   * `String` for string constants
   * `Integer`, `Long`, `Short`, `Boolean`, `Character`, `Float`, `Double` or `Byte` for primitive-typed constants
-  * [`AnnotationEnumValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationenumvalue) for enum constants
-  * [`AnnotationClassRef`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationclassref) for `Class<?>` references within annotations
-  * [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) for nested annotations
+  * [`AnnotationEnumValue`](#annotationenumvalue) for enum constants
+  * [`AnnotationClassRef`](#annotationclassref) for `Class<?>` references within annotations
+  * [`AnnotationInfo`](#annotationinfo) for nested annotations
   * An array, with element type matching one of the types in this list, for array annotation parameter types.
+
+## `AnnotationParameterValueList`
+
+Extends `ArrayList<AnnotationParameterValue>` with the following convenience methods:
+
+* **`.asMap()`** returns the `AnnotationParameterValueList` as a `Map<String, AnnotationParameterValue>` mapping the annotation parameter name to the corresponding [`AnnotationParameterValue`](#annotationparametervalue) object.
+* **`.getNames()`** returns a list of the names of the annotation parameters in this list, as a `List<String>`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationParameterValue`](#annotationparametervalue) object in this list, producing a `List<string>` of `String` representations of each annotation parameter name and value.
+* **`.containsName(String parameterName)`** returns `true` if the list contains an annotation parameter of the requested name.
+* **`.get(String parameterName)`** returns the [`AnnotationParameterValue`](#annotationparametervalue) object in this list with the requested parameter name, if present, otherwise returns null.
 
 ## `AnnotationEnumValue`
 
@@ -61,10 +72,10 @@ Represents a `Class<?>` reference in an annotation parameter value.
 
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
-* **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping the annotation name to the corresponding [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object.
+* **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping the annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
 * **`.getNames()`** returns a list of the names of the annotations in this list, as a `List<String>`.
-* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
-* **`.containsName(String annotationName)`** returns `true` if the annotation of the given name is contained in this list.
-* **`.get(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object in this list with the requested name, if present, otherwise returns null.
-* **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object in the list.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
+* **`.containsName(String annotationName)`** returns `true` if this list contains an annotation of the requested name.
+* **`.get(String annotationName)`** returns the [`AnnotationInfo`](#annotationinfo) object in this list with the requested name, if present, otherwise returns null.
+* **`.filter(AnnotationInfoFilter filter)`** returns an `AnnotationInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`AnnotationInfo`](#annotationinfo) object in the list.
   * **`AnnotationInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(AnnotationInfo annotationInfo)`.
