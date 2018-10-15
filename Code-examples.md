@@ -18,9 +18,17 @@ try (ScanResult scanResult =
             .enableAllInfo()                // Scan classes, methods, fields, annotations
             .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
             .scan()) {
-    ClassInfoList routes =
-            scanResult.getClassesWithAnnotation("com.xyz.Route");
-    // ...
+    ClassInfoList routeClassInfoList = scanResult.getClassesWithAnnotation("com.xyz.Route");
+    for (ClassInfo routeClassInfo : routeClassInfoList) {
+        // Get the Route annotation on the class
+        AnnotationInfo routeAnnotationInfo = route.getAnnotationInfo("com.xyz.Route");
+        AnnotationParameterValueList routeAnnotationParamVals =
+                routeAnnotationInfo.getParameterValues();
+        // Alternatively, you can load and instantiate the annotation, so that the annotation
+        // methods can be called directly to get the annotation parameter values
+        Route routeAnnotation = (Route) routeAnnotationInfo.loadClassAndInstantiate();
+        // ...
+    }
 }
 ```
 
