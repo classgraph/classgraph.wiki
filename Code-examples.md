@@ -152,7 +152,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
 }
 ```
 
-### Filtering classes for complex criteria
+### Filtering classes using compound criteria
 
 Filter criteria can be arbitrarily complex, for example:
 
