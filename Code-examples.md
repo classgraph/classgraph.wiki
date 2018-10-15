@@ -7,6 +7,26 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## Scanning classfiles
 
+### Configuring and starting the scan
+
+After instantiating a `ClassGraph` instance, you configure the instance for scanning. Two of the main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.whitelistPackages(String... packageName)` to whitelist the packages you want to scan (without whitelisting packages, all packages are scanned). You can also call `.verbose()` for verbose logging, for debugging purposes.
+
+You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects.
+
+```java
+try (ScanResult scanResult =
+        new ClassGraph()
+            .verbose()                      // Enable verbose logging
+            .enableAllInfo()                // Scan classes, methods, fields, annotations
+            .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
+            .scan()) {
+    ClassInfo widgetClassInfo = scanResult.getClassInfo("com.xyz.Widget");
+    // ...
+}
+```
+
+> 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
+
 ### Find classes annotated with `com.xyz.Route`
 
 From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects:
@@ -39,8 +59,6 @@ try (ScanResult scanResult =
     }
 }
 ```
-
-> 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
 
 ### Find the names of classes that implement interface `com.xyz.Widget`
 
