@@ -23,12 +23,17 @@ try (ScanResult scanResult =
         // Get the Route annotation on the class
         AnnotationInfo annotationInfo = routeClassInfo.getAnnotationInfo("com.xyz.Route");
         AnnotationParameterValueList annotationParamVals = annotationInfo.getParameterValues();
+
         // The Route annotation has a parameter named "path"
         String routePath = annotationParamVals.get("path");
+
         // Alternatively, you can load and instantiate the annotation, so that the annotation
         // methods can be called directly to get the annotation parameter values
+        // (this sets up an InvocationHandler to emulate the Route annotation instance, since
+        // annotations can't be instantiated directly)
         Route route = (Route) annotationInfo.loadClassAndInstantiate();
         String routePathDirect = route.path();
+
         // ...
     }
 }
