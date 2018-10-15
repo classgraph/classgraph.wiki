@@ -47,7 +47,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
         // Alternatively, you can load and instantiate the annotation, so that the annotation
         // methods can be called directly to get the annotation parameter values (this sets up
         // an InvocationHandler to emulate the Route annotation instance, since annotations
-        // can't be instantiated directly)
+        // can't be instantiated directly without loading the annotated class).
         Route route = (Route) annotationInfo.loadClassAndInstantiate();
         String routePathDirect = route.path();
 
