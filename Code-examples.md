@@ -14,12 +14,12 @@ After instantiating a `ClassGraph` instance, you configure the instance for scan
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects.
 
 ```java
-try (ScanResult scanResult =              // Assign scanResult in try-with-resources
-        new ClassGraph()                  // Create a new ClassGraph instance
-            .verbose()                    // If you want to enable logging to stderr
-            .enableAllInfo()              // Scan classes, methods, fields, annotations
-            .whitelistPackages("com.xyz") // Scan com.xyz and subpackages
-            .scan()) {                    // Perform the scan and return a ScanResult
+try (ScanResult scanResult =                // Assign scanResult in try-with-resources
+        new ClassGraph()                    // Create a new ClassGraph instance
+            .verbose()                      // If you want to enable logging to stderr
+            .enableAllInfo()                // Scan classes, methods, fields, annotations
+            .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
+            .scan()) {                      // Perform the scan and return a ScanResult
     ClassInfo widgetClassInfo = scanResult.getClassInfo("com.xyz.Widget");
     // ...
 }
