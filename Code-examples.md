@@ -227,15 +227,12 @@ If you only need to scan resources and not classes, `.enableClassInfo()` or `.en
 
 ```java
 Map<String, String> pathToFileContent = new HashMap<>();
-try (ScanResult scanResult = new ClassGraph()
-            .whitelistPaths("META-INF/config")
-            .scan()) {
-    scanResult
-        .getResourcesWithExtension("xml")
-        .forEachByteArray((Resource res, byte[] fileContent) -> {
-            pathToFileContent.put(
-                    res.getPath(), new String(fileContent, StandardCharsets.UTF_8));
-        });
+try (ScanResult scanResult = new ClassGraph().whitelistPaths("META-INF/config").scan()) {
+    scanResult.getResourcesWithExtension("xml")
+            .forEachByteArray((Resource res, byte[] fileContent) -> {
+                pathToFileContent.put(
+                        res.getPath(), new String(fileContent, StandardCharsets.UTF_8));
+            });
 }
 ```
 
