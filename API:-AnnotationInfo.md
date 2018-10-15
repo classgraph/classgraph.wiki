@@ -41,7 +41,7 @@ Holds an annotation parameter name and value.
 
 Extends `ArrayList<AnnotationParameterValue>` with the following convenience methods:
 
-* **`.asMap()`** returns the `AnnotationParameterValueList` as a `Map<String, AnnotationParameterValue>` mapping the annotation parameter name to the corresponding [`AnnotationParameterValue`](#annotationparametervalue) object.
+* **`.asMap()`** returns the `AnnotationParameterValueList` as a `Map<String, AnnotationParameterValue>` mapping each annotation parameter name to the corresponding [`AnnotationParameterValue`](#annotationparametervalue) object.
 * **`.getNames()`** returns a list of the names of the annotation parameters in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationParameterValue`](#annotationparametervalue) object in this list, producing a `List<string>` of `String` representations of each annotation parameter name and value.
 * **`.containsName(String parameterName)`** returns `true` if the list contains an annotation parameter of the requested name.
@@ -72,7 +72,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
 
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
-* **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping the annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
+* **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping each annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
 * **`.getNames()`** returns a list of the names of the annotations in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
 * **`.containsName(String annotationName)`** returns `true` if this list contains an annotation of the requested name.
