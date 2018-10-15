@@ -16,7 +16,7 @@ You then call `.scan()` to start the scan. This returns a [`ScanResult`](https:/
 ```java
 try (ScanResult scanResult =              // Assign scanResult in try-with-resources
         new ClassGraph()                  // Create a new ClassGraph instance
-            .verbose()                    // Enable verbose logging
+            .verbose()                    // If you want to enable logging to stderr
             .enableAllInfo()              // Scan classes, methods, fields, annotations
             .whitelistPackages("com.xyz") // Scan com.xyz and subpackages
             .scan()) {                    // Perform the scan and return a ScanResult
