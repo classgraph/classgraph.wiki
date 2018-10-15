@@ -14,11 +14,12 @@ After instantiating a `ClassGraph` instance, you configure the instance for scan
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
-        .verbose()                      // Enable verbose logging
-        .enableAllInfo()                // Scan classes, methods, fields, annotations
-        .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
-        .scan()) {
+try (ScanResult scanResult =
+        new ClassGraph()
+            .verbose()                    // Enable verbose logging
+            .enableAllInfo()              // Scan classes, methods, fields, annotations
+            .whitelistPackages("com.xyz") // Scan com.xyz and subpackages
+            .scan()) {
     ClassInfo widgetClassInfo = scanResult.getClassInfo("com.xyz.Widget");
     // ...
 }
@@ -144,9 +145,8 @@ Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](htt
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
-    ClassInfoList checkedBoxes = scanResult
-        .getSubclasses("com.xyz.Box")
-        .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
+    ClassInfoList checkedBoxes = scanResult.getSubclasses("com.xyz.Box")
+            .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
     // ...
 }
 ```
@@ -158,12 +158,11 @@ Filter criteria can be arbitrarily complex, for example:
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
-    ClassInfoList filtered = scanResult
-        .getAllClasses()
-        .filter(classInfo ->
-            (classInfo.isInterface() || classInfo.isAbstract())
-                && classInfo.hasAnnotation("com.xyz.Widget")
-                && classInfo.hasMethod("open"));
+    ClassInfoList filtered = scanResult.getAllClasses()
+            .filter(classInfo ->
+                (classInfo.isInterface() || classInfo.isAbstract())
+                    && classInfo.hasAnnotation("com.xyz.Widget")
+                    && classInfo.hasMethod("open"));
     // ...
 }
 ```
@@ -181,9 +180,7 @@ The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https:
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
-    ClassInfoList directBoxes = scanResult
-        .getSubclasses("com.xyz.Box")
-        .directOnly();
+    ClassInfoList directBoxes = scanResult.getSubclasses("com.xyz.Box").directOnly();
     // ...
 }
 ```
@@ -195,9 +192,8 @@ A meta-annotation annotates an annotation. For the `ClassInfo` of an annotation 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
             .scan()) {
-    ClassInfoList metaAnnotations = scanResult
-        .getAllAnnotations()
-        .filter(ci -> !ci.getClassesWithAnnotation().getAnnotations().isEmpty());
+    ClassInfoList metaAnnotations = scanResult.getAllAnnotations()
+            .filter(ci -> !ci.getClassesWithAnnotation().getAnnotations().isEmpty());
     // ...
 }
 ```
