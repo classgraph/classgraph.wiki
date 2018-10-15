@@ -11,7 +11,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 After instantiating a `ClassGraph` instance, you configure the instance for scanning. Two of the main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.whitelistPackages(String... packageName)` to whitelist the packages you want to scan (without whitelisting packages, all packages are scanned). You can also call `.verbose()` to log to stderr for debugging purposes.
 
-You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects.
+You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects.
 
 ```java
 try (ScanResult scanResult =                // Assign scanResult in try-with-resources
@@ -30,7 +30,7 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
 
 ### Find classes annotated with `com.xyz.Route`
 
-From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult), you can query for classes of a given type, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects:
+From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for the annotated classes. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist):
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -58,7 +58,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
 
 ### Find the names of classes that implement interface `com.xyz.Widget`
 
-For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the `.getNames()` method:
+For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) by calling the `.getNames()` method:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -71,7 +71,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
 
 ### Get `Class<?>` references for subclasses of `com.xyz.Control`
 
-You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) by calling the  `.loadClasses()` method:
+You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) by calling the  `.loadClasses()` method:
 
 > 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
 
@@ -86,7 +86,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
 
-From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
+From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -127,7 +127,7 @@ This is compound query that requires a Boolean "**and**" operator. There is more
 
 #### (1) Using `ClassInfo#intersect(ClassInfo)`:
 
-[`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
+[`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -141,7 +141,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
 
 #### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
 
-Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) contanining a selected subset of elements:
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) contanining a selected subset of elements:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -176,7 +176,7 @@ ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
 
 ### Find the *direct* subclasses of `com.xyz.Box`
 
-The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
+The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages("com.xyz")
@@ -213,8 +213,9 @@ public void scan(URL[] urls) {
 }
 ```
 
-
 ## Finding and reading resource files
+
+Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) can be opened or read as an `InputStream`, `ByteBuffer`, or `byte[]` array.
 
 ### Read the content of all XML resource files in `META-INF/config`
 
@@ -233,7 +234,7 @@ try (ScanResult scanResult = new ClassGraph().whitelistPaths("META-INF/config").
 }
 ```
 
-There are several methods in [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) for getting resources matching given criteria:
+There are several methods in [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) for getting resources matching given criteria:
   * `.getAllResources()`
   * `.getResourcesWithPath(String resourcePath)`
   * `.getResourcesWithLeafName(String leafName)`
@@ -264,4 +265,3 @@ for (Entry<String, ResourceList> dup :
     }
 }
 ```
-
