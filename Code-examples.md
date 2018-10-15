@@ -18,6 +18,7 @@ try (ScanResult scanResult =
             .enableAllInfo()                // Scan classes, methods, fields, annotations
             .whitelistPackages("com.xyz")   // Scan com.xyz and subpackages
             .scan()) {
+
     ClassInfoList routeClassInfoList = scanResult.getClassesWithAnnotation("com.xyz.Route");
     for (ClassInfo routeClassInfo : routeClassInfoList) {
         // Get the Route annotation on the class
@@ -28,9 +29,9 @@ try (ScanResult scanResult =
         String routePath = annotationParamVals.get("path");
 
         // Alternatively, you can load and instantiate the annotation, so that the annotation
-        // methods can be called directly to get the annotation parameter values
-        // (this sets up an InvocationHandler to emulate the Route annotation instance, since
-        // annotations can't be instantiated directly)
+        // methods can be called directly to get the annotation parameter values (this sets up
+        // an InvocationHandler to emulate the Route annotation instance, since annotations
+        // can't be instantiated directly)
         Route route = (Route) annotationInfo.loadClassAndInstantiate();
         String routePathDirect = route.path();
 
