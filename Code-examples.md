@@ -15,11 +15,11 @@ You then call `.scan()` to start the scan. This returns a [`ScanResult`](https:/
 
 ```java
 try (ScanResult scanResult =
-        new ClassGraph()
+        new ClassGraph()                  // Create a new ClassGraph instance
             .verbose()                    // Enable verbose logging
             .enableAllInfo()              // Scan classes, methods, fields, annotations
             .whitelistPackages("com.xyz") // Scan com.xyz and subpackages
-            .scan()) {
+            .scan()) {                    // Perform the scan and return a ScanResult
     ClassInfo widgetClassInfo = scanResult.getClassInfo("com.xyz.Widget");
     // ...
 }
