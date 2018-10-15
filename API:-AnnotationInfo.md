@@ -25,7 +25,7 @@ This is the information about a *concrete* annotation in the sense that it conta
   * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Classloading:**
   * **`.loadClassAndInstantiate()`** loads the class returned by `.getClassInfo()` and returns an `Annotation` instance that can be cast to the specific annotation type, and that is equivalent to to the specific annotation instance represented by the `AnnotationInfo` object.
-    * This is implemented by dynamically instantiating an `InvocationHandler` that emulates the annotation instance, pulling annotation parameters (including annotation default parameter values) from the `AnnotationInfo` object. An `InvocationHandler` is needed because annotations can't be directly instantiated without also instantiating the annotated class.
+    * This is implemented by dynamically instantiating an `InvocationHandler` that emulates the annotation instance, pulling annotation parameters (including annotation default parameter values) from the `AnnotationInfo` object. An `InvocationHandler` is needed because annotations can't be directly instantiated without also loading the annotated class.
 
 ## `AnnotationParameterValue`
 
