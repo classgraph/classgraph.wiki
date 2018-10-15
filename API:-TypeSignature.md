@@ -2,7 +2,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into a hierarchy of type signature objects.
 
-Note that ClassGraph currently does not resolve type variables into their concrete generic types where possible, which may mean you will get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc. It is complex to resolve type variables in the general case. You may be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to get the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
+Note that ClassGraph currently does not resolve type variables into their concrete generic types where possible, which means you may get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc. It is complex to resolve type variables in the general case. You may be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to get the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
 
 ### Contents
 
