@@ -9,7 +9,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ### Configuring and starting the scan
 
-After instantiating a `ClassGraph` instance, you configure the instance for scanning. Two of the main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.whitelistPackages(String... packageName)` to whitelist the packages you want to scan (without whitelisting packages, all packages are scanned). You can also call `.verbose()` for verbose logging, for debugging purposes.
+After instantiating a `ClassGraph` instance, you configure the instance for scanning. Two of the main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.whitelistPackages(String... packageName)` to whitelist the packages you want to scan (without whitelisting packages, all packages are scanned). You can also call `.verbose()` to log to stderr for debugging purposes.
 
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) objects.
 
