@@ -13,6 +13,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
 * **Properties:**
   * **`.getName()`** / **`.getSimpleName()`** returns the name of the class as a `String`. (`.getName()` includes the package prefix, `.getSimpleName()` does not.)
     > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())` -- always use `ClassInfo#loadClass()`, or you may end up loading the class with the wrong classloader, which can cause difficult-to-debug problems.
+  * **.`getPackageName()`** returns the name of the class' package.
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
@@ -84,6 +85,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
+  * **`.getResource()`** returns the [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) for the class' classfile.
 
 ## `ClassInfoList`
 
