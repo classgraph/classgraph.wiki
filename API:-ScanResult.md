@@ -9,9 +9,9 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
 
-* **Querying classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
+* **Classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
-    * **`.getClassInfo(String className)`** fetches the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class, or returns null if the named class was not found during the scan.
+    * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class, or returns null if the named class was not found during the scan.
   * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects representing the classes.
     > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes found during the scan.
@@ -29,7 +29,13 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
     * **`.getAnnotationsOnClass(String className)`** returns a list of annotations on the named class. (N.B. call `.enableAnnotationInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public annotations.)
     * **`.getClassesWithMethodAnnotation(String className)`** returns a list of classes that have a method with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableMethodInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreMethodVisibility()` if you want to scan non-public annotations and/or non-public methods.)
     * **`.getClassesWithFieldAnnotation(String className)`** returns a list of classes that have a field with an annotation of the named type. (N.B. call `.enableAnnotationInfo()` and `.enableFieldInfo()` before `.scan()`, and call `.ignoreClassVisibility()` and/or `.ignoreFieldVisibility()` if you want to scan non-public annotations and/or non-public fields.)
-* **Querying resources:** These methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
+* **Packages:**
+  * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for all packages found while scanning.
+  * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) object for the named package, or null if the package was not found.
+* **Modules:**
+  * **`.getModuleInfo()`** returns a [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfolist) of [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfo) objects for all modules found while scanning.
+  * **`.getModuleInfo(String moduleName)`** returns the [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfo) object for the named module, or null if the module was not found.
+* **Resources:** These methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
   > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted paths or packages.
