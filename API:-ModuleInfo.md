@@ -11,6 +11,8 @@ Holds information about a module encountered during scanning. Obtained by callin
 
 * **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `ModuleInfo`, and call `.ignoreClassVisibility()` if you want to get modules for non-public classes.)
   * **`.getName()`** returns the name of the module as a `String`.
+  * **`.getLocation()`** returns the location of the module as a `URI`.
+  * **`.getModuleRef()`** returns the [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef) for the module.
 * **Classes:**
   * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for all classes found in this module.
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class in this module, or null if the class was not found in this module.
