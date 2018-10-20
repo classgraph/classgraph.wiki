@@ -16,14 +16,14 @@ Holds information about a module encountered during scanning. Obtained by callin
 * **Classes:**
   * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for all classes found in this module.
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class in this module, or null if the class was not found in this module.
-* **Packages:**
-  * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for all packages found in this module.
-  * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) object for the named package in this module, or null if the package was not found in this module.
+/wiki/API:-PackageInfo#packageinfo) object for the named package in this module, or null if the package was not found in this module.
 * **Annotations:** (module annotations are annotations on the `module-info.java` module descriptor)
   * **`.getAnnotationInfo()`** returns the annotations on this module as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the module has the named annotation.
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named module annotation, or null if none.
-
+* **Packages:**
+  * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for all packages found in this module.
+  * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph
 ## `ModuleInfoList`
 
 Extends `ArrayList<ModuleInfo>` with the following convenience methods:
