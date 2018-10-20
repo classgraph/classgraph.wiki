@@ -10,14 +10,18 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 Holds information about a package encountered during scanning. Obtained by calling `ScanResult#getPackageInfo(packageName)` or `ScanResult#getPackageInfo()`.
 
 * **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `PackageInfo`, and call `.ignoreClassVisibility()` if you want to get packages for non-public classes.)
-  * **`.getName()`** returns the name of the package as a `String`.
+  * **`.getName()`** returns the name of the package as a `String` (`""` for the root package).
 * **Classes:**
   * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for all classes found in this package.
+  * **`.getClassInfoRecursive()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for all classes found in this package or its subpackages.
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the named class in this package, or null if the class was not found in this package.
 * **Annotations:** (package annotations are annotations on the `package-info.java` package descriptor)
   * **`.getAnnotationInfo()`** returns the annotations on this package as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the package has the named annotation.
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named package annotation, or null if none.
+* **Related packages:**
+  * **.getParent()`** returns [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) for the parent package, or null if this is the root package.
+  * **.getChildren()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for child packages (packages nested within this package) or the empty list if none.
 
 ## `PackageInfoList`
 
