@@ -27,7 +27,7 @@ List<ModuleRef> modules =
 List<ModuleRef> modules = scanResult.getModules()`
 ```
 
-### (3) Get a `ModuleRef` from a `ModuleInfo` object
+### (3) Get a `ModuleRef` from a [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo) object
 
 ```java
 ModuleInfo myModuleInfo = scanResult.getModuleInfo("my.module");
