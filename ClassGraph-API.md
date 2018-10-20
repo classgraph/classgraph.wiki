@@ -39,7 +39,7 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
   * [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult)
     * (The scan result class. Use the `ScanResult` object to obtain references to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) or [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects.)
   * [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle)
-* **Class scan results:**
+* **Classes:**
   * [Classes](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo)
     * [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo)
       * (The class metadata class. Use `ClassInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) or [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) objects.)
@@ -73,7 +73,13 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
     * [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature)
     * [`BaseTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#basetypesignature)
     * [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#methodtypesignature)
-* **Resource scan results:**
+  * **Packages:**
+    * [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo)
+    * [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist)
+  * **Modules:**
+    * [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo)
+    * [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfolist)
+* **Resources:**
   * [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource)
     * (The main metadata class for resource files encountered in whitelisted packages or paths during a scan.)
   * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist)
