@@ -7,7 +7,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `ModuleInfo`
 
-Holds information about a module encountered during scanning. Obtained by calling `ScanResult#getModuleInfo(moduleName)` and `ScanResult#getModuleInfo()`.
+Holds information about a module encountered during scanning. Obtained by calling `ScanResult#getModuleInfo(moduleName)` or `ScanResult#getModuleInfo()`.
 
 * **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `ModuleInfo`, and call `.ignoreClassVisibility()` if you want to get modules for non-public classes.)
   * **`.getName()`** returns the name of the module as a `String`.
@@ -17,9 +17,9 @@ Holds information about a module encountered during scanning. Obtained by callin
 * **Packages:**
   * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for all packages found in this module.
   * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) object for the named package in this module, or null if the package was not found in this module.
-* **Annotations:**
+* **Annotations: (module annotations are annotations on the `module-info.java` module descriptor)**
   * **`.getAnnotationInfo()`** returns the annotations on this module as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist).
-  * **`.hasAnnotation(String annotationName)`** returns `true` if the module has the named annotation (module annotations are annotations on the `module-info.java` module descriptor).
+  * **`.hasAnnotation(String annotationName)`** returns `true` if the module has the named annotation.
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named module annotation, or null if none.
 
 ## `ModuleInfoList`
