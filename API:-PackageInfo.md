@@ -21,7 +21,7 @@ Holds information about a package encountered during scanning. Obtained by calli
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named package annotation, or null if none.
 * **Related packages:**
   * **`.getParent()`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) object for the parent package, or null if this is the root package (`""`).
-  * **`.getChildren()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for child packages (packages nested within this package) or the empty list if none.
+  * **`.getChildren()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo) objects for child packages (packages nested within this package), or the empty list if none.
 
 ## `PackageInfoList`
 
