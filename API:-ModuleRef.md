@@ -10,7 +10,9 @@ Two reflection-based wrapper classes are provided for accessing modules, `Module
 
 ## Obtaining module references
 
-You can get a list of visible modules by calling
+You can get a list of visible modules in several ways:
+
+### (1) Get a list of all visible modules
 
 ```java
 List<ModuleRef> modules =
@@ -19,7 +21,21 @@ List<ModuleRef> modules =
         .getModules();
 ```
 
-Or you can call `scanResult.getModules()` after a scan has completed to get a list of the modules that were scanned.
+### (2) Get a list of all modules that were scanned
+
+```java
+List<ModuleRef> modules = scanResult.getModules()`
+```
+
+### (3) Get a `ModuleRef` from a `ModuleInfo` object
+
+```java
+ModuleInfo myModuleInfo = scanResult.getModuleInfo("my.module");
+if (myModuleInfo != null) {
+    ModuleRef moduleRef = myModuleInfo.getModuleRef();
+    // ...
+}
+```
 
 ## `ModuleRef`
 
