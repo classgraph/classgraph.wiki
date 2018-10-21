@@ -25,6 +25,9 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the field, if available, otherwise returns the type descriptor.
 * **Constant initializer value:**
   * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `ClassGraph#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
+    > 💡 Constant initializer values include string and primitive values, potentially resulting from basic math or string concatenation that can be evaluated by the compiler, but cannot be the result of object construction, other than for the case of `String`.
+
+    > 💡 If a field is initialized to a constant primitive value, this method will return the constant wrapped in a boxed type (e.g. `Integer` for a primitive int-typed constant value).
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the field has the named annotation.
