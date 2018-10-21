@@ -31,35 +31,44 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 * **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
   > 💡 **If no packages, classes or paths are whitelisted, then all packages or paths are scanned.** Note that package and path whitelisting/blacklisting work the same internally, they just accept different separator characters (`'.'` for packages, `'/'` for paths), meaning that if you whitelist/blacklist a path, the corresponding package is whitelisted/blacklisted, and vice versa.
 
-  > 💡 However, **`.whitelistPackages()` also implicitly enables classfile scanning**, so if you only need to scan for resources and not classes, make sure you call `.whitelistPaths()` and not `.whitelistPackages()`.
-  * **Packages:** You can specify whitelist criteria using the package separator characer, `'.'` (useful for classfile scanning):
+  * **Packages:** You can specify whitelist criteria using the package separator character, `'.'` (useful for classfile scanning):
     > 🛑 **Important:** It is much better to whitelist or blacklist packages or classes using string literals (`"com.xyz.pkg"`) rather than using a `Class` reference (`com.xyz.pkg.Cls.class.getPackage().getName()`), since using `Class` references can cause a class to be loaded into the context classloader for the context that ClassGraph is running in, and that class may be incompatible with the classes returned by `ClassInfo#loadClass()`, since they may be loaded by a different classloader than classes loaded by ClassGraph. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. Make sure you do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`.
-    * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`). Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
+    * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
+      > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
+
       > 💡 Omit this call to scan all packages.
-    * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
-    * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. Automatically calls `.enableClassInfo()`, so call `.blacklistPaths()` instead if  you don't need to scan classes.
+    * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
+      > 💡 e.g. you can specify `"com.xyz.widgets"` to scan only resources in that packge, or `""` to scan only the root package of classpath elements and not any sub-packages.
+
+      > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
+    * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. May include a glob wildcard (`*`).
+      > 💡 Automatically calls `.enableClassInfo()`, so call `.blacklistPackages()` instead if  you don't need to scan classes.
+
+      > 💡 Blacklisting packages always works recursively (i.e. blacklisting a package causes the package and its sub-packages to not be scanned).
   * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) scanning):
     * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
       > 💡 Omit this call to scan all paths.
-    * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. For example, you can specify `""` to scan the root directory of a classpath element for file resources, without scanning all sub-directories (which would include the whole jar).
-    * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned.
+    * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
+      > 💡 e.g. you can specify `"META-INF/config"` to scan only resources in that directory, or `""` to scan only the root directory of classpath elements and not any sub-directories.
+    * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned. May include a glob wildcard (`*`).
+      > 💡 Blacklisting paths always works recursively (i.e. blacklisting a path causes the path and its sub-paths (sub-directories) to not be scanned).
   * **Classes:** You can whitelist/blacklist specific classes, not just packages:
-    * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package.
-    * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package.
+    * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package. May not include a glob wildcard (`*`).
+    * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package. May not include a glob wildcard (`*`).
   * **Jars:**
-    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars are whitelisted). Only the leafname of the jar should be provided, not the full path.
-    * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned.
-    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default.
-    * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories.
+    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars are whitelisted). Only the leafname of the jar should be provided, not the full path. May include a glob wildcard (`*`).
+    * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned. May include a glob wildcard (`*`).
   * **Modules:**
-    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default).
-    * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned.
+    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default). May include a glob wildcard (`*`).
+    * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned. May include a glob wildcard (`*`).
   * **System jars / modules / packages:**
     * **`.enableSystemPackages()`** enables system packages, directories, modules and jars to be scanned. The following are not scanned by default, for efficiency, but scanning is enabled if `.enableSystemPackages()` is called:
       * Any package or module with the name prefix `java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`, `sun.*`
       * Jars in the JRE `lib/` and `ext/` directories.
       * The `rt.jar` JRE jar (up to and including Java 8)
       * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
+    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default. May include a glob wildcard (`*`).
+    * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. May include a glob wildcard (`*`).
   * **Classpath element types:**
     * **`.disableJarScanning()`** stops ClassGraph from scanning jars on the traditional classpath.
       * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need need to scan any of the nested jars. (This call is also necessary if your runtime environment doesn't have a writable temp dir, since inner jars have to be extracted to temporary files before they can be scanned.)
