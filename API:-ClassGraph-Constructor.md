@@ -56,8 +56,10 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package. May not include a glob wildcard (`*`).
     * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package. May not include a glob wildcard (`*`).
   * **Jars:**
-    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars are whitelisted). Only the leafname of the jar should be provided, not the full path. May include a glob wildcard (`*`).
+    * **`.whitelistJars(String... jarLeafNames)`** whitelists specific jars for scanning (if not specified, all jars in the classpath are scanned to look for whitelisted packages). May include a glob wildcard (`*`).
+      > 💡 Only the leafname of the jar should be provided, not the full path.
     * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned. May include a glob wildcard (`*`).
+      > 💡 Only the leafname of the jar should be provided, not the full path.
   * **Modules:**
     * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default). May include a glob wildcard (`*`).
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned. May include a glob wildcard (`*`).
