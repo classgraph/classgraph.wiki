@@ -104,7 +104,7 @@ Your options for opening the module or package to ClassGraph or to the world, gi
     }
   ```
 
-## Use with a `SecurityManager`
+## Use with a `SecurityManager` (advanced)
 
 ClassGraph needs to obtain a stacktrace to find all ClassLoaders and/or modules. Most of the time, this will work fine out of the box. The exception is if you are using a `SecurityManager`.
 
