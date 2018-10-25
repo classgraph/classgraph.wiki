@@ -11,6 +11,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 
 * **Logging:**
   * **`.verbose()`** enables logging to stderr.
+    > 💡 If you don't see any output, your logger is probably capturing or redirecting `stderr`. Try calling `System.setErr(System.out);`.
 * **Enabling class scanning:**
   > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. (Whitelisting packages or classes also implicitly calls `.enableClassInfo()`, see below.)
 
