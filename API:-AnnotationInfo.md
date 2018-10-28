@@ -75,7 +75,7 @@ Represents a `Class<?>` reference in an annotation parameter value.
 Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
 
 * **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping each annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
-* **`.directOnly()`** returns the list of direct annotations, excluding meta-annotations. If this `AnnotationInfoList` consists of class annotations (i.e. if it was produced using `ClassInfo#getAnnotationInfo()`), also excludes annotations inherited from a superclass or implemented interface that were meta-annotated with `@java.lang.annotation.Inherited`.
+* **`.directOnly()`** returns the list of direct annotations, excluding meta-annotations. If this `AnnotationInfoList` consists of class annotations, i.e. if it was produced by calling `ClassInfo#getAnnotationInfo()`, then the returned list also excludes annotations inherited from a superclass or implemented interface that was meta-annotated with `@java.lang.annotation.Inherited`.
 * **`.getNames()`** returns a list of the names of the annotations in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationInfo`](#annotationinfo) object in this list, producing a `List<string>` of `String` representations of each annotation, including annotation parameters, etc.
 * **`.containsName(String annotationName)`** returns `true` if this list contains an annotation of the requested name.
