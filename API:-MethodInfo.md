@@ -3,7 +3,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`MethodInfo`](#methodinfo)
-* [`MethodParameterInfo`](#methodparameterinfo)
+  * [`MethodParameterInfo`](#methodparameterinfo)
 * [`MethodInfoList`](#methodinfolist)
 
 ## `MethodInfo`
