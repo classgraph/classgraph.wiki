@@ -3,7 +3,6 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`AnnotationInfo`](#annotationinfo)
-* [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfolist)
 * [`AnnotationParameterValue`](#annotationparametervalue)
 * [`AnnotationParameterValueList`](#annotationparametervaluelist)
 * [`AnnotationEnumValue`](#annotationenumvalue)
