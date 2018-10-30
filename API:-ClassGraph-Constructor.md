@@ -11,7 +11,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 
 * **Logging:**
   * **`.verbose()`** enables verbose logging to stderr. ClassGraph implements its own custom hierarchical logger for debugging purposes. The output can be large, and can cause the scan to take much longer than with debugging disabled.
-    > 💡 If you don't see any output after calling `.verbose()`, your logger is probably capturing or redirecting `stderr`. Try calling `System.setErr(System.out);`.
+    > 💡 If you don't see any output after calling `.verbose()`, your logger is probably capturing or redirecting `stderr`. Try calling `System.setErr(System.out)` before `scan()`.
 * **Enabling class scanning:**
   > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. (Whitelisting packages or classes also implicitly calls `.enableClassInfo()`, see below.)
 
