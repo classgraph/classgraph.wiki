@@ -98,7 +98,6 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
   * **`.initializeLoadedClasses()`** causes classes to be initialized when they are loaded, using `ClassInfo#loadClass()` or similar. By default, classes are loaded but not initialized.
   * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up. May prevent `ClassInfo#loadClass()` from working.
   * **`.stripZipSFXHeaders()`** causes zip self-extracting archive headers to be removed (and the embedded zipfile to be copied to a temporary file) before jarfiles are opened.
-  * **`.registerClassLoaderHandler(ClassLoaderHandler customClassLoaderHandler)`** registers a custom handler for a `ClassLoader` for which ClassGraph does not know how to fetch the classpath.
 
 ## Starting the scan
 
