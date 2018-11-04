@@ -3,9 +3,9 @@ There are several different ways to perform build-time scanning. Build-time scan
 ### Contents
 
 * [Build-time scanning in Maven](#build-time-scanning-in-maven)
-  * [Option 1: Serializing ScanResult to JSON](#option-1-serializing-scanresult-to-json)
-  * [Option 2: Saving only matching classnames](#option-2-saving-only-matching-classnames)
+  * [Option 1: Saving names of classes of interest](#option-1-saving-names-of-classes-of-interest)
   * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
+  * [Option 2: Serializing ScanResult to JSON](#option-2-serializing-scanresult-to-json)
   * [Including scanning code directly in `pom.xml`](#including-scanning-code-directly-in-pomxml)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
   * [Gradle code](#gradle-code)
@@ -13,65 +13,9 @@ There are several different ways to perform build-time scanning. Build-time scan
 
 ## Build-time scanning in Maven
 
-### Option 1: Serializing ScanResult to JSON
+### Option 1: Saving names of classes of interest
 
-You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan.
-
-Serializing the entire `ScanResult` (as opposed to just the names of classes matching certain criteria) is useful when you need to preserve multiple different types of metadata from the scan.
-
-The serialized JSON is also useful for debugging, since it contains all information obtained by the scan.
-
-```java
-// AT BUILD TIME:
-
-// To serialize a ScanResult:
-String jsonStr = scanResult.toJSON();
-// or, to prettyprint/indent the JSON
-String jsonStrIndented = scanResult.toJSON(/* indentWidth = */ 2);
-
-// AT RUNTIME:
-
-// To deserialize a ScanResult:
-ScanResult scanResult = ScanResult.fromJSON(jsonStr);
-```
-
-Create a build-time scanning class like the following:
-
-```java
-public class BuildTimeScan {
-    private static final String SCAN_ROOT = "com.xyz";
-    private static final boolean INDENT_JSON = true;
-    private static final String OUTPUT_FILENAME = "scanresult.json";
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            throw new RuntimeException("Please specify output directory");
-        }
-        String dir = args[0];
-        File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (ScanResult scanResult = new ClassGraph()
-                    .whitelistPackages(SCAN_ROOT)
-                    .enableAllInfo()
-                    .scan()) {
-            String scanResultJson = scanResult.toJSON(INDENT_JSON ? 2 : 0);
-            try (PrintWriter writer = new PrintWriter(jsonFile)) {
-                writer.print(scanResultJson);
-            }
-        }
-    }
-}
-```
-
-See [Maven configuration of build-time scanning](#maven-configuration-for-build-time-scanning) below for how to run this class at build-time.
-
-#### Notes:
-
-1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
-2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
-
-### Option 2: Saving only matching classnames
-
-A much faster and lighter weight alternative to serializing the entire `ScanResult` is to save only the names of objects of interest that match some criterion (e.g. only the names of classes annotated with a specific annotation).
+At build time, you can scan the classpath, then save the names of classes (or other objects of interest -- methods, fields etc.) that match some criterion. For example, you can find classes annotated with a specific annotation, and write their names out to a resource file that is stored in the built jarfile.
 
 ```java
 public class BuildTimeScan {
@@ -99,6 +43,8 @@ public class BuildTimeScan {
     }
 }
 ```
+
+This code is then run from Maven (or Gradle), as shown below.
 
 ### Maven configuration for build-time scanning
 
@@ -146,6 +92,64 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
   </dependencies>
 </project>
 ```
+
+### Option 2: Serializing ScanResult to JSON
+
+You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan.
+
+Serializing the entire `ScanResult` (as opposed to just the names of classes matching certain criteria) is useful when you need to preserve multiple different types of metadata from the scan.
+
+The serialized JSON is also useful for debugging, since it contains all information obtained by the scan.
+
+(Note that the generated JSON file is much larger than just a custom generated list of matching classes/fields/methods.)
+
+```java
+// AT BUILD TIME:
+
+// To serialize a ScanResult:
+String jsonStr = scanResult.toJSON();
+// or, to prettyprint/indent the JSON
+String jsonStrIndented = scanResult.toJSON(/* indentWidth = */ 2);
+
+// AT RUNTIME:
+
+// To deserialize a ScanResult:
+ScanResult scanResult = ScanResult.fromJSON(jsonStr);
+```
+
+Create a build-time scanning class like the following:
+
+```java
+public class BuildTimeScan {
+    private static final String SCAN_ROOT = "com.xyz";
+    private static final boolean INDENT_JSON = true;
+    private static final String OUTPUT_FILENAME = "scanresult.json";
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) {
+            throw new RuntimeException("Please specify output directory");
+        }
+        String dir = args[0];
+        File jsonFile = new File(dir, OUTPUT_FILENAME);
+        try (ScanResult scanResult = new ClassGraph()
+                    .whitelistPackages(SCAN_ROOT)
+                    .enableAllInfo()
+                    .scan()) {
+            String scanResultJson = scanResult.toJSON(INDENT_JSON ? 2 : 0);
+            try (PrintWriter writer = new PrintWriter(jsonFile)) {
+                writer.print(scanResultJson);
+            }
+        }
+    }
+}
+```
+
+See [Maven configuration of build-time scanning](#maven-configuration-for-build-time-scanning) above for how to run this class at build-time.
+
+#### Notes:
+
+1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
+2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
 
 ### Including scanning code directly in `pom.xml`
 
