@@ -15,7 +15,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 
 ### Option 1: Saving names of classes of interest
 
-At build time, you can scan the classpath, then save the names of classes (or other objects of interest -- methods, fields etc.) that match some criterion. For example, you can find classes annotated with a specific annotation, and write their names out to a resource file that is stored in the built jarfile.
+At build time, you can scan the classpath, then save the names of classes that match some criterion (or the names of other objects of interest -- methods, fields etc.). For example, you can find classes annotated with a specific annotation, and write their names out to a resource file that is stored in the built jarfile. You can then load this list at runtime without having to perform another scan, and the resulting behavior should be the same as a runtime scan as long as the classpath doesn't change between build-time and runtime.
 
 ```java
 public class BuildTimeScan {
