@@ -70,7 +70,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * Jars in the JRE `lib/` and `ext/` directories.
       * The `rt.jar` JRE jar (up to and including Java 8)
       * Any module with a location URI scheme of `jrt:/` (for Java 9+, i.e. JPMS)
-    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not normally whitelisted, because system packages are not scanned by default. May include a glob wildcard (`*`).
+    * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not scanned by default. May include a glob wildcard (`*`), *or if you call this method with no parameters, all jarfiles found in JRE `lib/` or `ext/` directories will be scanned*.
     * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. May include a glob wildcard (`*`).
   * **Classpath element types:**
     * **`.disableJarScanning()`** stops ClassGraph from scanning jars on the traditional classpath.
