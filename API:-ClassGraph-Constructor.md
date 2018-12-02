@@ -62,12 +62,14 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.blacklistJars(String... jarLeafNames)`** blacklists specific jars that should not be scanned. May include a glob wildcard (`*`).
       > 💡 Only the leafname of the jar should be provided, not the full path.
   * **Modules:**
-    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all modules are scanned by default (except system modules, which are not scanned by default). May include a glob wildcard (`*`).
+    * **`.whitelistModules(String... moduleNames)`** whitelists specific modules for scanning. If no whitelist is provided, all non-system modules are scanned by default. May include a glob wildcard (`*`).
+      * System modules (`java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`) are not scanned by default. You can enable the scanning of specific system modules by calling `.whitelistModules(String... moduleNames)` to whitelist them by name.
+      * You can enable the scanning of all system modules by calling **`.enableSystemJarsAndModules()`**.
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned. May include a glob wildcard (`*`).
   * **System jars / modules / packages:**
-    * **`.enableSystemPackagesAndModules()`** enables the scanning of system packages, directories, modules and jars, which are not scanned by default:
-      * The `rt.jar` JRE jar (in Java 7/8), or modules with a location URI scheme of `jrt:/` (in Java 9+)
-      * Any package or module with the name prefix `java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`, `sun.*`
+    * **`.enableSystemJarsAndModules()`** enables the scanning of system jars and modules. These are not scanned by default:
+      * The `rt.jar` JRE jar (in Java 7/8)
+      * Modules with a location URI scheme of `jrt:`, e.g. `jrt:/java.base` (in Java 9+)
     * **`.whitelistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. These are not scanned by default. May include a glob wildcard (`*`), *or if you call this method with no parameters, all jarfiles found in JRE `lib/` or `ext/` directories will be scanned*.
     * **`.blacklistLibOrExtJars(String... jarLeafNames)`** whitelists specific jars for scanning in JRE/JDK `lib/` or `ext/` directories. May include a glob wildcard (`*`).
   * **Classpath element types:**
