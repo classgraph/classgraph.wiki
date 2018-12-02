@@ -66,6 +66,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * System modules (`java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`) are not scanned by default. You can enable the scanning of specific system modules by calling `.whitelistModules(String... moduleNames)` to whitelist them by name.
       * You can enable the scanning of all system modules by calling **`.enableSystemJarsAndModules()`**.
     * **`.blacklistModules(String... moduleNames)`** blacklists modules that should not be scanned. May include a glob wildcard (`*`).
+  * **Classpath elements containing named resources:**
+    * `whitelistClasspathElementsContainingResourcePath(paths)` whitelists classpath elements that contain a resource with a specific path. For example, this can be used to scan only classpath elements that contain a specific configuration file.
+    * `blacklistClasspathElementsContainingResourcePath(paths)` blacklists classpath elements that contain a resource with a specific path.
   * **System jars / modules / packages:**
     * **`.enableSystemJarsAndModules()`** enables the scanning of system jars and modules. These are not scanned by default:
       * The `rt.jar` JRE jar (in Java 7/8)
