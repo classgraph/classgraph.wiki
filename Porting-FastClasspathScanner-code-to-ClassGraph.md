@@ -37,7 +37,7 @@ If you want to stay on the old FastClasspathScanner v3 API, you should depend sp
 * **MatchProcessors** are no longer supported, and neither is looking up classes based on `Class<?>` references. They caused too many problems, due to the interactions between classloading and classpath scanning. You will need to convert your MatchProcessors to use the `ClassInfo` API (see the wiki).
 * `ScanResult` should be assigned in a try-with-resources block so that resources are freed after you have finished with the results of the scan (see code examples in the documentation).
 * `ScanResult#getClassNameToClassInfo()` is now replaced with a richer API for fetching `ClassInfo` objects from the `ScanResult`.
-  * e.g. `scanResult.getClassNameToClassInfo().get(className)` becomes 1scanResult.getClassInfo(className)`
+  * e.g. `scanResult.getClassNameToClassInfo().get(className)` becomes `scanResult.getClassInfo(className)`
 * All `getNamesOf...()` classes have been removed in favor of methods that return `ClassInfoList` lists of `ClassInfo` objects. However, you can call `ClassInfoList#getNames()` to get a list of the class names. e.g.:
   * `scanResult.getNamesOfAllClasses()` becomes `scanResult.getAllClasses().getNames()`
   * `scanResult.getNamesOfSubclassesOf(className)` becomes `scanResult.getSubclasses(className).getNames()`
