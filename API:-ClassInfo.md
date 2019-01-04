@@ -124,6 +124,11 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
     * **`.loadClasses(Class<T> superclassOrInterfaceType)`** loads each class in the list, if not already loaded, casts each class reference to the requested superclass or interface type, and returns a list of `Class<T>` references.
       > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
+* **Finding class dependencies:**
+  > 💡 Call `ClassGraph ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following method; you can also call `ClassGraph#enableExternalClasses()` if you want non-whitelisted classes in the result.
+
+  > 💡 See also ``ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and `ClassInfoList#generateGraphVizDotFileFromClassDependencies()`.
+  * **`ClassInfo#getClassDependencies()`** returns a `ClassInfoList` for all the classes a given class depends upon, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc.
 
 ### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
 
