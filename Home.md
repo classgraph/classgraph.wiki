@@ -114,7 +114,14 @@ ClassGraph needs to obtain a stacktrace to find all ClassLoaders and/or modules.
 
 If you are using a `SecurityManager`, then to enable ClassGraph to get a stacktrace:
 
-* In JDK 9+: you will need to grant `RuntimePermission("getStackWalkerWithClassReference")` to the ClassGraph module.
-* In JDK 7 or 8: you will need to grant `RuntimePermission("createSecurityManager")`.
+* In JDK 9+: you will need to grant to the classgraph module:
+  * `RuntimePermission("getStackWalkerWithClassReference")`
+  * `RuntimePermission("accessClassInPackage.sun.misc")`
+  * `RuntimePermission("accessClassInPackage.jdk.internal.misc")`
+  * `ReflectPermission("suppressAccessChecks")`
+* In JDK 7 or 8: you will need to grant to the classgraph jar:
+  * `RuntimePermission("createSecurityManager")`
+  * `RuntimePermission("accessClassInPackage.sun.misc")`
+  * `ReflectPermission("suppressAccessChecks")`
 
 There is a fallback methanism that will attempt to use `Exception#getStackTrace()` if the above permissions fail, but ClassGraph may fail to find the classpath or module path if the above permissions are not granted to runtime environments that do have a `SecurityManager` installed.
