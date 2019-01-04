@@ -102,7 +102,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * `ClassInfo#getClassDependencies()` to find the dependencies for a single class.
     * `ScanResult#getClassDependencyMap()` to find the dependencies for all classes.
     * `ScanResult#getReverseClassDependencyMap()` to find the dependent classes for all classes (the inverse of the map in the previous method).
-    * `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to create a GraphViz .dot file indicating dependencies between all classes.
+    * `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to create a GraphViz .dot file indicating dependencies between all classes (e.g. call this on the result of `ScanResult#getAllClasses()`).
 * **Advanced:**
   * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
   * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
