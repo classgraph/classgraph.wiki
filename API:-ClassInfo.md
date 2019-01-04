@@ -132,7 +132,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
 
 ### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
 
-**`ClassInfoList#generateGraphVizDotFile(File outputFile)`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.)
+**`ClassInfoList#generateGraphVizDotFile(File outputFile)`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.) For example, call this method on the result of `ScanResult#getAllClasses()` to plot the relationships between all classes.
 
 > 💡 Note that you need to call `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.ignoreFieldVisibility()`, and/or `.ignoreMethodVisibility()`, for relevant information to be shown in the output graph.
 
@@ -142,4 +142,6 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
 
 > [💡 See graph legend here](https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig-legend.png)
 
-Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need complete inter-class dependency analysis. You can enable this by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-whitelisted classes), then you can call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating which classes depend upon each other in any way.)
+Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need full inter-class dependency analysis.
+
+You can enable full inter-class dependency analysis by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-whitelisted classes). You can then call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating that a class depends upon another in some way.)
