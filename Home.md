@@ -48,6 +48,10 @@ export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
 mvn -Dmaven.test.skip=true package
 ```
 
+This will allow you to build a local SNAPSHOT jar. Local SNAPSHOT jars can then be placed into your local repository using `mvn install`, so that you can use them in your Maven projects. You may need to do `mvn dependency:resolve` if you overwrite an older snapshot with a newer one.
+
+`mvn -U` updates from remote repositories an may overwrite your local artifact. But you can always change the `artifactId` or the `groupId` of your local ClassGraph build to place your local build artifact in another location within your local repository.
+
 ## Use as a module
 
 The ClassGraph jarfile includes a `module-info.class` file, which means that it can be added to your project as a Java module. In fact, in JDK 9+, if you are trying to call ClassGraph from code in a named module, you cannot ClassGraph *must* be added to the module path as a module, rather than included in the traditional classpath (you can't call non-modular code from modular code).
