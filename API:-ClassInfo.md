@@ -136,3 +136,5 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
 > [💡 See example graph output here](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
 
 > [💡 See graph legend here](https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig-legend.png)
+
+Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need complete inter-class dependency analysis. You can enable this by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-whitelisted classes), then you can call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating which classes depend upon each other in any way.)
