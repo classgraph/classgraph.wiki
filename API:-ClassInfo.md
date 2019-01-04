@@ -127,7 +127,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
 * **Finding class dependencies:**
   > 💡 Call `ClassGraph ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following method; you can also call `ClassGraph#enableExternalClasses()` if you want non-whitelisted classes in the result.
 
-  > 💡 See also ``ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and `ClassInfoList#generateGraphVizDotFileFromClassDependencies()`.
+  > 💡 See also `ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and `ClassInfoList#generateGraphVizDotFileFromClassDependencies()`.
   * **`ClassInfo#getClassDependencies()`** returns a `ClassInfoList` for all the classes a given class depends upon, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc.
 
 ### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
