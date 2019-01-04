@@ -97,6 +97,12 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
     * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to the list of module layers to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer.
     * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
+* **Finding inter-class dependencies:**
+  * **`.enableInterClassDependencies()`** records all dependencies found between classes, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc. You can then call one of the following methods to determine inter-class dependencies. (You can also call `.enableExternalClasses()` if you want non-whitelisted classes in the results.)
+    * `ClassInfo#getClassDependencies()` to find the dependencies for a single class.
+    * `ScanResult#getClassDependencyMap()` to find the dependencies for all classes.
+    * `ScanResult#getReverseClassDependencyMap()` to find the dependent classes for all classes (the inverse of the map in the previous method).
+    * `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to create a GraphViz .dot file indicating dependencies between all classes.
 * **Advanced:**
   * **`.enableExternalClasses()`** causes "external classes" to be returned in [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists (i.e. classes that were not in a whitelisted package, but were referred to in a whitelisted class' classfile, as a superclass, implemented interface, or annotation).
   * **`.disableRuntimeInvisibleAnnotations()`** causes only annotations with `RetentionPolicy.RUNTIME` to be scanned.
