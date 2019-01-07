@@ -80,7 +80,13 @@ If you get:
 java.lang.NoClassDefFoundError: sun/misc/Unsafe 
 ```
 
-You will need to add the commandline option on launch: `--add-modules=ALL-DEFAULT` (and also please file an issue in the bug-tracker, so we can track how widespread the issue is).
+or 
+
+```
+java.lang.NoClassDefFoundError: javax/xml/parsers/DocumentBuilderFactory
+```
+
+then you will need to add the commandline option on launch: `--add-modules=ALL-DEFAULT` (and also please file an issue in the bug-tracker, so we can track how widespread the issue is).
 
 ### Opening your module to ClassGraph (scanning / loading classes in modules)
 
