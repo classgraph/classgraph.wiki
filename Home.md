@@ -86,7 +86,7 @@ or
 java.lang.NoClassDefFoundError: javax/xml/parsers/DocumentBuilderFactory
 ```
 
-then you will need to add the commandline option on launch: `--add-modules=ALL-DEFAULT` (and also please file an issue in the bug-tracker, so we can track how widespread the issue is).
+then you will need to add the following commandline option on launch, to add the transitive module dependencies: `--add-modules=ALL-DEFAULT` (and also please file an issue in the bug-tracker, so we can track how widespread the issue is).
 
 ### Opening your module to ClassGraph (scanning / loading classes in modules)
 
