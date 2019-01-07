@@ -74,6 +74,14 @@ In this case, if you manually added the ClassGraph jar to an Eclipse project, go
 
 If you are launching from the commandline, make sure both your project and ClassGraph are on the module path, not the classpath.
 
+If you get:
+
+```
+java.lang.NoClassDefFoundError: sun/misc/Unsafe 
+```
+
+You will need to add the commandline option on launch: `--add-modules=ALL-DEFAULT` (and also please file an issue in the bug-tracker, so we can track how widespread the issue is).
+
 ### Opening your module to ClassGraph (scanning / loading classes in modules)
 
 The Java Platform Module System (in JDK 9+) enforces strict encapsulation on both classes and resources. ClassGraph reads classfiles directly, so to some degree it can get around visibility restrictions, as long as the module <i>exports</i> the package that the classfile is contained within, since classfiles are just like any other files from the point of view of listing resources. If the classfile can be read, even if the class itself is non-public or its fields or methods are non-public, ClassGraph can still build `ClassInfo`, `FieldInfo`, `MethodInfo` objects etc., as long as you call `ClassGraph#ignoreClassVisibility()`, `ClassGraph#ignoreFieldVisibility()` and/or `ClassGraph#ignoreMethodVisibility()` before starting the scan.
@@ -125,3 +133,4 @@ If you are using a `SecurityManager`, then to enable ClassGraph to get a stacktr
   * `ReflectPermission("suppressAccessChecks")`
 
 There is a fallback methanism that will attempt to use `Exception#getStackTrace()` if the above permissions fail, but ClassGraph may fail to find the classpath or module path if the above permissions are not granted to runtime environments that do have a `SecurityManager` installed.
+
