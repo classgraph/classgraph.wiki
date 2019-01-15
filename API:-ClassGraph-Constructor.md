@@ -48,7 +48,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 
       > 💡 Blacklisting packages always works recursively (i.e. blacklisting a package causes the package and its sub-packages to not be scanned).
   * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) scanning):
-    > 💡 Note that if you just need to read a small number of specific resource files, you don't necessarily need to whitelist the paths that contain those files, you can also call **`ScanResult#getResourcesWithPathIgnoringWhiteBlackList(String resourcePath)`** after the scan has complete, and all classpath elements will be searched for resources with the specific path, whether or not that path was whitelisted.
+    > 💡 Note that if you just need to read a small number of specific resource files, you don't necessarily need to whitelist the paths that contain those files, you can also call **`ScanResult#getResourcesWithPathIgnoringWhiteBlackList(String resourcePath)`** after the scan has completed, and all classpath elements will be searched for resources with the specific path, whether or not that path was whitelisted.
     * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
       > 💡 Omit this call to scan all paths.
     * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
