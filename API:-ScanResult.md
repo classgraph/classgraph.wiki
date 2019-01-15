@@ -45,6 +45,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in whitelisted paths or packages.
+  * **`.getResourcesWithPathIgnoringWhiteBlackList(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in any classpath element, ignoring path/package whitelist/blacklist criteria.
   * **`.getResourcesWithLeafName(String leafName)`** returns a list of all resources with the given leafname (e.g. `"config.xml"`) in whitelisted paths or packages.
   * **`.getResourcesWithExtension(String extension)`** returns a list of all resources with the given extension (e.g. `"xml"`) in whitelisted paths or packages.
   * **`.getResourcesMatchingPattern(Pattern pattern)`** returns a list of all resources with paths matching the given pattern in whitelisted paths or packages.
