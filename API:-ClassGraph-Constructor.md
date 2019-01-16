@@ -112,7 +112,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 
 ## Starting the scan
 
-With a configured `ClassGraph` instance, you can call one of the following methods to start the scan.
+With a configured `ClassGraph` instance, you can call one of the following methods to start the scan. Note that the `ScanResult` returned by `ClassGraph#scan()` should be assigned in a [try-with-resources block or equivalent](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
 
 * **Synchronous scanning (the standard scanning method):**
   > 💡 This causes ClassGraph to scan in parallel with the default number of worker threads (roughly 1.5-2x the number of available CPU threads). Blocks until scanning is complete.
