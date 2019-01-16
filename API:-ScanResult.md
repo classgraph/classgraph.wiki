@@ -63,8 +63,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-💡 **Important:** The `ScanResult` should be assigned in a try-with-resources block or equivalent to free resources allocated during the scan as soon as they are no longer needed (including closing or unmapping open files, deleting any temporary files that had to be created to read nested jars, closing module references, and freeing memory).
-  > 🛑 After the `ScanResult` is closed, any further calls to its methods will throw an `IllegalArgumentException`. This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`. Other methods of `ClassInfo`, `MethodInfo`, `FieldInfo`, etc., may or may not work after `ScanResult#close()` is called.
+**Important:** The `ScanResult` should be assigned in a try-with-resources block or equivalent to free resources allocated during the scan as soon as they are no longer needed (including closing or unmapping open or mapped files, deleting any temporary files that had to be created to read nested jars, closing module references, and freeing memory).
+  > 🛑 After the `ScanResult` is closed, any further calls to its methods will throw an `IllegalArgumentException`. This also applies to many methods in other objects obtained from the `ScanResult`, such as `ClassInfo`, `FieldInfo`, `MethodInfo`, etc. -- so make sure you extract all the information you need from the `ScanResult` within the try-with-resources block, and store it in your own data structures, rather than keeping references to objects provided by ClassGraph outside the try-with-resources block.
 
 #### Try-with-resources in Java:
 
