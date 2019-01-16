@@ -74,7 +74,7 @@ try (ScanResult scanResult = new ClassGraph().scan()) {
 }
 ```
 
-#### Try-with-resources in Kotlin:
+#### `.use { ... }` in Kotlin:
 
 ```kotlin
 new ClassGraph().scan().use { scanResult ->
@@ -82,7 +82,7 @@ new ClassGraph().scan().use { scanResult ->
 }
 ```
 
-#### Try-with-resources in Groovy:
+#### `.withCloseable { ... }` in Groovy:
 
 ```groovy
 new ClassGraph().scan().withCloseable { scanResult ->
@@ -90,7 +90,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-#### Try-with-resources in Scala:
+#### `finally` block in Scala:
 
 [Scala does not yet have try-with-resources.](https://contributors.scala-lang.org/t/adding-try-with-resource-to-scala/1641) You will need to close the `ScanResult` in a `finally` block. It is best to put `val scanResult = ...` inside a block too, so that the reference is not still visible after the `finally` block is executed.
 
