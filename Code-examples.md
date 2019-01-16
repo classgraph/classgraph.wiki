@@ -28,8 +28,6 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
 }
 ```
 
-> 💡 The `ScanResult` should be assigned in a try-with-resources block in Java, or used inside a `.use {...}` block in Kotlin, or used inside a `.withCloseable {...}` block in Groovy, or closed in a `finally` block in Scala. This causes the resources associated with the `ScanResult` (including any temporary files created by unzipping inner jars) to be freed/deleted once the `ScanResult` is no longer needed. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
-
 ### Find classes annotated with `com.xyz.Route`
 
 From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for the annotated classes. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist):
