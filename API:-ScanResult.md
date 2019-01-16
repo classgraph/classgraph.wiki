@@ -63,9 +63,10 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-💡 **Important:** The `ScanResult` should be assigned in a try-with-resources block or equivalent:
+💡 **Important:** The `ScanResult` should be assigned in a try-with-resources block or equivalent to free resources allocated during the scan as soon as they are no longer needed (including closing or unmapping open files, deleting any temporary files that had to be created to read nested jars, closing module references, and freeing memory).
+  > 🛑 After the `ScanResult` is closed, any further calls to its methods will throw an `IllegalArgumentException`. This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`. Other methods of `ClassInfo`, `MethodInfo`, `FieldInfo`, etc., may or may not work after `ScanResult#close()` is called.
 
-#### Java:
+#### Try-with-resources in Java:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().scan()) {
@@ -73,7 +74,7 @@ try (ScanResult scanResult = new ClassGraph().scan()) {
 }
 ```
 
-#### Kotlin:
+#### Try-with-resources in Kotlin:
 
 ```kotlin
 new ClassGraph().scan().use { scanResult ->
@@ -81,7 +82,7 @@ new ClassGraph().scan().use { scanResult ->
 }
 ```
 
-#### Groovy:
+#### Try-with-resources in Groovy:
 
 ```groovy
 new ClassGraph().scan().withCloseable { scanResult ->
@@ -89,7 +90,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-#### Scala:
+#### Try-with-resources in Scala:
 
 [Scala does not yet have try-with-resources.](https://contributors.scala-lang.org/t/adding-try-with-resource-to-scala/1641) You will need to close the `ScanResult` in a `finally` block. It is best to put `val scanResult = ...` inside a block too, so that the reference is not still visible after the `finally` block is executed.
 
@@ -103,12 +104,3 @@ new ClassGraph().scan().withCloseable { scanResult ->
   }
 }
 ```
-
-### The reason try-with-resources is recommended
-
-The `ScanResult#close()` method frees resources allocated during the scan, including closing or unmapping open files, deleting any temporary files that had to be created to read nested jars, closing module references, and freeing memory.
-
-`ScanResult` defines a shutdown hook to free up these resources on JVM shutdown. However, relying on the shutdown hook can be problematic, for example if you kill a running program in the Eclipse debugger [shutdown hooks are not run](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes. Therefore, it's best to not rely on the shutdown hook. Instead, `ScanResult#close()` should be called as soon as the `ScanResult` is no longer needed, preferentially in a try-with-resources block, as shown above.
-
-After the `ScanResult` is closed, any further calls to its methods will throw an `IllegalArgumentException`.
-  > 🛑 **Important:** This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`. Other methods of `ClassInfo`, `MethodInfo`, `FieldInfo`, etc., may or may not work after `ScanResult#close()` is called.
