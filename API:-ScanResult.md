@@ -63,14 +63,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ## `ScanResult` lifecycle
 
-A `ScanResult`instance holds references to some temporary resources that need to be cleaned up once the `ScanResult` is no longer needed, including:
-
-* temporary files on disk (for the case where "inner jars", or jars-within-jars, must be extracted to a temporary file so that they can be unzipped and scanned -- these are kept on disk after the scan has completed in case you need to load classes using `ClassInfo#loadClass()` or similar);
-* file descriptors for `InputStreams` obtained from `Resource` objects that were not properly closed by calling `Resource#close()`;
-* memory-mapped `ByteBuffer` or `FileChannel` instances obtained from `Resource` objects that were not properly unmapped by calling `Resource#close()`;
-* module references for any modules that were opened for reading during the scan.
-
-`ScanResult` defines a shutdown hook to free up these resources on JVM shutdown. However, relying on the shutdown hook can be problematic, for example if you kill a running program in the Eclipse debugger [shutdown hooks are not run](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes. If shutdown hooks are not run, file descriptors will be freed by the operating system on JVM process exit, but temporary files will not be deleted by the OS until the next reboot. Therefore, it's better to not rely on the shutdown hook. Instead, `ScanResult#close()` should be manually called as soon as the results of the scan are no longer needed, by explicitly calling `ScanResult#close()`, ideally by assigning the `ScanResult` in a try-with-resources block or equivalent:
+💡 **Important:** The `ScanResult` should be assigned in a try-with-resources block or equivalent:
 
 #### Java:
 
@@ -111,12 +104,11 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-### The effect of calling `ScanResult#close()`
+### The reason try-with-resources is recommended
 
-Calling `ScanResult#close()` performs the following steps:
+The `ScanResult#close()` method frees resources allocated during the scan, including closing or unmapping open files, deleting any temporary files that had to be created to read nested jars, closing module references, and freeing memory.
 
-1. Any `InputStream` instances opened on `Resource` objects are closed, any mapped `FileChannel` / `ByteBuffer` instances are released, and any open module references are closed;
-2. Any temporary files that were created by unzipping nested jars from within jars or by downloading jars from http(s) classpath elements are deleted;
-3. The closed `ScanResult` is removed from the list of unclosed `ScanResult` objects that are scheduled for cleanup by the shutdown hook;
-4. The `ScanResult` is marked as closed, so any further calls to its methods (other than `close()` itself, which is idempotent) will throw an `IllegalArgumentException`.
-    > 🛑 **Important:** This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`.
+`ScanResult` defines a shutdown hook to free up these resources on JVM shutdown. However, relying on the shutdown hook can be problematic, for example if you kill a running program in the Eclipse debugger [shutdown hooks are not run](https://bugs.eclipse.org/bugs/show_bug.cgi?id=38016), and shutdown hooks are also not run if the JVM crashes. Therefore, it's best to not rely on the shutdown hook. Instead, `ScanResult#close()` should be called as soon as the `ScanResult` is no longer needed, preferentially in a try-with-resources block, as shown above.
+
+After the `ScanResult` is closed, any further calls to its methods will throw an `IllegalArgumentException`.
+  > 🛑 **Important:** This also applies to methods in other objects obtained from the `ScanResult` that call back into `ScanResult` -- notably `ClassInfo#loadClass()` and `ClassInfoList#loadClasses()` will also throw `IllegalArgumentException` after `ScanResult#close()`. Other methods of `ClassInfo`, `MethodInfo`, `FieldInfo`, etc., may or may not work after `ScanResult#close()` is called.
