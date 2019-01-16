@@ -13,6 +13,8 @@ After instantiating a `ClassGraph` instance, you configure the instance for scan
 
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects.
 
+[The `ScanResult` should be assigned in a try-with-resources block](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle), or manually closed when it is no longer needed.
+
 ```java
 try (ScanResult scanResult =                // Assign scanResult in try-with-resources
         new ClassGraph()                    // Create a new ClassGraph instance
