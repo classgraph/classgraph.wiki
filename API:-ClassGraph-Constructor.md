@@ -38,9 +38,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
       > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
 
-      > 💡 Omit this call to scan all packages.
+      > 🛑 Omit this call to scan all packages. In other words, you never need `.whitelistPackages("*")` or `.whitelistPackages("")` -- by default, if no packages are whitelisted, all paths are scanned.
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
-      > 💡 e.g. you can specify `"com.xyz.widgets"` to scan only resources in that packge, or `""` to scan only the root package of classpath elements and not any sub-packages.
+      > 💡 e.g. you can specify `.whitelistPackagesNonRecursive("com.xyz.widgets")` to scan only resources in that packge, or `.whitelistPackagesNonRecursive("")` to scan only the root package of each classpath element, but not any sub-packages.
 
       > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
     * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. May include a glob wildcard (`*`).
@@ -50,9 +50,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
   * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) scanning):
     > 💡 Note that if you just need to read a small number of specific resource files, you don't necessarily need to whitelist the paths that contain those files, you can also call **`ScanResult#getResourcesWithPathIgnoringWhitelist(String resourcePath)`** after the scan has completed, and all classpath elements will be searched for resources with the specific path, whether or not that path was whitelisted.
     * **`.whitelistPaths(String... paths)`** specifies paths to scan, relative to the package root of the classpath element. May include a glob wildcard (`*`).
-      > 💡 Omit this call to scan all paths.
+      > 🛑 Omit this call to scan all paths. In other words, you never need to call `.whitelistPaths("*")` or `.whitelistPaths("")` -- by default, if no paths are whitelisted, all paths are scanned.
     * **`.whitelistPathsNonRecursive(String... paths)`** specifies paths to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
-      > 💡 e.g. you can specify `"META-INF/config"` to scan only resources in that directory, or `""` to scan only the root directory of classpath elements and not any sub-directories.
+      > 💡 e.g. you can specify `.whitelistPathsNonRecursive("META-INF/config")` to scan only resources in that directory, or `.whitelistPathsNonRecursive("")` to scan only the root directory of each classpath element, but not any sub-directories.
     * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned. May include a glob wildcard (`*`).
       > 💡 Blacklisting paths always works recursively (i.e. blacklisting a path causes the path and its sub-paths (sub-directories) to not be scanned).
   * **Classes:** You can whitelist/blacklist specific classes, not just packages:
