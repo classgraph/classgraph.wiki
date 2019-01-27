@@ -32,7 +32,7 @@ ClassGraph handles the following classpath and module path specification mechani
 * The **Apache Felix** (OSGi reimplementation) classloader.
 * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
 * The **Websphere Liberty** classloader.
-* The Tomcat 8 `WebappClassLoaderBaseHandler` classloader.
+* The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
 * The **Ant** classloader.
 * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
 * ClassGraph handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
