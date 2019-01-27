@@ -36,9 +36,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
   * **Packages:** You can specify whitelist criteria using the package separator character, `'.'` (useful for classfile scanning):
     > 🛑 **Important:** It is much better to whitelist or blacklist packages or classes using string literals (`"com.xyz.pkg"`) rather than using a `Class` reference (`com.xyz.pkg.Cls.class.getPackage().getName()`), since using `Class` references can cause a class to be loaded into the context classloader for the context that ClassGraph is running in, and that class may be incompatible with the classes returned by `ClassInfo#loadClass()`, since they may be loaded by a different classloader than classes loaded by ClassGraph. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. Make sure you do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`.
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
-      > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
-
       > 🛑 Omit this call to scan all packages. In other words, you never need `.whitelistPackages("*")` or `.whitelistPackages("")` -- by default, if no packages are whitelisted, all paths are scanned.
+
+      > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
       > 💡 e.g. you can specify `.whitelistPackagesNonRecursive("com.xyz.widgets")` to scan only resources in that packge, or `.whitelistPackagesNonRecursive("")` to scan only the root package of each classpath element, but not any sub-packages.
 
