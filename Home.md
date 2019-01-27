@@ -39,6 +39,8 @@ You can get pre-built JARs (usable in JRE 1.7 or later) from [Sonatype](https://
 
 ### Building from source
 
+ClassGraph must be built on JDK 8 or newer, but is built in JDK 7 compatibility mode (`-target 1.7`).
+
 The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
 
 ```
