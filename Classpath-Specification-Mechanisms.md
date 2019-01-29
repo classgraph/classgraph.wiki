@@ -18,7 +18,9 @@ ClassGraph handles the following classpath and module path specification mechani
     `project.jar!/BOOT-INF/lib/dependency.jar`, as required by Spring-Boot, JBoss, and Felix classloaders, and probably others.
   * To accomplish this, ClassGraph implements a **custom highly-optimized zipfile central directory parser**, which is capable of handling zipfile "slices" (zipfiles nested within zipfiles, when the inner zipfile is stored rather than deflated), to arbitrary nesting depth. This allows ClassGraph to scan nested jarfiles (jarfiles within jarfiles, e.g. Spring Boot lib jars in `BOOT-INF/lib/`) without first extracting the inner jars to temporary files (the Java `ZipFile` API is not capable of this).
   * If nested jarfiles are deflated rather than stored (which is rare), they cannot be read as a slice since they are compressed, so these jarfiles are automatically inflated to RAM (with failover to a temporary file on disk if the nested jar is over 32MB in uncompressed size).
-  * ClassGraph's nested jarfile reader also has seamless support for the rare case of jarfiles over 2GB in size, by mmap'ing large jarfiles in 2GB chunks.
+* **Zip64-format jarfiles**
+  * ClassGraph's custom jarfile reader has full support for Zip64 extensions, which are triggered if a jarfile contains more than 65536 entries, or any entry is over 4GB in uncompressed size, or the entire jar is over 2GB in size.
+  * ClassGraph's jarfile reader contains workarounds for the Java `ByteBuffer` and array limit of 2GB, by mmap'ing large jarfiles in 2GB chunks, and seamlessly swapping in new chunks as needed.
 * The package hierarchy being rooted at a non-root path within a jarfile, e.g. `BOOT-INF/classes/` (Spring-Boot), `WEB-INF/classes/` (Tomcat), and `classes/` (Ant). (Note that the standard Java classloaders do not support this.)
 * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
   * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
