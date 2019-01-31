@@ -82,10 +82,13 @@ The Java Platform Module System (in JDK 9+) enforces strict encapsulation on bot
 
 However, if you try to actually load a non-public class found by ClassGraph in package that is *exported but not opened* to ClassGraph or to the world, by calling `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, then the reflective call to instantiate the class will fail if the class and its superclasses are not public. (In other words, in general, **listing and reading resources (including classfile scanning) only requires `exports`, but reflection (in particular, classloading) requires `open`/`opens`, for non-public classes and their superclasses**.)
 
+Note also that ClassGraph uses reflective access (often to private fields and/or methods) to get the classpath URLs and paths from ClassLoaders. This can give an "Illegal reflective access" warning on stderr, and if you are getting that warning, ClassGraph will not be able to read the necessary fields or call the necessary methods in some future JRE, once strong encapsulation is enforced. You will need to open your ClassLoader to ClassGraph to prevent this.
+
 So the "tl;dr" version is:
 
 1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be *exported*, either to ClassGraph or to the world.
 2. If you are using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()` to get `Class<?>` references from `ClassInfo` objects, and *the class and its superclasses are not all public*, the package or the module must be *opened*, either to ClassGraph or to the world -- otherwise you will get an `IllegalAccessError` or similar.
+3. If you get "Illegal reflective access" warnings, you need to open the module containing your ClassLoader to ClassGraph.
 
 Your options for opening the module or package to ClassGraph or to the world, given a module name of `your.module`, are:
 
