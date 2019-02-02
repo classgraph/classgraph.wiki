@@ -41,7 +41,7 @@ Extends `ArrayList<ModuleInfo>` with the following convenience methods:
 
 Provides information on the module path. Note that this will only include module system parameters actually listed in commandline arguments -- in particular this does not include classpath elements from the traditional classpath, or system modules.
 
-Obtained by calling `ClassGraph#getModulePathInfo()` or `ScanResult#getModulePathInfo` (the `ScanResult` version includes any `Add-Exports` or `Add-Opens` entries found in jar manifest files while scanning).
+Obtained by calling `ClassGraph#getModulePathInfo()` or `ScanResult#getModulePathInfo` (the `ScanResult` version includes any `Add-Exports` or `Add-Opens` entries found in jar manifest files while scanning). Note that the fields are all ordered sets (`LinkedHashSet`), so iterating through a set will return the original order, only deduplicated.
 
 * **`.modulePath`** contains the module path specified using the `--module-path` or `-p` commandline switch, as an ordered set of module names, in the order they were listed on the commandline. Note that some modules (such as system modules) will not be in this list, as they are added to the module system automatically by the runtime. Call `ClassGraph#getModules()` or `ScanResult#getModules()` get all modules visible at runtime.
 * **`.addModules`** contains modules added using the `--add-modules` commandline switch, as an ordered set of module names, in the order they were listed on the commandline. Note that valid module names include `ALL-DEFAULT`, `ALL-SYSTEM`, and `ALL-MODULE-PATH` (see [JEP 261](https://openjdk.java.net/jeps/261) for info).
