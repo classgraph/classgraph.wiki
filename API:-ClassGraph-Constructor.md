@@ -116,13 +116,14 @@ With a configured `ClassGraph` instance, you can call one of the following metho
 
 * **Synchronous scanning (the standard scanning method):**
   > 💡 This causes ClassGraph to scan in parallel with the default number of worker threads (roughly 1.5-2x the number of available CPU threads). Blocks until scanning is complete.
-  * **`.scan()`**, returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult).
+  * **`.scan()`** returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult).
 * **Asynchronous scanning:**
-  * **`.scanAsync(executorService, numParallelTasks)`**, returns a `Future<ScanResult>`.
-  * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`**, calls `scanResultProcessor` with the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) on success, and `failureHandler` on failure.
-* **Classpath resolution:**
+  * **`.scanAsync(executorService, numParallelTasks)`** returns a `Future<ScanResult>`.
+  * **`.scanAsync(executorService, numParallelTasks, scanResultProcessor, failureHandler)`** calls `scanResultProcessor` with the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) on success, and `failureHandler` on failure.
+* **Reading the classpath / module path:**
   > 💡 Rather than perform a full scan, ClassGraph can return all classpath elements resolved using ClassGraph's support for [a wide range of classpath specification mechanisms](https://github.com/classgraph/classgraph#classpath-specification-mechanisms-handled-by-classgraph). (N.B. these same four methods are defined in both `ClassGraph` and [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult), except that the `ClassGraph` versions do not extract nested jarfiles, but the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) versions do return URLs/files for nested jars, if any nested jars were extracted during classpath scanning.)
-  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
-  * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
-  * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
-  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
+  * **`.getClasspath()`** returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
+  * **`.getClasspathFiles()`** returns the classpath as a `List<File>`.
+  * **`.getClasspathURLs()`** returns the classpath as a `List<URL>`.
+  * **`.getModules()`** returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
+  * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules, `--patch-module, `--add-exports`, `--add-opens`, and `--add-reads`, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object.
