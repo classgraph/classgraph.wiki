@@ -41,7 +41,6 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 * **Modules:**
   * **`.getModuleInfo()`** returns a [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfolist) of [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfo) objects for all modules found while scanning.
   * **`.getModuleInfo(String moduleName)`** returns the [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfo) object for the named module, or null if the module was not found.
-  * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules, `--patch-module, `--add-exports`, `--add-opens`, and `--add-reads`, and also as found in `Add-Exports` and `Add-Opens` entries found in manifest files during scanning, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object.
 * **Resources:** These methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects for all the relevant file resources found in whitelisted paths or packages during the scan.
   > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) can be further filtered by calling `.filter(ResourceFilter)`.
   * **`.getAllResources()`** returns a list of all resources (including both classfiles an non-classfiles) found in whitelisted packages during the scan.
@@ -57,7 +56,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
-  * **`.getModules()`**, returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
+  * **`.getModules()`**, returns all visible modules as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects (which is a JDK 7/8-compatible wrapper for JPMS' `ModuleReference`).
+  * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules, `--patch-module, `--add-exports`, `--add-opens`, and `--add-reads`, and as also found in `Add-Exports` and `Add-Opens` entries found in manifest files during scanning, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object.
 * **Freeing resources:**
   * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by a shutdown hook.
     > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
