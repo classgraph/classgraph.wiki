@@ -39,14 +39,18 @@ if (myModuleInfo != null) {
 
 ## `ModuleRef`
 
-Holds a reference to a module. This is an introspection-based wrapper for JPMS' `ModuleReference` class (for a `ResolvedModule`, which may be opened etc.).
+Holds a reference to a module. This is a JDK 7/8 compatible, introspection-based wrapper for JPMS' `ModuleReference` class.
 
 * **`.getName()`** returns the name of the module as a `String`.
 * **`.getRawVersion()`** returns the raw version of the module as a `String`, or null if there was no version information available.
 * **`.getLocation()`** returns the location of the module as a `URI`.
+* **`.getLocationStr()`** returns the location of the module as a URI string.
 * **`.getPackages()`** returns the packages in the module as a `List<String>`. (Does not include non-package directories.)
 * **`.isSystemModule()`** returns true if this is a system module (i.e. `java.*`, `jdk.*`, `javax.*`, `oracle.*`, etc.)
 * **`.open()`** returns a [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy) that can be used to read from the module. Make sure you call `.close()` on the [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy) when you have finished.
+* **`.getReference()`** gets the wrapped JPMS `ModuleReference`.
+* **`.getLayer()`** gets the `ModuleLayer` of the module.
+* **`.getDescriptor()`** gets the `ModuleDescriptor` for the module.
 
 ## `ModuleReaderProxy`
 
