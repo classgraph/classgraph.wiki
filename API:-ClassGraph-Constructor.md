@@ -125,5 +125,5 @@ With a configured `ClassGraph` instance, you can call one of the following metho
   * **`.getClasspath()`** returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
   * **`.getClasspathFiles()`** returns the classpath as a `List<File>`.
   * **`.getClasspathURLs()`** returns the classpath as a `List<URL>`.
-  * **`.getModules()`** returns the module path as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects.
+  * **`.getModules()`**, returns all visible modules as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects (which is a JDK 7/8-compatible wrapper for JPMS' `ModuleReference`).
   * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules`, `--patch-module`, `--add-exports`, `--add-opens`, and `--add-reads`, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object. If you also require the returned `ModulePathInfo` to include values from `Add-Exports` and `Add-Opens` entries in jarfile manifest files encountered while scanning, then call `ScanResult#getModulePathInfo()` instead.
