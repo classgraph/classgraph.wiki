@@ -114,7 +114,9 @@ String jsonStrIndented = scanResult.toJSON(/* indentWidth = */ 2);
 // AT RUNTIME:
 
 // To deserialize a ScanResult:
-ScanResult scanResult = ScanResult.fromJSON(jsonStr);
+try (ScanResult scanResult = ScanResult.fromJSON(jsonStr)) {
+    // ...
+}
 ```
 
 Create a build-time scanning class like the following:
