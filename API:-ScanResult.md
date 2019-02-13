@@ -15,7 +15,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **Querying for all classes of a given type:** These methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects representing the classes, except where indicated.
     > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) can be further filtered by calling `.filter(ClassInfoFilter)`.
     * **`.getAllClasses()`** returns a list of all classes, interfaces and annotations found during the scan.
-    * **`.getAllClassesAsMap()`** returns a `Map<String, ClassInfo>` from class name to (https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) for all classes, interfaces and annotations found during the scan.
+    * **`.getAllClassesAsMap()`** returns a `Map<String, ClassInfo>` from class name to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) for all classes, interfaces and annotations found during the scan.
     * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
     * **`.getAllAnnotations()`** returns a list of all annotations.
     * **`.getAllInterfaces()`** returns a list of all non-annotation interfaces. (Annotations are interfaces, and can be implemented.)
