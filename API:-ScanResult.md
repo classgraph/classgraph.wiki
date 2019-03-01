@@ -55,9 +55,10 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   * **`scanResult.toJSON([int indentWidth])`** serializes the `ScanResult` to JSON.
   * **`ScanResult.fromJSON(String jsonStr)`** deserializes from a JSON string, returning a `ScanResult`.
 * **Classpath resolution:** You can obtain a list of all the classpath elements that were scanned. (N.B. these same four methods are defined in both [`ClassGraph`](#classgraph) and `ScanResult`, except that the [`ClassGraph`](#classgraph) versions do not extract nested jarfiles, but the `ScanResult` versions do return URLs/files for nested jars, if any nested jars were extracted during classpath scanning.)
-  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`.
-  * **`.getClasspathFiles()`**, returns the classpath as a `List<File>`.
-  * **`.getClasspathURLs()`**, returns the classpath as a `List<URL>`.
+  * **`.getClasspath()`**, returns the classpath as a path `String` separated by `File.pathSeparatorChar`. Returns only the base file of each classpath entry (i.e. will not include compound URLs with package roots within a jar, or nested jars within jars, since the URL scheme separator char and the path separator char are both `:` on Linux and Mac OS X).
+  * **`.getClasspathFiles()`**, returns classpath entries as a `List<File>`. Returns only the base file of each classpath entry (i.e. will not include compound URLs with package roots within a jar, or nested jars within jars).
+  * **`.getClasspathURIs()`**, returns classpath entries and modules as a `List<URI>`.
+  * **`.getClasspathURLs()`**, returns classpath as a `List<URL>`. Will not include `jrt:` URIs for system modules or modules obtained from a jlink'd runtime image, since `URL` does not support the `jrt:` scheme.
   * **`.getModules()`**, returns all visible modules as a `List<ModuleRef>` of [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) objects (which is a JDK 7/8-compatible wrapper for JPMS' `ModuleReference`).
   * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules, `--patch-module, `--add-exports`, `--add-opens`, and `--add-reads`, and as also found in `Add-Exports` and `Add-Opens` entries found in manifest files during scanning, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object.
 * **Freeing resources:**
