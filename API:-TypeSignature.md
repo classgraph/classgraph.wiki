@@ -6,6 +6,7 @@ Note that ClassGraph currently does not resolve type variables into their concre
 
 ### Contents
 
+* [Type signature class hierarchy](#type-signature-class-hierarchy)
 * [`TypeSignature`](#typesignature)
 * [`ReferenceTypeSignature`](#referencetypesignature)
 * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
@@ -17,6 +18,12 @@ Note that ClassGraph currently does not resolve type variables into their concre
 * [`ArrayTypeSignature`](#arraytypesignature)
 * [`BaseTypeSignature`](#basetypesignature)
 * [`MethodTypeSignature`](#methodtypesignature)
+
+## Type signature class hierarchy
+
+<p align="center">
+  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg" width="898" height="685" alt="Type signature class hierarchy"/></a>
+</p>
 
 ## `TypeSignature`
 
