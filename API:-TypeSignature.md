@@ -22,7 +22,7 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 ## Type signature class hierarchy
 
 <p align="center">
-  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="449" alt="Type signature class hierarchy"/></a>
+  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="446" alt="Type signature class hierarchy"/></a>
 </p>
 
 ## Example usage
