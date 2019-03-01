@@ -23,6 +23,8 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 
 ## Type signature class hierarchy
 
+The hierarchy of type signature classes reflects the structure of Java's internal type signature system.
+
 <p align="center">
   <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="446" alt="Type signature class hierarchy"/></a>
 </p>
@@ -85,7 +87,7 @@ You may also be able to use a library like [gentyref](https://code.google.com/ar
 
 ### `TypeSignature`
 
-A parsed type signature or type descriptor. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
+A type signature or type descriptor, representing the type of a field, the return type of a method, the type of a method parameter, etc. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
 
 ### `ReferenceTypeSignature`
 
@@ -93,14 +95,18 @@ A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSi
 
 ### `ArrayTypeSignature`
 
+A type signature for an array type.
+
 * **`.getElementTypeSignature()`** returns the element type of the array.
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
 
 ### `ClassRefOrTypeVariableSignature`
 
-A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
+A type signature for a class reference or a type variable. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
 
 ### `ClassRefTypeSignature`
+
+A type signature for a `Class` reference.
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
 * **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
@@ -113,21 +119,29 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 ### `TypeVariableSignature`
 
+A type signature for a type variable.
+
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
 * **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
 
 ### `BaseTypeSignature`
+
+A type signature for a base type (a primitive type or `void`).
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
 * **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
 
 ### `ClassTypeSignature`
 
+A type signature for a generic class, returned by `ClassInfo#getTypeSignature()`.
+
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
 * **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
 * **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
 ### `MethodTypeSignature`
+
+A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDescriptor()`.
 
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
@@ -138,10 +152,14 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 ### `TypeArgument`
 
+A (possibly-wildcarded) generic type argument.
+
 * **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
 * **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
 
 ### `TypeParameter`
+
+A generic type parameter.
 
 * **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
 * **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
