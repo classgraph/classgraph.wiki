@@ -55,24 +55,24 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo()
         System.out.println("Method " + methodInfo.getName() + " returns a "
                 + arrayTypeSignature.getNumDimensions() + "-dimensional array of "
                 + arrayTypeSignature.getElementTypeSignature());
-    } else if (resultTypeSignature instanceof ClassRefTypeSignature) {
-        ClassRefTypeSignature classRefTypeSignature =
-                (ClassRefTypeSignature) resultTypeSignature;
-        System.out.println("Method " + methodInfo.getName() + " returns "
-                + classRefTypeSignature.getClassInfo().getName());
     } else if (resultTypeSignature instanceof BaseTypeSignature) {
         BaseTypeSignature baseTypeSignature =
                 (BaseTypeSignature) resultTypeSignature;
         System.out.println("Method " + methodInfo.getName() + " returns "
                 + baseTypeSignature.getTypeStr());
+    } else if (resultTypeSignature instanceof ClassRefTypeSignature) {
+        ClassRefTypeSignature classRefTypeSignature =
+                (ClassRefTypeSignature) resultTypeSignature;
+        System.out.println("Method " + methodInfo.getName() + " returns "
+                + classRefTypeSignature.getClassInfo().getName());
     } else if (resultTypeSignature instanceof TypeVariableSignature) {
         TypeVariableSignature typeVariableSignature =
                 (TypeVariableSignature) resultTypeSignature;
         // Attempt to resolve type variable
         TypeParameter typeParameter = typeVariableSignature.resolve();
-        System.out.println("Method " + methodInfo.getName() + " returns <"
-                + typeVariableSignature.getName() + ">, which resolves to "
-                + typeParameter);
+        System.out.println("Method " + methodInfo.getName()
+                + " returns type variable " + typeVariableSignature.getName()
+                + ", which resolves to " + typeParameter);
     }
 }
 ```
