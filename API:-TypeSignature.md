@@ -43,8 +43,9 @@ For example, to check the result type of a method:
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo()
         .whitelistPackagesNonRecursive("").scan()) {
-    ClassInfo classInfo = scanResult.getClassInfo(Test.class.getName());
-    MethodInfo methodInfo = classInfo.getMethodInfo("methodName").get(0);
+    ClassInfo classInfo = scanResult.getClassInfo(className);
+    MethodInfoList methodInfoList = classInfo.getMethodInfo(methodName);
+    MethodInfo methodInfo = methodInfoList.get(0);
     MethodTypeSignature methodTypeSignature = methodInfo
             .getTypeSignatureOrTypeDescriptor();
     TypeSignature resultTypeSignature = methodTypeSignature.getResultType();
