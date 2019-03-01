@@ -2,11 +2,11 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into a hierarchy of type signature objects.
 
-Note that ClassGraph currently does not resolve type variables into their concrete generic types where possible (by substituting type arguments into type parameters). This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type. Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case. You may be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to work with the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
-
 ### Contents
 
 * [Type signature class hierarchy](#type-signature-class-hierarchy)
+* [Example usage](#example-usage)
+* [Note on resolving type variables](#note-on-resolving-type-variables)
 * [`TypeSignature`](#typesignature)
 * [`ReferenceTypeSignature`](#referencetypesignature)
 * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
@@ -22,8 +22,14 @@ Note that ClassGraph currently does not resolve type variables into their concre
 ## Type signature class hierarchy
 
 <p align="center">
-  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg" width="898" height="685" alt="Type signature class hierarchy"/></a>
+  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="449" alt="Type signature class hierarchy"/></a>
 </p>
+
+## Example usage
+
+## Note on resolving type variables
+
+ClassGraph currently does not resolve type variables into their concrete generic types, i.e. does not substitute type arguments into type parameters. This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type. ClassGraph has methods for resolving type variables (see below), but Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case. You may be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to work with the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
 
 ## `TypeSignature`
 
