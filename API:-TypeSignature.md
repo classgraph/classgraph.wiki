@@ -7,17 +7,19 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 * [Type signature class hierarchy](#type-signature-class-hierarchy)
 * [Example usage](#example-usage)
 * [Note on resolving type variables](#note-on-resolving-type-variables)
-* [`TypeSignature`](#typesignature)
-* [`ReferenceTypeSignature`](#referencetypesignature)
-* [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
-* [`ClassTypeSignature`](#classtypesignature)
-* [`ClassRefTypeSignature`](#classreftypesignature)
-* [`TypeArgument`](#typeargument)
-* [`TypeVariableSignature`](#typevariablesignature)
-* [`TypeParameter`](#typeparameter)
-* [`ArrayTypeSignature`](#arraytypesignature)
-* [`BaseTypeSignature`](#basetypesignature)
-* [`MethodTypeSignature`](#methodtypesignature)
+* [Type signature classes](#type-signature-classes)
+  * [`TypeSignature`](#typesignature)
+    * [`ReferenceTypeSignature`](#referencetypesignature)
+      * [`ArrayTypeSignature`](#arraytypesignature)
+      * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
+        * [`ClassRefTypeSignature`](#classreftypesignature)
+        * [`TypeVariableSignature`](#typevariablesignature)
+    * [`BaseTypeSignature`](#basetypesignature)
+  * [`ClassTypeSignature`](#classtypesignature)
+  * [`MethodTypeSignature`](#methodtypesignature)
+* [Additional type-related classes](#additional-type-related-classes)
+  * [`TypeArgument`](#typeargument)
+  * [`TypeParameter`](#typeparameter)
 
 ## Type signature class hierarchy
 
@@ -79,19 +81,26 @@ ClassGraph currently does not automatically resolve type variables into their co
 
 You may also be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to work with the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
 
-## `TypeSignature`
+## Type signature classes
+
+### `TypeSignature`
 
 A parsed type signature or type descriptor. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
 
-## `ReferenceTypeSignature`
+### `ReferenceTypeSignature`
 
 A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) and [`ArrayTypeSignature`](#arraytypesignature).
 
-## `ClassRefOrTypeVariableSignature`
+### `ArrayTypeSignature`
+
+* **`.getElementTypeSignature()`** returns the element type of the array.
+* **`.getNumDimensions()`** returns the number of dimensions of the array.
+
+### `ClassRefOrTypeVariableSignature`
 
 A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
 
-## `ClassRefTypeSignature`
+### `ClassRefTypeSignature`
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
 * **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
@@ -100,44 +109,40 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 * **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
 * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object to be created for it). May return null if the referenced class was not encountered during scanning (e.g. if the class was blacklisted). Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
-  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 
-## `TypeArgument`
-
-* **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
-* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
-
-## `TypeVariableSignature`
+### `TypeVariableSignature`
 
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
 * **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
 
-## `TypeParameter`
-
-* **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
-* **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
-* **`.getInterfaceBounds()`** returns the type parameter interface bounds as a `List` of [`ReferenceTypeSignature`](#referencetypesignature) objects. Returns the empty list if there are no interface bounds.
-
-## `ArrayTypeSignature`
-
-* **`.getElementTypeSignature()`** returns the element type of the array.
-* **`.getNumDimensions()`** returns the number of dimensions of the array.
-
-## `BaseTypeSignature`
+### `BaseTypeSignature`
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
 * **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
 
-## `ClassTypeSignature`
+### `ClassTypeSignature`
 
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
 * **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
 * **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
-## `MethodTypeSignature`
+### `MethodTypeSignature`
 
 * **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
 * To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
+
+## Additional type-related classes
+
+### `TypeArgument`
+
+* **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
+* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
+
+### `TypeParameter`
+
+* **`.getName()`** returns the type parameter identifier (e.g. `"T"`) as a `String`.
+* **`.getClassBound()`** returns the type parameter class bound as a [`ReferenceTypeSignature`](#referencetypesignature). May be null if there is no class bound.
+* **`.getInterfaceBounds()`** returns the type parameter interface bounds as a `List` of [`ReferenceTypeSignature`](#referencetypesignature) objects. Returns the empty list if there are no interface bounds.
