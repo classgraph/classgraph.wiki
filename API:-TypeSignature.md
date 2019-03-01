@@ -8,6 +8,8 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 * [Example usage](#example-usage)
 * [Note on resolving type variables](#note-on-resolving-type-variables)
 * [Type signature classes](#type-signature-classes)
+  * [`ClassTypeSignature`](#classtypesignature)
+  * [`MethodTypeSignature`](#methodtypesignature)
   * [`TypeSignature`](#typesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
       * [`ArrayTypeSignature`](#arraytypesignature)
@@ -15,8 +17,6 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
         * [`ClassRefTypeSignature`](#classreftypesignature)
         * [`TypeVariableSignature`](#typevariablesignature)
     * [`BaseTypeSignature`](#basetypesignature)
-  * [`ClassTypeSignature`](#classtypesignature)
-  * [`MethodTypeSignature`](#methodtypesignature)
 * [Additional type-related classes](#additional-type-related-classes)
   * [`TypeArgument`](#typeargument)
   * [`TypeParameter`](#typeparameter)
@@ -86,6 +86,23 @@ You may also load the class using `ClassInfo#loadClass()`, then use a library li
 
 ## Type signature classes
 
+### `ClassTypeSignature`
+
+A type signature for a generic class, returned by `ClassInfo#getTypeSignature()`.
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
+* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
+* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
+
+### `MethodTypeSignature`
+
+A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDescriptor()`.
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
+* **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
+* **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
+* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
+
 ### `TypeSignature`
 
 A type signature or type descriptor, representing the type of a field, the return type of a method, the type of a method parameter, etc. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
@@ -131,23 +148,6 @@ A type signature for a base type (a primitive type or `void`).
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
 * **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
-
-### `ClassTypeSignature`
-
-A type signature for a generic class, returned by `ClassInfo#getTypeSignature()`.
-
-* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
-* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
-* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
-
-### `MethodTypeSignature`
-
-A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDescriptor()`.
-
-* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
-* **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
-* **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
-* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
 
 ## Additional type-related classes
 
