@@ -11,12 +11,12 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
   * [`ClassTypeSignature`](#classtypesignature)
   * [`MethodTypeSignature`](#methodtypesignature)
   * [`TypeSignature`](#typesignature)
+    * [`BaseTypeSignature`](#basetypesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
       * [`ArrayTypeSignature`](#arraytypesignature)
       * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
         * [`ClassRefTypeSignature`](#classreftypesignature)
         * [`TypeVariableSignature`](#typevariablesignature)
-    * [`BaseTypeSignature`](#basetypesignature)
 * [Additional type-related classes](#additional-type-related-classes)
   * [`TypeArgument`](#typeargument)
   * [`TypeParameter`](#typeparameter)
@@ -107,6 +107,13 @@ A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDesc
 
 A type signature or type descriptor, representing the type of a field, the return type of a method, the type of a method parameter, etc. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
 
+### `BaseTypeSignature`
+
+A type signature for a base type (a primitive type or `void`).
+
+* **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
+* **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
+
 ### `ReferenceTypeSignature`
 
 A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) and [`ArrayTypeSignature`](#arraytypesignature).
@@ -141,13 +148,6 @@ A type signature for a type variable.
 
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
 * **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
-
-### `BaseTypeSignature`
-
-A type signature for a base type (a primitive type or `void`).
-
-* **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
-* **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
 
 ## Additional type-related classes
 
