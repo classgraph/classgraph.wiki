@@ -36,8 +36,8 @@ The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrT
 * `ClassInfo#getTypeSignature()` -- returns a [`ClassTypeSignature`](#classtypesignature) for the generic type of the class, if the class is generic, otherwise returns `null` (classes don't have a type descriptor).
 * `FieldInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`TypeSignature`](#typesignature) for the type of the field.
 * `MethodInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`MethodTypeSignature`](#methodtypesignature) for the type of the method.
-  * You can call `MethodTypeSignature#getResultType()` to get the result type of the method as a [`TypeSignature`](#typesignature).
-  * To get the types of the parameters, you should call `MethodInfo#getParameterInfo()` to get an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects for the method parameters, then for each method parameter, call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` to get a [`TypeSignature`](#typesignature) for the method parameter.
+  * Method result type: `MethodTypeSignature#getResultType()` returns the result type of the method as a [`TypeSignature`](#typesignature).
+  * Method parameter types: call `MethodInfo#getParameterInfo()` to get an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects for the method parameters, then for each method parameter, call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` to get a [`TypeSignature`](#typesignature) for the method parameter.
 
 For example, to check the result type of a method:
 
