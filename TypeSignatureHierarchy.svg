@@ -12,18 +12,18 @@
    xmlns="http://www.w3.org/2000/svg"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="288pt"
-   height="201pt"
-   viewBox="0.00 0.00 288.00 200.66"
+   width="287.92239pt"
+   height="158.85934pt"
+   viewBox="0 0 287.92239 159.14066"
    version="1.1"
-   id="svg314"
+   id="svg384"
    sodipodi:docname="g.svg"
    inkscape:export-filename="/tmp/g.png"
-   inkscape:export-xdpi="512.10132"
-   inkscape:export-ydpi="512.10132"
+   inkscape:export-xdpi="512.14001"
+   inkscape:export-ydpi="512.14001"
    inkscape:version="0.92.4 (unknown)">
   <metadata
-     id="metadata320">
+     id="metadata390">
     <rdf:RDF>
       <cc:Work
          rdf:about="">
@@ -35,7 +35,7 @@
     </rdf:RDF>
   </metadata>
   <defs
-     id="defs318" />
+     id="defs388" />
   <sodipodi:namedview
      pagecolor="#ffffff"
      bordercolor="#666666"
@@ -47,1156 +47,1132 @@
      inkscape:pageshadow="2"
      inkscape:window-width="2560"
      inkscape:window-height="1538"
-     id="namedview316"
+     id="namedview386"
      showgrid="false"
-     inkscape:zoom="3.5223881"
-     inkscape:cx="198.33988"
-     inkscape:cy="89.710185"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="3.6875"
+     inkscape:cx="151.05503"
+     inkscape:cy="64.533226"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
-     inkscape:current-layer="svg314" />
+     inkscape:current-layer="svg384" />
+  <polygon
+     style="fill:#ffffff"
+     id="polygon4"
+     points="-4,-1143 1713.5,-1143 1713.5,4 -4,4 "
+     stroke="transparent"
+     transform="matrix(0.16793726,0,0,0.13874512,0.41674904,158.58567)" />
   <g
-     id="graph0"
-     class="graph"
-     transform="scale(.2341 .2341) rotate(0) translate(4 853)">
+     class="node"
+     id="node1"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
     <title
-       id="title2">%3</title>
+       id="title6">io.github.classgraph.ArrayTypeSignature</title>
     <polygon
-       fill="#ffffff"
-       stroke="transparent"
-       points="-4,4 -4,-853 1226,-853 1226,4 -4,4"
-       id="polygon4" />
-    <!-- io.github.classgraph.ArrayTypeSignature -->
-    <g
-       id="node1"
-       class="node">
-      <title
-         id="title6">io.github.classgraph.ArrayTypeSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="486,-480 0,-480 0,-321 486,-321 486,-480"
-         id="polygon8" />
-      <text
-         text-anchor="start"
-         x="197.5"
-         y="-462.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text10">public class</text>
-      <text
-         text-anchor="start"
-         x="156"
-         y="-444.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text12">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="134.5"
-         y="-419.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text14">ArrayTypeSignature</text>
-      <polygon
-         fill="#ccc191"
-         stroke="transparent"
-         points="11,-390.5 11,-407.5 475,-407.5 475,-390.5 11,-390.5"
-         id="polygon16" />
-      <text
-         text-anchor="start"
-         x="190"
-         y="-396.9"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="12.00"
-         fill="#000000"
-         id="text18">PUBLIC METHODS</text>
-      <text
-         text-anchor="start"
-         x="62"
-         y="-375.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text20"> boolean</text>
-      <text
-         text-anchor="start"
-         x="135"
-         y="-376.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text22">equalsIgnoringTypeParams</text>
-      <text
-         text-anchor="start"
-         x="334"
-         y="-376.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text24"> </text>
-      <text
-         text-anchor="start"
-         x="349"
-         y="-375.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text26">(TypeSignature)</text>
-      <text
-         text-anchor="start"
-         x="13"
-         y="-354.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text28"> TypeSignature</text>
-      <text
-         text-anchor="start"
-         x="135"
-         y="-355.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text30">getElementTypeSignature</text>
-      <text
-         text-anchor="start"
-         x="325"
-         y="-355.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text32"> </text>
-      <text
-         text-anchor="start"
-         x="349"
-         y="-354.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text34">()</text>
-      <text
-         text-anchor="start"
-         x="95"
-         y="-333.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text36"> int</text>
-      <text
-         text-anchor="start"
-         x="135"
-         y="-334.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text38">getNumDimensions</text>
-      <text
-         text-anchor="start"
-         x="268"
-         y="-334.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text40"> </text>
-      <text
-         text-anchor="start"
-         x="349"
-         y="-333.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text42">()</text>
-    </g>
-    <!-- io.github.classgraph.ReferenceTypeSignature -->
-    <g
-       id="node5"
-       class="node">
-      <title
-         id="title45">io.github.classgraph.ReferenceTypeSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="615.5,-632.5 328.5,-632.5 328.5,-558.5 615.5,-558.5 615.5,-632.5"
-         id="polygon47" />
-      <text
-         text-anchor="start"
-         x="393.5"
-         y="-615.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text49">public abstract class</text>
-      <text
-         text-anchor="start"
-         x="385.5"
-         y="-597.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text51">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="340"
-         y="-572.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text53">ReferenceTypeSignature</text>
-    </g>
-    <!-- io.github.classgraph.ArrayTypeSignature&#45;&gt;io.github.classgraph.ReferenceTypeSignature -->
-    <g
-       id="edge1"
-       class="edge">
-      <title
-         id="title56">io.github.classgraph.ArrayTypeSignature-&gt;io.github.classgraph.ReferenceTypeSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M336.4734,-480.0952C360.9323,-500.9227 386.7168,-522.8789 409.1535,-541.9844"
-         id="path58" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="403.579,-548.7301 428.286,-558.2763 414.9247,-535.4062 403.579,-548.7301"
-         id="polygon60" />
-    </g>
-    <!-- io.github.classgraph.BaseTypeSignature -->
-    <g
-       id="node2"
-       class="node">
-      <title
-         id="title63">io.github.classgraph.BaseTypeSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="1078.5,-675 633.5,-675 633.5,-516 1078.5,-516 1078.5,-675"
-         id="polygon65" />
-      <text
-         text-anchor="start"
-         x="811"
-         y="-657.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text67">public class</text>
-      <text
-         text-anchor="start"
-         x="769.5"
-         y="-639.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text69">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="754"
-         y="-614.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text71">BaseTypeSignature</text>
-      <polygon
-         fill="#ccc191"
-         stroke="transparent"
-         points="645,-585.5 645,-602.5 1068,-602.5 1068,-585.5 645,-585.5"
-         id="polygon73" />
-      <text
-         text-anchor="start"
-         x="803.5"
-         y="-591.9"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="12.00"
-         fill="#000000"
-         id="text75">PUBLIC METHODS</text>
-      <text
-         text-anchor="start"
-         x="655"
-         y="-570.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text77"> boolean</text>
-      <text
-         text-anchor="start"
-         x="728"
-         y="-571.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text79">equalsIgnoringTypeParams</text>
-      <text
-         text-anchor="start"
-         x="927"
-         y="-571.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text81"> </text>
-      <text
-         text-anchor="start"
-         x="942"
-         y="-570.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text83">(TypeSignature)</text>
-      <text
-         text-anchor="start"
-         x="647"
-         y="-549.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text85"> Class&lt;?&gt;</text>
-      <text
-         text-anchor="start"
-         x="728"
-         y="-550.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text87">getType</text>
-      <text
-         text-anchor="start"
-         x="786"
-         y="-550.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text89"> </text>
-      <text
-         text-anchor="start"
-         x="942"
-         y="-549.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text91">()</text>
-      <text
-         text-anchor="start"
-         x="664"
-         y="-528.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text93"> String</text>
-      <text
-         text-anchor="start"
-         x="728"
-         y="-529.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text95">getTypeStr</text>
-      <text
-         text-anchor="start"
-         x="811"
-         y="-529.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text97"> </text>
-      <text
-         text-anchor="start"
-         x="942"
-         y="-528.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text99">()</text>
-    </g>
-    <!-- io.github.classgraph.TypeSignature -->
-    <g
-       id="node6"
-       class="node">
-      <title
-         id="title102">io.github.classgraph.TypeSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="882.5,-849 445.5,-849 445.5,-711 882.5,-711 882.5,-849"
-         id="polygon104" />
-      <text
-         text-anchor="start"
-         x="585.5"
-         y="-832.4"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text106">public abstract class</text>
-      <text
-         text-anchor="start"
-         x="577.5"
-         y="-813.8"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text108">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="586"
-         y="-789"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text110">TypeSignature</text>
-      <polygon
-         fill="#ccc191"
-         stroke="transparent"
-         points="457,-760 457,-777 872,-777 872,-760 457,-760"
-         id="polygon112" />
-      <text
-         text-anchor="start"
-         x="611.5"
-         y="-766.4"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="12.00"
-         fill="#000000"
-         id="text114">PUBLIC METHODS</text>
-      <text
-         text-anchor="start"
-         x="459"
-         y="-744.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text116"> boolean</text>
-      <text
-         text-anchor="start"
-         x="532"
-         y="-745.8"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text118">equalsIgnoringTypeParams</text>
-      <text
-         text-anchor="start"
-         x="731"
-         y="-745.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text120"> </text>
-      <text
-         text-anchor="start"
-         x="746"
-         y="-744.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text122">(TypeSignature)</text>
-      <text
-         text-anchor="start"
-         x="468"
-         y="-723.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text124"> String</text>
-      <text
-         text-anchor="start"
-         x="532"
-         y="-724.8"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text126">toStringWithSimpleNames</text>
-      <text
-         text-anchor="start"
-         x="722"
-         y="-724.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text128"> </text>
-      <text
-         text-anchor="start"
-         x="746"
-         y="-723.8"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text130">()</text>
-    </g>
-    <!-- io.github.classgraph.BaseTypeSignature&#45;&gt;io.github.classgraph.TypeSignature -->
-    <g
-       id="edge2"
-       class="edge">
-      <title
-         id="title133">io.github.classgraph.BaseTypeSignature-&gt;io.github.classgraph.TypeSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M773.1816,-675.0833C766.8938,-681.1255 760.529,-687.2416 754.1981,-693.3253"
-         id="path135" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="747.949,-687.1951 735.9855,-710.8264 760.0745,-699.8135 747.949,-687.1951"
-         id="polygon137" />
-    </g>
-    <!-- io.github.classgraph.ClassRefOrTypeVariableSignature -->
-    <g
-       id="node3"
-       class="node">
-      <title
-         id="title140">io.github.classgraph.ClassRefOrTypeVariableSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="899.5,-437.5 504.5,-437.5 504.5,-363.5 899.5,-363.5 899.5,-437.5"
-         id="polygon142" />
-      <text
-         text-anchor="start"
-         x="623.5"
-         y="-420.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text144">public abstract class</text>
-      <text
-         text-anchor="start"
-         x="615.5"
-         y="-402.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text146">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="516"
-         y="-377.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text148">ClassRefOrTypeVariableSignature</text>
-    </g>
-    <!-- io.github.classgraph.ClassRefOrTypeVariableSignature&#45;&gt;io.github.classgraph.ReferenceTypeSignature -->
-    <g
-       id="edge3"
-       class="edge">
-      <title
-         id="title151">io.github.classgraph.ClassRefOrTypeVariableSignature-&gt;io.github.classgraph.ReferenceTypeSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M658.1974,-437.637C623.3779,-467.1579 574.2018,-508.8506 535.1307,-541.9761"
-         id="path153" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="529.4411,-535.3284 516.0306,-558.1697 540.7581,-548.6766 529.4411,-535.3284"
-         id="polygon155" />
-    </g>
-    <!-- io.github.classgraph.ClassRefTypeSignature -->
-    <g
-       id="node4"
-       class="node">
-      <title
-         id="title158">io.github.classgraph.ClassRefTypeSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="717.5,-285 132.5,-285 132.5,0 717.5,0 717.5,-285"
-         id="polygon160" />
-      <text
-         text-anchor="start"
-         x="361.5"
-         y="-267.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text162">public final class</text>
-      <text
-         text-anchor="start"
-         x="338.5"
-         y="-249.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text164">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="299"
-         y="-224.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text166">ClassRefTypeSignature</text>
-      <polygon
-         fill="#ccc191"
-         stroke="transparent"
-         points="144,-195.5 144,-212.5 707,-212.5 707,-195.5 144,-195.5"
-         id="polygon168" />
-      <text
-         text-anchor="start"
-         x="372.5"
-         y="-201.9"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="12.00"
-         fill="#000000"
-         id="text170">PUBLIC METHODS</text>
-      <text
-         text-anchor="start"
-         x="286"
-         y="-180.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text172"> boolean</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-181.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text174">equalsIgnoringTypeParams</text>
-      <text
-         text-anchor="start"
-         x="558"
-         y="-181.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text176"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-180.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text178">(TypeSignature)</text>
-      <text
-         text-anchor="start"
-         x="295"
-         y="-159.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text180"> String</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-160.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text182">getBaseClassName</text>
-      <text
-         text-anchor="start"
-         x="492"
-         y="-160.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text184"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-159.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text186">()</text>
-      <text
-         text-anchor="start"
-         x="270"
-         y="-138.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text188"> ClassInfo</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-139.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text190">getClassInfo</text>
-      <text
-         text-anchor="start"
-         x="459"
-         y="-139.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text192"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-138.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text194">()</text>
-      <text
-         text-anchor="start"
-         x="295"
-         y="-117.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text196"> String</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-118.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text198">getFullyQualifiedClassName</text>
-      <text
-         text-anchor="start"
-         x="566"
-         y="-118.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text200"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-117.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text202">()</text>
-      <text
-         text-anchor="start"
-         x="146"
-         y="-96.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text204"> List&lt;List&lt;TypeArgument&gt;&gt;</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-97.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text206">getSuffixTypeArguments</text>
-      <text
-         text-anchor="start"
-         x="525"
-         y="-97.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text208"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-96.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text210">()</text>
-      <text
-         text-anchor="start"
-         x="245"
-         y="-75.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text212"> List&lt;String&gt;</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-76.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text214">getSuffixes</text>
-      <text
-         text-anchor="start"
-         x="434"
-         y="-76.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text216"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-75.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text218">()</text>
-      <text
-         text-anchor="start"
-         x="196"
-         y="-54.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text220"> List&lt;TypeArgument&gt;</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-55.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text222">getTypeArguments</text>
-      <text
-         text-anchor="start"
-         x="492"
-         y="-55.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text224"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-54.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text226">()</text>
-      <text
-         text-anchor="start"
-         x="278"
-         y="-33.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text228"> Class&lt;?&gt;</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-34.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text230">loadClass</text>
-      <text
-         text-anchor="start"
-         x="434"
-         y="-34.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text232"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-33.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text234">()</text>
-      <text
-         text-anchor="start"
-         x="278"
-         y="-12.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text236"> Class&lt;?&gt;</text>
-      <text
-         text-anchor="start"
-         x="359"
-         y="-13.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text238">loadClass</text>
-      <text
-         text-anchor="start"
-         x="434"
-         y="-13.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text240"> </text>
-      <text
-         text-anchor="start"
-         x="581"
-         y="-12.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text242">(boolean)</text>
-    </g>
-    <!-- io.github.classgraph.ClassRefTypeSignature&#45;&gt;io.github.classgraph.ClassRefOrTypeVariableSignature -->
-    <g
-       id="edge4"
-       class="edge">
-      <title
-         id="title245">io.github.classgraph.ClassRefTypeSignature-&gt;io.github.classgraph.ClassRefOrTypeVariableSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M578.0833,-285.083C601.4499,-306.8469 624.2566,-328.0892 643.8031,-346.295"
-         id="path247" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="637.9053,-352.7592 662.163,-363.3955 649.8327,-339.9534 637.9053,-352.7592"
-         id="polygon249" />
-    </g>
-    <!-- io.github.classgraph.ReferenceTypeSignature&#45;&gt;io.github.classgraph.TypeSignature -->
-    <g
-       id="edge5"
-       class="edge">
-      <title
-         id="title252">io.github.classgraph.ReferenceTypeSignature-&gt;io.github.classgraph.TypeSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M510.8541,-632.8363C529.1794,-650.4458 551.8727,-672.2526 574.1253,-693.636"
-         id="path254" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="568.1058,-699.9868 592.1948,-710.9997 580.2313,-687.3684 568.1058,-699.9868"
-         id="polygon256" />
-    </g>
-    <!-- io.github.classgraph.TypeVariableSignature -->
-    <g
-       id="node7"
-       class="node">
-      <title
-         id="title259">io.github.classgraph.TypeVariableSignature</title>
-      <polygon
-         fill="#fff2b6"
-         stroke="#000000"
-         points="1222,-232.5 736,-232.5 736,-52.5 1222,-52.5 1222,-232.5"
-         id="polygon261" />
-      <text
-         text-anchor="start"
-         x="915"
-         y="-215.9"
-         font-family="Courier, Regular"
-         font-size="12.00"
-         fill="#000000"
-         id="text263">public final class</text>
-      <text
-         text-anchor="start"
-         x="892"
-         y="-197.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text265">io.github.classgraph.</text>
-      <text
-         text-anchor="start"
-         x="852.5"
-         y="-172.5"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="20.00"
-         fill="#000000"
-         id="text267">TypeVariableSignature</text>
-      <polygon
-         fill="#ccc191"
-         stroke="transparent"
-         points="747,-143.5 747,-160.5 1211,-160.5 1211,-143.5 747,-143.5"
-         id="polygon269" />
-      <text
-         text-anchor="start"
-         x="926"
-         y="-149.9"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="12.00"
-         fill="#000000"
-         id="text271">PUBLIC METHODS</text>
-      <text
-         text-anchor="start"
-         x="798"
-         y="-128.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text273"> boolean</text>
-      <text
-         text-anchor="start"
-         x="871"
-         y="-129.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text275">equalsIgnoringTypeParams</text>
-      <text
-         text-anchor="start"
-         x="1070"
-         y="-129.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text277"> </text>
-      <text
-         text-anchor="start"
-         x="1085"
-         y="-128.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text279">(TypeSignature)</text>
-      <text
-         text-anchor="start"
-         x="807"
-         y="-107.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text281"> String</text>
-      <text
-         text-anchor="start"
-         x="871"
-         y="-108.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text283">getName</text>
-      <text
-         text-anchor="start"
-         x="929"
-         y="-108.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text285"> </text>
-      <text
-         text-anchor="start"
-         x="1085"
-         y="-107.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text287">()</text>
-      <text
-         text-anchor="start"
-         x="749"
-         y="-86.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text289"> TypeParameter</text>
-      <text
-         text-anchor="start"
-         x="871"
-         y="-87.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text291">resolve</text>
-      <text
-         text-anchor="start"
-         x="929"
-         y="-87.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text293"> </text>
-      <text
-         text-anchor="start"
-         x="1085"
-         y="-86.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text295">()</text>
-      <text
-         text-anchor="start"
-         x="807"
-         y="-65.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text297"> String</text>
-      <text
-         text-anchor="start"
-         x="871"
-         y="-66.3"
-         font-family="Courier, Regular"
-         font-weight="bold"
-         font-size="14.00"
-         fill="#000000"
-         id="text299">toStringWithTypeBound</text>
-      <text
-         text-anchor="start"
-         x="1045"
-         y="-66.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text301"> </text>
-      <text
-         text-anchor="start"
-         x="1085"
-         y="-65.3"
-         font-family="Courier, Regular"
-         font-size="14.00"
-         fill="#000000"
-         id="text303">()</text>
-    </g>
-    <!-- io.github.classgraph.TypeVariableSignature&#45;&gt;io.github.classgraph.ClassRefOrTypeVariableSignature -->
-    <g
-       id="edge6"
-       class="edge">
-      <title
-         id="title306">io.github.classgraph.TypeVariableSignature-&gt;io.github.classgraph.ClassRefOrTypeVariableSignature</title>
-      <path
-         fill="none"
-         stroke="#000000"
-         d="M882.1188,-232.7359C841.4433,-270.6214 795.488,-313.4246 760.1772,-346.3133"
-         id="path308" />
-      <polygon
-         fill="#000000"
-         stroke="#000000"
-         points="754.0867,-340.0285 741.7564,-363.4706 766.0141,-352.8343 754.0867,-340.0285"
-         id="polygon310" />
-    </g>
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon8"
+       points="0,-770 0,-611 486,-611 486,-770 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text10"
+       font-size="12.00"
+       y="-752.90002"
+       x="197.5">public class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text12"
+       font-size="14.00"
+       font-weight="bold"
+       y="-734.29999"
+       x="156">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text14"
+       font-size="20.00"
+       font-weight="bold"
+       y="-709.5"
+       x="134.5">ArrayTypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon16"
+       points="11,-697.5 475,-697.5 475,-680.5 11,-680.5 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text18"
+       font-size="12.00"
+       font-weight="bold"
+       y="-686.90002"
+       x="190">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text20"
+       font-size="14.00"
+       y="-665.29999"
+       x="62">boolean</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text22"
+       font-size="14.00"
+       font-weight="bold"
+       y="-666.29999"
+       x="135">equalsIgnoringTypeParams</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text24"
+       font-size="14.00"
+       y="-666.29999"
+       x="334"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text26"
+       font-size="14.00"
+       y="-665.29999"
+       x="349">(TypeSignature)</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text28"
+       font-size="14.00"
+       y="-644.29999"
+       x="13">TypeSignature</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text30"
+       font-size="14.00"
+       font-weight="bold"
+       y="-645.29999"
+       x="135">getElementTypeSignature</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text32"
+       font-size="14.00"
+       y="-645.29999"
+       x="325"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text34"
+       font-size="14.00"
+       y="-644.29999"
+       x="349">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text36"
+       font-size="14.00"
+       y="-623.29999"
+       x="95">int</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text38"
+       font-size="14.00"
+       font-weight="bold"
+       y="-624.29999"
+       x="135">getNumDimensions</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text40"
+       font-size="14.00"
+       y="-624.29999"
+       x="268"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text42"
+       font-size="14.00"
+       y="-623.29999"
+       x="349">()</text>
+  </g>
+  <g
+     class="node"
+     id="node7"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title45">io.github.classgraph.ReferenceTypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon47"
+       points="328.5,-922.5 328.5,-848.5 615.5,-848.5 615.5,-922.5 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text49"
+       font-size="12.00"
+       y="-905.90002"
+       x="393.5">public abstract class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text51"
+       font-size="14.00"
+       font-weight="bold"
+       y="-887.29999"
+       x="385.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text53"
+       font-size="20.00"
+       font-weight="bold"
+       y="-862.5"
+       x="340">ReferenceTypeSignature</text>
+  </g>
+  <g
+     class="edge"
+     id="edge1"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title56">io.github.classgraph.ArrayTypeSignature-&gt;io.github.classgraph.ReferenceTypeSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path58"
+       d="m 336.4734,-770.0952 c 24.4589,-20.8275 50.2434,-42.7837 72.6801,-61.8892" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon60"
+       points="414.9247,-825.4062 403.579,-838.7301 428.286,-848.2763 " />
+  </g>
+  <g
+     class="node"
+     id="node2"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title63">io.github.classgraph.BaseTypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon65"
+       points="633.5,-965 633.5,-806 1078.5,-806 1078.5,-965 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text67"
+       font-size="12.00"
+       y="-947.90002"
+       x="811">public class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text69"
+       font-size="14.00"
+       font-weight="bold"
+       y="-929.29999"
+       x="769.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text71"
+       font-size="20.00"
+       font-weight="bold"
+       y="-904.5"
+       x="754">BaseTypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon73"
+       points="645,-892.5 1068,-892.5 1068,-875.5 645,-875.5 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text75"
+       font-size="12.00"
+       font-weight="bold"
+       y="-881.90002"
+       x="803.5">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text77"
+       font-size="14.00"
+       y="-860.29999"
+       x="655">boolean</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text79"
+       font-size="14.00"
+       font-weight="bold"
+       y="-861.29999"
+       x="728">equalsIgnoringTypeParams</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text81"
+       font-size="14.00"
+       y="-861.29999"
+       x="927"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text83"
+       font-size="14.00"
+       y="-860.29999"
+       x="942">(TypeSignature)</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text85"
+       font-size="14.00"
+       y="-839.29999"
+       x="647">Class&lt;?&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text87"
+       font-size="14.00"
+       font-weight="bold"
+       y="-840.29999"
+       x="728">getType</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text89"
+       font-size="14.00"
+       y="-840.29999"
+       x="786"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text91"
+       font-size="14.00"
+       y="-839.29999"
+       x="942">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text93"
+       font-size="14.00"
+       y="-818.29999"
+       x="664">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text95"
+       font-size="14.00"
+       font-weight="bold"
+       y="-819.29999"
+       x="728">getTypeStr</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text97"
+       font-size="14.00"
+       y="-819.29999"
+       x="811"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text99"
+       font-size="14.00"
+       y="-818.29999"
+       x="942">()</text>
+  </g>
+  <g
+     class="node"
+     id="node8"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title102">io.github.classgraph.TypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon104"
+       points="445.5,-1139 445.5,-1001 882.5,-1001 882.5,-1139 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text106"
+       font-size="12.00"
+       y="-1122.4"
+       x="585.5">public abstract class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text108"
+       font-size="14.00"
+       font-weight="bold"
+       y="-1103.8"
+       x="577.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text110"
+       font-size="20.00"
+       font-weight="bold"
+       y="-1079"
+       x="586">TypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon112"
+       points="457,-1067 872,-1067 872,-1050 457,-1050 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text114"
+       font-size="12.00"
+       font-weight="bold"
+       y="-1056.4"
+       x="611.5">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text116"
+       font-size="14.00"
+       y="-1034.8"
+       x="459">boolean</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text118"
+       font-size="14.00"
+       font-weight="bold"
+       y="-1035.8"
+       x="532">equalsIgnoringTypeParams</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text120"
+       font-size="14.00"
+       y="-1035.8"
+       x="731"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text122"
+       font-size="14.00"
+       y="-1034.8"
+       x="746">(TypeSignature)</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text124"
+       font-size="14.00"
+       y="-1013.8"
+       x="468">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text126"
+       font-size="14.00"
+       font-weight="bold"
+       y="-1014.8"
+       x="532">toStringWithSimpleNames</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text128"
+       font-size="14.00"
+       y="-1014.8"
+       x="722"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text130"
+       font-size="14.00"
+       y="-1013.8"
+       x="746">()</text>
+  </g>
+  <g
+     class="edge"
+     id="edge2"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title133">io.github.classgraph.BaseTypeSignature-&gt;io.github.classgraph.TypeSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path135"
+       d="m 773.1816,-965.0833 c -6.2878,-6.0422 -12.6526,-12.1583 -18.9835,-18.242" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon137"
+       points="760.0745,-989.8135 747.949,-977.1951 735.9855,-1000.8264 " />
+  </g>
+  <g
+     class="node"
+     id="node3"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title140">io.github.classgraph.ClassRefOrTypeVariableSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon142"
+       points="504.5,-727.5 504.5,-653.5 899.5,-653.5 899.5,-727.5 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text144"
+       font-size="12.00"
+       y="-710.90002"
+       x="623.5">public abstract class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text146"
+       font-size="14.00"
+       font-weight="bold"
+       y="-692.29999"
+       x="615.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text148"
+       font-size="20.00"
+       font-weight="bold"
+       y="-667.5"
+       x="516">ClassRefOrTypeVariableSignature</text>
+  </g>
+  <g
+     class="edge"
+     id="edge3"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title151">io.github.classgraph.ClassRefOrTypeVariableSignature-&gt;io.github.classgraph.ReferenceTypeSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path153"
+       d="m 658.1974,-727.637 c -34.8195,-29.5209 -83.9956,-71.2136 -123.0667,-104.3391" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon155"
+       points="540.7581,-838.6766 529.4411,-825.3284 516.0306,-848.1697 " />
+  </g>
+  <g
+     class="node"
+     id="node4"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title158">io.github.classgraph.ClassRefTypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon160"
+       points="132.5,-575 132.5,-290 717.5,-290 717.5,-575 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text162"
+       font-size="12.00"
+       y="-557.90002"
+       x="361.5">public final class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text164"
+       font-size="14.00"
+       font-weight="bold"
+       y="-539.29999"
+       x="338.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text166"
+       font-size="20.00"
+       font-weight="bold"
+       y="-514.5"
+       x="299">ClassRefTypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon168"
+       points="144,-502.5 707,-502.5 707,-485.5 144,-485.5 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text170"
+       font-size="12.00"
+       font-weight="bold"
+       y="-491.89999"
+       x="372.5">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text172"
+       font-size="14.00"
+       y="-470.29999"
+       x="286">boolean</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text174"
+       font-size="14.00"
+       font-weight="bold"
+       y="-471.29999"
+       x="359">equalsIgnoringTypeParams</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text176"
+       font-size="14.00"
+       y="-471.29999"
+       x="558"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text178"
+       font-size="14.00"
+       y="-470.29999"
+       x="581">(TypeSignature)</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text180"
+       font-size="14.00"
+       y="-449.29999"
+       x="295">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text182"
+       font-size="14.00"
+       font-weight="bold"
+       y="-450.29999"
+       x="359">getBaseClassName</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text184"
+       font-size="14.00"
+       y="-450.29999"
+       x="492"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text186"
+       font-size="14.00"
+       y="-449.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text188"
+       font-size="14.00"
+       y="-428.29999"
+       x="270">ClassInfo</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text190"
+       font-size="14.00"
+       font-weight="bold"
+       y="-429.29999"
+       x="359">getClassInfo</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text192"
+       font-size="14.00"
+       y="-429.29999"
+       x="459"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text194"
+       font-size="14.00"
+       y="-428.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text196"
+       font-size="14.00"
+       y="-407.29999"
+       x="295">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text198"
+       font-size="14.00"
+       font-weight="bold"
+       y="-408.29999"
+       x="359">getFullyQualifiedClassName</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text200"
+       font-size="14.00"
+       y="-408.29999"
+       x="566"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text202"
+       font-size="14.00"
+       y="-407.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text204"
+       font-size="14.00"
+       y="-386.29999"
+       x="146">List&lt;List&lt;TypeArgument&gt;&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text206"
+       font-size="14.00"
+       font-weight="bold"
+       y="-387.29999"
+       x="359">getSuffixTypeArguments</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text208"
+       font-size="14.00"
+       y="-387.29999"
+       x="525"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text210"
+       font-size="14.00"
+       y="-386.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text212"
+       font-size="14.00"
+       y="-365.29999"
+       x="245">List&lt;String&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text214"
+       font-size="14.00"
+       font-weight="bold"
+       y="-366.29999"
+       x="359">getSuffixes</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text216"
+       font-size="14.00"
+       y="-366.29999"
+       x="434"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text218"
+       font-size="14.00"
+       y="-365.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text220"
+       font-size="14.00"
+       y="-344.29999"
+       x="196">List&lt;TypeArgument&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text222"
+       font-size="14.00"
+       font-weight="bold"
+       y="-345.29999"
+       x="359">getTypeArguments</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text224"
+       font-size="14.00"
+       y="-345.29999"
+       x="492"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text226"
+       font-size="14.00"
+       y="-344.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text228"
+       font-size="14.00"
+       y="-323.29999"
+       x="278">Class&lt;?&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text230"
+       font-size="14.00"
+       font-weight="bold"
+       y="-324.29999"
+       x="359">loadClass</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text232"
+       font-size="14.00"
+       y="-324.29999"
+       x="434"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text234"
+       font-size="14.00"
+       y="-323.29999"
+       x="581">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text236"
+       font-size="14.00"
+       y="-302.29999"
+       x="278">Class&lt;?&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text238"
+       font-size="14.00"
+       font-weight="bold"
+       y="-303.29999"
+       x="359">loadClass</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text240"
+       font-size="14.00"
+       y="-303.29999"
+       x="434"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text242"
+       font-size="14.00"
+       y="-302.29999"
+       x="581">(boolean)</text>
+  </g>
+  <g
+     class="edge"
+     id="edge4"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title245">io.github.classgraph.ClassRefTypeSignature-&gt;io.github.classgraph.ClassRefOrTypeVariableSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path247"
+       d="m 578.0833,-575.083 c 23.3666,-21.7639 46.1733,-43.0062 65.7198,-61.212" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon249"
+       points="649.8327,-629.9534 637.9053,-642.7592 662.163,-653.3955 " />
+  </g>
+  <g
+     class="node"
+     id="node5"
+     transform="matrix(0.1677,0,0,0.1677,-193.13992,35.691332)">
+    <title
+       id="title252">io.github.classgraph.ClassTypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon254"
+       points="1709.5,-159 1190.5,-159 1190.5,0 1709.5,0 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text256"
+       font-size="12.00"
+       y="-141.89999"
+       x="1386.5">public final class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text258"
+       font-size="14.00"
+       font-weight="bold"
+       y="-123.3"
+       x="1363.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text260"
+       font-size="20.00"
+       font-weight="bold"
+       y="-98.5"
+       x="1342">ClassTypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon262"
+       points="1202,-69.5 1202,-86.5 1699,-86.5 1699,-69.5 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text264"
+       font-size="12.00"
+       font-weight="bold"
+       y="-75.900002"
+       x="1397.5">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text266"
+       font-size="14.00"
+       y="-54.299999"
+       x="1254">ClassRefTypeSignature</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text268"
+       font-size="14.00"
+       font-weight="bold"
+       y="-55.299999"
+       x="1442">getSuperclassSignature</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text270"
+       font-size="14.00"
+       y="-55.299999"
+       x="1624"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text272"
+       font-size="14.00"
+       y="-54.299999"
+       x="1680">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text274"
+       font-size="14.00"
+       y="-33.299999"
+       x="1204">List&lt;ClassRefTypeSignature&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text276"
+       font-size="14.00"
+       font-weight="bold"
+       y="-34.299999"
+       x="1442">getSuperinterfaceSignatures</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text278"
+       font-size="14.00"
+       y="-34.299999"
+       x="1665"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text280"
+       font-size="14.00"
+       y="-33.299999"
+       x="1680">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text282"
+       font-size="14.00"
+       y="-12.3"
+       x="1270">List&lt;TypeParameter&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text284"
+       font-size="14.00"
+       font-weight="bold"
+       y="-13.3"
+       x="1442">getTypeParameters</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text286"
+       font-size="14.00"
+       y="-13.3"
+       x="1583"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text288"
+       font-size="14.00"
+       y="-12.3"
+       x="1680">()</text>
+  </g>
+  <g
+     class="node"
+     id="node6"
+     transform="matrix(0.1677,0,0,0.1677,97.45709,35.691332)">
+    <title
+       id="title291">io.github.classgraph.MethodTypeSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon293"
+       points="560.5,-159 560.5,-21 1095.5,-21 1095.5,-159 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text295"
+       font-size="12.00"
+       y="-142.39999"
+       x="764.5">public final class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text297"
+       font-size="14.00"
+       font-weight="bold"
+       y="-123.8"
+       x="741.5">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text299"
+       font-size="20.00"
+       font-weight="bold"
+       y="-99"
+       x="714">MethodTypeSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon301"
+       points="572,-87 1085,-87 1085,-70 572,-70 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text303"
+       font-size="12.00"
+       font-weight="bold"
+       y="-76.400002"
+       x="775.5">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text305"
+       font-size="14.00"
+       y="-54.799999"
+       x="772">TypeSignature</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text307"
+       font-size="14.00"
+       font-weight="bold"
+       y="-55.799999"
+       x="894">getResultType</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text309"
+       font-size="14.00"
+       y="-55.799999"
+       x="1002"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text311"
+       font-size="14.00"
+       y="-54.799999"
+       x="1066">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text313"
+       font-size="14.00"
+       y="-33.799999"
+       x="574">List&lt;ClassRefOrTypeVariableSignature&gt;</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text315"
+       font-size="14.00"
+       font-weight="bold"
+       y="-34.799999"
+       x="894">getThrowsSignatures</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text317"
+       font-size="14.00"
+       y="-34.799999"
+       x="1051"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text319"
+       font-size="14.00"
+       y="-33.799999"
+       x="1066">()</text>
+  </g>
+  <g
+     class="edge"
+     id="edge5"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title322">io.github.classgraph.ReferenceTypeSignature-&gt;io.github.classgraph.TypeSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path324"
+       d="m 510.8541,-922.8363 c 18.3253,-17.6095 41.0186,-39.4163 63.2712,-60.7997" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon326"
+       points="580.2313,-977.3684 568.1058,-989.9868 592.1948,-1000.9997 " />
+  </g>
+  <g
+     class="node"
+     id="node9"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title329">io.github.classgraph.TypeVariableSignature</title>
+    <polygon
+       style="fill:#fff2b6;stroke:#000000"
+       id="polygon331"
+       points="736,-522.5 736,-342.5 1222,-342.5 1222,-522.5 " />
+    <text
+       style="font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text333"
+       font-size="12.00"
+       y="-505.89999"
+       x="915">public final class</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text335"
+       font-size="14.00"
+       font-weight="bold"
+       y="-487.29999"
+       x="892">io.github.classgraph.</text>
+    <text
+       style="font-weight:bold;font-size:20px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text337"
+       font-size="20.00"
+       font-weight="bold"
+       y="-462.5"
+       x="852.5">TypeVariableSignature</text>
+    <polygon
+       style="fill:#ccc191"
+       id="polygon339"
+       points="747,-450.5 1211,-450.5 1211,-433.5 747,-433.5 "
+       stroke="transparent" />
+    <text
+       style="font-weight:bold;font-size:12px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text341"
+       font-size="12.00"
+       font-weight="bold"
+       y="-439.89999"
+       x="926">PUBLIC METHODS</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text343"
+       font-size="14.00"
+       y="-418.29999"
+       x="798">boolean</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text345"
+       font-size="14.00"
+       font-weight="bold"
+       y="-419.29999"
+       x="871">equalsIgnoringTypeParams</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text347"
+       font-size="14.00"
+       y="-419.29999"
+       x="1070"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text349"
+       font-size="14.00"
+       y="-418.29999"
+       x="1085">(TypeSignature)</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text351"
+       font-size="14.00"
+       y="-397.29999"
+       x="807">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text353"
+       font-size="14.00"
+       font-weight="bold"
+       y="-398.29999"
+       x="871">getName</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text355"
+       font-size="14.00"
+       y="-398.29999"
+       x="929"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text357"
+       font-size="14.00"
+       y="-397.29999"
+       x="1085">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text359"
+       font-size="14.00"
+       y="-376.29999"
+       x="749">TypeParameter</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text361"
+       font-size="14.00"
+       font-weight="bold"
+       y="-377.29999"
+       x="871">resolve</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text363"
+       font-size="14.00"
+       y="-377.29999"
+       x="929"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text365"
+       font-size="14.00"
+       y="-376.29999"
+       x="1085">()</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text367"
+       font-size="14.00"
+       y="-355.29999"
+       x="807">String</text>
+    <text
+       style="font-weight:bold;font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text369"
+       font-size="14.00"
+       font-weight="bold"
+       y="-356.29999"
+       x="871">toStringWithTypeBound</text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text371"
+       font-size="14.00"
+       y="-356.29999"
+       x="1045"> </text>
+    <text
+       style="font-size:14px;font-family:Courier, Regular;text-anchor:start;fill:#000000"
+       id="text373"
+       font-size="14.00"
+       y="-355.29999"
+       x="1085">()</text>
+  </g>
+  <g
+     class="edge"
+     id="edge6"
+     transform="matrix(0.1677,0,0,0.1677,31.535569,200.03733)">
+    <title
+       id="title376">io.github.classgraph.TypeVariableSignature-&gt;io.github.classgraph.ClassRefOrTypeVariableSignature</title>
+    <path
+       style="fill:none;stroke:#000000"
+       inkscape:connector-curvature="0"
+       id="path378"
+       d="M 882.1188,-522.7359 C 841.4433,-560.6214 795.488,-603.4246 760.1772,-636.3133" />
+    <polygon
+       style="fill:#000000;stroke:#000000"
+       id="polygon380"
+       points="766.0141,-642.8343 754.0867,-630.0285 741.7564,-653.4706 " />
   </g>
 </svg>
