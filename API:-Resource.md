@@ -16,9 +16,11 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
 * **Reading resource metadata:**
   * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
   * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
-  * **`.getURL()`** returns a `URL` for the resource.
-  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a module.
-  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource.
+  * **`.getURI()`** returns a `URI` for the resource.
+  * **`.getURL()`** returns a `URL` for the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
+  * **`.getClasspathElementURI()`** returns a `URI` for the classpath element containing the resource.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
+  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a system module or jlink`d runtime image (since the `.getClasspathElementURI()` will return a `URI` with `jrt:` scheme, which cannot be resolved to a file).
   * **`.getModuleRef()`** returns a [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
 * **Reading resource content:**
