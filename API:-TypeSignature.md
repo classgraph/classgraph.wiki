@@ -78,9 +78,11 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo()
 
 ## Note on resolving type variables
 
-ClassGraph currently does not automatically resolve type variables into their concrete generic types, i.e. does not substitute type arguments into type parameters. This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type. ClassGraph has the method `TypeVariableSignature#resolve()` for resolving type variables (see below),  which may work well enough for your needs of resolving type variables, by first resolving the type variable against the containing method, and then against the containing class. However, Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case, and this `resolve()` method is currently somewhat simplistic.
+ClassGraph currently does not automatically resolve type variables into their concrete generic types, i.e. does not substitute type arguments into type parameters. This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type.
 
-You may also be able to use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) or similar to work with the concrete generic type signature of a class after calling `ClassInfo#loadClass()` to load the class.
+ClassGraph has the method `TypeVariableSignature#resolve()` for resolving type variables, by first resolving the type variable against the containing method, and then against the containing class. However, Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case. Currently this `resolve()` method is somewhat simplistic. Pull requests to improve type resolution are welcome.
+
+You may also load the class using `ClassInfo#loadClass()`, then use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) to find the concrete and generic type signature of the class.
 
 ## Type signature classes
 
