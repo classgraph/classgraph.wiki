@@ -27,6 +27,42 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 
 ## Example usage
 
+```java
+try (ScanResult scanResult = new ClassGraph().enableAllInfo()
+        .whitelistPackagesNonRecursive("").scan()) {
+    ClassInfo classInfo = scanResult.getClassInfo(Test.class.getName());
+    MethodInfo methodInfo = classInfo.getMethodInfo("methodName").get(0);
+    MethodTypeSignature methodTypeSignature = methodInfo
+            .getTypeSignatureOrTypeDescriptor();
+    TypeSignature resultTypeSignature = methodTypeSignature.getResultType();
+    if (resultTypeSignature instanceof ArrayTypeSignature) {
+        ArrayTypeSignature arrayTypeSignature =
+                (ArrayTypeSignature) resultTypeSignature;
+        System.out.println("Method " + methodInfo.getName() + " returns a "
+                + arrayTypeSignature.getNumDimensions() + "-dimensional array of "
+                + arrayTypeSignature.getElementTypeSignature());
+    } else if (resultTypeSignature instanceof ClassRefTypeSignature) {
+        ClassRefTypeSignature classRefTypeSignature =
+                (ClassRefTypeSignature) resultTypeSignature;
+        System.out.println("Method " + methodInfo.getName() + " returns "
+                + classRefTypeSignature.getClassInfo().getName());
+    } else if (resultTypeSignature instanceof BaseTypeSignature) {
+        BaseTypeSignature baseTypeSignature =
+                (BaseTypeSignature) resultTypeSignature;
+        System.out.println("Method " + methodInfo.getName() + " returns "
+                + baseTypeSignature.getTypeStr());
+    } else if (resultTypeSignature instanceof TypeVariableSignature) {
+        TypeVariableSignature typeVariableSignature =
+                (TypeVariableSignature) resultTypeSignature;
+        // Attempt to resolve type variable
+        TypeParameter typeParameter = typeVariableSignature.resolve();
+        System.out.println("Method " + methodInfo.getName() + " returns <"
+                + typeVariableSignature.getName() + ">, which resolves to "
+                + typeParameter);
+    }
+}
+```
+
 ## Note on resolving type variables
 
 ClassGraph currently does not automatically resolve type variables into their concrete generic types, i.e. does not substitute type arguments into type parameters. This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type. ClassGraph has the method `TypeVariableSignature#resolve()` for resolving type variables (see below),  which may work well enough for your needs of resolving type variables, by first resolving the type variable against the containing method, and then against the containing class. However, Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case, and this `resolve()` method is currently somewhat simplistic.
