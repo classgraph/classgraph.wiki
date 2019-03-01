@@ -22,7 +22,7 @@ Note that ClassGraph currently does not resolve type variables into their concre
 ## Type signature class hierarchy
 
 <p align="center">
-  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.svg" width="898" height="685" alt="Type signature class hierarchy"/></a>
+  <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="449" alt="Type signature class hierarchy"/></a>
 </p>
 
 ## `TypeSignature`
