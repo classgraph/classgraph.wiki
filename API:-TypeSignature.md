@@ -27,6 +27,16 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 
 ## Example usage
 
+The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrTypeDescriptor()` is preferable to calling either `getTypeSignature()` or `getTypeDescriptor()`, since it will use the type signature, including generic information, if available, otherwise it will fall back to using the type descriptor, without generic information):
+
+* `ClassInfo#getTypeSignature()` -- returns a [`ClassTypeSignature`](#classtypesignature) for the generic type of the class, if the class is generic, otherwise returns `null` (classes don't have a type descriptor).
+* `FieldInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`TypeSignature`](#typesignature) for the type of the field.
+* `MethodInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`MethodTypeSignature`](#methodtypesignature) for the type of the method.
+  * You can call `MethodTypeSignature#getResultType()` to get the result type of the method as a [`TypeSignature`](#typesignature).
+  * To get the types of the parameters, you should call `MethodInfo#getParameterInfo()` to get an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects for the method parameters, then for each method parameter, call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` to get a [`TypeSignature`](#typesignature) for the method parameter.
+
+For example, to check the result type of a method:
+
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo()
         .whitelistPackagesNonRecursive("").scan()) {
@@ -81,12 +91,6 @@ A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSi
 
 A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](#classreftypesignature) and [`TypeVariableSignature`](#typevariablesignature).
 
-## `ClassTypeSignature`
-
-* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
-* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
-* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
-
 ## `ClassRefTypeSignature`
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
@@ -124,6 +128,12 @@ A type signature for a reference type. Subclasses are [`ClassRefTypeSignature`](
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
 * **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
+
+## `ClassTypeSignature`
+
+* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
+* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
+* **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
 ## `MethodTypeSignature`
 
