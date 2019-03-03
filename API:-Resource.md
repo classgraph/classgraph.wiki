@@ -11,7 +11,8 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 A `Resource` can be opened as a `ByteBuffer`, `byte[]` array, or `InputStream`. Be sure to call `.close()` on the `Resource` once you have finished with it:
 
 ```java
-for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
+ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
+for (Resource resource : matchingResources) {
     try {
         InputStream inputStream = resource.open();
         // ... Use inputStream ...
@@ -24,7 +25,7 @@ for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
 or simply
 
 ```java
-for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
+for (Resource resource : matchingResources) {
     try (Resource res = resource; InputStream inputStream = resource.open()) {
         // ... Use inputStream ...
     }
@@ -32,6 +33,14 @@ for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
 ```
 
 (putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
+
+Note that methods `ResourceList#forEach*()` call `Resource#close()` for you:
+
+```
+matchingResources.forEachInputStream((resource, inputStream) -> {
+    // ... Use inputStream ...
+});
+```
 
 ## `Resource`
 
