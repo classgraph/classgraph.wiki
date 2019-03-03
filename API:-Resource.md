@@ -25,6 +25,7 @@ for (Resource resource : matchingResources) {
 Or you can use the following pattern (putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
 
 ```java
+ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
 for (Resource resource : matchingResources) {
     try (Resource res = resource; InputStream inputStream = resource.open()) {
         // ... Use inputStream ...
@@ -35,6 +36,7 @@ for (Resource resource : matchingResources) {
 Alternatively you can use the `ResourceList#forEach*()` methods, which call `Resource#close()` for you:
 
 ```
+ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
 matchingResources.forEachInputStream((resource, inputStream) -> {
     // ... Use inputStream ...
 });
