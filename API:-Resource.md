@@ -22,7 +22,7 @@ for (Resource resource : matchingResources) {
 }
 ```
 
-Or you can use the following pattern (putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
+Or you can use the following pattern (putting `Resource res = resource;` as the first entry in the `try` header will cause `resource` to be closed after `inputStream` is closed).
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
