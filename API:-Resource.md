@@ -2,8 +2,36 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ### Contents
 
+* [`Resource` usage pattern](#resource-usage-pattern)
 * [`Resource`](#resource)
 * [`ResourceList`](#resourcelist)
+
+## `Resource` usage pattern
+
+A `Resource` can be opened as a `ByteBuffer`, `byte[]` array, or `InputStream`. Be sure to call `.close()` on the `Resource` once you have finished with it:
+
+```java
+for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
+    try {
+        InputStream inputStream = resource.open();
+        // ... Use inputStream ...
+    } finally {
+        resource.close();
+    }
+}
+```
+
+or simply
+
+```java
+for (Resource resource : scanResult.getResourcesWithPath("config/cfg.xml")) {
+    try (Resource res = resource; InputStream inputStream = resource.open()) {
+        // ... Use inputStream ...
+    }
+}
+```
+
+(putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
 
 ## `Resource`
 
@@ -13,16 +41,6 @@ In addition to optionally scanning classes on the classpath, ClassGraph always r
 
 Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
 
-* **Reading resource metadata:**
-  * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
-  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
-  * **`.getURI()`** returns a `URI` for the resource.
-  * **`.getURL()`** returns a `URL` for the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
-  * **`.getClasspathElementURI()`** returns a `URI` for the classpath element containing the resource.
-  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
-  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a system module or jlink`d runtime image (since the `.getClasspathElementURI()` will return a `URI` with `jrt:` scheme, which cannot be resolved to a file).
-  * **`.getModuleRef()`** returns a [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
-  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()` or `.read()` is called.
 * **Reading resource content:**
   > 💡 The best way to read from resources is by filtering a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
 
@@ -33,8 +51,18 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
   > 🛑 **Important:** `Resource` is not threadsafe -- you should only have any given `Resource` open in one thread at a time.
   * **`.open()`** opens the resource as an `InputStream`.
   * **`.read()`** opens the resource as a `ByteBuffer`.
-  * **`.load()`** loads the entire content of the resource as a `byte[]` array.
+  * **`.load()`** loads the entire content of the resource as a `byte[]` array. (Technically this calls `.close()` on the `Resource` once all content is loaded, but it's good to get in the habit of closing the `Resource` yourself anyway, since `.open()` and `.read()` do not call `.close()`.)
   * **`.close()`** closes the underlying `InputStream` or releases/unmaps the underlying `ByteBuffer` for the `Resource`.
+* **Reading resource metadata:**
+  * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
+  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+  * **`.getURI()`** returns a `URI` for the resource.
+  * **`.getURL()`** returns a `URL` for the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
+  * **`.getClasspathElementURI()`** returns a `URI` for the classpath element containing the resource.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
+  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a system module or jlink`d runtime image (since the `.getClasspathElementURI()` will return a `URI` with `jrt:` scheme, which cannot be resolved to a file).
+  * **`.getModuleRef()`** returns a [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
+  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.open()`, `.read()` or `.load()` is called.
 
 ## `ResourceList`
 
