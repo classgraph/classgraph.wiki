@@ -22,7 +22,7 @@ for (Resource resource : matchingResources) {
 }
 ```
 
-or simply
+Or you can use the following pattern (putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
 
 ```java
 for (Resource resource : matchingResources) {
@@ -32,9 +32,7 @@ for (Resource resource : matchingResources) {
 }
 ```
 
-(putting `Resource res = resource;` into the `try` header will cause `resource` to be closed after `inputStream` is closed).
-
-Note that methods `ResourceList#forEach*()` call `Resource#close()` for you:
+Alternatively you can use the `ResourceList#forEach*()` methods, which call `Resource#close()` for you:
 
 ```
 matchingResources.forEachInputStream((resource, inputStream) -> {
