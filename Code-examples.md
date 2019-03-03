@@ -217,6 +217,8 @@ public void scan(URL[] urls) {
 
 Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) can be opened or read as an `InputStream`, `ByteBuffer`, or `byte[]` array.
 
+Note that [you should close `Resource` objects after reading from them](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource-usage-pattern). 
+
 ### Read the content of all XML resource files in `META-INF/config`
 
 This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
@@ -257,11 +259,11 @@ Therefore, you can print the classpath / module path URLs for all duplicated cla
 for (Entry<String, ResourceList> dup :
         new ClassGraph().scan()
             .getAllResources()
-            .classFilesOnly()                      // Or remove for all resource types
+            .classFilesOnly()                        // Or remove for all resource types
             .findDuplicatePaths()) {
-    System.out.println(dup.getKey());              // Classfile path
+    System.out.println(dup.getKey());                // Classfile path
     for (Resource res : dup.getValue()) {
-        System.out.println(" -> " + res.getURL()); // Resource URL showing classpath element
+        System.out.println(" -> " + res.getURI());   // Print Resource URI
     }
 }
 ```
