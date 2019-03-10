@@ -8,7 +8,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `Resource` usage pattern
 
-If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`.
+💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`.
 
 A `Resource` can be opened as a `ByteBuffer`, `InputStream` or loaded as a `byte[]` array. For `ByteBuffer` and `InputStream`, be sure to call `.close()` on the `Resource` once you have finished with it:
 
