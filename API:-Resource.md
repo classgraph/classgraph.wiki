@@ -8,6 +8,8 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `Resource` usage pattern
 
+If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`.
+
 A `Resource` can be opened as a `ByteBuffer`, `byte[]` array, or `InputStream`. Be sure to call `.close()` on the `Resource` once you have finished with it:
 
 ```java
@@ -60,7 +62,8 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
   > 🛑 **Important:** `Resource` is not threadsafe -- you should only have any given `Resource` open in one thread at a time.
   * **`.open()`** opens the resource as an `InputStream`.
   * **`.read()`** opens the resource as a `ByteBuffer`.
-  * **`.load()`** loads the entire content of the resource as a `byte[]` array. (Technically this calls `.close()` on the `Resource` once all content is loaded, but it's good to get in the habit of closing the `Resource` yourself anyway, since `.open()` and `.read()` do not call `.close()`.)
+  * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all content is loaded.)
+  * **`.getContentAsString()**` is a convenience method that calls `.load()` to get the resource content, then defines and returns `String`. (Assumes UTF8 encoding.)
   * **`.close()`** closes the underlying `InputStream` or releases/unmaps the underlying `ByteBuffer` for the `Resource`.
 * **Reading resource metadata:**
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.read()` or `.load()` is called. If you call `.open()`, the length of the resulting `InputStream` may or may not be known.
