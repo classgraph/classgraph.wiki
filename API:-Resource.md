@@ -10,7 +10,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`.
 
-A `Resource` can be opened as a `ByteBuffer`, `byte[]` array, or `InputStream`. Be sure to call `.close()` on the `Resource` once you have finished with it:
+A `Resource` can be opened as a `ByteBuffer`, `InputStream` or loaded as a `byte[]` array. For `ByteBuffer` and `InputStream`, be sure to call `.close()` on the `Resource` once you have finished with it:
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
