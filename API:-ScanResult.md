@@ -7,9 +7,9 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `ScanResult`
 
-The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). The `ScanResult` should be closed after use, or assigned in a try-with-resources block.
+The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
 
-A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
+  > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
 
 * **Classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
@@ -65,7 +65,6 @@ A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgr
   * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using with `--module-path`, `--add-modules, `--patch-module, `--add-exports`, `--add-opens`, and `--add-reads`, and as also found in `Add-Exports` and `Add-Opens` entries found in manifest files during scanning, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#modulepathinfo) object.
 * **Freeing resources:**
   * **`.close()`** manually frees all resources used by the `ScanResult`, including deleting any temporary files created by unzipping nested jars. If you don't manually close the `ScanResult`, then these resources will be freed/deleted by a shutdown hook.
-    > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
 
 ## `ScanResult` lifecycle
 
