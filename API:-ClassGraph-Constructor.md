@@ -112,7 +112,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 
 ## Starting the scan
 
-With a configured `ClassGraph` instance, you can call one of the following methods to start the scan, to produce a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult), which holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
+With a configured `ClassGraph` instance, you can call one of the following methods to start the scan, producing a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult), which holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
 
   > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a [try-with-resources block](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
 
