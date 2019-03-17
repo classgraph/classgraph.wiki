@@ -7,7 +7,9 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `ScanResult`
 
-The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
+The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both). The `ScanResult` should be closed after use, or assigned in a try-with-resources block.
+
+A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan.
 
 * **Classes:** (N.B. call `.enableClassInfo()` before `.scan()`, and call `.ignoreClassVisibility()` if you want to scan non-public classes.)
   * **Querying for a specific named class:**
