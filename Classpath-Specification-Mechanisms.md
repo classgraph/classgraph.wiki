@@ -37,7 +37,7 @@ ClassGraph handles the following classpath and module path specification mechani
   * `test-classes/`
   * `BOOT-INF/classes/`
   * `WEB-INF/classes/`
-* Handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
+* Handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (used by Websphere and Spring Boot), in order to resolve classpath elements in the correct order, mirroring the delegation order of the classloaders that the classpath elements were obtained from. (Standard Java classloaders use `PARENT_FIRST` delegation.)
 * Extracts classpath entries from **classloaders from a wide range of runtime environments**:
   * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
     * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
