@@ -24,8 +24,6 @@ ClassGraph handles the following classpath and module path specification mechani
   * ClassGraph's custom jarfile reader has full support for Zip64 extensions, which are triggered if a jarfile contains more than 65536 entries, or any entry is over 4GB in uncompressed size, or the entire jar is over 2GB in size.
   * ClassGraph's jarfile reader contains workarounds for the Java `ByteBuffer` and array limit of 2GB, by mmap'ing large jarfiles in 2GB chunks, and seamlessly swapping in new chunks as needed.
 * The package hierarchy being rooted at a non-root path within a jarfile, e.g. `BOOT-INF/classes/` (Spring-Boot), `WEB-INF/classes/` (Tomcat), and `classes/` (Ant). (Note that the standard Java classloaders do not support this.)
-* The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
-  * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
 * **Auto-detects nested lib jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
   * `lib/`
   * `lib/ext/`
@@ -39,15 +37,18 @@ ClassGraph handles the following classpath and module path specification mechani
   * `test-classes/`
   * `BOOT-INF/classes/`
   * `WEB-INF/classes/`
-* The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
-* The **WebLogic** classloader.
-* The **OSGi Eclipse** DefaultClassLoader.
-* The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
-* The **Apache Felix** (OSGi reimplementation) classloader.
-* The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
-* The **Websphere Liberty** classloader.
-* The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
-* The **Ant** classloader.
-* The **Plexus ClassWorlds `ClassRealm`** classloader.
-* Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
-* ClassGraph handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
+* Handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (primarily used by Websphere), in order to resolve classpath elements in the correct order. (Standard Java classloaders use `PARENT_FIRST` delegation.)
+* Extracts classpath entries from **classloaders from a wide range of runtime environments**:
+  * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
+    * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
+  * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
+  * The **WebLogic** classloader.
+  * The **OSGi Eclipse** DefaultClassLoader.
+  * The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
+  * The **Apache Felix** (OSGi reimplementation) classloader.
+  * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
+  * The **Websphere Liberty** classloader.
+  * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
+  * The **Ant** classloader.
+  * The **Plexus ClassWorlds `ClassRealm`** classloader.
+  * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
