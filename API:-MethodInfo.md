@@ -20,6 +20,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.isStatic()`** returns `true` if the method is static.
   * **`.isFinal()`** returns `true` if the method is final.
   * **`.isSynchronized()`** returns `true` if the method is synchronized.
+  * **`.isSynthetic()`** returns `true` if the method is synthetic.
   * **`.isBridge()`** returns `true` if the method is a bridge method.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
