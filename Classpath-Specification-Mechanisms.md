@@ -26,8 +26,19 @@ ClassGraph handles the following classpath and module path specification mechani
 * The package hierarchy being rooted at a non-root path within a jarfile, e.g. `BOOT-INF/classes/` (Spring-Boot), `WEB-INF/classes/` (Tomcat), and `classes/` (Ant). (Note that the standard Java classloaders do not support this.)
 * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
   * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
-  * Handles a special case, where you want to scan a Spring-Boot jar (or WAR), but the scanner is [not itself running within that jar](https://github.com/classgraph/classgraph/issues/209). In this case, there is no classloader accessible to the scanner that knows how to load classes from the jar, since Spring-Boot has its own classloader contained in the jar. The package root is at `BOOT-INF/classes` or `WEB-INF/classes`, not at the root of the jarfile, meaning that `URLClassLoader` cannot load classes from that jar (`URLClassLoader` requires the package root to be the root directory of the jar). If the environment ClassLoader cannot load a class for this reason, ClassGraph's own ClassLoader will load the classfile content and instantiate the class.
-* **lib jars within jars**, at the jar paths `lib`, `BOOT-INF/lib`, `WEB-INF/lib`, or `WEB-INF/lib-provided`. ClassGraph can locate lib jars to scan within these common paths, even when these jars are not explicitly listed on the classpath in the form `file:/path/to/my-spring-project.jar!/BOOT-INF/lib/libjar.jar`. This is needed if you are trying to scan a Spring-Boot jar (or WAR), but the scanner is not running within that jar, and you need to scan the lib dependencies within the jar, or load classes from a package root (`BOOT-INF/classes`) that depend upon classes in a lib directory (`BOOT-INF/lib`). These lib dependencies are implicitly added by the Spring-Boot classloader, so if you're not running within that classloader, ClassGraph automatically constructs a classloader that simulates the Spring-Boot classloader, but can run outside the Spring-Boot jar.
+* **Auto-detects nested lib jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
+  * `lib/`
+  * `lib/ext/`
+  * `BOOT-INF/lib/`
+  * `BOOT-INF/lib-provided/`
+  * `WEB-INF/lib/`
+  * `WEB-INF/lib-provided/`
+  * `META-INF/lib/`
+* **Auto-detects nested classpath roots** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
+  * `classes/`
+  * `test-classes/`
+  * `BOOT-INF/classes/`
+  * `WEB-INF/classes/`
 * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
 * The **WebLogic** classloader.
 * The **OSGi Eclipse** DefaultClassLoader.
