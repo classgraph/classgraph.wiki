@@ -103,7 +103,7 @@ An `ArrayClassInfo` reference is obtained from an [`ArrayTypeSignature`](https:/
 However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following additional methods for dealing with arrays:
 
 * **Dimensions:**
-  * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`.
+  * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`, e.g. returns `2` for an array type of `int[][]`.
 * **Element type:**
   * **`.getElementTypeSignature()`** will return the [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature) of the element type.
   * **`.getElementClassInfo()`** gets a `ClassInfo` object for the array element, if available. Will return `null` for an array element type that was not found during the scan, or a base type like `int`, `byte`, etc.
