@@ -94,7 +94,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
 
 ### `ArrayClassInfo`
 
-`ArrayClassInfo` is a subclass of [`ClassInfo`](#classinfo) that is used to hold metadata about an array class. 
+`ArrayClassInfo` is a subclass of [`ClassInfo`](#classinfo) that is used to hold metadata about an array class, e.g. `int[][].class`.
 
 An `ArrayClassInfo` reference is obtained from an [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) by calling `ArrayTypeSignature#getArrayClassInfo()`.
 
