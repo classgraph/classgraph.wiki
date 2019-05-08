@@ -3,6 +3,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`ClassInfo`](#classinfo)
+* [`ArrayClassInfo`](#arrayclassinfo)
 * [`ClassInfoList`](#classinfolist)
 * [Generating a GraphViz .dot file for class graph visualization](#generating-a-graphviz-dot-file-for-class-graph-visualization)
 
@@ -90,6 +91,27 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
   * **`.getResource()`** returns the [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) for the class' classfile.
+
+### `ArrayClassInfo`
+
+`ArrayClassInfo` is a subclass of [`ClassInfo`](#classinfo) that is used to hold metadata about an array class. 
+
+An `ArrayClassInfo` reference is obtained from an [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) by calling `ArrayTypeSignature#getArrayClassInfo()`.
+
+`ArrayClassInfo` is assignable to `ClassInfo` for convenience, but most of the `ClassInfo` methods return empty or default values, e.g. `ArrayClassInfo#getMethodInfo()` and `ArrayClassInfo#getFieldInfo()` return empty lists.
+
+`ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following methods:
+
+* **Dimensions:**
+  * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`.
+* **Element type:**
+  * **`.getElementTypeSignature()`** will return the [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature) of the element type.
+  * **`.getElementClassInfo()`** gets a `ClassInfo` object for the array element, if available. Will return `null` for an array element type that was not found during the scan, or a base type like `int`, `byte`, etc.
+  * **`.loadElementClass()`** loads the array element class and returns a `Class<?>` reference for the class, e.g. this method will return `int.class` if the array type is `int[][]`.
+* **Array type:**
+  * **`.getArrayTypeSignature()`** will return the [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) object that this `ArrayClassInfo` was obtained from.
+  * **`.getTypeSignatureStr()`** will return the raw internal type signature of the array class, e.g. will return `"[[I"` for an if the array type is `int[][]`.
+  * **`.loadClass()`** creates an array class, given the element type and the number of dimensions, and returns a `Class<?>` reference, e.g. will return `int[][].class` given a raw type signature of `[[I`.
 
 ## `ClassInfoList`
 
