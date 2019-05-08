@@ -14,7 +14,6 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
     * [`BaseTypeSignature`](#basetypesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
       * [`ArrayTypeSignature`](#arraytypesignature)
-        * Special info class for array classes: [`ArrayClassInfo`](#arrayclassinfo)
       * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
         * [`ClassRefTypeSignature`](#classreftypesignature)
         * [`TypeVariableSignature`](#typevariablesignature)
