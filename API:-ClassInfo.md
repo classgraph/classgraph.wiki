@@ -106,7 +106,8 @@ However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following a
 
 * **Dimensions:**
   * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`, e.g. returns `2` for an array type of `int[][]`.
-* **Element type:** These methods apply to the innermost element type, e.g. for an array type of `int[][]`, the innermost element type is `int` (and not `int[]`, which is the element type of the toplevel array type).
+* **Element type:**
+    > 💡 These methods apply to the innermost element type, e.g. for an array type of `int[][]`, the innermost element type is `int` (and not `int[]`, which is the element type of the toplevel array type).
   * **`.getElementTypeSignature()`** will return the [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature) of the innermost element type.
   * **`.getElementClassInfo()`** gets a `ClassInfo` object for the innermost element type, if available. Will return `null` for an innermost element type whose class was not found during the scan, or when the innermost element type is a base type like `int`, `byte`, etc.
   * **`.loadElementClass()`** loads the class of the innermost element type and returns a `Class<?>` reference for the class, e.g. this method will return `int.class` if the array type is `int[][]`.
