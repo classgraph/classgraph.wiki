@@ -133,7 +133,9 @@ A type signature for an array type.
 
 ### `ArrayClassInfo`
 
-`ArrayClassInfo` is a subclass of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) that is used to hold metadata about an array class, in a form that is assignable to `ClassInfo`. An `ArrayClassInfo` reference is obtained by calling `ArrayTypeSignature#getArrayClassInfo()`.
+`ArrayClassInfo` is a subclass of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) that is used to hold metadata about an array class, in other words, `ArrayClassInfo` is assignable to `ClassInfo` for convenience.
+
+An `ArrayClassInfo` reference is obtained by calling `ArrayTypeSignature#getArrayClassInfo()`.
 
 `ArrayClassInfo` extends `ClassInfo` with the following methods:
 
