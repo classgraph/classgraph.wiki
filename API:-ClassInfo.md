@@ -3,7 +3,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`ClassInfo`](#classinfo)
-* [`ArrayClassInfo`](#arrayclassinfo)
+  * [`ArrayClassInfo`](#arrayclassinfo)
 * [`ClassInfoList`](#classinfolist)
 * [Generating a GraphViz .dot file for class graph visualization](#generating-a-graphviz-dot-file-for-class-graph-visualization)
 
