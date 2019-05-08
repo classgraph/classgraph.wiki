@@ -113,7 +113,7 @@ However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following a
 * **Array type:**
   * **`.getArrayTypeSignature()`** will return the [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) object that this `ArrayClassInfo` was obtained from. The [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) can be used to get the name of the element type without loading it, using `ArrayTypeSignature#getElementTypeSignature()`.
   * **`.getTypeSignatureStr()`** will return the raw internal type signature of the array class, e.g. will return `"[[I"` for an if the array type is `int[][]`.
-  * **`.loadClass()`** creates an array class, given the element type and the number of dimensions, and returns a `Class<?>` reference, e.g. will return `int[][].class` given a raw type signature of `[[I`.
+  * **`.loadClass()`** creates an array class, given the element type and the number of dimensions, and returns a `Class<?>` reference, e.g. will return `int[][].class` for an array type of `int[][]`.
 
 ## `ClassInfoList`
 
