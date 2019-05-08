@@ -14,6 +14,7 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
     * [`BaseTypeSignature`](#basetypesignature)
     * [`ReferenceTypeSignature`](#referencetypesignature)
       * [`ArrayTypeSignature`](#arraytypesignature)
+        * Special info class for array classes: [`ArrayClassInfo`](#arrayclassinfo)
       * [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature)
         * [`ClassRefTypeSignature`](#classreftypesignature)
         * [`TypeVariableSignature`](#typevariablesignature)
@@ -126,6 +127,26 @@ A type signature for an array type.
 
 * **`.getElementTypeSignature()`** returns the element type of the array.
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
+* **`.loadClass()`** loads the array-type class (e.g. `Point[][].class`)
+* **`.loadElementClass()`** loads the array element class and returns a `Class<?>` reference (e.g. returns `Point.class` for a type signature corresponding to `Point[][]`)
+* **`.getArrayClassInfo()`** returns an [`ArrayClassInfo`](#arrayclassinfo) for the array class.
+
+### `ArrayClassInfo`
+
+`ArrayClassInfo` is a subclass of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) that is used to hold metadata about an array class, in a form that is assignable to `ClassInfo`. An `ArrayClassInfo` reference is obtained by calling `ArrayTypeSignature#getArrayClassInfo()`.
+
+`ArrayClassInfo` extends `ClassInfo` with the following methods:
+
+* **Dimensions:**
+  * **`.getNumDimensions()`** gets the number of dimensions of the array.
+* **Element type:**
+  * **`.getElementTypeSignature()`** will return the `TypeSignature` of the element type.
+  * **`.getElementClassInfo()`** gets a `ClassInfo` object for the array element, if available (will return `null` for an array element type that was not found during the scan, or a base type like `int`, `byte`, etc.).
+  * **`.loadElementClass()`** loads the array element class and returns a `Class<?>` reference for the class, e.g. this method returns `int.class` given an array type of `int[][]`.
+* **Array type:**
+  * **`.getArrayTypeSignature()`** will return the [`ArrayTypeSignature`](#arraytypesignature) object that this `ArrayClassInfo` was obtained from.
+  * **`.getTypeSignatureStr()`** will return the raw internal type signature of the array class, e.g. `[[I` for an `int[][]` array.
+  * **`.loadClass()`** creates an array class, given the element type and the number of dimensions, and returns a `Class<?>` reference, e.g. `int[][].class`.
 
 ### `ClassRefOrTypeVariableSignature`
 
