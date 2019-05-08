@@ -5,7 +5,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 * [`ClassInfo`](#classinfo)
   * [`ArrayClassInfo`](#arrayclassinfo)
 * [`ClassInfoList`](#classinfolist)
-* [Generating a GraphViz .dot file for class graph visualization](#generating-a-graphviz-dot-file-for-class-graph-visualization)
+  * [Generating a GraphViz .dot file for class graph visualization](#generating-a-graphviz-dot-file-for-class-graph-visualization)
 
 ## `ClassInfo`
 
@@ -106,10 +106,10 @@ However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following a
   * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`, e.g. returns `2` for an array type of `int[][]`.
 * **Element type:**
   * **`.getElementTypeSignature()`** will return the [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature) of the element type.
-  * **`.getElementClassInfo()`** gets a `ClassInfo` object for the array element, if available. Will return `null` for an array element type that was not found during the scan, or a base type like `int`, `byte`, etc.
+  * **`.getElementClassInfo()`** gets a `ClassInfo` object for the array element type, if available. Will return `null` for an array element type whose class was not found during the scan, or for a base type like `int`, `byte`, etc.
   * **`.loadElementClass()`** loads the array element class and returns a `Class<?>` reference for the class, e.g. this method will return `int.class` if the array type is `int[][]`.
 * **Array type:**
-  * **`.getArrayTypeSignature()`** will return the [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) object that this `ArrayClassInfo` was obtained from.
+  * **`.getArrayTypeSignature()`** will return the [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) object that this `ArrayClassInfo` was obtained from. The [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) can be used to get the name of the element type without loading it, using `ArrayTypeSignature#getElementTypeSignature()`.
   * **`.getTypeSignatureStr()`** will return the raw internal type signature of the array class, e.g. will return `"[[I"` for an if the array type is `int[][]`.
   * **`.loadClass()`** creates an array class, given the element type and the number of dimensions, and returns a `Class<?>` reference, e.g. will return `int[][].class` given a raw type signature of `[[I`.
 
