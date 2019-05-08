@@ -30,6 +30,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.isInterfaceOrAnnotation()`** returns `true` if the class is an interface or an annotation (annotations are interfaces, and can be implemented).
   * **`.isImplementedInterface()`** returns `true` if this class is an "implemented interface" (meaning a standard interface or an annotation that has been implemented by some class).
   * **`.isEnum()`**  returns `true` if the class is an enum.
+  * **`.isArrayClass()` returns `true` if the `ClassInfo` object is an [`ArrayClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arrayclassinfo).
   * **`.isInnerClass()`** returns `true` if the class is an inner class.
   * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
   * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
