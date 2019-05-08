@@ -98,9 +98,9 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
 
 An `ArrayClassInfo` reference is obtained from an [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature) by calling `ArrayTypeSignature#getArrayClassInfo()`.
 
-`ArrayClassInfo` is assignable to `ClassInfo` for convenience, but most of the `ClassInfo` methods return empty or default values, e.g. `ArrayClassInfo#getMethodInfo()` and `ArrayClassInfo#getFieldInfo()` return empty lists.
+`ArrayClassInfo` is assignable to `ClassInfo` for convenience, but most of the `ClassInfo` methods return empty or default values, e.g. `ArrayClassInfo#getMethodInfo()` and `ArrayClassInfo#getFieldInfo()` both return empty lists.
 
-`ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following methods:
+However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following additional methods for dealing with arrays:
 
 * **Dimensions:**
   * **`.getNumDimensions()`** gets the number of dimensions of the array as an `int`.
