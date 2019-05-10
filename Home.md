@@ -1,6 +1,6 @@
 <img alt="ClassGraph Logo" height="240" width="240" src="https://github.com/classgraph/classgraph/wiki/ClassGraphLogo.png">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img alt="Duke Award Logo" height="240" src="https://github.com/classgraph/classgraph/wiki/Duke-noborder.png">
 
-ClassGraph (formerly known as FastClasspathScanner) is a fast classpath and module path scanner for JVM languages, enabling *metaprogramming* in JVM languages -- the ability to write code that analyzes or responds to the properties of other code.
+ClassGraph (formerly known as FastClasspathScanner) is a fast classpath scanner and module scanner for JVM languages, enabling *lightweight metaprogramming* in JVM languages: the ability to write code that analyzes or responds to the properties of other code.
 
 ## Contents
 
