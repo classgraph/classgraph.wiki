@@ -53,3 +53,4 @@ ClassGraph handles the following classpath and module path specification mechani
   * The **Ant** classloader.
   * The **Plexus ClassWorlds `ClassRealm`** classloader.
   * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
+* ClassGraph supports classloading through either the classloader that a classfile was found in, or if that fails, by directly loading the class through a custom classloader.
