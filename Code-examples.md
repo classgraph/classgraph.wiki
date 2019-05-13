@@ -39,10 +39,10 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().whitelistPackages(
     for (ClassInfo routeClassInfo : routeClassInfoList) {
         // Get the Route annotation on the class
         AnnotationInfo annotationInfo = routeClassInfo.getAnnotationInfo("com.xyz.Route");
-        AnnotationParameterValueList annotationParamVals = annotationInfo.getParameterValues();
+        AnnotationParameterValueList paramVals = annotationInfo.getParameterValues();
 
         // The Route annotation has a parameter named "path"
-        String routePath = annotationParamVals.get("path");
+        String routePath = paramVals.get("path");
 
         // Alternatively, you can load and instantiate the annotation, so that the annotation
         // methods can be called directly to get the annotation parameter values (this sets up
