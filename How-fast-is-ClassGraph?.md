@@ -1,4 +1,4 @@
-ClassGraph is the fastest classpath and module path scanning mechanism:
+ClassGraph is the fastest classpath and module scanning mechanism:
 
 * ClassGraph parses the classfile binary format directly to determine the class graph. This is significantly faster than reflection-based methods, because no classloading needs to be performed to determine how classes are related, and additionally, class static initializer blocks don't need to be called (which can be time consuming, and can cause side effects).
 * ClassGraph implements its own highly-optimized bytecode parser, and does not depend upon large, abstract bytecode parsing libraries like ObjectWeb ASM. (In fact, it does not have any dependencies at all.)
