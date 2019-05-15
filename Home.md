@@ -5,10 +5,6 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath scanner 
 ## Contents
 
 * [ClassGraph API](#classgraph-api)
-* [Downloading](#downloading)
-  * [Maven dependency](#maven-dependency)
-  * [Pre-built jars](#pre-built-jars)
-  * [Building from source](#building-from-source)
 * [Use as a module](#use-as-a-module)
 * [Use with a `SecurityManager` (advanced)](#use-with-a-securitymanager-advanced)
 
@@ -20,39 +16,6 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath scanner 
 * **Additional documentation:**
   * [JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
   * [Notes on porting from the FastClasspathScanner v3 API to the ClassGraph v4 API](https://github.com/classgraph/classgraph/wiki/Porting-FastClasspathScanner-code-to-ClassGraph)
-
-## Downloading
-
-### Maven dependency
-
-```xml
-<dependency>
-    <groupId>io.github.classgraph</groupId>
-    <artifactId>classgraph</artifactId>
-    <version>LATEST</version>
-</dependency>
-```
-
-### Pre-built JARs
-
-You can get pre-built JARs (usable on JRE 7 or newer) from [Sonatype](https://oss.sonatype.org/#nexus-search;quick~io.github.classgraph).
-
-### Building from source
-
-ClassGraph must be built on JDK 8 or newer (due to the presence of `@FunctionalInterface` annotations on some interfaces), but is built using `-target 1.7` for backwards compatibility with JRE 7.
-
-The following commands will build the most recent version of ClassGraph from git master. The compiled package will then be in the "classgraph/target" directory.
-
-```
-git clone https://github.com/classgraph/classgraph.git
-cd classgraph
-export JAVA_HOME=/usr/java/default   # Or similar -- Maven needs JAVA_HOME
-mvn -Dmaven.test.skip=true package
-```
-
-This will allow you to build a local SNAPSHOT jar in `target/`. Alternatively, use `mvn -Dmaven.test.skip=true install` to build a SNAPSHOT jar and then copy it into your local repository, so that you can use it in your Maven projects. Note that may need to do `mvn dependency:resolve` in your project if you overwrite an older snapshot with a newer one.
-
-`mvn -U` updates from remote repositories an may overwrite your local artifact. But you can always change the `artifactId` or the `groupId` of your local ClassGraph build to place your local build artifact in another location within your local repository.
 
 ## Use as a module
 
