@@ -9,6 +9,12 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 The `.scan()` method produces a `ScanResult`, which can be queried for either classes or resources (or both).
 
+```java
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan()) {
+    // ...
+}
+```
+
   > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle) below.
 
  A `ScanResult` holds all the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects and [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects found during a scan:
