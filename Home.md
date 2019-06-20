@@ -5,7 +5,7 @@ ClassGraph (formerly known as FastClasspathScanner) is a fast classpath scanner 
 ## Contents
 
 * [ClassGraph API](#classgraph-api)
-* [Downloading/Building](#downloading-building)
+* [Downloading/Building](#downloadingbuilding)
 * [Use with maven-shade-plugin](#use-with-maven-shade-plugin)
 * [Use as a module](#use-as-a-module)
 * [Use with a `SecurityManager` (advanced)](#use-with-a-securitymanager-advanced)
