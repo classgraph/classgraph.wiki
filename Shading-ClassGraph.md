@@ -20,11 +20,11 @@ It is important to shade both `io.github.classgraph.` and `nonapi.io.github.clas
         <relocations>
           <relocation>
             <pattern>io.github.classgraph.</pattern>
-            <shadedPattern>cloud.orbit.core.shaded.io.github.classgraph.</shadedPattern>
+            <shadedPattern>some.prefix.shaded.io.github.classgraph.</shadedPattern>
           </relocation>
           <relocation>
             <pattern>nonapi.io.github.classgraph.</pattern>
-            <shadedPattern>cloud.orbit.core.shaded.nonapi.io.github.classgraph.</shadedPattern>
+            <shadedPattern>some.prefix.shaded.nonapi.io.github.classgraph.</shadedPattern>
           </relocation>
         </relocations>
       </configuration>
