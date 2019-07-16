@@ -3,7 +3,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 ### Contents
 
 * [Build-time scanning in Maven](#build-time-scanning-in-maven)
-  * [Option 0: Run the scan from within a unit test](#option-0-running-the-scan-from-within-a-unit-test)
+  * [Option 0: Run the scan from within a unit test](#option-0-run-the-scan-from-within-a-unit-test)
   * [Option 1: Saving names of classes of interest](#option-1-saving-names-of-classes-of-interest)
   * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
   * [Option 2: Serializing ScanResult to JSON](#option-2-serializing-scanresult-to-json)
