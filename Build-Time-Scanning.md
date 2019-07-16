@@ -3,6 +3,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 ### Contents
 
 * [Build-time scanning in Maven](#build-time-scanning-in-maven)
+  * [Option 0: Run the scan from within a unit test](#option-0-running-the-scan-from-within-a-unit-test)
   * [Option 1: Saving names of classes of interest](#option-1-saving-names-of-classes-of-interest)
   * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
   * [Option 2: Serializing ScanResult to JSON](#option-2-serializing-scanresult-to-json)
@@ -12,6 +13,15 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Android code](#android-code)
 
 ## Build-time scanning in Maven
+
+### Option 0: Run the scan from within a unit test
+
+The simplest way to run a build-time scan is to simply run the scan in a unit test. Typically unit tests are run only at build-time, and the test classes are never placed into the final target.
+
+However, there are a couple of caveats:
+
+1. Unit tests can be disabled during build, which would mean it may be possible to build the target without running the scan.
+2. It is possible that any metadata file (containing scan metadata) that you write to the target directory from the unit test may not be incorporated into the final build, depending on the relative order of running tests vs. enumerating and assembling the final build target.
 
 ### Option 1: Saving names of classes of interest
 
