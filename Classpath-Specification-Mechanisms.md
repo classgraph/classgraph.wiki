@@ -6,6 +6,20 @@ ClassGraph handles the following classpath and module path specification mechani
 * **Multi-release jars on the traditional classpath** in JDK 9+, emulating the [JPMS semantics](http://mail.openjdk.java.net/pipermail/jigsaw-dev/2018-September/013935.html) for overriding the "base section" using "versioned sections" contained in paths of the form `META-INF/versions/X`, where `X` is an integer greater than or equal to 9, and less than or equal to the running JVM version. (N.B. This requires the manifest file to contain the attribute [`Multi-Release: true`](http://mail.openjdk.java.net/pipermail/jigsaw-dev/2018-October/013952.html).)
 * The **standard (now legacy) Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
+* Classpath entries from **classloaders from a wide range of common runtime environments**:
+  * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
+    * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
+  * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
+  * The **WebLogic** classloader.
+  * The **OSGi Eclipse** DefaultClassLoader.
+  * The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
+  * The **Apache Felix** (OSGi reimplementation) classloader.
+  * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
+  * The **Websphere Liberty** classloader.
+  * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
+  * The **Ant** classloader.
+  * The **Plexus ClassWorlds `ClassRealm`** classloader.
+  * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
   * Note however that if you use this method to add jars to the classpath, and you want ClassGraph to scan your jars, you'll have to un-blacklist the scanning of system jars, or specifically whitelist the lib/ext jars you want to scan (see the documentation for info).
 * **OS-specific site-wide `lib/` or `ext/` directories** (i.e. directories where jarfiles may be installed such that they are accessible to all installed JREs and JDKs):
@@ -39,18 +53,4 @@ ClassGraph handles the following classpath and module path specification mechani
   * `BOOT-INF/classes/`
   * `WEB-INF/classes/`
 * Handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (used by Websphere and Spring Boot), in order to resolve classpath elements in the correct order, mirroring the delegation order of the classloaders that the classpath elements were obtained from. (Standard Java classloaders use `PARENT_FIRST` delegation.)
-* Extracts classpath entries from **classloaders from a wide range of runtime environments**:
-  * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
-    * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
-  * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
-  * The **WebLogic** classloader.
-  * The **OSGi Eclipse** DefaultClassLoader.
-  * The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
-  * The **Apache Felix** (OSGi reimplementation) classloader.
-  * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
-  * The **Websphere Liberty** classloader.
-  * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
-  * The **Ant** classloader.
-  * The **Plexus ClassWorlds `ClassRealm`** classloader.
-  * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
 * ClassGraph supports classloading through either the classloader that a classfile was found in, or if that fails, by directly loading the class through a custom classloader.
