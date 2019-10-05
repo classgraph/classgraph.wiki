@@ -103,6 +103,43 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
 </project>
 ```
 
+You could also try `gmavenplus-plugin`:
+
+```xml
+<project>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.gmavenplus</groupId>
+        <artifactId>gmavenplus-plugin</artifactId>
+        <version>1.5</version>
+        <executions>
+          <execution>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>execute</goal>
+            </goals>
+            <configuration>
+              <scripts>
+                <script><![CDATA[com.xyz.BuildTimeScan.main()]]>
+                </script>
+              </scripts>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.classgraph</groupId>
+      <artifactId>classgraph</artifactId>
+      <version>LATEST</version>
+    </dependency>
+  </dependencies>
+</project>
+```
+
 ### Option 2: Serializing ScanResult to JSON
 
 You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan.
