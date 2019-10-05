@@ -2,8 +2,8 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ### Contents
 
-* [Scanning classfiles](#1-scanning-classfiles)
-* [Finding and reading resource files](#2-reading-resource-files)
+* [Scanning classfiles](#scanning-classfiles)
+* [Finding and reading resource files](#finding-and-reading-resource-files)
 
 ## Scanning classfiles
 
