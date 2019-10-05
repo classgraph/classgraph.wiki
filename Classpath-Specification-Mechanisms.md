@@ -53,4 +53,4 @@ ClassGraph handles the following classpath and module path specification mechani
   * `BOOT-INF/classes/`
   * `WEB-INF/classes/`
 * Handles both **`PARENT_FIRST` and `PARENT_LAST` classloader delegation modes** (used by Websphere and Spring Boot), in order to resolve classpath elements in the correct order, mirroring the delegation order of the classloaders that the classpath elements were obtained from. (Standard Java classloaders use `PARENT_FIRST` delegation.)
-* ClassGraph supports classloading through either the classloader that a classfile was found in, or if that fails, by directly loading the class through a custom classloader.
+* ClassGraph supports classloading through either the classloader that a classfile was found in, or if that fails, by directly loading the class through a custom classloader that directly loads the bytecode as a resource file from the classpath or module path, and then defines the class.
