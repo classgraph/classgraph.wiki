@@ -112,7 +112,7 @@ You could also try `gmavenplus-plugin`:
       <plugin>
         <groupId>org.codehaus.gmavenplus</groupId>
         <artifactId>gmavenplus-plugin</artifactId>
-        <version>1.5</version>
+        <version>1.8.0</version>
         <executions>
           <execution>
             <phase>generate-resources</phase>
