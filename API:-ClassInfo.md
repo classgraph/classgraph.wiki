@@ -87,6 +87,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
       > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as the loaded class, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads the class, casts the class reference to the requested superclass or interface type, and returns a `Class<T>` reference. If `ignoreExceptions` is true, and an error occurs during either classloading or casting, returns `null`.
 * **Location:**
+  * **`.getClasspathElementURI()`** returns the `URI` of the classpath element or module that the classfile was found within (preferred over `.getClasspathElementURL()`, since `URL` throws an exception for `jrt:` URI types).
   * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleRef()`** returns the [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref) for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
