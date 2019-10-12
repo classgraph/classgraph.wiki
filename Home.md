@@ -39,7 +39,7 @@ To use ClassGraph as a Java module, add the jar dependency to your project's mod
 requires io.github.classgraph;
 ```
 
-If when trying to run your code, you get the following exception, the problem is that the code you are trying to run is modular, but the ClassGraph jar was added to the regular classpath, not the module path:
+If when trying to run your code, you get the following exception, the problem is that the code you are trying to run is modular, but the ClassGraph jar was added to the regular classpath, not the module path, *or* vice versa:
 
 ```
 java.lang.NoClassDefFoundError: io/github/classgraph/ClassGraph
