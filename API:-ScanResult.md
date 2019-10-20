@@ -4,7 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`ScanResult`](#scanresult)
 * [`ScanResult` lifecycle](#scanresult-lifecycle)
-* [Disabling shutdown hook](#disabling-shutdown-hook)
+* [Closing all `ScanResult` instances](#closing-all-scanresult-instances)
 
 ## `ScanResult`
 
@@ -119,12 +119,8 @@ new ClassGraph().scan().withCloseable { scanResult ->
 }
 ```
 
-## Disabling the shutdown hook
+## Closing all `ScanResult` instances
 
-In order to ensure resources are properly closed and unmapped before JVM shutdown, ClassGraph adds a shutdown hook to the JVM to close any remaining unclosed `ScanResult` instances. However, for some runtimes, this could lead to a reference to a container's classloader being held after the container is destroyed, causing a classloader reference leak.
+If you want to close all open (unclosed) `ScanResult` instances at once, you can call `ScanResult.closeAll()`. You might want to do this on container unload/destroy, in a containerized runtime. ClassGraph automatically registers lifecycle listeners for servlet containers and Spring applications, for this purpose.
 
-Therefore, ClassGraph allows the shutdown hook to be disabled by calling `ClassGraph.disableShutdownHook()` before the first call to the `ClassGraph` constructor. You can then manually call `ScanResult.closeAll()` when the container that loaded the ClassGraph classes is destroyed, in order to close and unmap any unclosed resources.
-
-Note that this assumes that the lifetime of the classloader is the same as the lifetime of the container, in particular that the classloader that loaded the `ScanResult` class is not shared between two containers with different lifecycles (otherwise one container could close `ScanResult` instances in the other container by calling `ScanResult.closeAll()`).
-
-ClassGraph automatically disables the shutdown hook and registers a listener to call `ScanResult.closeAll()` for both servlet containers and for Spring applications, so for those runtime environments, classloader leaks are already prevented.
+Note that if you call `ScanResult.closeAll()`, you need to ensure that the lifecycle of the classloader matches the lifecycle of your application, or that two concurrent applications don't share the same classloader, otherwise one application might close another application's {@link ScanResult} instances while they are still in use.
