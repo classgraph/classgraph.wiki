@@ -4,6 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`ScanResult`](#scanresult)
 * [`ScanResult` lifecycle](#scanresult-lifecycle)
+* [Disabling shutdown hook](#disabling-shutdown-hook)
 
 ## `ScanResult`
 
@@ -117,3 +118,13 @@ new ClassGraph().scan().withCloseable { scanResult ->
   }
 }
 ```
+
+## Disabling the shutdown hook
+
+In order to ensure resources are properly closed and unmapped before JVM shutdown, ClassGraph adds a shutdown hook to the JVM to close any remaining unclosed `ScanResult` instances. However, for some runtimes, this could lead to a reference to a container's classloader being held after the container is destroyed, causing a classloader reference leak.
+
+Therefore, ClassGraph allows the shutdown hook to be disabled by calling `ClassGraph.disableShutdownHook()` before the first call to the `ClassGraph` constructor. You can then manually call `ScanResult.closeAll()` when the container that loaded the ClassGraph classes is destroyed, in order to close and unmap any unclosed resources.
+
+Note that this assumes that the lifetime of the classloader is the same as the lifetime of the container, in particular that the classloader that loaded the `ScanResult` class is not shared between two containers with different lifecycles (otherwise one container could close `ScanResult` instances in the other container by calling `ScanResult.closeAll()`).
+
+ClassGraph automatically disables the shutdown hook and registers a listener to call `ScanResult.closeAll()` for both servlet containers and for Spring applications, so for those runtime environments, classloader leaks are already prevented.
