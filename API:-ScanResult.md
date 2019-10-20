@@ -121,6 +121,6 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 ## Closing all `ScanResult` instances
 
-If you want to close all open (unclosed) `ScanResult` instances at once, you can call `ScanResult.closeAll()`. You might want to do this on container unload/destroy, in a containerized runtime. ClassGraph automatically registers lifecycle listeners for servlet containers and Spring applications, for this purpose.
+If you want to close all open (unclosed) `ScanResult` instances at once, you can call `ScanResult.closeAll()`. You might want to do this on container unload/destroy, in a containerized runtime. ClassGraph automatically registers lifecycle listeners for [servlet](https://github.com/classgraph/classgraph/blob/master/src/main/java/nonapi/io/github/classgraph/classloaderhandler/lifecycle/ServletLifeCycleListener.java) containers and [Spring](https://github.com/classgraph/classgraph/blob/master/src/main/java/nonapi/io/github/classgraph/classloaderhandler/lifecycle/SpringLifeCycleListener.java) applications for this purpose, to ensure that resources are properly freed when containers are destroyed.
 
 Note that if you call `ScanResult.closeAll()`, you need to ensure that the lifecycle of the classloader matches the lifecycle of your application, or that two concurrent applications don't share the same classloader, otherwise one application might close another application's {@link ScanResult} instances while they are still in use.
