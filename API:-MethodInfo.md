@@ -31,11 +31,13 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#methodtypesignature), if available, otherwise returns null.
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the result types or parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
+  * **`.getTypeSignatureStr()`** returns the type signature of the method (including any generic type parameters) as a raw internal Java type signature string, or null if there is no generic type signature.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#methodtypesignature).
+  * **`.getTypeDescriptorStr()`** returns the type descriptor of the method (without any generic type parameters) as a raw internal Java type descriptor string.
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
   * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature), assuming `.getTypeSignatureOrTypeDescriptor()` does not return `null`.
   * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`, assuming there is at least one parameter.
-* **Annotations:**
+  * **`.getTypeSignatureOrTypeDescriptorStr()`** returns the raw internal type signature string of the method, if available, otherwise returns the raw internal type descriptor string of the method.* **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist).
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method has the named annotation.
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named non-`@Repeatable` method annotation, or null if none.
