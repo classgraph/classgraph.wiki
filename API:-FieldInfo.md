@@ -21,8 +21,11 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the field (including any generic type parameters) as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature), if available, otherwise returns null.
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of fields. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
+  * **`.getTypeSignatureStr()`** returns the type signature of the field (including any generic type parameters) as a raw internal Java type signature string.
   * **`.getTypeDescriptor()`** returns the type descriptor of the field (without generic type parameters) as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature).
+  * **`.getTypeDescriptorStr()`** returns the type descriptor of the field (without any generic type parameters) as a raw internal Java type descriptor string, or null if there is no generic type signature.
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the field, if available, otherwise returns the type descriptor.
+  * **`.getTypeSignatureOrTypeDescriptorStr()`** returns the raw internal type signature string of the field, if available, otherwise returns the raw internal type descriptor string of the field.
 * **Constant initializer value:**
   * **`.getConstantInitializerValue()`** if this is a `static final` field, and it is initialized with a constant literal value, and `ClassGraph#enableStaticFinalFieldConstantInitializerValues()` was called, this returns the constant initializer value.
     > 💡 Constant initializer values include string and primitive values, potentially resulting from basic math or string concatenation that can be evaluated by the compiler, but cannot be the result of object construction, other than for the case of `String`.
