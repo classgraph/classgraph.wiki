@@ -35,7 +35,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#methodtypesignature).
   * **`.getTypeDescriptorStr()`** returns the type descriptor of the method (without any generic type parameters) as a raw internal Java type descriptor string.
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
-  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature), assuming `.getTypeSignatureOrTypeDescriptor()` does not return `null`.
+  * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature).
   * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`, assuming there is at least one parameter.
   * **`.getTypeSignatureOrTypeDescriptorStr()`** returns the raw internal type signature string of the method, if available, otherwise returns the raw internal type descriptor string of the method.
 * **Annotations:**
