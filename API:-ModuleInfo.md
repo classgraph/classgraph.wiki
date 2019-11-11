@@ -4,6 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`ModuleInfo`](#moduleinfo)
 * [`ModuleInfoList`](#moduleinfolist)
+* [`ModulePathInfo`](#modulepathinfo)
 
 ## `ModuleInfo`
 
