@@ -24,7 +24,7 @@ List<ModuleRef> modules =
 ### (2) Get a list of all modules that were scanned
 
 ```java
-List<ModuleRef> modules = scanResult.getModules()`
+List<ModuleRef> modules = scanResult.getModules()
 ```
 
 ### (3) Get a `ModuleRef` from a [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo) object
