@@ -11,7 +11,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 Holds information about one method of a class. Obtained by calling `ClassInfo#getMethodInfo()` and similar methods.
 
-* **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call `.ignoreMethodVisibility()` if you want to scan non-public methods.)
+* **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call [`.ignoreMethodVisibility()`](#the-effect-of-ignoremethodvisibility) if you want to scan non-public methods.)
   * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the declaring class (i.e. the class that declares the method).
   * **`.getModifiers()`** returns the method modifier bits as an `int`.
