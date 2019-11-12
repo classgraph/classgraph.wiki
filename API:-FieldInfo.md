@@ -61,12 +61,12 @@ With ClassGraph, you can separately decide (1) whether or not to include fields 
 To illustrate, given the following classes:
 
 ```java
-public static class Super {
+public class Super {
     public int publicSuper;
     private int privateSuper;
 }
 
-public static class Sub extends Super {
+public class Sub extends Super {
     public int publicSub;
     private int privateSub;
 }
