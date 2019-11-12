@@ -47,40 +47,40 @@ If you call `ClassGraph#enableFieldInfo()` before calling `scan()`, then `FieldI
 Note that ClassGraph differs in its behavior from the Java reflection API. Given the following two classes:
 
 ```java
-public static class SuperClass {
-    public int publicSuperClassField;
-    private int privateSuperClassField;
+public static class Super {
+    public int publicSuper;
+    private int privateSuper;
 }
 
-public static class SubClass extends SuperClass {
-    public int publicSubClassField;
-    private int privateSubClassField;
+public static class Sub extends Super {
+    public int publicSub;
+    private int privateSub;
 }
 ```
 
 for non-"declared" fields:
 
-Mechanism | Method call | Result
+Mechanism | Target | Method call | Result
 --- | --- | ---
-Java reflection | `SuperClass.class.getFields()` | `publicSuperClassField`
-ClassGraph | `superClassInfo.getFieldInfo()` | `publicSuperClassField`
-ClassGraph after `.ignoreFieldVisibility()` | `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`
-Java | `SubClass.class.getFields()` | `publicSuperClassField`, `publicSubClassField`
-ClassGraph | `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `publicSubClassField`
-ClassGraph after `.ignoreFieldVisibility()` | `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`, `publicSubClassField`, `privateSubClassField`
+Java reflection | `Super` | `Super.class.getFields()` | `publicSuper`
+ClassGraph | `Super` | `superClassInfo.getFieldInfo()` | `publicSuper`
+ClassGraph after `.ignoreFieldVisibility()` | `Super` | `superClassInfo.getFieldInfo()` | `publicSuper`, `privateSuper`
+Java | `Sub` | `Sub.class.getFields()` | `publicSuper`, `publicSub`
+ClassGraph | `Sub` | `subClassInfo.getFieldInfo()` | `publicSuper`, `publicSub`
+ClassGraph after `.ignoreFieldVisibility()` | `Sub` | `subClassInfo.getFieldInfo()` | `publicSuper`, `privateSuper`, `publicSub`, `privateSub`
 
 for "declared" fields:
 
-Mechanism | Method call | Result
+Mechanism | Target | Method call | Result
 --- | --- | ---
-Java | `SuperClass.class.getDeclaredFields()` | `publicSuperClassField`, `privateSuperClassField`
-ClassGraph | `superClassInfo.getDeclaredFieldInfo()` | `publicSuperClassField`
-ClassGraph after `.ignoreFieldVisibility()` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`
-Java | `SubClass.class.getDeclaredFields()` | `publicSubClassField`, `privateSubClassField`
-ClassGraph | `subClassInfo.getDeclaredFieldInfo()` | `publicSubClassField`
-ClassGraph after `.ignoreFieldVisibility()` | `subClassInfo.getDeclaredFieldInfo()` | `publicSubClassField`, `privateSubClassField`
+Java | `Super` | `Super.class.getDeclaredFields()` | `publicSuper`, `privateSuper`
+ClassGraph | `Super` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`
+ClassGraph after `.ignoreFieldVisibility()` | `Super` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`, `privateSuper`
+Java | `Sub` | `Sub.class.getDeclaredFields()` | `publicSub`, `privateSub`
+ClassGraph | `Sub` | `subClassInfo.getDeclaredFieldInfo()` | `publicSub`
+ClassGraph after `.ignoreFieldVisibility()` | `Sub` | `subClassInfo.getDeclaredFieldInfo()` | `publicSub`, `privateSub`
 
-The difference is intended to make it simpler with the ClassGraph API to find non-public fields in superclasses, and to filter out non-public fields if they are not wanted. With the Java reflection API, you cannot get non-public fields from superclasses using `SubClass.class.getFields()` (if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass), and conversely, you cannot request only public fields that are declared in a class but not its superclass when calling `.getDeclaredFields()`.
+The difference is intended to make it simpler with the ClassGraph API to find non-public fields in superclasses, and to filter out non-public fields if they are not wanted. With the Java reflection API, you cannot get non-public fields from superclasses using `Sub.class.getFields()` (if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass), and conversely, you cannot request only public fields that are declared in a class but not its superclass when calling `.getDeclaredFields()`.
 
 With ClassGraph, the decision about whether or not to include fields from superclasses (by calling `.getDeclaredFields()` for only a class but not its superclasses, or `.getFields()` for the fields in a class and its superclasses) is separated from the decision about whether or not to include private fields (which is enabled by calling `.ignoreFieldVisibility()`).
 
