@@ -42,7 +42,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 ### The effect of `.ignoreFieldVisibility()`
 
-If you call `ClassGraph#enableFieldInfo()` before calling `scan()`, then `FieldInfo` will be added to the `ScanResult` for non-public fields encountered while scanning classes.
+If you call `ClassGraph#ignoreFieldVisibility()` before calling `scan()`, then non-public fields will be scanned, and `FieldInfo` objects will be added to the `ScanResult` for any non-public fields encountered while scanning classes.
 
 Note that ClassGraph differs in its behavior from the Java reflection API. Given the following two classes:
 
