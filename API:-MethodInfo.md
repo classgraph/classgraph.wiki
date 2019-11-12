@@ -78,7 +78,7 @@ If you call `ClassGraph#ignoreMethodVisibility()` before calling `scan()`, then 
 Note that ClassGraph differs in its behavior from the Java reflection API. You will notice the following differences in behavior:
 
 * Java reflection:
-  * `Class#getMethods()` returns only public methods for a class and all its superclasses.
+  * `Class#getMethods()` returns public methods but not non-public methods, for a class and all its superclasses.
   * `Class#getDeclaredMethods()` returns public and non-public methods for a class, but not its superclasses.
   
 * ClassGraph:
