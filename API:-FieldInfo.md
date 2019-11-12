@@ -3,14 +3,14 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`FieldInfo`](#fieldinfo)
-  * [`.ignoreFieldVisibility()`](#ignorefieldvisibility)
+  * [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility)
 * [`FieldInfoList`](#fieldinfolist)
 
 ## `FieldInfo`
 
 Holds information about one field of a class. Obtained by calling `ClassInfo#getFieldInfo()` and similar methods.
 
-* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call [`.ignoreFieldVisibility()`](#ignorefieldvisibility) before `.scan()` if you want to scan non-public fields.)
+* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility) before `.scan()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the declaring class (i.e. the class that declares the field).
   * **`.getModifiers()`** returns the field modifier bits as an `int`.
@@ -40,7 +40,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
-### `.enableFieldInfo()`
+### The effect of `.ignoreFieldVisibility()`
 
 If you call `ClassGraph#enableFieldInfo()` before calling `scan()`, then `FieldInfo` will be added to the `ScanResult` for non-public fields encountered while scanning classes.
 
