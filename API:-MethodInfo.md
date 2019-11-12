@@ -4,6 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`MethodInfo`](#methodinfo)
   * [`MethodParameterInfo`](#methodparameterinfo)
+  * The effect of [`.ignoreMethodVisibility()`](#the-effect-of-ignoremethodvisibility)
 * [`MethodInfoList`](#methodinfolist)
 
 ## `MethodInfo`
@@ -69,6 +70,72 @@ Holds information about one parameter of a method. Obtained by calling `MethodIn
   * **`.hasAnnotation(String annotationName)`** returns `true` if the method parameter has the named annotation.
   * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named non-`@Repeatable` method parameter annotation, or null if none.
   * **`.getAnnotationInfoRepeatable(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named `@Repeatable` method parameter annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist), or the empty list if none.
+
+### The effect of `.ignoreMethodVisibility()`
+
+If you call `ClassGraph#ignoreMethodVisibility()` before calling `scan()`, then non-public methods will be scanned, and `MethodInfo` objects will be added to the `ScanResult` for any non-public methods encountered while scanning classes.
+
+Note that ClassGraph differs in its behavior from the Java reflection API. You will notice the following differences in behavior:
+
+* Java reflection:
+  * `Class#getMethods()` returns only public methods for a class and all its superclasses.
+  * `Class#getDeclaredMethods()` returns public and non-public methods for a class, but not its superclasses.
+  
+* ClassGraph:
+  * `ClassInfo#getMethodInfo()` returns methods for a class and all its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
+  * `ClassInfo#getDeclaredMethodInfo()` returns methods for a class but not its its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
+
+This difference in behavior is intended to separate the concerns of whether or not to obtain method info from superclasses from whether or not to return non-public methods, making it simpler with the ClassGraph API to find non-public methods in superclasses, and/or to filter out non-public methods from a given base class, if they are not needed. With the Java reflection API, you cannot get non-public methods from superclasses using `Sub.class.getMethods()` -- if you do want the non-public methods, you have to iterate up through the superclass hierarchy and call `.getDeclaredMethods()` on each superclass. Conversely, with the Java reflection API you cannot request only public methods that are declared in a base class but not its superclasses (when calling `.getDeclaredMethods()`).
+
+With ClassGraph, you can separately decide (1) whether or not to include methods from superclasses (by calling `.getDeclaredMethods()` if you want only the methods of a class but not its superclasses, or `.getMethods()` if you want the methods of a class and all of its superclasses), and (2) whether or not to include non-public methods in results (by calling `.ignoreMethodVisibility()` to enable non-public methods).
+
+To illustrate, given the following classes:
+
+```java
+public class Super {
+    public int publicSuper() { }
+    private int privateSuper() { }
+}
+
+public class Sub extends Super {
+    public int publicSub() { }
+    private int privateSub() { }
+}
+```
+
+The following results are obtained:
+
+**Non-declared methods of `Super`:**
+
+Mechanism | Method call | Result
+--- | --- | ---
+Java reflection | `Super.class.getMethods()` | `publicSuper`
+ClassGraph | `superClassInfo.getMethodInfo()` | `publicSuper`
+ClassGraph after `.ignoreMethodVisibility()` | `superClassInfo.getMethodInfo()` | `publicSuper`, `privateSuper`
+
+**Non-declared methods of `Sub`:**
+
+Mechanism | Method call | Result
+--- | --- | ---
+Java reflection | `Sub.class.getMethods()` | `publicSuper`, `publicSub`
+ClassGraph | `subClassInfo.getMethodInfo()` | `publicSuper`, `publicSub`
+ClassGraph after `.ignoreMethodVisibility()` | `subClassInfo.getMethodInfo()` | `publicSuper`, `publicSub`, `privateSuper`, `privateSub`
+
+**Declared methods of `Super`:**
+
+Mechanism | Method call | Result
+--- | --- | ---
+Java reflection | `Super.class.getDeclaredMethods()` | `publicSuper`, `privateSuper`
+ClassGraph | `superClassInfo.getDeclaredMethodInfo()` | `publicSuper`
+ClassGraph after `.ignoreMethodVisibility()` | `superClassInfo.getDeclaredMethodInfo()` | `publicSuper`, `privateSuper`
+
+**Declared methods of `Sub`:**
+
+Mechanism | Method call | Result
+--- | --- | ---
+Java reflection | `Sub.class.getDeclaredMethods()` | `publicSub`, `privateSub`
+ClassGraph | `subClassInfo.getDeclaredMethodInfo()` | `publicSub`
+ClassGraph after `.ignoreMethodVisibility()` | `subClassInfo.getDeclaredMethodInfo()` | `publicSub`, `privateSub`
 
 ## `MethodInfoList`
 
