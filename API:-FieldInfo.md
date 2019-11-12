@@ -3,13 +3,14 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`FieldInfo`](#fieldinfo)
+  * [`.ignoreFieldVisibility()`](#ignorefieldvisibility)
 * [`FieldInfoList`](#fieldinfolist)
 
 ## `FieldInfo`
 
 Holds information about one field of a class. Obtained by calling `ClassInfo#getFieldInfo()` and similar methods.
 
-* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call `.ignoreFieldVisibility()` if you want to scan non-public fields.)
+* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call [`.ignoreFieldVisibility()`](#ignorefieldvisibility) before `.scan()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the declaring class (i.e. the class that declares the field).
   * **`.getModifiers()`** returns the field modifier bits as an `int`.
@@ -38,6 +39,46 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
   * **`.getAnnotationInfoRepeatable(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) object for the named `@Repeatable` field annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist), or the empty list if none.
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
+
+### `.enableFieldInfo()`
+
+If you call `ClassGraph#enableFieldInfo()` before calling `scan()`, then `FieldInfo` will be added to the `ScanResult` for non-public fields encountered while scanning classes.
+
+Note that ClassGraph differs in its behavior from the Java reflection API. Given the following two classes:
+
+```java
+public static class SuperClass {
+    public int publicSuperClassField;
+    private int privateSuperClassField;
+}
+
+public static class SubClass extends SuperClass {
+    public int publicSubClassField;
+    private int privateSubClassField;
+}
+```
+
+for non-"declared" fields:
+
+Java: `SuperClass.class.getFields()` | `publicSuperClassField`
+ClassGraph: `superClassInfo.getFieldInfo()` | `publicSuperClassField`
+ClassGraph after `.ignoreFieldVisibility()`: `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`
+Java: `SubClass.class.getFields()` | `publicSuperClassField`, `publicSubClassField`
+ClassGraph: `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `publicSubClassField`
+ClassGraph after `.ignoreFieldVisibility()`: `superClassInfo.getFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`, `publicSubClassField`, `privateSubClassField`
+
+for "declared" fields:
+
+Java: `SuperClass.class.getDeclaredFields()` | `publicSuperClassField`, `privateSuperClassField`
+ClassGraph: `superClassInfo.getDeclaredFieldInfo()` | `publicSuperClassField`
+ClassGraph after `.ignoreFieldVisibility()`: `superClassInfo.getDeclaredFieldInfo()` | `publicSuperClassField`, `privateSuperClassField`
+Java: `SubClass.class.getDeclaredFields()` | `publicSubClassField`, `privateSubClassField`
+ClassGraph: `subClassInfo.getDeclaredFieldInfo()` | `publicSubClassField`
+ClassGraph after `.ignoreFieldVisibility()`: `subClassInfo.getDeclaredFieldInfo()` | `publicSubClassField`, `privateSubClassField`
+
+The difference is intended to make it simpler with the ClassGraph API to find non-public fields in superclasses, and to filter out non-public fields if they are not wanted. With the Java reflection API, you cannot get non-public fields from superclasses using `SubClass.class.getFields()` (if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass), and conversely, you cannot request only public fields that are declared in a class but not its superclass when calling `.getDeclaredFields()`.
+
+With ClassGraph, the decision about whether or not to include fields from superclasses (by calling `.getDeclaredFields()` for only a class but not its superclasses, or `.getFields()` for the fields in a class and its superclasses) is separated from the decision about whether or not to include private fields (which is enabled by calling `.ignoreFieldVisibility()`).
 
 ## `FieldInfoList`
 
