@@ -83,7 +83,7 @@ Note that ClassGraph differs in its behavior from the Java reflection API. You w
   
 * ClassGraph:
   * `ClassInfo#getMethodInfo()` returns methods for a class and all its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
-  * `ClassInfo#getDeclaredMethodInfo()` returns methods for a class but not its its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
+  * `ClassInfo#getDeclaredMethodInfo()` returns methods for a class but not its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
 
 This difference in behavior is intended to separate the concerns of whether or not to obtain method info from superclasses from whether or not to return non-public methods, making it simpler with the ClassGraph API to find non-public methods in superclasses, and/or to filter out non-public methods from a given base class, if they are not needed. With the Java reflection API, you cannot get non-public methods from superclasses using `Sub.class.getMethods()` -- if you do want the non-public methods, you have to iterate up through the superclass hierarchy and call `.getDeclaredMethods()` on each superclass. Conversely, with the Java reflection API you cannot request only public methods that are declared in a base class but not its superclasses (when calling `.getDeclaredMethods()`).
 
