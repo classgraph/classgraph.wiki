@@ -61,7 +61,7 @@ public static class Sub extends Super {
 for non-"declared" fields:
 
 Mechanism | Target | Method call | Result
---- | --- | ---
+--- | --- | --- | ---
 Java reflection | `Super` | `Super.class.getFields()` | `publicSuper`
 ClassGraph | `Super` | `superClassInfo.getFieldInfo()` | `publicSuper`
 ClassGraph after `.ignoreFieldVisibility()` | `Super` | `superClassInfo.getFieldInfo()` | `publicSuper`, `privateSuper`
@@ -72,7 +72,7 @@ ClassGraph after `.ignoreFieldVisibility()` | `Sub` | `subClassInfo.getFieldInfo
 for "declared" fields:
 
 Mechanism | Target | Method call | Result
---- | --- | ---
+--- | --- | --- | ---
 Java | `Super` | `Super.class.getDeclaredFields()` | `publicSuper`, `privateSuper`
 ClassGraph | `Super` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`
 ClassGraph after `.ignoreFieldVisibility()` | `Super` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`, `privateSuper`
