@@ -60,7 +60,7 @@ public static class Sub extends Super {
 
 Then the following results are obtained:
 
-**Non-declared fields, for `Super`:**
+**Non-declared fields of `Super`:**
 
 Mechanism | Method call | Result
 --- | --- | ---
@@ -68,7 +68,7 @@ Java reflection | `Super.class.getFields()` | `publicSuper`
 ClassGraph | `superClassInfo.getFieldInfo()` | `publicSuper`
 ClassGraph after `.ignoreFieldVisibility()` | `superClassInfo.getFieldInfo()` | `publicSuper`, `privateSuper`
 
-**Non-declared fields, for `Sub`:**
+**Non-declared fields of `Sub`:**
 
 Mechanism | Method call | Result
 --- | --- | ---
@@ -76,7 +76,7 @@ Java reflection | `Sub.class.getFields()` | `publicSuper`, `publicSub`
 ClassGraph | `subClassInfo.getFieldInfo()` | `publicSuper`, `publicSub`
 ClassGraph after `.ignoreFieldVisibility()` | `subClassInfo.getFieldInfo()` | `publicSuper`, `privateSuper`, `publicSub`, `privateSub`
 
-**Declared fields, for `Super`:**
+**Declared fields of `Super`:**
 
 Mechanism | Method call | Result
 --- | --- | ---
@@ -84,7 +84,7 @@ Java reflection | `Super.class.getDeclaredFields()` | `publicSuper`, `privateSup
 ClassGraph | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`
 ClassGraph after `.ignoreFieldVisibility()` | `superClassInfo.getDeclaredFieldInfo()` | `publicSuper`, `privateSuper`
 
-**Non-declared fields, for `Sub`:**
+**Non-declared fields of `Sub`:**
 
 Mechanism | Method call | Result
 --- | --- | ---
