@@ -3,7 +3,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 ### Contents
 
 * [`FieldInfo`](#fieldinfo)
-  * [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility)
+  * The effect of [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility)
 * [`FieldInfoList`](#fieldinfolist)
 
 ## `FieldInfo`
