@@ -54,6 +54,10 @@ Note that ClassGraph differs in its behavior from the Java reflection API. You w
   * `ClassInfo#getFieldInfo()` returns fields for a class and all its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
   * `ClassInfo#getDeclaredFieldInfo()` returns fields for a class but not its its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
 
+This difference in behavior is intended to separate the concerns of whether or not to obtain field info from superclasses from whether or not to return non-public fields, making it simpler with the ClassGraph API to find non-public fields in superclasses, and/or to filter out non-public fields from a given base class, if they are not needed. With the Java reflection API, you cannot get non-public fields from superclasses using `Sub.class.getFields()` -- if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass. Conversely, with the Java reflection API you cannot request only public fields that are declared in a base class but not its superclasses (when calling `.getDeclaredFields()`).
+
+With ClassGraph, you can separately decide (1) whether or not to include fields from superclasses (by calling `.getDeclaredFields()` if you want only the fields of a class but not its superclasses, or `.getFields()` if you want the fields of a class and all of its superclasses), and (2) whether or not to include non-public fields in results (by calling `.ignoreFieldVisibility()` to enable non-public fields).
+
 To illustrate, given the following classes:
 
 ```java
@@ -101,12 +105,6 @@ Mechanism | Method call | Result
 Java reflection | `Sub.class.getDeclaredFields()` | `publicSub`, `privateSub`
 ClassGraph | `subClassInfo.getDeclaredFieldInfo()` | `publicSub`
 ClassGraph after `.ignoreFieldVisibility()` | `subClassInfo.getDeclaredFieldInfo()` | `publicSub`, `privateSub`
-
-**Reason for differences between Java reflection API and ClassGraph**
-
-This difference in behavior is intended to separate the concerns of whether or not to obtain field info from superclasses from whether or not to return non-public fields, making it simpler with the ClassGraph API to find non-public fields in superclasses, and to filter out non-public fields if they are not wanted. With the Java reflection API, you cannot get non-public fields from superclasses using `Sub.class.getFields()` (if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass), and conversely, you cannot request only public fields that are declared in a class but not its superclass when calling `.getDeclaredFields()`.
-
-With ClassGraph, you can separately decide (1) whether or not to include fields from superclasses (by calling `.getDeclaredFields()` if you want only the fields of a class but not its superclasses, or `.getFields()` if you want the fields of a class and all of its superclasses), and (2) whether or not to include non-public fields in results (by calling `.ignoreFieldVisibility()` to enable non-public fields).
 
 ## `FieldInfoList`
 
