@@ -44,7 +44,17 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 If you call `ClassGraph#ignoreFieldVisibility()` before calling `scan()`, then non-public fields will be scanned, and `FieldInfo` objects will be added to the `ScanResult` for any non-public fields encountered while scanning classes.
 
-Note that ClassGraph differs in its behavior from the Java reflection API. Given the following two classes:
+Note that ClassGraph differs in its behavior from the Java reflection API. You will notice the following differences in behavior:
+
+* Java reflection:
+  * `Class#getFields()` returns only public fields for a class and all its superclasses.
+  * `Class#getDeclaredFields()` returns public and non-public fields for a class, but not its superclasses.
+  
+* ClassGraph:
+  * `ClassInfo#getFieldInfo()` returns fields for a class and all its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
+  * `ClassInfo#getDeclaredFieldInfo()` returns fields for a class but not its its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
+
+To illustrate, given the following classes:
 
 ```java
 public static class Super {
@@ -58,7 +68,7 @@ public static class Sub extends Super {
 }
 ```
 
-Then the following results are obtained:
+The following results are obtained:
 
 **Non-declared fields of `Super`:**
 
