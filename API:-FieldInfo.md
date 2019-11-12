@@ -47,7 +47,7 @@ If you call `ClassGraph#ignoreFieldVisibility()` before calling `scan()`, then n
 Note that ClassGraph differs in its behavior from the Java reflection API. You will notice the following differences in behavior:
 
 * Java reflection:
-  * `Class#getFields()` returns only public fields for a class and all its superclasses.
+  * `Class#getFields()` returns public fields but not non-public fields, for a class and all its superclasses.
   * `Class#getDeclaredFields()` returns public and non-public fields for a class, but not its superclasses.
   
 * ClassGraph:
