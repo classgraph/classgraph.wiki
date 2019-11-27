@@ -40,7 +40,7 @@ ClassGraph handles the following classpath and module path specification mechani
   * ClassGraph's custom jarfile reader has full support for Zip64 extensions, which are triggered if a jarfile contains more than 65536 entries, or any entry is over 4GB in uncompressed size, or the entire jar is over 2GB in size.
   * ClassGraph's jarfile reader contains workarounds for the Java `ByteBuffer` and array limit of 2GB, by mmap'ing large jarfiles in 2GB chunks, and seamlessly swapping in new chunks as needed.
 * The package hierarchy being rooted at a non-root path within a jarfile, e.g. `BOOT-INF/classes/` (Spring-Boot), `WEB-INF/classes/` (Tomcat), and `classes/` (Ant). (Note that the standard Java classloaders do not support this.)
-* **Auto-detects nested lib jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
+* **Nested lib and ext jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
   * `lib/`
   * `lib/ext/`
   * `BOOT-INF/lib/`
