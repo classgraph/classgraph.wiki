@@ -11,7 +11,7 @@ ClassGraph handles the following classpath and module path specification mechani
     * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
   * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
   * The **WebLogic** classloader.
-  * The **OSGi Eclipse** DefaultClassLoader.
+  * The **OSGi Eclipse** `DefaultClassLoader`.
   * The **OSGi Equinox** classloader (e.g. for Eclipse PDE).
   * The **Apache Felix** (OSGi reimplementation) classloader.
   * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
