@@ -19,6 +19,7 @@ ClassGraph handles the following classpath and module path specification mechani
   * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
   * The **Ant** classloader.
   * The **Plexus ClassWorlds `ClassRealm`** classloader.
+  * The **Quarkus `RuntimeClassLoader`**.
   * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
   * Note however that if you use this method to add jars to the classpath, and you want ClassGraph to scan your jars, you'll have to un-blacklist the scanning of system jars, or specifically whitelist the lib/ext jars you want to scan (see the documentation for info).
