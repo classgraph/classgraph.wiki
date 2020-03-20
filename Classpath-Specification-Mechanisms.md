@@ -8,7 +8,7 @@ ClassGraph handles the following classpath and module path specification mechani
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
 * Classpath entries from **classloaders from a wide range of common runtime environments**:
   * The **Spring** and **Spring-Boot** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way.
-    * Also works with **Spring Boot Dev Tools' `RestartClassLoader`** for hot reload (though you will have to run a new scan on each restart).
+    * Also works with **Spring Boot Dev Tools'** `RestartClassLoader` for hot reload (though you will have to run a new scan on each restart).
   * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
   * The **WebLogic** classloader.
   * The **OSGi Eclipse** `DefaultClassLoader`.
