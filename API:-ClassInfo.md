@@ -32,7 +32,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.isInterfaceOrAnnotation()`** returns `true` if the class is an interface or an annotation (annotations are interfaces, and can be implemented).
   * **`.isImplementedInterface()`** returns `true` if this class is an "implemented interface" (meaning a standard interface or an annotation that has been implemented by some class).
   * **`.isEnum()`**  returns `true` if the class is an enum.
-  * **`.isRecord()`**  returns `true` if the class is a record (JDK 14+).
+  * **`.isRecord()`**  returns `true` if the class is a `record` type (JDK 14+).
   * **`.isArrayClass()`** returns `true` if the `ClassInfo` object is an [`ArrayClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arrayclassinfo), indicating that the class is an array class (e.g. `Point[][].class`).
   * **`.isInnerClass()`** returns `true` if the class is an inner class.
   * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
@@ -141,7 +141,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-Class
   * **`.getImplementedInterfaces()`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list that are "implemented interfaces", i.e. interfaces or annotations that have been implemented by some class.
   * **`.getAnnotations()`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list that are annotations.
   * **`.getEnums()`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list that are enums.
-  * **`.getRecords()`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list that are record types (JDK 14+).
+  * **`.getRecords()`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list that are `record` types (JDK 14+).
   * **`.getAssignableTo(ClassInfo superClassOrInterface)`** returns the subset of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects in the list for which `superClassOrInterfaceRef.isAssignableFrom(classRef)` would return true for the corresponding class references. In other words, returns all elements of the list that extend or implement `superClassOrInterface`.
 * **Filtering by predicate:**
   * **`.filter(ClassInfoFilter filter)`** returns a `ClassInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) in the list. There are a number of predicate methods in [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) (with names starting with `is`, `has`, `extends`, and `implements`) that you can use directly in place of a custom `ClassInfoFilter`, e.g. `.filter(ClassInfo::isInterface)`, or as part of a `ClassInfoFilter`, e.g. `.filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"))`.
