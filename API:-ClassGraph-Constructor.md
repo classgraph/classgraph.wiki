@@ -31,21 +31,20 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * **[`.ignoreMethodVisibility()`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#the-effect-of-ignoremethodvisibility)** ignores method visibility modifiers (by default only public methods are scanned).
     * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
 * **Whitelisting / blacklisting:** If no whitelist criteria are provided, all packages/paths are scanned.
-  > 💡 **If no packages, classes or paths are whitelisted, then all packages or paths are scanned.** Note that package and path whitelisting/blacklisting work the same internally, they just accept different separator characters (`'.'` for packages, `'/'` for paths), meaning that if you whitelist/blacklist a path, the corresponding package is whitelisted/blacklisted, and vice versa.
+  > 💡 **If no packages, classes or paths are whitelisted, then everything is whitelisted, i.e. all packages or paths are scanned.**
+  > 💡 As a corollary, if you whitelist a specific package or class, then other packages or classes will not be scanned unless they too are whitelisted. If you whitelist a specific class, other classes in the same package will not be scanned unless the package itself is also whitelisted (and if the package is whitelisted, you don't need to whitelist the specific class, because it resides in the package).
+  > 💡 Note that package and path whitelisting/blacklisting work the same internally, they just accept different separator characters (`'.'` for packages, `'/'` for paths), meaning that if you whitelist/blacklist a path, the corresponding package is whitelisted/blacklisted, and vice versa.
 
   * **Packages:** You can specify whitelist criteria using the package separator character, `'.'` (useful for classfile scanning):
     > 🛑 **Important:** It is much better to whitelist or blacklist packages or classes using string literals (`"com.xyz.pkg"`) rather than using a `Class` reference (`com.xyz.pkg.Cls.class.getPackage().getName()`), since using `Class` references can cause a class to be loaded into the context classloader for the context that ClassGraph is running in, and that class may be incompatible with the classes returned by `ClassInfo#loadClass()`, since they may be loaded by a different classloader than classes loaded by ClassGraph. This can lead to a `ClassCastException`, where a subclass can't be cast to its own superclass. Make sure you do 100% of classloading through ClassGraph methods like `ClassInfo#loadClass()`.
     * **`.whitelistPackages(String... packageNames)`** specifies packages to scan. May include a glob wildcard (`*`).
       > 🛑 Omit this call to scan all packages. In other words, you never need `.whitelistPackages("*")` or `.whitelistPackages("")` -- by default, if no packages are whitelisted, all paths are scanned.
-
       > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPaths()` instead if  you don't need to scan classes.
     * **`.whitelistPackagesNonRecursive(String... packageNames)`** specifies packages to scan, without recursing to sub-packages. May not include a glob wildcard (`*`).
       > 💡 e.g. you can specify `.whitelistPackagesNonRecursive("com.xyz.widgets")` to scan only resources in that packge, or `.whitelistPackagesNonRecursive("")` to scan only the root package of each classpath element, but not any sub-packages.
-
       > 💡 Automatically calls `.enableClassInfo()`, so call `.whitelistPathsNonRecursive()` instead if  you don't need to scan classes.
     * **`.blacklistPackages(String... packageNames)`** specifies packages that should not be scanned. May include a glob wildcard (`*`).
       > 💡 Automatically calls `.enableClassInfo()`, so call `.blacklistPackages()` instead if  you don't need to scan classes.
-
       > 💡 Blacklisting packages always works recursively (i.e. blacklisting a package causes the package and its sub-packages to not be scanned).
   * **Paths:** ...Or you can specify whitelist criteria using the path separator characer, `'/'` (useful for [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) scanning):
     > 💡 Note that if you just need to read a small number of specific resource files, you don't necessarily need to whitelist the paths that contain those files, you can also call **`ScanResult#getResourcesWithPathIgnoringWhitelist(String resourcePath)`** after the scan has completed, and all classpath elements will be searched for resources with the specific path, whether or not that path was whitelisted.
@@ -55,7 +54,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       > 💡 e.g. you can specify `.whitelistPathsNonRecursive("META-INF/config")` to scan only resources in that directory, or `.whitelistPathsNonRecursive("")` to scan only the root directory of each classpath element, but not any sub-directories.
     * **`.blacklistPaths(String... paths)`** specifies paths that should not be scanned. May include a glob wildcard (`*`).
       > 💡 Blacklisting paths always works recursively (i.e. blacklisting a path causes the path and its sub-paths (sub-directories) to not be scanned).
-  * **Classes:** You can whitelist/blacklist specific classes, not just packages:
+  * **Classes:** You can whitelist/blacklist specific classes, not just whole packages.
+    > 💡 If nothing is whitelisted, everything is. But if you whitelist a specific package or class, then other packages or classes will not be scanned unless they too are whitelisted. Therefore, if you whitelist a specific class, other classes in the same package will not be scanned unless the package itself is also whitelisted -- and if the package is whitelisted, you don't need to whitelist the specific class, because it resides within the whitelisted package.
     * **`.whitelistClasses(String... classNames)`** whitelists specific classes for scanning, even if they are not in a whitelisted package. May not include a glob wildcard (`*`).
     * **`.blacklistClasses(String... classNames)`** blacklists specific classes so that they are not scanned, even if they are in a whitelisted package. May not include a glob wildcard (`*`).
   * **Jars:**
