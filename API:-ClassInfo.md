@@ -25,6 +25,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a [`ClassTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#classtypesignature), if available, otherwise returns null.
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of superclasses or interfaces, or their fields or methods, by substituting type arguments for type parameters. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeSignatureStr()`** returns the raw internal Java type signature string for the class (including any generic type parameters), if available, otherwise returns null.
+  * **.getClassfileMinorVersion()** and **.getClassfileMajorVersion()** get the classfile version for the class (or 0 if the classfile was not scanned, ie. this was not a whitelisted class).
 * **Class type:**
   * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
   * **`.isAnnotation()`** returns `true` if the class is an annotation.
