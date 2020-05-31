@@ -39,7 +39,7 @@ Alternatively you can use the `ResourceList#forEach*()` methods, which call `Res
 
 ```
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
-matchingResources.forEachInputStream((resource, inputStream) -> {
+matchingResources.forEachInputStreamIgnoringIOException((resource, inputStream) -> {
     // ... Use inputStream ...
 });
 ```
@@ -53,7 +53,7 @@ In addition to optionally scanning classes on the classpath, ClassGraph always r
 Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
 
 * **Reading resource content:**
-  > 💡 The best way to read from resources is by filtering a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) for resources with paths of interest, then calling `.forEachByteArray(ByteArrayConsumer)`, `.forEachInputStream(InputStreamConsumer)`, or `.forEachByteBuffer(InputStreamConsumer)`, since these all properly close the `Resource` after the consumer has read from the resource.
+  > 💡 The best way to read from resources is by filtering a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) for resources with paths of interest, then calling `.forEachByteArrayIgnoringIOException(ByteArrayConsumer)`, `.forEachByteArrayThrowingIOException(ByteArrayConsumerThrowsIOException)`, `.forEachInputStreamIgnoringIOException(InputStreamConsumer)`, `.forEachInputStreamThrowingIOException(InputStreamConsumerThrowsIOException)`, `.forEachByteBufferIgnoringIOException(InputStreamConsumer)` or `.forEachByteBufferThrowingIOException(InputStreamConsumerTrowsIOException)`, since these all properly close the `Resource` after the consumer has read from the resource.
 
   > 💡 However, if you want to read the contents of a `Resource` manually, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from the resource.
 
@@ -98,11 +98,16 @@ Extends `ArrayList<Resource>` with the following convenience methods:
   * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) paths do not end with ".class".
 * **Finding resources with duplicate paths:**
   * **`.findDuplicatePaths()`** returns all [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) elements in this `ResourceList` with duplicated paths, as a `List<Entry<String, ResourceList>>` set of `Entry` pairs, with the  path as the key, and the `ResourceList` (consisting of two or more [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) elements) as the value.
-* **Reading content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) in the list:**
+* **Reading content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) in the list:** (these methods all have unique names to avoid running into problems of ambiguous overloaded method resolution when lambdas are used rather than classes for the `consumer` parameter):
   > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
-  * **`.forEachByteArray(ByteArrayConsumer byteArrayConsumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources.
-    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`
-  * **`.forEachInputStream(InputStreamConsumer InputStreamConsumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`.
-    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream)`
-  * **`.forEachByteBuffer(InputStreamConsumer ByteBufferConsumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`.
+  * **`.forEachByteArrayIgnoringIOException(ByteArrayConsumer consumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
+    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray)`.
+  * **`.forEachByteArrayThrowingIOException(ByteArrayConsumerThrowsIOException consumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources. Any `IOException` thrown while trying to open or read a resource causes the exception to be thrown to the caller.
+    * **`ByteArrayConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final byte[] byteArray) throws IOException`.
+  * **`.forEachInputStreamIgnoringIOException(InputStreamConsumer consumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
+    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource   * **`.forEachInputStreamThrowingingIOException(InputStreamConsumerThrowsIOException consumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
+    * **`InputStreamConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final InputStream inputStream) throws IOException`
+  * **`.forEachByteBufferIgnoringIOException(InputStreamConsumer consumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
     * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer)`
+  * **`.forEachByteBufferThrowingIOException(InputStreamConsumerThrowsIOException consumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
+    * **`ByteBufferConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(final Resource resource, final ByteBuffer byteBuffer) throws IOException`
