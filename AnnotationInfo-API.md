@@ -17,7 +17,7 @@ This is the information about a *concrete* annotation in the sense that it conta
 
 * **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreAnnotationVisibility()` if you want to scan non-public annotations.)
   * **`.getName()`** returns the name of the annotation as a `String`.
-  * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the annotation class.
+  * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the annotation class.
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
 * **Parameters:**
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
@@ -58,7 +58,7 @@ Represents an enum constant in an annotation parameter value.
 * **`.getValueName()`** returns the name of the enum constant value as a `String`.
 * **`.getName()`** returns the fully-qualified name of the enum const value (i.e. `getClassName() + "." + getConstValueName()`) as a `String`.
 * **`.loadClassAndReturnConstValue()`** loads the enum class, if it has not yet been loaded, instantiates the enum constants, and returns the enum constant represented by this annotation parameter value.
-  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) must still exist for classloading to succeed.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) must still exist for classloading to succeed.
   * **`.loadClassAndReturnConstValue(boolean ignoreExceptions)`** loads the enum class and returns the enum constant value, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns `null` instead).
 
 ## `AnnotationClassRef`
@@ -66,9 +66,9 @@ Represents an enum constant in an annotation parameter value.
 Represents a `Class<?>` reference in an annotation parameter value.
 
 * **`.getName()`** returns the name of the referenced class as a `String`.
-* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) object to be created for it). May return `null` if the referenced class was not encountered during scanning (e.g. if the class was blacklisted). Even if `.getClassInfo()` returns `null`, `.loadClass()` may still be able to load the class by name.
+* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). May return `null` if the referenced class was not encountered during scanning (e.g. if the class was blacklisted). Even if `.getClassInfo()` returns `null`, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
-  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) must still exist for classloading to succeed.
+  > 🛑 Make sure that you are not trying to load classes after the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) goes out of scope or `ScanResult#close()` is called. The [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) must still exist for classloading to succeed.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns `null` instead).
 
 ## `AnnotationInfoList`

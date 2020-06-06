@@ -8,24 +8,24 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 
 ## General usage pattern
 
-1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#configuring-the-classgraph-instance):
+1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance):
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.whitelistPackages(String... packages)` to whitelist specific packages to scan, or `.whitelistPaths(String... paths)` if you only want to scan resources and not classes. If you don't call either of these methods, then all packages or paths will be scanned.
-2. **Start the scan, by [calling `.scan()`](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#starting-the-scan)**, to produce a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object.
-    > 💡 The `ScanResult` should be assigned in a try-with-resources block or equivalent. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle).
-3. **Query the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object:** (the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult) object can be queried repeatedly without re-running the scan)
-    * **For class scan results:** Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for classes of interest
-      * Query the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) objects for class properties or class relationships of interest.
-        * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo) objects.
-          * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects, one per parameter.
-          * Call `MethodInfo#getAnnotationInfo()` to get the annotations on a method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects.
-        * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) objects.
-          * Call `FieldInfo#getAnnotationInfo()` to the annotations on a field as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects.
-        * Call `ClassInfo#getAnnotationInfo()` to get the annotations on a class as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects.
-      * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
-    * **And/or for resource scan results:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) (file) objects matching a given path or filename pattern.
-      * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
+2. **Start the scan, by [calling `.scan()`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#starting-the-scan)**, to produce a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) object.
+    > 💡 The `ScanResult` should be assigned in a try-with-resources block or equivalent. See [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult-lifecycle).
+3. **Query the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) object:** (the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) object can be queried repeatedly without re-running the scan)
+    * **For class scan results:** Call methods such as `.getAllClasses()`, `.getAllInterfaces()` etc. to get [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) lists of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for classes of interest
+      * Query the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for class properties or class relationships of interest.
+        * Call `ClassInfo#getMethodInfo()` to get info on the methods of the class as a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects.
+          * Call `MethodInfo#getMethodParameterInfo()` to get info on the parameters of a method as an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per parameter.
+          * Call `MethodInfo#getAnnotationInfo()` to get the annotations on a method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects.
+        * Call `ClassInfo#getFieldInfo()` to get info on the fields of a class as a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects.
+          * Call `FieldInfo#getAnnotationInfo()` to the annotations on a field as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects.
+        * Call `ClassInfo#getAnnotationInfo()` to get the annotations on a class as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects.
+      * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
+    * **And/or for resource scan results:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) (file) objects matching a given path or filename pattern.
+      * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
 
 You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
@@ -33,59 +33,59 @@ See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examp
 
 ## API Index
 
-* [Configuring the `ClassGraph` instance](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#configuring-the-classgraph-instance)
-* [Starting the scan](https://github.com/classgraph/classgraph/wiki/API:-ClassGraph-Constructor#starting-the-scan)
+* [Configuring the `ClassGraph` instance](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance)
+* [Starting the scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#starting-the-scan)
 * **Processing the result of the scan:**
-  * [`ScanResult`](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult)
-    * (The scan result class. Use the `ScanResult` object to obtain references to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo) or [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource) objects.)
-  * [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/API:-ScanResult#scanresult-lifecycle)
+  * [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult)
+    * (The scan result class. Use the `ScanResult` object to obtain references to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) or [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects.)
+  * [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult-lifecycle)
 * **Classes:**
-  * [Classes](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo)
-    * [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfo)
-      * (The class metadata class. Use `ClassInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) or [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo) objects.)
-    * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ClassInfo#classinfolist)
-  * [Methods](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo)
-    * [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfo)
-      * (The method metadata class. Use `MethodInfo` objects to obtain references to [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo) objects, and/or [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects for method annotations.)
-    * [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodparameterinfo)
-      * (The method parameter metadata class. Use `MethodParameterInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects for method parameter annotations.)
-    * [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/API:-MethodInfo#methodinfolist)
-  * [Fields](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo)
-    * [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfo)
-      * (The field metadata class. Use `FieldInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo) objects for field annotations.)
-    * [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/API:-FieldInfo#fieldinfolist)
-  * [Annotations](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo)
-    * [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfo)
-      * (The annotation metadata class. Use `AnnotationInfo` objects to obtain references to [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationparametervalue) objects for parameter values for specific annotation instances.)
-    * [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationparametervalue)
-    * [`AnnotationEnumValue`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationenumvalue)
-    * [`AnnotationClassRef`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationclassref)
-    * [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/API:-AnnotationInfo#annotationinfolist)
-  * [Type signatures](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature)
-    * [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typesignature)
-    * [`ReferenceTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#referencetypesignature)
-    * [`ClassRefOrTypeVariableSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#classrefortypevariablesignature)
-    * [`ClassTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#classtypesignature)
-    * [`ClassRefTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#classreftypesignature)
-    * [`TypeArgument`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typeargument)
-    * [`TypeVariableSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typevariablesignature)
-    * [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#typeparameter)
-    * [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#arraytypesignature)
-    * [`BaseTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#basetypesignature)
-    * [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/API:-TypeSignature#methodtypesignature)
+  * [Classes](https://github.com/classgraph/classgraph/wiki/ClassInfo-API)
+    * [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo)
+      * (The class metadata class. Use `ClassInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) or [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects.)
+    * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist)
+  * [Methods](https://github.com/classgraph/classgraph/wiki/MethodInfo-API)
+    * [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo)
+      * (The method metadata class. Use `MethodInfo` objects to obtain references to [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, and/or [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for method annotations.)
+    * [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo)
+      * (The method parameter metadata class. Use `MethodParameterInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for method parameter annotations.)
+    * [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist)
+  * [Fields](https://github.com/classgraph/classgraph/wiki/FieldInfo-API)
+    * [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo)
+      * (The field metadata class. Use `FieldInfo` objects to obtain references to [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for field annotations.)
+    * [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist)
+  * [Annotations](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API)
+    * [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo)
+      * (The annotation metadata class. Use `AnnotationInfo` objects to obtain references to [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationparametervalue) objects for parameter values for specific annotation instances.)
+    * [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationparametervalue)
+    * [`AnnotationEnumValue`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationenumvalue)
+    * [`AnnotationClassRef`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationclassref)
+    * [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist)
+  * [Type signatures](https://github.com/classgraph/classgraph/wiki/TypeSignature-API)
+    * [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature)
+    * [`ReferenceTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#referencetypesignature)
+    * [`ClassRefOrTypeVariableSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#classrefortypevariablesignature)
+    * [`ClassTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#classtypesignature)
+    * [`ClassRefTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#classreftypesignature)
+    * [`TypeArgument`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeargument)
+    * [`TypeVariableSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typevariablesignature)
+    * [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeparameter)
+    * [`ArrayTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#arraytypesignature)
+    * [`BaseTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#basetypesignature)
+    * [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature)
   * **Packages:**
-    * [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo)
-    * [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfolist)
+    * [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo)
+    * [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist)
   * **Modules:**
-    * [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/API:-PackageInfo#packageinfo)
-    * [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/API:-ModuleInfo#moduleinfolist)
+    * [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo)
+    * [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfolist)
 * **Resources:**
-  * [`Resource`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resource)
+  * [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource)
     * (The main metadata class for resource files encountered in whitelisted packages or paths during a scan.)
-  * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/API:-Resource#resourcelist)
-* [Obtaining module references](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#obtaining-module-references)
-  * [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#moduleref)
-  * [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/API:-ModuleRef#modulereaderproxy)
+  * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist)
+* [Obtaining module references](https://github.com/classgraph/classgraph/wiki/ModuleRef-API#obtaining-module-references)
+  * [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ModuleRef-API#moduleref)
+  * [`ModuleReaderProxy`](https://github.com/classgraph/classgraph/wiki/ModuleRef-API#modulereaderproxy)
 
 ## Documentation for legacy API (FastClasspathScanner)
 
