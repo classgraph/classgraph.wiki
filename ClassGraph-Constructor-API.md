@@ -69,8 +69,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * You can enable the scanning of all system modules by calling **`.enableSystemJarsAndModules()`**.
     * **`.rejectModules(String... moduleNames)`** rejects modules that should not be scanned. May include a glob wildcard (`*`).
   * **Classpath elements containing named resources:**
-    * `acceptClasspathElementsContainingResourcePath(paths)` accepts classpath elements that contain a resource with a specific path. For example, this can be used to scan only classpath elements that contain a specific configuration file.
-    * `rejectClasspathElementsContainingResourcePath(paths)` rejects classpath elements that contain a resource with a specific path.
+    * **`.acceptClasspathElementsContainingResourcePath(paths)`** accepts classpath elements that contain a resource with a specific path. For example, this can be used to scan only classpath elements that contain a specific configuration file.
+    * **`.rejectClasspathElementsContainingResourcePath(paths)`** rejects classpath elements that contain a resource with a specific path.
   * **System jars / modules / packages:**
     * **`.enableSystemJarsAndModules()`** enables the scanning of system jars and modules. These are not scanned by default:
       * The `rt.jar` JRE jar (in Java 7/8)
