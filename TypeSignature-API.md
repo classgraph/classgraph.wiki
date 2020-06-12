@@ -43,7 +43,7 @@ For example, to check the result type of a method:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo()
-        .whitelistPackages(packageName).scan()) {
+        .acceptPackages(packageName).scan()) {
     ClassInfo classInfo = scanResult.getClassInfo(className);
     MethodInfoList methodInfoList = classInfo.getMethodInfo(methodName);
     MethodInfo methodInfo = methodInfoList.get(0);  // First method named {methodName}
@@ -143,7 +143,7 @@ A type signature for a `Class` reference.
 * **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
 * **`.getSuffixes`** returns the class suffixes (for inner classes).
 * **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
-* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). May return null if the referenced class was not encountered during scanning (e.g. if the class was blacklisted). Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
+* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). May return null if the referenced class was not encountered during scanning (e.g. if the class was rejected). Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
 

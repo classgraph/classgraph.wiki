@@ -39,7 +39,7 @@ public class BuildTimeScan {
         String dir = args[0];
         File jsonFile = new File(dir, OUTPUT_FILENAME);
         try (ScanResult scanResult = new ClassGraph()
-                    .whitelistPackages(SCAN_ROOT)
+                    .acceptPackages(SCAN_ROOT)
                     .enableAllInfo()
                     .scan()) {
             try (PrintWriter writer = new PrintWriter(jsonFile)) {
@@ -181,7 +181,7 @@ public class BuildTimeScan {
         String dir = args[0];
         File jsonFile = new File(dir, OUTPUT_FILENAME);
         try (ScanResult scanResult = new ClassGraph()
-                    .whitelistPackages(SCAN_ROOT)
+                    .acceptPackages(SCAN_ROOT)
                     .enableAllInfo()
                     .scan()) {
             String scanResultJson = scanResult.toJSON(INDENT_JSON ? 2 : 0);
@@ -244,7 +244,7 @@ afterEvaluate { project ->
         new io.github.classgraph.ClassGraph()
                 // [Configure your ClassGraph instance here]
                 .overrideClasspath(classPackageRoot)
-                .whitelistPackages(packageToScan)
+                .acceptPackages(packageToScan)
                 .enableAllInfo()
                  // .verbose()
                 .scan()

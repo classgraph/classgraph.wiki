@@ -25,7 +25,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getTypeSignature()`** returns the type signature of the class (including any generic type parameters) as a [`ClassTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#classtypesignature), if available, otherwise returns null.
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of superclasses or interfaces, or their fields or methods, by substituting type arguments for type parameters. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeSignatureStr()`** returns the raw internal Java type signature string for the class (including any generic type parameters), if available, otherwise returns null.
-  * **`.getClassfileMinorVersion()`** and **`.getClassfileMajorVersion()`** get the classfile version for the class (or 0 if the classfile was not scanned, ie. if this was not a whitelisted class).
+  * **`.getClassfileMinorVersion()`** and **`.getClassfileMajorVersion()`** get the classfile version for the class (or 0 if the classfile was not scanned, ie. if this was not a accepted class).
 * **Class type:**
   * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
   * **`.isAnnotation()`** returns `true` if the class is an annotation.
@@ -160,7 +160,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
       > 🛑 Only use the `Class<T> superclassOrInterfaceType` parameter if the superclass or interface type is loaded by the same classloader as each of the loaded classes, otherwise you will get a `ClassCastException`.
       * **`.loadClass(Class<T> superclassOrInterfaceType, boolean ignoreExceptions)`** loads each class in the list, casting the class reference to the requested superclass or interface type, and returning a `List` of `Class<T>` references. If `ignoreExceptions` is true, silently skip adding entries to the list for any classes that cannot be loaded or cast to the superclass or interface type.
 * **Finding class dependencies:**
-  > 💡 Call `ClassGraph ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following method; you can also call `ClassGraph#enableExternalClasses()` if you want non-whitelisted classes in the result.
+  > 💡 Call `ClassGraph ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following method; you can also call `ClassGraph#enableExternalClasses()` if you want non-accepted classes in the result.
 
   > 💡 See also `ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and `ClassInfoList#generateGraphVizDotFileFromClassDependencies()`.
   * **`ClassInfo#getClassDependencies()`** returns a `ClassInfoList` for all the classes a given class depends upon, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc.
@@ -179,4 +179,4 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 
 Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need full inter-class dependency analysis.
 
-You can enable full inter-class dependency analysis by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-whitelisted classes). You can then call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating that a class depends upon another in some way.)
+You can enable full inter-class dependency analysis by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-accepted classes). You can then call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating that a class depends upon another in some way.)

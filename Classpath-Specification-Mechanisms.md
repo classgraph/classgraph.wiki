@@ -23,7 +23,7 @@ ClassGraph handles the following classpath and module path specification mechani
   * The [**Uno-Jar**](https://github.com/nsoft/uno-jar) `JarClassLoader`, and the (older, unmaintained) [**One-Jar**](http://one-jar.sourceforge.net/) `JarClassLoader`.
   * Any unknown classloader with a predictable method such as `getClasspath()`, `getClassPath()`, `getURLs()` etc. (a number of method and field names are tried).
 * Classes added to **`lib/`** or **`ext/`** directories in the JDK or JRE (this is a rare but valid way to add classes to the classpath), or any other extension directories found in the **`java.ext.dirs`** system property.
-  * Note however that if you use this method to add jars to the classpath, and you want ClassGraph to scan your jars, you'll have to un-blacklist the scanning of system jars, or specifically whitelist the lib/ext jars you want to scan (see the documentation for info).
+  * Note however that if you use this method to add jars to the classpath, and you want ClassGraph to scan your jars, you'll have to un-reject the scanning of system jars, or specifically accept the lib/ext jars you want to scan (see the documentation for info).
 * **OS-specific site-wide `lib/` or `ext/` directories** (i.e. directories where jarfiles may be installed such that they are accessible to all installed JREs and JDKs):
   * `/usr/java/packages` on Linux
   * `%SystemRoot%\Sun\Java\lib`, `%SystemRoot%\Sun\Java\lib\ext`, `%SystemRoot%\OracleJava\lib`, or `%SystemRoot%\Oracle\Java\lib\ext` on Windows

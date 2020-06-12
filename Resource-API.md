@@ -48,7 +48,7 @@ matchingResources.forEachInputStreamIgnoringIOException((resource, inputStream) 
 
 A reference to a file found within a classath directory or jarfile, or within a module. Obtained by calling `ScanResult#getAllResources()` and related methods.
 
-In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in whitelisted packages during the scan (including classfiles and non-class files). The content of any resource file, or resource files with paths matching a certain pattern, can be read after the scan.
+In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in accepted packages during the scan (including classfiles and non-class files). The content of any resource file, or resource files with paths matching a certain pattern, can be read after the scan.
 
 Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
 

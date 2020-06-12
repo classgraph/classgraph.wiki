@@ -28,9 +28,9 @@ If you want to stay on the old FastClasspathScanner v3 API, you should depend sp
     ```
 * Package names have changed. "Organize Imports" in your IDE can fix some of these issues.
 * The name of the constructor of the main entry class must be manually changed though -- the constructor invocation has changed from `new FastClasspathScanner()` to `new ClassGraph()`.
-* The constructor no longer takes a "scan spec" with whitelisted and blacklisted packages (in fact, the `ClassGraph` constructor doesn't accept any parameters at all now).
-* Whitelisted and blacklisted packages are now given using `.whitelistPackages()` / `.blacklistPackages()`, as opposed to in arguments to the constructor.
-* Classfile scanning is now **disabled** by default. It is enabled by calling `.whitelistPackages()`, or `.enableClassInfo()`, or `.enableAllInfo()` (see the wiki link above). If you don't do this, you can't query the `ScanResult` for `ClassInfo` objects.
+* The constructor no longer takes a "scan spec" with accepted and rejected packages (in fact, the `ClassGraph` constructor doesn't accept any parameters at all now).
+* Accepted and rejected packages are now given using `.acceptPackages()` / `.rejectPackages()`, as opposed to in arguments to the constructor.
+* Classfile scanning is now **disabled** by default. It is enabled by calling `.acceptPackages()`, or `.enableClassInfo()`, or `.enableAllInfo()` (see the wiki link above). If you don't do this, you can't query the `ScanResult` for `ClassInfo` objects.
 * Only **public** classes are now scanned by default. Call `.ignoreClassVisibility()` or `.enableAllInfo()` to scan non-public classes.
 * Annotations are no longer scanned by default. Call `.enableAnnotationInfo()` or `.enableAllInfo()` to scan annotations.
 * You can now call `.disableNestedJarScanning()` if you don't care about scanning lib jars within jars.
@@ -42,7 +42,7 @@ If you want to stay on the old FastClasspathScanner v3 API, you should depend sp
   * `scanResult.getNamesOfAllClasses()` becomes `scanResult.getAllClasses().getNames()`
   * `scanResult.getNamesOfSubclassesOf(className)` becomes `scanResult.getSubclasses(className).getNames()`
   * `scanResult.getClassNameToClassInfo().keySet()` becomes `scanResult.getAllClasses().getNames()`
-* You can now whitelist individual directories or packages to be scanned non-recursively (i.e. the directory or package is scanned, but not its sub-directories or sub-packages), e.g. `new ClassGraph(pkg).disableRecursiveScanning()` becomes `new ClassGraph().whitelistPackagesNonRecursive(pkg)`
+* You can now accept individual directories or packages to be scanned non-recursively (i.e. the directory or package is scanned, but not its sub-directories or sub-packages), e.g. `new ClassGraph(pkg).disableRecursiveScanning()` becomes `new ClassGraph().acceptPackagesNonRecursive(pkg)`
 * Classpath-fetching methods have been renamed: `.getUniqueClasspathElementURLs()` becomes `.getClasspathURLs()`, etc.
 * Annotation APIs now handle meta-annotations (so methods with "Meta" in them have been removed). For example, `scanResult.getNamesOfAnnotationsWithMetaAnnotation(metaAnnotationName)` becomes `scanResult.getAllAnnotations().filter(ci -> ci.hasAnnotation(metaAnnotationName)).getNames()` . To List the names of all meta-annotations, use`scanResult.getAllAnnotations().filter(ci -> !ci.getAnnotations().isEmpty()).getNames()`. If you want all direct annotations on a class (without including meta-annotations), you can call `scanResult.getAllAnnotations().getDirect().getNames()`.
 * To enable the scanning of system jars, packages and modules, `new FastClasspathScanner("!!")` becomes `new FastClasspathScanner().enableSystemPackages()`.
