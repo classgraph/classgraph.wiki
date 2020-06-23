@@ -46,7 +46,8 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.getAnnotationInfoRepeatable(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named `@Repeatable` method annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
   * **`.hasParameterAnnotation(String annotationName)`** returns `true` if the method has a parameter with the named annotation.
 * **Classloading / reflection:**
-  * **`.loadClassAndGetMethod()`** loads the defining class, then gets the `java.lang.reflection.Method` object for this method.
+  * **`.loadClassAndGetMethod()`** loads the defining class, then gets the `java.lang.reflection.Method` object for this non-constructor method. Only call this if `MethodInfo#isConstructor()` is false, otherwise `IllegalArgumentException` will be thrown.
+  * **`.loadClassAndGetConstructor()`** loads the defining class, then gets the `java.lang.reflection.Constructor<?>` object for this constructor method. Only call this if `MethodInfo#isConstructor()` is true, otherwise `IllegalArgumentException` will be thrown.
 
 ## `MethodParameterInfo`
 
