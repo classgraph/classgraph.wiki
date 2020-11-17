@@ -11,6 +11,7 @@ There are several different ways to perform build-time scanning. Build-time scan
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
   * [Gradle code](#gradle-code)
   * [Android code](#android-code)
+* [Build-time scanning for GraalVM](#build-time-scanning-for-graalvm)
 
 ## Build-time scanning in Maven
 
@@ -304,3 +305,7 @@ try (BufferedReader reader = new BufferedReader(new InputStreamReader(
     // ...
 }
 ```
+
+## Build-time scanning for GraalVM
+
+Andrea Di Cesare put together [this project](https://github.com/SoftInstigate/classgraph-on-graalvm) demonstrating how to use ClassGraph for build-time scanning with GraalVM.
