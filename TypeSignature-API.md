@@ -1,8 +1,8 @@
 See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API).
 
-ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into type signature objects.
+ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into type signature objects [`ClassTypeSignature`](#classtypesignature), [`MethodTypeSignature`](#methodtypesignature), and [`TypeSignature`](#typesignature).
 
-You probably have to cast a value of `TypeSignature` returned by the ClassGraph API into the correct subclass type (e.g. `ClassRefTypeSignature`) to get any useful information. For example:
+You probably have to cast a value of [`TypeSignature`](#typesignature) returned by the ClassGraph API into the correct subclass type (e.g. [`ClassRefTypeSignature`](#classreftypesignature)) to get any useful information. For example:
 
 ```java
 public class TestReadingTypeArgs {
