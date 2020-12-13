@@ -2,6 +2,44 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ClassGraph parses classfile-internal type signature and type descriptor strings (like `"Ljava/lang/String;"`) into type signature objects.
 
+You probably have to cast a value of `TypeSignature` returned by the ClassGraph API into the correct subclass type (e.g. `ClassRefTypeSignature`) to get any useful information. For example:
+
+```java
+public class TestReadingTypeArgs {
+    static class A<X> {
+    }
+
+    static abstract class B {
+        abstract A<Integer> a();
+    }
+
+    public static void main(String[] args) {
+        try (ScanResult scanResult = new ClassGraph()
+                .acceptPackages(TestReadingTypeArgs.class.getPackage().getName())
+                .enableAllInfo().scan()) {
+            ClassInfo bClass = scanResult.getClassInfo(B.class.getName());
+            MethodInfo aMethodInfo = bClass.getMethodInfo("a").get(0);
+            MethodTypeSignature aType = aMethodInfo.getTypeSignatureOrTypeDescriptor();
+            TypeSignature aResultType = aType.getResultType();
+            ClassRefTypeSignature aResultTypeConcrete = (ClassRefTypeSignature) aResultType;
+            String aTypeBaseClassName = aResultTypeConcrete.getBaseClassName();
+            List<TypeArgument> aTypeArgs = aResultTypeConcrete.getTypeArguments();
+            TypeArgument aTypeArg0 = aTypeArgs.get(0);
+            String aTypeArg0BaseClassName =
+                    ((ClassRefTypeSignature) aTypeArg0.getTypeSignature()).getBaseClassName();
+            System.out.println("Method a() returns type " + aTypeBaseClassName
+                    + " with parameter argument " + aTypeArg0BaseClassName);
+        }
+    }
+}
+```
+
+This prints:
+
+```
+Method a() returns type TestReadingTypeArgs$A with parameter argument java.lang.Integer
+```
+
 ### Contents
 
 * [Type signature class hierarchy](#type-signature-class-hierarchy)
