@@ -104,7 +104,7 @@ public class TestReadingTypeArgs {
             String aTypeArg0BaseClassName =
                     ((ClassRefTypeSignature) aTypeArg0.getTypeSignature()).getBaseClassName();
             System.out.println("Method a() returns type " + aTypeBaseClassName
-                    + " with parameter argument " + aTypeArg0BaseClassName);
+                    + " with argument " + aTypeArg0BaseClassName);
         }
     }
 }
@@ -113,7 +113,7 @@ public class TestReadingTypeArgs {
 This prints:
 
 ```
-Method a() returns type TestReadingTypeArgs$A with parameter argument java.lang.Integer
+Method a() returns type TestReadingTypeArgs$A with argument java.lang.Integer
 ```
 
 ## Note on resolving type variables
