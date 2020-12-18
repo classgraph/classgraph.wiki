@@ -142,10 +142,17 @@ A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDesc
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
 * To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
+* **`.getReceiverTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on an explicit receiver parameter of the method, if present, otherwise returns null.
 
 ### `TypeSignature`
 
 A type signature or type descriptor, representing the type of a field, the return type of a method, the type of a method parameter, etc. Subclasses are [`ReferenceTypeSignature`](#referencetypesignature) and [`BaseTypeSignature`](#basetypesignature).
+
+All subclasses of `TypeSignature` include the following method for retrieving type annotations:
+
+* **`.getTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on the type signature, if present, otherwise returns null.
+
+Note that you can get a simpler rendering of a type signature by calling `TypeSignature#toStringWithSimpleNames()` (which uses only the simple names of any component classes and/or annotation classes) rather than `TypeSignature#toString()`.
 
 ### `BaseTypeSignature`
 
@@ -162,10 +169,11 @@ A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSi
 
 A type signature for an array type.
 
-* **`.getElementTypeSignature()`** returns the element type of the array.
+* **`.getElementTypeSignature()`** returns the type of the innermost nested element type of the array.
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
-* **`.loadClass()`** loads the array-type class (e.g. `Point[][].class`)
-* **`.loadElementClass()`** loads the array element class and returns a `Class<?>` reference (e.g. returns `Point.class` for a type signature corresponding to `Point[][]`)
+* **`.getNestedType()`** returns a `TypeSignature` for the array class with one dimension fewer, or the innermost element type if there are no nested array dimensions.
+* **`.loadClass()`** loads the array-type class (e.g. `Point[][].class`).
+* **`.loadElementClass()`** loads the class for the innermost nested element type of the array, and returns a `Class<?>` reference (e.g. returns `Point.class` for a type signature corresponding to `Point[][]`).
 * **`.getArrayClassInfo()`** returns an [`ArrayClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#arrayclassinfo) for the array class.
 
 ### `ClassRefOrTypeVariableSignature`
@@ -181,6 +189,7 @@ A type signature for a `Class` reference.
 * **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
 * **`.getSuffixes`** returns the class suffixes (for inner classes).
 * **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
+* **`.getSuffixTypeAnnotationInfo`** returns the a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of the suffix, or `null` if there are no suffix type annotations. Note that the type annotation on the base class is obtained by calling the superclass method `TypeSignature#getTypeAnnotationInfo()`.
 * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). May return null if the referenced class was not encountered during scanning (e.g. if the class was rejected). Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
 * **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
   * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
