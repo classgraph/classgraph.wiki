@@ -26,6 +26,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of superclasses or interfaces, or their fields or methods, by substituting type arguments for type parameters. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeSignatureStr()`** returns the raw internal Java type signature string for the class (including any generic type parameters), if available, otherwise returns null.
   * **`.getClassfileMinorVersion()`** and **`.getClassfileMajorVersion()`** get the classfile version for the class (or 0 if the classfile was not scanned, ie. if this was not a accepted class).
+  * **`.toStringWithSimpleNames()`** returns a simpler rendering of a class than than `ClassInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of the class and any annotation classes.
 * **Class type:**
   * **`.isStandardClass()`** returns `true` if the class is not an annotation or interface.
   * **`.isAnnotation()`** returns `true` if the class is an annotation.
