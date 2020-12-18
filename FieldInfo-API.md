@@ -19,7 +19,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
   * **`.isStatic()`** returns `true` if the field is static.
   * **`.isFinal()`** returns `true` if the field is final.
   * **`.isTransient()`** returns `true` if the field is transient.
-  * **`.toStringWithSimpleNames()`** returns a simpler rendering of a field than than `FieldInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the field's type.
+  * **`.toStringWithSimpleNames()`** returns a simpler rendering of the field than than `FieldInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the field's type.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the field (including any generic type parameters) as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature), if available, otherwise returns null.
     > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the types of fields. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
