@@ -27,6 +27,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.isNative()`** returns `true` if the method is a native method.
   * **`.hasBody()`** returns `true` if the method has a body (or implementation).
   * **`.isDefault()`** returns `true` if the method is a default method on an interface.  
+  * **`.toStringWithSimpleNames()`** returns a simpler rendering of the method than than `MethodInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the method's type.
 * **Parameters:**
   * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per method parameter, or an empty array, if the method has no parameters.
 * **Type:**
