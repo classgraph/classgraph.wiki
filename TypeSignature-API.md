@@ -168,7 +168,7 @@ A type signature for a reference type. Subclasses are [`ClassRefOrTypeVariableSi
 
 A type signature for an array type.
 
-* **`.getElementTypeSignature()`** returns the type of the innermost nested element type of the array (e.g. `int.class` for an array of type `int[][][]`).
+* **`.getElementTypeSignature()`** returns the type of the innermost nested element type of the array (e.g. for an array of type `int[][][]`, this returns a `BaseTypeSignature` representing `int.class`).
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
 * **`.getNestedType()`** returns a `TypeSignature` for the array class with one dimension fewer, or the innermost element type if there are no nested array dimensions.
 * **`.loadClass()`** loads the array-type class (e.g. `Point[][].class`).
