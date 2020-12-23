@@ -46,6 +46,7 @@ Extends `ArrayList<AnnotationParameterValue>` with the following convenience met
 * **`.asMap()`** returns the `AnnotationParameterValueList` as a `Map<String, AnnotationParameterValue>` mapping each annotation parameter name to the corresponding [`AnnotationParameterValue`](#annotationparametervalue) object.
 * **`.getNames()`** returns a list of the names of the annotation parameters in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`AnnotationParameterValue`](#annotationparametervalue) object in this list, producing a `List<string>` of `String` representations of each annotation parameter name and value.
+  * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.
 * **`.containsName(String parameterName)`** returns `true` if the list contains an annotation parameter of the requested name.
 * **`.get(String parameterName)`** returns the [`AnnotationParameterValue`](#annotationparametervalue) object in this list with the requested parameter name, or `null` if not found.
 * **`.getValue(String parameterName)`** returns value of the [`AnnotationParameterValue`](#annotationparametervalue) object in this list with the requested parameter name, by calling `AnnotationParameterValue#getValue()` on that object, or `null` if not found.
