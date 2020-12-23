@@ -132,6 +132,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<string>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object in this list, as a `List<string>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.
+  * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.
   * **`.containsName(String className)`** returns `true` if a class of the given name is contained in this list.
   * **`.get(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object in this list with the requested name, if present, otherwise returns null.
 * **Filtering for direct relationships:**
