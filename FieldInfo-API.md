@@ -12,6 +12,7 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 * **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility) before `.scan()` if you want to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
+  * **`.getClassName()`** returns the name of the declaring class (i.e. the class that declares the field).
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the declaring class (i.e. the class that declares the field).
   * **`.getModifiers()`** returns the field modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the field modifiers as a `String` (e.g. `"public static"`).
