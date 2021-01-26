@@ -13,6 +13,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
 
 * **Properties:** (N.B. call `.enableMethodInfo()` before `.scan()` to enable method scanning, and call [`.ignoreMethodVisibility()`](#the-effect-of-ignoremethodvisibility) if you want to scan non-public methods.)
   * **`.getName()`** returns the name of the method as a `String`. Constructors are named `"<init>"`, and class static initializer blocks are named `"<clinit>"`.
+  * **`.getClassName()`** returns the name of the declaring class (i.e. the class that declares the method).
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the declaring class (i.e. the class that declares the method).
   * **`.getModifiers()`** returns the method modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the method modifiers as a `String` (e.g. `"public static"`).
