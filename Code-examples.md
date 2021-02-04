@@ -20,7 +20,7 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
         new ClassGraph()                    // Create a new ClassGraph instance
             .verbose()                      // If you want to enable logging to stderr
             .enableAllInfo()                // Scan classes, methods, fields, annotations
-            .acceptPackages("com.xyz")   // Scan com.xyz and subpackages
+            .acceptPackages("com.xyz")      // Scan com.xyz and subpackages
             .scan()) {                      // Perform the scan and return a ScanResult
     // Use the ScanResult within the try block, e.g.
     ClassInfo widgetClassInfo = scanResult.getClassInfo("com.xyz.Widget");
