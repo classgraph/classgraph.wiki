@@ -164,7 +164,7 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 * **Finding class dependencies:**
   > 💡 Call `ClassGraph ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following method; you can also call `ClassGraph#enableExternalClasses()` if you want non-accepted classes in the result.
 
-  > 💡 See also `ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and `ClassInfoList#generateGraphVizDotFileFromClassDependencies()`.
+  > 💡 See also `ScanResult#getClassDependencyMap()`, `ScanResult#getReverseClassDependencyMap()` and [`ClassInfoList#generateGraphVizDotFileFromInterClassDependencies()`](#generating-a-graphviz-dot-file-for-class-graph-visualization).
   * **`ClassInfo#getClassDependencies()`** returns a `ClassInfoList` for all the classes a given class depends upon, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc.
 
 ### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
@@ -181,4 +181,6 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 
 Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need full inter-class dependency analysis.
 
-You can enable full inter-class dependency analysis by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-accepted classes). You can then call `ClassInfoList#generateGraphVizDotFileFromClassDependencies()` to get the complete inter-class dependency graph. (There is only one arrow type in this graph, indicating that a class depends upon another in some way.)
+You can enable full inter-class dependency analysis by calling **`ClassGraph ClassGraph#enableInterClassDependencies()`** before `#scan()` (you can also call `ClassGraph#enableExternalClasses()` if you want to show non-accepted classes). You can then call `ClassInfoList#generateGraphVizDotFileFromInterClassDependencies()` to get the complete inter-class dependency graph.
+
+There is only one arrow type in an inter-class dependency graph, indicating that a dependent class depends upon a dependency class in some way. What the exact relationship is cannot be determined without parsing the full bytecode of every method in a class, which ClassGraph does not attempt to do (ClassGraph finds these dependencies using the types of fields and methods, but also the names of classes referenced in the constant pool of the class, which is used to encode class names that are used in bytecode, e.g. for static method calls).
