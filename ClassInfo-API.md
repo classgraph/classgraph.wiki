@@ -169,7 +169,9 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 
 ### Generating a [GraphViz](https://www.graphviz.org/) .dot file for class graph visualization
 
-**`ClassInfoList#generateGraphVizDotFile()`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.) For example, call this method on the result of `ScanResult#getAllClasses()` to plot the relationships between all classes, at least for basic relationships such as implemented interfaces, superclasses, and method/field types (relationships between classes that are based on code in method bodies cannot be visualized this way -- see `ClassInfoList#generateGraphVizDotFileFromInterClassDependencies()` below).
+#### Generating a graph of basic class relationships
+
+**`ClassInfoList#generateGraphVizDotFile()`** can be called on any [`ClassInfoList`](#classinfolist) to generate a `.dot` file that can be fed into GraphViz (e.g. using `dot -Tsvg < classgraph.dot > classgraph.svg`) to visualize the relationships between the classes in the list. (There are several variants of this method that allow you to add more or less information to the graph.) For example, call this method on the result of `ScanResult#getAllClasses()` to plot the relationships between all classes, at least for basic relationships such as implemented interfaces, superclasses, and method/field types (relationships between classes that are based on code in method bodies cannot be visualized this way -- see next section).
 
 > 💡 Note that you need to call `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.ignoreFieldVisibility()`, and/or `.ignoreMethodVisibility()`, for relevant information to be shown in the output graph.
 
@@ -178,6 +180,8 @@ A list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-
 > [💡 See example graph output here](https://raw.githubusercontent.com/classgraph/classgraph/master/src/test/java/com/xyz/classgraph-fig.png)
 
 > [💡 See graph legend here](https://github.com/lukehutch/fast-classpath-scanner/blob/master/src/test/java/com/xyz/classgraph-fig-legend.png)
+
+#### Generating a full inter-class dependency graph
 
 Note that `ClassInfoList#generateGraphVizDotFile()` does not show dependencies between classes that are a result of class references in local variables or intermediate values. For that, you need full inter-class dependency analysis.
 
