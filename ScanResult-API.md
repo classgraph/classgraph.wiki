@@ -93,7 +93,7 @@ try (ScanResult scanResult = new ClassGraph().scan()) {
 #### `.use { ... }` in Kotlin:
 
 ```kotlin
-new ClassGraph().scan().use { scanResult ->
+ClassGraph().scan().use { scanResult ->
     // Use scanResult here
 }
 ```
