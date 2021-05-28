@@ -17,6 +17,7 @@ ClassGraph handles the following classpath and module path specification mechani
   * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
   * The **Websphere Liberty / Open Liberty** classloader, in both `war` and overlay mode.
   * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
+  * The **TomEE** classloaders, including for JAX-RS endpoints (`TomEEWebappClassLoader` and `CxfContainerClassLoader`).
   * The **Ant** classloader.
   * The **Plexus ClassWorlds** `ClassRealm` classloader.
   * The **Quarkus** `RuntimeClassLoader`.
