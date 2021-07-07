@@ -21,6 +21,7 @@ This is the information about a *concrete* annotation in the sense that it conta
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
 * **Parameters:**
   * **`.getParameterValues()`** returns the parameter values of this annotation (including possibly-overridden default parameter values) as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
+  * **`.getParameterValues(boolean includeDefaults)`** returns the parameter values of this annotation (not including any default parameter values, if includeDefaults is false) as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
   * **`.getDefaultParameterValues()`** returns the default parameter values of associated with the annotation class returned by `.getClassInfo()`, as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects.
 * **Classloading:**
   * **`.loadClassAndInstantiate()`** loads the class returned by `.getClassInfo()` and returns an `Annotation` instance that can be cast to the specific annotation type, and that is equivalent to to the specific annotation instance represented by the `AnnotationInfo` object.
