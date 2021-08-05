@@ -30,7 +30,7 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
 
 ### Find classes annotated with `com.xyz.Route`
 
-From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for the annotated classes. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist):
+From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for the annotated classes. Notably this happens *without the classloader loading or initializing the class*. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist):
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
@@ -86,7 +86,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
 
-From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class.
+From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class. Again this happens *without loading or initializing the class*.
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
