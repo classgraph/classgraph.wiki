@@ -6,7 +6,7 @@ ClassGraph handles the following classpath and module path specification mechani
 * **Multi-release jars on the traditional classpath** in JDK 9+, emulating the [JPMS semantics](http://mail.openjdk.java.net/pipermail/jigsaw-dev/2018-September/013935.html) for overriding the "base section" using "versioned sections" contained in paths of the form `META-INF/versions/X`, where `X` is an integer greater than or equal to 9, and less than or equal to the running JVM version. (N.B. This requires the manifest file to contain the attribute [`Multi-Release: true`](http://mail.openjdk.java.net/pipermail/jigsaw-dev/2018-October/013952.html).)
 * The **standard (now legacy) Java `URLClassLoader`** and subclasses.
 * The **`java.class.path`** system property, supporting specification of the classpath using the `-cp` JRE commandline switch.
-* Classpath entries from **classloaders from a wide range of common runtime environments**:
+* ClassGraph includes reflection code to extract path entries from specific **classloaders from a wide range of common runtime environments**:
   * The **Spring**, **Spring-Boot**, and **Spring-Boot executable jar** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way, by "slicing" the jarfile to extract entries directly from nested jars (which is what Spring Boot also does for speed).
     * Also works with **Spring Boot Dev Tools'** `RestartClassLoader` for hot reload (though you will have to run a new scan on each restart).
   * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
