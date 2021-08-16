@@ -44,7 +44,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.getTypeParameters()`** returns the [type parameters of generic methods](https://docs.oracle.com/javase/tutorial/extra/generics/methods.html), or `null` if none. For example, for the method `void <T> doSomething()`, the generic type parameter is `T`. The type parameters are returned as a `List` of [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeparameter) objects.
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
-  * **`.hasAnnotation(String annotationName)`** returns `true` if the method has the named annotation.
+  * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method has the given annotation.
   * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method annotation, or null if none.
   * **`.getAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given `@Repeatable` method annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
   * **`.hasParameterAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method has a parameter with the given annotation.
@@ -72,8 +72,8 @@ Holds information about one parameter of a method. Obtained by calling `MethodIn
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
   * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method parameter has the named annotation.
-  * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named non-`@Repeatable` method parameter annotation, or null if none.
-  * **`.getAnnotationInfoRepeatable(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named `@Repeatable` method parameter annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
+  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method parameter annotation, or null if none.
+  * **`.getAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given `@Repeatable` method parameter annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
 
 ### The effect of `.ignoreMethodVisibility()`
 
