@@ -17,8 +17,8 @@ Holds information about a package encountered during scanning. Obtained by calli
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the named class in this package, or null if the class was not found in this package.
 * **Annotations:** (package annotations are annotations on the `package-info.java` package descriptor)
   * **`.getAnnotationInfo()`** returns the annotations on this package as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
-  * **`.hasAnnotation(String annotationName)`** returns `true` if the package has the named annotation.
-  * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named package annotation, or null if none.
+  * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the package has the given annotation.
+  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given package annotation, or null if none.
 * **Related packages:**
   * **`.getParent()`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) object for the parent package, or null if this is the root package (`""`).
   * **`.getChildren()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) objects for child packages (packages nested within this package), or the empty list if none.
