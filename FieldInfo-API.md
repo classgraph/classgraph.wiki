@@ -36,9 +36,9 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
     > 💡 If a field is initialized to a constant primitive value, this method will return the constant wrapped in a boxed type (e.g. `Integer` for a primitive int-typed constant value).
 * **Annotations:**
   * **`.getAnnotationInfo()`** returns the annotations on this field as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
-  * **`.hasAnnotation(String annotationName)`** returns `true` if the field has the named annotation.
-  * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named non-`@Repeatable` field annotation, or null if none.
-  * **`.getAnnotationInfoRepeatable(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named `@Repeatable` field annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
+  * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the field has the given annotation.
+  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` field annotation, or null if none.
+  * **`.getAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given `@Repeatable` field annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
 * **Classloading / reflection:**
   * **`.loadClassAndGetField()`** loads the defining class, then gets the `java.lang.reflection.Field` object for this field.
 
