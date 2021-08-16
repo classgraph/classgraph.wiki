@@ -20,8 +20,8 @@ Holds information about a module encountered during scanning. Obtained by callin
 /wiki/PackageInfo-API#packageinfo) object for the named package in this module, or null if the package was not found in this module.
 * **Annotations:** (module annotations are annotations on the `module-info.java` module descriptor)
   * **`.getAnnotationInfo()`** returns the annotations on this module as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
-  * **`.hasAnnotation(String annotationName)`** returns `true` if the module has the named annotation.
-  * **`.getAnnotationInfo(String annotationName)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the named module annotation, or null if none.
+  * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the module has the given annotation.
+  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given module annotation, or null if none.
 * **Packages:**
   * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) objects for all packages found in this module.
   * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) object for the package of the given name in this module.
