@@ -203,7 +203,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 
 Annotations (optionally with parameters) can be added to types in Java. The following example prints `100`, which is read from the type argument annotation `@Size(100)` on the field `List<@Size(100) String> values`:
 
-```
+```java
 public class TypeAnnotation {
     @Retention(RetentionPolicy.RUNTIME)
     public @interface Size {
