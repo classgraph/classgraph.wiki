@@ -199,6 +199,43 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 }
 ```
 
+### Reading type annotations
+
+Annotations (optionally with parameters) can be added to types in Java. The following example prints `100`, which is read from the type argument annotation `@Size(100)` on the field `List<@Size(100) String> values`:
+
+```
+public class TypeAnnotation {
+    @Retention(RetentionPolicy.RUNTIME)
+    public @interface Size {
+        int value();
+    }
+
+    public class Test {
+        List<@Size(100) String> values;
+    }
+
+    public static void main(String[] args) {
+        try (ScanResult scanResult = new ClassGraph()
+                .acceptPackages(TypeAnnotation.class.getPackage().getName())
+                .enableAllInfo()
+                .scan()) {
+            ClassInfo ci = scanResult.getClassInfo(Test.class.getName());
+            FieldInfo fi = ci.getFieldInfo().get(0);
+            ClassRefTypeSignature ts = (ClassRefTypeSignature) fi.getTypeSignature();
+            List<TypeArgument> taList = ts.getTypeArguments();
+            TypeArgument ta = taList.get(0);
+            ReferenceTypeSignature taSig = ta.getTypeSignature();
+            AnnotationInfoList aiList = taSig.getTypeAnnotationInfo();
+            AnnotationInfo ai = aiList.get(0);
+            AnnotationParameterValueList apVals = ai.getParameterValues();
+            AnnotationParameterValue apVal = apVals.get(0);
+            int size = (int) apVal.getValue();
+            System.out.println(size);
+        }
+    }
+}
+```
+
 ### Scanning specific URLs
 
 Rather than scanning all detected classloaders and modules, you can scan specific URLs by calling either `.overrideClassLoaders(new URLClassLoader(urls))` or simply `.overrideClasspath(urls)` before `.scan()`:
