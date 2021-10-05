@@ -250,6 +250,19 @@ public void scan(URL[] urls) {
 }
 ```
 
+or
+
+```java
+public void scan(String pathToScan) {
+    try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
+                .overrideClasspath(pathToScan)
+                .scan()) {
+        // ...
+    }
+}
+```
+
+
 ## Finding and reading resource files
 
 Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) can be opened or read as an `InputStream`, `ByteBuffer`, or `byte[]` array.
