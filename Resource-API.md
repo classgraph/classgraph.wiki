@@ -24,12 +24,12 @@ for (Resource resource : matchingResources) {
 }
 ```
 
-The above is equivalent to the following pattern (putting `Resource res = resource;` as the first entry in the `try` header will cause `resource` to be closed after `inputStream` is closed):
+The above is equivalent to the following pattern (putting `Resource resToClose = resource;` as the first entry in the `try` header will cause `resource` to be closed after `inputStream` is closed):
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
 for (Resource resource : matchingResources) {
-    try (Resource res = resource; InputStream inputStream = resource.open()) {
+    try (Resource resToClose = resource; InputStream inputStream = resource.open()) {
         // ... Use inputStream ...
     }
 }
