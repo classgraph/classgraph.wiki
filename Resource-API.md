@@ -61,7 +61,7 @@ Behind the scenes, ClassGraph tries to open resources as memory-mapped file chan
 
   > 🛑 **Important:** `Resource` is not threadsafe -- you should only have any given `Resource` open in one thread at a time.
   * **`.open()`** opens the resource as an `InputStream`.
-  * **`.read()`** opens the resource as a `ByteBuffer`. Note that you must call `.close()` on the `Resource` when you are finished with this `ByteBuffer` to release the `ByteBuffer`. Alternatively, call `.readCloseable()`.
+  * **`.read()`** opens the resource as a `ByteBuffer`. Note that you must call `.close()` on the `Resource` when you are finished with this `ByteBuffer` to release the `ByteBuffer`. Alternatively, call `Resource#readCloseable()` instead (see below).
   * **`.readCloseable()`** returns a `CloseableByteBuffer` that implements the `Closeable` interface, so that when its `close()` method is called, it automatically calls `Resource#close()` to release the wrapped `ByteBuffer`. Call `CloseableByteBuffer#getByteBuffer()` to get the wrapped `ByteBuffer`.
   * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all content is loaded.)
   * **`.getContentAsString()**` is a convenience method that calls `.load()` to get the resource content, then defines and returns `String`. (Assumes UTF8 encoding.)
