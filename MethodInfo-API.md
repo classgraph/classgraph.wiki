@@ -19,11 +19,15 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.getModifiersStr()`** returns the method modifiers as a `String` (e.g. `"public static"`).
   * **`.isConstructor()`** returns `true` if the method is a constructor.
   * **`.isPublic()`** returns `true` if the method is public.
+  * **`.isProtected()`** returns `true` if the method is protected.
+  * **`.isPrivate()`** returns `true` if the method is private.
+  * **`.isAbstract()`** returns `true` if the method is abstract.
   * **`.isStatic()`** returns `true` if the method is static.
   * **`.isFinal()`** returns `true` if the method is final.
   * **`.isSynchronized()`** returns `true` if the method is synchronized.
   * **`.isSynthetic()`** returns `true` if the method is synthetic.
   * **`.isBridge()`** returns `true` if the method is a bridge method.
+  * **`.isStrict()`** returns `true` if the method is strict.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
   * **`.hasBody()`** returns `true` if the method has a body (or implementation).
