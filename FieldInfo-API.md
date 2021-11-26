@@ -19,7 +19,11 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
   * **`.isPublic()`** returns `true` if the field is public.
   * **`.isStatic()`** returns `true` if the field is static.
   * **`.isFinal()`** returns `true` if the field is final.
+  * **`.isProtected()`** returns `true` if the field is protected.
+  * **`.isPrivate()`** returns `true` if the field is private.
   * **`.isTransient()`** returns `true` if the field is transient.
+  * **`.isSynthetic()`** returns `true` if the field is synthetic.
+  * **`.isEnum()`** returns `true` if the field is an enum constant.
   * **`.toStringWithSimpleNames()`** returns a simpler rendering of the field than than `FieldInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the field's type.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the field (including any generic type parameters) as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature), if available, otherwise returns null.
