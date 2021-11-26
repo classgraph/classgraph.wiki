@@ -18,6 +18,8 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getModifiers()`** returns the class modifier bits as an `int`.
   * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
   * **`.isPublic()`** returns `true` if the class is public.
+  * **`.isProtected()`** returns `true` if the class is protected.
+  * **`.isPrivate()`** returns `true` if the class is private.
   * **`.isAbstract()`** returns `true` if the class is abstract.
   * **`.isSynthetic()`** returns `true` if the class is synthetic.
   * **`.isStatic()`** returns `true` if the class is static.
