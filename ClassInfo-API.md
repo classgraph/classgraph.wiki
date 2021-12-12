@@ -47,8 +47,8 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getSuperclass()`** returns the single direct superclasses of the class, as a `ClassInfo` object, or null if none.
   * **`.extendsSuperclass(String superclassName | Class<?> superclass)`** returns `true` if the class extends the given superclass (i.e. if the class is a subclass of the superclass).
 * **Enums:**
-  * **`.getEnumConstants()`** returns the list of enum constants of an enum class as FieldInfo objects (without loading the enum class).   * 
-  * **`.getEnumConstantObjects()`** returns the list of enum constants of an enum class as objects of the same type as the enum (causes the enum class to be loaded and enum constants to be initialized).
+  * **`.getEnumConstants()`** returns the enum constants of an enum class as a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, without loading the enum class. 
+  * **`.getEnumConstantObjects()`** returns the enum constants of an enum class as a list of `Object`s of the same type as the enum. Causes the enum class to be loaded and enum constants to be initialized.
 * **Interfaces:**
   * **`.getInterfaces()`** returns the list of interfaces implemented by this class or by one of its superclasses, if this is a standard class, or the superinterfaces extended by this interface, if this is an interface, as a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of `ClassInfo` objects for the interfaces. Returns the empty list if none.
   * **`.implementsInterface(String interfaceName | Class<?> interfaceClass)`** returns `true` if the class implements the given interface.
