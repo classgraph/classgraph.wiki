@@ -31,7 +31,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
   * **`.hasBody()`** returns `true` if the method has a body (or implementation).
-  * **`.getMinLineNum()`** and `**.getMaxLineNum()**` return the line number of the first and last non-blank line in a method body (if available).
+  * **`.getMinLineNum()`** and **`.getMaxLineNum()`** return the line number of the first and last non-blank line in a method body (if available).
   * **`.isDefault()`** returns `true` if the method is a default method on an interface.  
   * **`.toStringWithSimpleNames()`** returns a simpler rendering of the method than than `MethodInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the method's type.
 * **Parameters:**
