@@ -152,6 +152,7 @@ All subclasses of `TypeSignature` include the following methods:
 
 * **`.getTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on the type signature, if present, otherwise returns null.
 * **`.toStringWithSimpleNames()`** returns a simpler rendering of the type signature than than `TypeSignature#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the type signature.
+* **`.getTypeAnnotationInfo()`** returns the type annotation(s) for the type, if any.
 
 ### `BaseTypeSignature`
 
