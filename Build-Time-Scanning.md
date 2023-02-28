@@ -234,7 +234,8 @@ afterEvaluate { project ->
         def scanResultFilename = "scan_result.txt"
 
         // Create a temporary raw resource directory for saving the scan result to
-        def scanResultDir = compileTask.temporaryDir.toString() + "/res/raw/"
+        def scanResultDir = compileTask.temporaryDir.toString() +
+                File.separator + "res" + File.separator + "raw" + File.separator
         new File(scanResultDir).mkdirs()
         def scanResultPath = scanResultDir + scanResultFilename
 
