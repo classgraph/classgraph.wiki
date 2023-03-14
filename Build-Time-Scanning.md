@@ -266,8 +266,8 @@ afterEvaluate { project ->
         }
 
         // Run AAPT2 to convert the raw resource file into a .flat file
-        def aapt2Path = mergeTask.buildTools.getPath(
-                com.android.sdklib.BuildToolInfo.PathId.AAPT2)
+        def aapt2Path = android.getSdkDirectory().toPath().resolve("build-tools")
+                .resolve(android.buildToolsVersion).resolve("aapt2")
         def flatFileOutputPrefix = mergeTask.outputDir.get().toString() + "/"
         def cmd = [aapt2Path, "compile", "-o", flatFileOutputPrefix, scanResultPath]
         println "Executing: " + cmd.join(" ")
