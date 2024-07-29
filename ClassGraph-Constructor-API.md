@@ -10,7 +10,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 After instantiating a `new ClassGraph()`, you can call the following methods. Methods return `this` for method chaining, so you can call several of these methods in succession.
 
 * **Logging:**
-  * **`.verbose()`** enables verbose logging to stderr. ClassGraph implements its own custom hierarchical logger for debugging purposes. The output can be large, and can cause the scan to take much longer than with debugging disabled.
+  * **`.verbose()`** enables verbose logging to stderr. ClassGraph implements its own custom hierarchical logger for debugging purposes. The output can be large, and can cause the scan to take much longer than with debugging disabled. Note that logging will significantly increase the memory and time required to scan the classpath, and may produce a large amount of output on stdout.
     > 💡 If you don't see any output after calling `.verbose()`, your logger is probably capturing or redirecting `stderr`, or you do not have a logger configured. Prior to ClassGraph version 4.6.11, try calling `System.setErr(System.out)` before `scan()`. For ClassGraph version 4.6.11 or later, configure a logger to work with `java.util.logging.Logger`.
   * **`.enableRealtimeLogging()`** calls `.verbose()`, then causes all future log output to be written immediately to stderr as it is generated, rather than only in the log tree at the end of the scan. This can be useful for debugging issues where scanning is somehow getting stuck or taking much longer than expected.
 * **Enabling class scanning:**
