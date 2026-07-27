@@ -16,8 +16,9 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
     > 🛑 **IMPORTANT:** Do not try to do your own classloading using the class name, e.g. using `Class.forName(classInfo.getName())` -- always use `ClassInfo#loadClass()`, or you may end up loading the class with the wrong classloader, which can cause difficult-to-debug problems.
   * **.`getPackageName()`** returns the name of the class' package.
   * **`.getSourceFile()`** returns the value of the `SourceFile` attribute of a classfile.
-  * **`.getModifiers()`** returns the class modifier bits as an `int`.
-  * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`).
+  * **`.getModifiers()`** returns the class modifier bits as an `int`, in the same form as `Class#getModifiers()`. The `ACC_SUPER` bit (`0x0020`) of the classfile's `access_flags` field is masked out, since it is not a modifier -- it selects the JVM's treatment of the `invokespecial` instruction, javac sets it on almost every class, and the same bit value in `java.lang.reflect.Modifier` is `SYNCHRONIZED`, which is not a legal class modifier. `Class#getModifiers()` masks it out for the same reason.
+    > ⚠️ **Do not compare the returned value against a hardcoded integer.** The value of the `ACC_SUPER` bit changed in **4.8.186** ([#791](https://github.com/classgraph/classgraph/issues/791)): a `protected static` nested class previously returned `0x002C`, and now returns `0x000C`. Use the named accessors below (`.isPublic()`, `.isStatic()`, etc.), or test individual bits with the `java.lang.reflect.Modifier` predicates, rather than comparing the whole value.
+  * **`.getModifiersStr()`** returns the class modifiers as a `String` (e.g. `"public abstract"`). Unaffected by the above -- `ACC_SUPER` was never rendered.
   * **`.isPublic()`** returns `true` if the class is public.
   * **`.isProtected()`** returns `true` if the class is protected.
   * **`.isPrivate()`** returns `true` if the class is private.
