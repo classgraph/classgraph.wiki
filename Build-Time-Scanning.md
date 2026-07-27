@@ -12,6 +12,11 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Gradle code](#gradle-code)
   * [Android code](#android-code)
 * [Build-time scanning for GraalVM](#build-time-scanning-for-graalvm)
+  * [Why scanning must be done at build time](#why-scanning-must-be-done-at-build-time)
+  * [Why a build-time scan finds nothing by default](#why-a-build-time-scan-finds-nothing-by-default)
+  * [The fix: `overrideClasspath`](#the-fix-overrideclasspath)
+  * [Scanning at image runtime](#scanning-at-image-runtime)
+  * [Summary of what works under `native-image`](#summary-of-what-works-under-native-image)
 
 ## Build-time scanning in Maven
 
@@ -310,3 +315,165 @@ try (BufferedReader reader = new BufferedReader(new InputStreamReader(
 ## Build-time scanning for GraalVM
 
 Andrea Di Cesare put together [this project](https://github.com/SoftInstigate/classgraph-on-graalvm) demonstrating how to use ClassGraph for build-time scanning with GraalVM.
+
+ClassGraph works under GraalVM `native-image`, but **only if the scan is run at image build time, and only if you tell ClassGraph what the classpath is** by calling `ClassGraph#overrideClasspath`. If you do not override the classpath, the scan silently returns zero classes. The rest of this section explains why, and what to do about it.
+
+(All of the behavior described below was verified with Oracle GraalVM 21.0.12, `native-image` 21.0.12.)
+
+### Why scanning must be done at build time
+
+A native image does not contain classfiles, and does not have a classpath -- inside a running native image, `System.getProperty("java.class.path")` is the empty string, and `ClassLoader#getResources("")` returns nothing. There is therefore nothing for ClassGraph to enumerate. `native-image` also cannot load classes that were not compiled into the image.
+
+Consequently the standard pattern is to run the scan at **image build time**, using `--initialize-at-build-time`, and to store the results (a class list, a map, a serialized `ScanResult`, etc.) in a static field. GraalVM snapshots the contents of that static field into the image heap, so the result is available at image runtime with no scan and no startup cost:
+
+```
+--initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph
+```
+
+### Why a build-time scan finds nothing by default
+
+When `native-image` runs your static initializer at build time, it runs it inside the **image builder's own HotSpot JVM** (`System.getProperty("java.vm.name")` returns `Java HotSpot(TM) 64-Bit Server VM`, not `Substrate VM`). In that JVM:
+
+* `System.getProperty("java.class.path")` is **empty** -- the image builder does not put the application classpath there. (`jdk.module.path` contains only the builder's own jars.)
+* Your classes are loaded by `com.oracle.svm.hosted.NativeImageClassLoader`, an internal GraalVM classloader. It is not a `URLClassLoader`, it exposes no public accessor for its classpath, and its internal `ucp` field is not reflectively accessible (it lives in module `org.graalvm.nativeimage.builder`, which does not `opens com.oracle.svm.hosted`).
+
+Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan simply succeeds with an empty result.
+
+This is the cause of the empty map reported in [issue #867](https://github.com/classgraph/classgraph/issues/867).
+
+### The fix: `overrideClasspath`
+
+Pass the application classpath into the image builder as a system property, and hand it to ClassGraph with `ClassGraph#overrideClasspath`:
+
+```java
+public class MyRegistry {
+    public static final Map<String, Class<?>> NAME_CLASS_MAP = new HashMap<>();
+
+    static {
+        // Set by the build (see below); falls back to the normal classpath when
+        // running on a plain JVM, e.g. in unit tests
+        String classpath = System.getProperty("com.xyz.scanClasspath");
+
+        ClassGraph classGraph = new ClassGraph()
+                .disableModuleScanning()
+                .acceptPackages("com.xyz")
+                .enableAnnotationInfo()
+                .enableMethodInfo()
+                .initializeLoadedClasses();
+        if (classpath != null) {
+            classGraph.overrideClasspath(classpath);
+        }
+
+        try (ScanResult scanResult = classGraph.scan()) {
+            for (ClassInfo classInfo : scanResult.getSubclasses(MyBase.class)) {
+                NAME_CLASS_MAP.put(classInfo.getSimpleName(), classInfo.loadClass());
+            }
+        }
+    }
+}
+```
+
+The property is passed to the **builder** JVM, using `native-image`'s `-J` prefix (a plain `-D` would set the property in the generated image at runtime, which is too late):
+
+```
+native-image -cp <app-classpath> \
+    -J-Dcom.xyz.scanClasspath=<app-classpath> \
+    --initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph \
+    -o myapp com.xyz.Main
+```
+
+The `native-image` command line above was verified directly. The two build-tool configurations below wire up the same two arguments; adapt them to your project (the only requirement is that the value of `com.xyz.scanClasspath` is the same classpath that is passed to `-cp`).
+
+In Gradle, with the `org.graalvm.buildtools.native` plugin:
+
+```groovy
+graalvmNative {
+    binaries {
+        main {
+            buildArgs.add("-J-Dcom.xyz.scanClasspath=" +
+                    sourceSets.main.runtimeClasspath.asPath)
+            buildArgs.add("--initialize-at-build-time=com.xyz.MyRegistry," +
+                    "io.github.classgraph,nonapi.io.github.classgraph")
+        }
+    }
+}
+```
+
+In Maven, first have `maven-dependency-plugin` write the runtime classpath into a property, then reference that property from `native-maven-plugin`:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-dependency-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>build-classpath</id>
+      <phase>process-classes</phase>
+      <goals><goal>build-classpath</goal></goals>
+      <configuration>
+        <outputProperty>scan.dependency.classpath</outputProperty>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+<plugin>
+  <groupId>org.graalvm.buildtools</groupId>
+  <artifactId>native-maven-plugin</artifactId>
+  <configuration>
+    <buildArgs>
+      <buildArg>-J-Dcom.xyz.scanClasspath=${project.build.outputDirectory}${path.separator}${scan.dependency.classpath}</buildArg>
+      <buildArg>--initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph</buildArg>
+    </buildArgs>
+  </configuration>
+</plugin>
+```
+
+With this in place, the build-time scan finds the classes, `ClassInfo#loadClass()` returns the real `Class` objects, and the populated map is snapshotted into the image heap.
+
+#### Checking that it worked
+
+Because an under-specified classpath produces an empty result rather than an error, it is worth asserting on the classpath during the build. `native-image` prints anything your static initializer writes to `System.out`:
+
+```java
+try (ScanResult scanResult = classGraph.scan()) {
+    System.out.println("ClassGraph classpath: " + scanResult.getClasspathURIs());
+    if (scanResult.getClasspathURIs().isEmpty()) {
+        throw new IllegalStateException("ClassGraph found no classpath elements at build time");
+    }
+    // ...
+}
+```
+
+Calling `ClassGraph#verbose()` in the static initializer will also dump ClassGraph's full scanning log into the `native-image` build output.
+
+#### An alternative that avoids passing the classpath in
+
+`ClassLoader#getResources("")` *does* return the classpath roots under `NativeImageClassLoader`, so this works without any extra build flags:
+
+```java
+classGraph.overrideClasspath(
+        Collections.list(MyRegistry.class.getClassLoader().getResources("")).toArray());
+```
+
+However, this is less reliable than passing the classpath explicitly: a jarfile only shows up in `getResources("")` if it happens to contain a directory entry for its root, so classes in some jars can be silently missed. Prefer the system property approach; use this one only for quick experiments.
+
+### Scanning at image runtime
+
+If you defer the scan to image runtime (i.e. you do *not* use `--initialize-at-build-time` for your scanning class), then:
+
+* Scanning the image's own contents is **not possible** -- there is no classpath inside the image, and no classfiles.
+* Scanning classfiles that exist on disk *next to* the native executable **does** work, if you point ClassGraph at them with `overrideClasspath`. ClassGraph reads classfiles directly, so all of the `ClassInfo` / `MethodInfo` / `FieldInfo` metadata is available.
+* However, `ClassInfo#loadClass()` on a class found this way throws `ClassNotFoundException` unless that class was compiled into the image *and* registered for reflection in `reflect-config.json`. A native image cannot load new classes at runtime.
+
+So scanning external classfiles at image runtime is useful for reading metadata, but is not a way to load plugins that were not known at build time.
+
+### Summary of what works under `native-image`
+
+| Scenario | Scan finds classes? | `loadClass()` works? |
+| --- | --- | --- |
+| Build-time init, no `overrideClasspath` | **No** (0 classpath elements) | n/a |
+| Build-time init, with `overrideClasspath` | **Yes** | **Yes** |
+| Image runtime, no `overrideClasspath` | **No** (image has no classpath) | n/a |
+| Image runtime, `overrideClasspath` to classfiles on disk | **Yes** | Only if the class is in the image and in `reflect-config.json` |
+
+Note that `ClassGraph#disableModuleScanning()` is recommended in all of these cases, since the module graph of the image builder is not the module graph of your application.
