@@ -6,7 +6,7 @@ ClassGraph parses classfile-internal type signature and type descriptor strings 
 
 * [Type signature class hierarchy](#type-signature-class-hierarchy)
 * [Example usage](#example-usage)
-* [Note on resolving type variables](#note-on-resolving-type-variables)
+* [Resolving type variables](#resolving-type-variables)
 * [Type signature classes](#type-signature-classes)
   * [`ClassTypeSignature`](#classtypesignature)
   * [`MethodTypeSignature`](#methodtypesignature)
@@ -116,11 +116,69 @@ This prints:
 Method a() returns type TestReadingTypeArgs$A with argument java.lang.Integer
 ```
 
-## Note on resolving type variables
+## Resolving type variables
 
-ClassGraph currently does not automatically resolve type variables into their concrete generic types, i.e. does not substitute type arguments into type parameters. This means you may unexpectedly get [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete actual type.
+ClassGraph does not substitute type arguments into type parameters automatically, so you may get a [`TypeVariableSignature`](#typevariablesignature) for the type signature of a field, method, method parameter, etc., where you were expecting a concrete type. This is not an omission: a type variable has no single concrete value. Given
 
-ClassGraph has the method `TypeVariableSignature#resolve()` for resolving type variables, by first resolving the type variable against the containing method, and then against the containing class. However, Java's type system has a lot of complex quirks, and it is complex to correctly resolve type variables in the general case. Currently this `resolve()` method is somewhat simplistic. Pull requests to improve type resolution are welcome.
+```java
+interface Base<T> {
+    T getT();
+}
+
+class DerivedA implements Base<String>  { }
+class DerivedB implements Base<Integer> { }
+```
+
+the result type of `Base#getT()` is genuinely just `T`. It is `String` only when viewed through `DerivedA`, and `Integer` only when viewed through `DerivedB`.
+
+### `TypeSignature#resolveTypeVariables(ClassInfo contextClass)`
+
+Use this method to substitute the type arguments that a particular subtype supplies:
+
+```java
+ClassInfo base = scanResult.getClassInfo("Base");
+ClassInfo derivedA = scanResult.getClassInfo("DerivedA");
+
+TypeSignature resultType = base.getMethodInfo("getT").get(0)
+        .getTypeSignatureOrTypeDescriptor().getResultType();
+
+resultType.toString();                                    // "T"
+resultType.resolveTypeVariables(derivedA).toString();      // "java.lang.String"
+```
+
+`contextClass` is the *subtype you are viewing the declaring class through* — it is the answer to "what type does this method return when called on a `DerivedA`?". It is not an enclosing class, and it is required rather than inferred because a `MethodInfo` or `FieldInfo` belongs to the class that declares it and is shared by every subclass that inherits it, so it does not itself record which subtype you reached it through.
+
+Because the method is defined on `TypeSignature`, it applies equally to method result types, method parameter types and field types:
+
+```java
+// Method parameter type
+methodInfo.getParameterInfo()[0].getTypeSignatureOrTypeDescriptor()
+        .resolveTypeVariables(contextClass);
+
+// Field type
+fieldInfo.getTypeSignatureOrTypeDescriptor().resolveTypeVariables(contextClass);
+```
+
+Resolution walks up the superclass and superinterface chain of the context class, composing the type arguments each level supplies for the level above it, so bindings passed through intermediate classes are resolved too:
+
+```java
+class Mid<U> implements Base<U> { }
+class Derived extends Mid<Integer> { }   // Base's T resolves to Integer
+```
+
+Type variables are substituted inside type arguments at any depth (`Map<A, List<B>>`) and inside array element types (`T[][]`). The original type signature is never modified — a new one is returned, or the same object if nothing was substituted.
+
+A type variable is deliberately **left unchanged** when it cannot be resolved:
+
+* the context class is not a subtype of the class declaring the type variable;
+* the supertype is used in raw form, so supplies no type argument;
+* the type variable is shadowed by a type parameter of the method that declares the type (`<T> T identity(T t)` declares its own `T`);
+* the type argument is a wildcard with no equivalent outside type-argument position — `?` or `? super X`. An upper-bounded wildcard `? extends X` resolves to `X`. Within type-argument position, wildcards are substituted verbatim, so `List<T>` with `T := ? extends Number` resolves to `List<? extends Number>`;
+* the type variable is one that an inner class inherits from its enclosing class, since the classfile records it as declared by the inner class, which is not on the supertype chain of a subclass of the enclosing class.
+
+### Other options
+
+`TypeVariableSignature#resolve()` resolves a type variable to its declaration (its [`TypeParameter`](#typeparameter)), by looking first at the containing method and then at the containing class. That gives you the variable's bounds, not a substituted type argument.
 
 You may also load the class using `ClassInfo#loadClass()`, then use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) to find the concrete and generic type signature of the class.
 
@@ -152,6 +210,7 @@ All subclasses of `TypeSignature` include the following methods:
 
 * **`.getTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on the type signature, if present, otherwise returns null.
 * **`.toStringWithSimpleNames()`** returns a simpler rendering of the type signature than than `TypeSignature#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the type signature.
+* **`.resolveTypeVariables(ClassInfo contextClass)`** returns this type signature with any type variables substituted by the type arguments that `contextClass` supplies for them, or this type signature itself if nothing could be substituted. See [Resolving type variables](#resolving-type-variables).
 
 ### `BaseTypeSignature`
 
