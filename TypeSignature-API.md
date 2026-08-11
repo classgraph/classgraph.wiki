@@ -33,11 +33,11 @@ The hierarchy of type signature classes reflects the structure of Java's interna
 
 The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrTypeDescriptor()` is preferable to calling either `getTypeSignature()` or `getTypeDescriptor()`, since it will use the type signature, including generic information, if available, otherwise it will fall back to using the type descriptor, without generic information):
 
-* **Generic class type signature:** `ClassInfo#getTypeSignature()` -- returns a [`ClassTypeSignature`](#classtypesignature) for the type of the class, if the class is generic, otherwise returns `null`. (There is no method `ClassInfo#getTypeDescriptor()` -- classes don't have a type descriptor.)
+* **Generic class type signature:** `ClassInfo#getTypeSignature()` -- returns a [`ClassTypeSignature`](#classtypesignature) for the type of the class, if the class is generic, otherwise returns `null`. A class has no type descriptor in the classfile, so `ClassInfo#getTypeDescriptor()` synthesizes one from the class name, the superclass name and the implemented interface names, and `ClassInfo#getTypeSignatureOrTypeDescriptor()` falls back to that for non-generic classes.
 * **Field type signature:** `FieldInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`TypeSignature`](#typesignature) for the type of the field.
 * **Method type signature:**
   * **Method result type signature:** call `MethodInfo#getTypeSignatureOrTypeDescriptor()` to get a [`MethodTypeSignature`](#methodtypesignature) for the type of the method, then `MethodTypeSignature#getResultType()` to get the result type of the method as a [`TypeSignature`](#typesignature).
-  * **Method parameter type signatures:** call `MethodInfo#getParameterInfo()` to get an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects for the method parameters, then for each method parameter, call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` to get a [`TypeSignature`](#typesignature) for the method parameter.
+  * **Method parameter type signatures:** call `MethodInfo#getParameterInfo()` to get a `List` of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects for the method parameters, then for each method parameter, call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` to get a [`TypeSignature`](#typesignature) for the method parameter.
 
 For example, to check the result type of a method:
 
@@ -50,25 +50,17 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo()
     MethodTypeSignature methodTypeSignature = methodInfo
             .getTypeSignatureOrTypeDescriptor();
     TypeSignature resultTypeSignature = methodTypeSignature.getResultType();
-    if (resultTypeSignature instanceof ArrayTypeSignature) {
-        ArrayTypeSignature arrayTypeSignature =
-                (ArrayTypeSignature) resultTypeSignature;
+    if (resultTypeSignature instanceof ArrayTypeSignature arrayTypeSignature) {
         System.out.println("Method " + methodInfo.getName() + " returns a "
                 + arrayTypeSignature.getNumDimensions() + "-dimensional array of "
                 + arrayTypeSignature.getElementTypeSignature());
-    } else if (resultTypeSignature instanceof BaseTypeSignature) {
-        BaseTypeSignature baseTypeSignature =
-                (BaseTypeSignature) resultTypeSignature;
+    } else if (resultTypeSignature instanceof BaseTypeSignature baseTypeSignature) {
         System.out.println("Method " + methodInfo.getName() + " returns "
-                + baseTypeSignature.getTypeStr());
-    } else if (resultTypeSignature instanceof ClassRefTypeSignature) {
-        ClassRefTypeSignature classRefTypeSignature =
-                (ClassRefTypeSignature) resultTypeSignature;
+                + baseTypeSignature.getTypeName());
+    } else if (resultTypeSignature instanceof ClassRefTypeSignature classRefTypeSignature) {
         System.out.println("Method " + methodInfo.getName() + " returns "
-                + classRefTypeSignature.getClassInfo().getName());
-    } else if (resultTypeSignature instanceof TypeVariableSignature) {
-        TypeVariableSignature typeVariableSignature =
-                (TypeVariableSignature) resultTypeSignature;
+                + classRefTypeSignature.getFullyQualifiedClassName());
+    } else if (resultTypeSignature instanceof TypeVariableSignature typeVariableSignature) {
         // Attempt to resolve type variable
         TypeParameter typeParameter = typeVariableSignature.resolve();
         System.out.println("Method " + methodInfo.getName()
@@ -152,7 +144,7 @@ Because the method is defined on `TypeSignature`, it applies equally to method r
 
 ```java
 // Method parameter type
-methodInfo.getParameterInfo()[0].getTypeSignatureOrTypeDescriptor()
+methodInfo.getParameterInfo().get(0).getTypeSignatureOrTypeDescriptor()
         .resolveTypeVariables(contextClass);
 
 // Field type
@@ -180,7 +172,7 @@ A type variable is deliberately **left unchanged** when it cannot be resolved:
 
 `TypeVariableSignature#resolve()` resolves a type variable to its declaration (its [`TypeParameter`](#typeparameter)), by looking first at the containing method and then at the containing class. That gives you the variable's bounds, not a substituted type argument.
 
-You may also load the class using `ClassInfo#loadClass()`, then use a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory) to find the concrete and generic type signature of the class.
+If you are willing to load the classes, you can instead use the reflection API together with a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory), which can find the concrete and generic type signature of a loaded class.
 
 ## Type signature classes
 
@@ -188,18 +180,18 @@ You may also load the class using `ClassInfo#loadClass()`, then use a library li
 
 A type signature for a generic class, returned by `ClassInfo#getTypeSignature()`.
 
-* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`] objects.
+* **`.getTypeParameters()`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
 * **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
 * **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
 ### `MethodTypeSignature`
 
-A type signature for a method, returned by `ClassInfo#getTypeSignatureOrTypeDescriptor()`.
+A type signature for a method, returned by `MethodInfo#getTypeSignature()` or `MethodInfo#getTypeSignatureOrTypeDescriptor()`.
 
-* **`.getTypeParameters`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
+* **`.getTypeParameters()`** returns the type parameters of the method as a `List` of [`TypeParameter`](#typeparameter) objects, or the empty list if the method is not generic.
 * **`.getResultType()`** returns a [`TypeSignature`](#typesignature) for the result type of the method.
 * **`.getThrowsSignatures()`** returns a `List` of [`ClassRefOrTypeVariableSignature`](#classrefortypevariablesignature) objects for any exceptions or errors that can be thrown by the method.
-* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()`.
+* To obtain method parameter type signatures, first call `MethodInfo#getParameterInfo()` to obtain a `List` of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per method parameter, and then call `MethodParameterInfo#getTypeSignatureOrTypeDescriptor()` on each of them.
 * **`.getReceiverTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on an explicit receiver parameter of the method, if present, otherwise returns null.
 
 ### `TypeSignature`
@@ -208,16 +200,21 @@ A type signature or type descriptor, representing the type of a field, the retur
 
 All subclasses of `TypeSignature` include the following methods:
 
-* **`.getTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on the type signature, if present, otherwise returns null.
-* **`.toStringWithSimpleNames()`** returns a simpler rendering of the type signature than than `TypeSignature#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the type signature.
 * **`.resolveTypeVariables(ClassInfo contextClass)`** returns this type signature with any type variables substituted by the type arguments that `contextClass` supplies for them, or this type signature itself if nothing could be substituted. See [Resolving type variables](#resolving-type-variables).
+* **`.equalsIgnoringTypeParams(TypeSignature other)`** returns `true` if this type signature and the other type signature are equal, ignoring any type parameters. A type variable is considered equal to a class reference if the type variable's bound can be reconciled with that class, so that a type signature parsed from a generic signature can be compared with the corresponding erased type descriptor.
+
+The following two methods are available on every type signature class on this page, including [`ClassTypeSignature`](#classtypesignature), [`MethodTypeSignature`](#methodtypesignature), [`TypeArgument`](#typeargument) and [`TypeParameter`](#typeparameter), which are not subclasses of `TypeSignature`:
+
+* **`.getTypeAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of any type annotations on the type signature, if present, otherwise returns null.
+* **`.toStringWithSimpleNames()`** returns a simpler rendering of the type signature than `toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the type signature.
 
 ### `BaseTypeSignature`
 
 A type signature for a base type (a primitive type or `void`).
 
 * **`.getType()`** returns `int.class`, `long.class`, `short.class`, `double.class`, `float.class`, `char.class`, `boolean.class`, `byte.class`, or `void.class`.
-* **`.getTypeStr()`** retuns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`.
+* **`.getTypeName()`** returns `"int"`, `"long"`, `"short"`, `"double"`, `"float"`, `"char"`, `"boolean"`, `"byte"` or `"void"`, matching `Class#getTypeName()`.
+* **`.getTypeSignatureChar()`** returns the single character used to represent the type in a classfile-internal type signature: `I`, `J`, `S`, `D`, `F`, `C`, `Z`, `B` or `V` respectively.
 
 ### `ReferenceTypeSignature`
 
@@ -230,8 +227,7 @@ A type signature for an array type.
 * **`.getElementTypeSignature()`** returns the type of the innermost nested element type of the array (e.g. for an array of type `int[][][]`, this returns a [`BaseTypeSignature`](#basetypesignature) representing `int.class`).
 * **`.getNumDimensions()`** returns the number of dimensions of the array.
 * **`.getNestedType()`** returns a `TypeSignature` for the array class with one dimension fewer, or the innermost element type if there are no nested array dimensions.
-* **`.loadClass()`** loads and returns the array class represented by the type signature (e.g. `Point[][].class`).
-* **`.loadElementClass()`** loads the class for the innermost nested element type of the array, and returns a `Class<?>` reference (e.g. returns `Point.class` for a type signature corresponding to `Point[][]`).
+* **`.getTypeSignatureString()`** returns the raw classfile-internal array type signature string, e.g. `"[[I"` for `int[][]`.
 * **`.getArrayClassInfo()`** returns an [`ArrayClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#arrayclassinfo) for the array class.
 
 ### `ClassRefOrTypeVariableSignature`
@@ -245,19 +241,18 @@ A type signature for a `Class` reference.
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
 * **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
 * **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
-* **`.getSuffixes`** returns the class suffixes (for inner classes).
-* **`.getSuffixTypeArguments`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
-* **`.getSuffixTypeAnnotationInfo`** returns the a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of the suffix, or `null` if there are no suffix type annotations. Note that the type annotation on the base class is obtained by calling the superclass method `TypeSignature#getTypeAnnotationInfo()`.
-* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). May return null if the referenced class was not encountered during scanning (e.g. if the class was rejected). Even if `.getClassInfo()` returns null, `.loadClass()` may still be able to load the class by name.
-* **`.loadClass()`** loads the referenced class, if it has not yet been loaded, and returns a `Class<?>` reference for the loaded class.
-  * **`.loadClass(boolean ignoreExceptions)`** loads the referenced class, as above, but also allows you to ignore classloading exceptions (if there is an exception, it returns null instead).
+* **`.getSuffixes()`** returns the class suffixes (for inner classes).
+* **`.getSuffixTypeArguments()`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
+* **`.getSuffixTypeAnnotationInfo()`** returns a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of that suffix, or `null` if there are no suffix type annotations. Note that the type annotation on the base class is obtained by calling the superclass method `TypeSignature#getTypeAnnotationInfo()`.
+* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). Returns null if the referenced class was not encountered during scanning, e.g. if it was rejected -- call `.getFullyQualifiedClassName()` if you need the class name in that case.
 
 ### `TypeVariableSignature`
 
 A type signature for a type variable.
 
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
-* **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, looks up a type variable in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`).
+* **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`). If neither the method nor the class declares a type parameter of that name, an unbounded `TypeParameter` with just the type variable's name is returned. Throws `IllegalStateException` if the enclosing class was not found during the scan.
+* **`.toStringWithTypeBound()`** returns the type variable along with its type bound, if available (e.g. `"T extends com.xyz.Cls"`), or just the type variable if it has no bound or the bound could not be determined. This is the string form of what `.resolve()` returns.
 
 ## Additional type-related classes
 
@@ -265,7 +260,7 @@ A type signature for a type variable.
 
 A (possibly-wildcarded) generic type argument.
 
-* **`.getWildCard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
+* **`.getWildcard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
 * **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
 
 ### `TypeParameter`

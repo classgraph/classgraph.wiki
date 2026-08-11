@@ -38,18 +38,11 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
     ClassInfoList routeClassInfoList = scanResult.getClassesWithAnnotation("com.xyz.Route");
     for (ClassInfo routeClassInfo : routeClassInfoList) {
         // Get the Route annotation on the class
-        AnnotationInfo annotationInfo = routeClassInfo.getAnnotationInfo("com.xyz.Route");
+        AnnotationInfo annotationInfo = routeClassInfo.getAllAnnotationInfo("com.xyz.Route");
         AnnotationParameterValueList paramVals = annotationInfo.getParameterValues();
 
         // The Route annotation has a parameter named "path"
-        String routePath = paramVals.get("path");
-
-        // Alternatively, you can load and instantiate the annotation, so that the annotation
-        // methods can be called directly to get the annotation parameter values (this sets up
-        // an InvocationHandler to emulate the Route annotation instance, since annotations
-        // can't be instantiated directly without also loading the annotated class).
-        Route route = (Route) annotationInfo.loadClassAndInstantiate();
-        String routePathDirect = route.path();
+        String routePath = (String) paramVals.getValue("path");
 
         // ...
     }
@@ -63,23 +56,8 @@ For convenience, you can get a list of class names from a [`ClassInfoList`](http
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
             .scan()) {
-    ClassInfoList widgetClasses = scanResult.getClassesImplementing("com.xyz.Widget");
+    ClassInfoList widgetClasses = scanResult.getAllClassesImplementing("com.xyz.Widget");
     List<String> widgetClassNames = widgetClasses.getNames();
-    // ...
-}
-```
-
-### Get `Class<?>` references for subclasses of `com.xyz.Control`
-
-You can get `Class<?>` references from [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects by calling the `.loadClass()` method, or from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) by calling the  `.loadClasses()` method:
-
-> 🛑 N.B. You should do all classloading through ClassGraph, using `ClassInfo#loadClass()` or `ClassInfoList#loadClasses()`, and never using `Class.forName(className)`, otherwise you may end up with some classes loaded by the context classloader, and some by another classloader (ClassGraph may need to create its own custom classloader to load classes from some jarfiles). This can cause `ClassCastException` or other problems at weird places in your code.
-
-```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
-    ClassInfoList controlClasses = scanResult.getSubclasses("com.xyz.Control");
-    List<Class<?>> controlClassRefs = controlClasses.loadClasses();
     // ...
 }
 ```
@@ -96,24 +74,22 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
         MethodInfoList formMethods = form.getMethodInfo();
         for (MethodInfo mi : formMethods) {
             String methodName = mi.getName();
-            MethodParameterInfo[] mpi = mi.getParameterInfo();
-            for (int i = 0; i < mpi.length; i++) {
-                String parameterName = mpi[i].getName();
-                TypeSignature parameterType = 
-                        mpi[i].getTypeSignatureOrTypeDescriptor();
+            for (MethodParameterInfo mpi : mi.getParameterInfo()) {
+                String parameterName = mpi.getName();
+                TypeSignature parameterType = mpi.getTypeSignatureOrTypeDescriptor();
                 // ...
             }
-        } 
+        }
         FieldInfoList formFields = form.getFieldInfo();
         for (FieldInfo fi : formFields) {
             String fieldName = fi.getName();
             TypeSignature fieldType = fi.getTypeSignatureOrTypeDescriptor();
             // ...
         }
-        AnnotationInfoList formAnnotations = form.getAnnotationInfo();
+        AnnotationInfoList formAnnotations = form.getAllAnnotationInfo();
         for (AnnotationInfo ai : formAnnotations) {
             String annotationName = ai.getName();
-            List<AnnotationParameterValue> annotationParamVals = 
+            List<AnnotationParameterValue> annotationParamVals =
                     ai.getParameterValues();
             // ...
         }
@@ -123,30 +99,30 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 
 ### Find subclasses of `com.xyz.Box` with annotation `com.xyz.Checked`
 
-This is compound query that requires a Boolean "**and**" operator. There is more than one way to accomplish this:
+This is a compound query that requires a Boolean "**and**" operator. There is more than one way to accomplish this:
 
-#### (1) Using `ClassInfo#intersect(ClassInfo)`:
+#### (1) Using `ClassInfoList#intersect(ClassInfoList...)`:
 
-[`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) provides union ("**and**"), intersection ("**or**"), and set difference / exclusion ("**and-not**") operators:
+[`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) provides intersection ("**and**"), union ("**or**"), and set difference / exclusion ("**and-not**") operators:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
             .scan()) {
-    ClassInfoList boxes = scanResult.getSubclasses("com.xyz.Box");
+    ClassInfoList boxes = scanResult.getAllSubclasses("com.xyz.Box");
     ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
     ClassInfoList checkedBoxes = boxes.intersect(checked);
     // ...
 }
 ```
 
-#### (2) Using `ClassInfo#filter(ClassInfoFilter)`:
+#### (2) Using `ClassInfoList#filter(Predicate<ClassInfo>)`:
 
-Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) contanining a selected subset of elements:
+Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) containing a selected subset of elements:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
             .scan()) {
-    ClassInfoList checkedBoxes = scanResult.getSubclasses("com.xyz.Box")
+    ClassInfoList checkedBoxes = scanResult.getAllSubclasses("com.xyz.Box")
             .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
     // ...
 }
@@ -168,7 +144,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 }
 ```
 
-Note that some of the `ClassInfo` predicate methods do not take a parameter, so they can also be used directly as function references in place of a `ClassInfoFilter`, e.g.:
+Note that some of the `ClassInfo` predicate methods do not take a parameter, so they can also be used directly as method references in place of a lambda, e.g.:
 
 ```java
 ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
@@ -176,12 +152,12 @@ ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
 
 ### Find the *direct* subclasses of `com.xyz.Box`
 
-The `ClassInfoList#directOnly()` method restricts a list of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects to only those in *direct relationship*, given the relationship type that produced the [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist). For example, to restrict the list of subclasses of `com.xyz.Box` to just the direct subclasses, and not subclasses of the subclasses:
+Every relationship query comes in an `All` form, which returns the whole transitive closure of the relationship, and a `Direct` form, which returns only what is one step away. For example, to get just the direct subclasses of `com.xyz.Box`, and not the subclasses of those subclasses:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
             .scan()) {
-    ClassInfoList directBoxes = scanResult.getSubclasses("com.xyz.Box").directOnly();
+    ClassInfoList directBoxes = scanResult.getDirectSubclasses("com.xyz.Box");
     // ...
 }
 ```
@@ -276,6 +252,9 @@ This is a different type of query that finds resources with a matching file path
 If you only need to scan resources and not classes, `.enableClassInfo()` or `.enableAllInfo()` should not be called, for speed. Also, if you don't need to scan classes, you should specify the accept by calling `.acceptPaths()` and using path separators (`/`), rather than by calling `.acceptPackages()` and using package separators (`.`). Path and package accepts work the same way internally, you can just choose one way or the other of specifying the accept/reject. However, calling `.acceptPackages()` also implicitly calls `.enableClassInfo()`.
 
 ```java
+// The enclosing method must declare "throws IOException", since forEachByteArray
+// propagates any IOException thrown while reading a resource. Call
+// forEachByteArrayIgnoringIOException instead to silently skip unreadable resources.
 Map<String, String> pathToFileContent = new HashMap<>();
 try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/config").scan()) {
     scanResult.getResourcesWithExtension("xml")
@@ -292,6 +271,7 @@ There are several methods in [`ScanResult`](https://github.com/classgraph/classg
   * `.getResourcesWithLeafName(String leafName)`
   * `.getResourcesWithExtension(String extension)`
   * `.getResourcesMatchingPattern(Pattern pattern)`
+  * `.getResourcesMatchingWildcard(String wildcardString)`
 
 ### Find all duplicate class definitions in the classpath or module path
 

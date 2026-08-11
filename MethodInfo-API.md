@@ -16,7 +16,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.getClassName()`** returns the name of the declaring class (i.e. the class that declares the method).
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the declaring class (i.e. the class that declares the method).
   * **`.getModifiers()`** returns the method modifier bits as an `int`.
-  * **`.getModifiersStr()`** returns the method modifiers as a `String` (e.g. `"public static"`).
+  * **`.getModifiersString()`** returns the method modifiers as a `String` (e.g. `"public static"`).
   * **`.isConstructor()`** returns `true` if the method is a constructor.
   * **`.isPublic()`** returns `true` if the method is public.
   * **`.isProtected()`** returns `true` if the method is protected.
@@ -30,32 +30,35 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.isStrict()`** returns `true` if the method is strict.
   * **`.isVarArgs()`** returns `true` if the method is a varargs method.
   * **`.isNative()`** returns `true` if the method is a native method.
+  * **`.isDefault()`** returns `true` if the method is a default method on an interface.
   * **`.hasBody()`** returns `true` if the method has a body (or implementation).
   * **`.getMinLineNum()`** and **`.getMaxLineNum()`** return the line number of the first and last non-blank line in a method body (if available).
-  * **`.isDefault()`** returns `true` if the method is a default method on an interface.  
-  * **`.toStringWithSimpleNames()`** returns a simpler rendering of the method than than `MethodInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the method's type.
+  * **`.toStringWithSimpleNames()`** returns a simpler rendering of the method than `MethodInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the method's type.
 * **Parameters:**
-  * **`.getParameterInfo()`** returns an array of [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) objects, one per method parameter, or an empty array, if the method has no parameters.
+  * **`.getParameterInfo()`** returns a `List` of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, or the empty list if the method has no parameters.
+* **Thrown exceptions:**
+  * **`.getThrownExceptions()`** returns the exceptions declared in the method's `throws` clause, as a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), or the empty list if none.
+  * **`.getThrownExceptionNames()`** returns the names of those exceptions, as a `List<String>`.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature), if available, otherwise returns null.
-    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the result types or parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
-  * **`.getTypeSignatureStr()`** returns the type signature of the method (including any generic type parameters) as a raw internal Java type signature string, or null if there is no generic type signature.
+    > 🛑 ClassGraph makes no attempt to resolve type variables in the result types or parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
+  * **`.getTypeSignatureString()`** returns the type signature of the method (including any generic type parameters) as a raw internal Java type signature string, or null if there is no generic type signature.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature).
-  * **`.getTypeDescriptorStr()`** returns the type descriptor of the method (without any generic type parameters) as a raw internal Java type descriptor string.
-  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor.
+  * **`.getTypeDescriptorString()`** returns the type descriptor of the method (without any generic type parameters) as a raw internal Java type descriptor string.
+  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor. This is usually the method you want.
+  * **`.getTypeSignatureOrTypeDescriptorString()`** returns the raw internal type signature string of the method, if available, otherwise returns the raw internal type descriptor string of the method.
   * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature).
-  * **`.getParameterInfo()[parameterIndex].getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`, assuming there is at least one parameter.
-  * **`.getTypeSignatureOrTypeDescriptorStr()`** returns the raw internal type signature string of the method, if available, otherwise returns the raw internal type descriptor string of the method.
-  * **`.getTypeParameters()`** returns the [type parameters of generic methods](https://docs.oracle.com/javase/tutorial/extra/generics/methods.html), or `null` if none. For example, for the method `void <T> doSomething()`, the generic type parameter is `T`. The type parameters are returned as a `List` of [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeparameter) objects.
+  * **`.getTypeSignatureOrTypeDescriptor().getTypeParameters()`** returns the [type parameters of a generic method](https://docs.oracle.com/javase/tutorial/extra/generics/methods.html), as a `List` of [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeparameter) objects, or the empty list if the method is not generic. For example, for the method `<T> void doSomething()`, the type parameter is `T`.
+  * **`.getParameterInfo().get(parameterIndex).getTypeSignatureOrTypeDescriptor()`** returns the type of the parameter at index `parameterIndex`.
 * **Annotations:**
-  * **`.getAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
+  > 💡 Every annotation getter comes in an `All` form and a `Direct` form. The `All` form also includes meta-annotations -- the annotations on the method's own annotations, transitively. The `Direct` form includes only the annotations written on the method itself.
+  * **`.getAllAnnotationInfo()`** / **`.getDirectAnnotationInfo()`** returns the annotations on this method as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist).
   * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method has the given annotation.
-  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method annotation, or null if none.
-  * **`.getAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given `@Repeatable` method annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
+  * **`.getAllAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfo(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method annotation, or null if none.
+  * **`.getAllAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfoRepeatable(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for the given `@Repeatable` method annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
   * **`.hasParameterAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method has a parameter with the given annotation.
-* **Classloading / reflection:**
-  * **`.loadClassAndGetMethod()`** loads the defining class, then gets the `java.lang.reflection.Method` object for this non-constructor method. Only call this if `MethodInfo#isConstructor()` is false, otherwise `IllegalArgumentException` will be thrown.
-  * **`.loadClassAndGetConstructor()`** loads the defining class, then gets the `java.lang.reflection.Constructor<?>` object for this constructor method. Only call this if `MethodInfo#isConstructor()` is true, otherwise `IllegalArgumentException` will be thrown.
+* **Dependencies:**
+  * **`.getClassDependencies()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of the classes referenced by this method: the classes named in its type descriptor and type signature, the classes of the annotations on it and on its parameters, and the exception types in its `throws` clause. Unlike `ClassInfo#getClassDependencies()`, this does not require `.enableInterClassDependencies()`, since the information comes from the method's own signature and annotations. Only classes that were themselves encountered during the scan are returned -- call `.enableExternalClasses()` before scanning to also get classes outside the accepted packages.
 
 ## `MethodParameterInfo`
 
@@ -63,22 +66,25 @@ Holds information about one parameter of a method. Obtained by calling `MethodIn
 
 * **Properties:**
   * **`.getName()`** returns the method parameter name as a `String`.
-    > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch (only available in JDK 8 and above). In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
+    > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch. In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
+  * **`.getMethodInfo()`** returns the [`MethodInfo`](#methodinfo) object for the method that declares this parameter.
+  * **`.getIndex()`** returns the zero-based index of this parameter in the method's parameter list.
   * **`.getModifiers()`** returns the method parameter modifier bits as an `int`.
-  * **`.getModifiersStr()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
+  * **`.getModifiersString()`** returns the method parameter modifiers as a `String`, e.g. `"final"`.
   * **`.isFinal()`** returns `true` if the method parameter is final.
   * **`.isSynthetic()`** returns `true` if the method parameter is synthetic.
   * **`.isMandated()`** returns `true` if the method parameter is mandated.
+  * **`.isVarArgs()`** returns `true` if this is the variadic parameter of a variadic method, i.e. the parameter declared as `T...`. The type of a variadic parameter is the array type `T[]`, so this is the only way to tell a variadic parameter apart from a parameter that was declared as an array.
 * **Type:**
   * **`.getTypeSignature()`** returns the type signature of the method parameter as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature), if available, otherwise returns null.
-    > 🛑 Currently ClassGraph makes no attempt to resolve type variables in the parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
+    > 🛑 ClassGraph makes no attempt to resolve type variables in the parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method parameter as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature).
   * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method parameter, if available, otherwise returns the type descriptor.
 * **Annotations:**
-  * **`.getAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of `AnnotationInfo` objects for annotations on the method parameter, or the empty list if none.
+  * **`.getAllAnnotationInfo()`** / **`.getDirectAnnotationInfo()`** returns an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for annotations on the method parameter, or the empty list if none.
   * **`.hasAnnotation(String annotationName | Class<? extends Annotation> annotationClass)`** returns `true` if the method parameter has the named annotation.
-  * **`.getAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method parameter annotation, or null if none.
-  * **`.getAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given `@Repeatable` method parameter annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
+  * **`.getAllAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfo(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` method parameter annotation, or null if none.
+  * **`.getAllAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfoRepeatable(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for the given `@Repeatable` method parameter annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
 
 ### The effect of `.ignoreMethodVisibility()`
 
@@ -89,14 +95,14 @@ Note that ClassGraph differs in its behavior from the Java reflection API. You w
 * Java reflection:
   * `Class#getMethods()` returns public methods but not non-public methods, for a class and all its superclasses.
   * `Class#getDeclaredMethods()` returns public and non-public methods for a class, but not its superclasses.
-  
+
 * ClassGraph:
   * `ClassInfo#getMethodInfo()` returns methods for a class and all its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
   * `ClassInfo#getDeclaredMethodInfo()` returns methods for a class but not its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
 
 This difference in behavior is intended to separate the concerns of whether or not to obtain method info from superclasses from whether or not to return non-public methods, making it simpler with the ClassGraph API to find non-public methods in superclasses, and/or to filter out non-public methods from a given base class, if they are not needed. With the Java reflection API, you cannot get non-public methods from superclasses using `Sub.class.getMethods()` -- if you do want the non-public methods, you have to iterate up through the superclass hierarchy and call `.getDeclaredMethods()` on each superclass. Conversely, with the Java reflection API you cannot request only public methods that are declared in a base class but not its superclasses (when calling `.getDeclaredMethods()`).
 
-With ClassGraph, you can separately decide (1) whether or not to include methods from superclasses (by calling `.getDeclaredMethods()` if you want only the methods of a class but not its superclasses, or `.getMethods()` if you want the methods of a class and all of its superclasses), and (2) whether or not to include non-public methods in results (by calling `.ignoreMethodVisibility()` to enable non-public methods).
+With ClassGraph, you can separately decide (1) whether or not to include methods from superclasses (by calling `.getDeclaredMethodInfo()` if you want only the methods of a class but not its superclasses, or `.getMethodInfo()` if you want the methods of a class and all of its superclasses), and (2) whether or not to include non-public methods in results (by calling `.ignoreMethodVisibility()` to enable non-public methods).
 
 To illustrate, given the following classes:
 
@@ -152,10 +158,9 @@ Extends `ArrayList<MethodInfo>` with the following convenience methods:
 
 * **`.asMap()`** returns the `MethodInfoList` as a `Map<String, MethodInfoList>` mapping the method name to a `MethodInfoList` of methods with that name. (There may be multiple methods in the list with a given name, due to overloading.)
 * **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.
-* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) object in this list, producing a `List<string>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
-  * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<String>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
+  * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.
 * **`.containsName(String methodName)`** returns `true` if one or more methods of the given name is contained in this list.
-* **`.get(String methodName)`** returns a new `MethodInfoList` consisting of the [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects in this list with the requested name, or the empty list if none. (There may be multiple methods in the list with a given name, due to overloading.)
-* **`.getSingleMethod(String methodName)`** returns the single [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) object in this list with the requested name, if there is exactly one method with the requested name. Returns null if there are no methods with the requested name. Throws `IllegalArgumentException` if there are two or more methods with the requested name.
-* **`.filter(MethodInfoFilter filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given filter predicate to each [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) object in the list.
-  * **`MethodInfoFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(MethodInfo methodInfo)`.
+* **`.get(String methodName)`** returns a new `MethodInfoList` consisting of the [`MethodInfo`](#methodinfo) objects in this list with the requested name, or the empty list if none. (There may be multiple methods in the list with a given name, due to overloading.)
+* **`.getSingleMethod(String methodName)`** returns the single [`MethodInfo`](#methodinfo) object in this list with the requested name, if there is exactly one method with the requested name. Returns null if there are no methods with the requested name. Throws `IllegalArgumentException` if there are two or more methods with the requested name.
+* **`.filter(Predicate<MethodInfo> filter)`** returns a `MethodInfoList` that is a subset of the original list, obtained by applying the given predicate to each [`MethodInfo`](#methodinfo) object in the list, e.g. `.filter(MethodInfo::isConstructor)`.

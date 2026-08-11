@@ -6,7 +6,6 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Option 0: Run the scan from within a unit test](#option-0-run-the-scan-from-within-a-unit-test)
   * [Option 1: Saving names of classes of interest](#option-1-saving-names-of-classes-of-interest)
   * [Maven configuration for build-time scanning](#maven-configuration-for-build-time-scanning)
-  * [Option 2: Serializing ScanResult to JSON](#option-2-serializing-scanresult-to-json)
   * [Including scanning code directly in `pom.xml`](#including-scanning-code-directly-in-pomxml)
 * [Build-time scanning in Gradle for Android](#build-time-scanning-in-gradle-for-android)
   * [Gradle code](#gradle-code)
@@ -43,12 +42,12 @@ public class BuildTimeScan {
             throw new RuntimeException("Please specify output directory");
         }
         String dir = args[0];
-        File jsonFile = new File(dir, OUTPUT_FILENAME);
+        File outputFile = new File(dir, OUTPUT_FILENAME);
         try (ScanResult scanResult = new ClassGraph()
                     .acceptPackages(SCAN_ROOT)
                     .enableAllInfo()
                     .scan()) {
-            try (PrintWriter writer = new PrintWriter(jsonFile)) {
+            try (PrintWriter writer = new PrintWriter(outputFile)) {
                 for (String className :
                         scanResult.getClassesWithAnnotation("com.xyz.MyAnnotation")
                                 .getNames()) {
@@ -146,66 +145,6 @@ You could also try `gmavenplus-plugin`:
 </project>
 ```
 
-### Option 2: Serializing ScanResult to JSON
-
-You can scan at build time, then serialize the `ScanResult` to your resource directory, and read the result back in at runtime without running a full scan.
-
-Serializing the entire `ScanResult` (as opposed to just the names of classes matching certain criteria) is useful when you need to preserve multiple different types of metadata from the scan.
-
-The serialized JSON is also useful for debugging, since it contains all information obtained by the scan.
-
-(Note that the generated JSON file is much larger than just a custom generated list of matching classes/fields/methods.)
-
-```java
-// AT BUILD TIME:
-
-// To serialize a ScanResult:
-String jsonStr = scanResult.toJSON();
-// or, to prettyprint/indent the JSON
-String jsonStrIndented = scanResult.toJSON(/* indentWidth = */ 2);
-
-// AT RUNTIME:
-
-// To deserialize a ScanResult:
-try (ScanResult scanResult = ScanResult.fromJSON(jsonStr)) {
-    // ...
-}
-```
-
-Create a build-time scanning class like the following:
-
-```java
-public class BuildTimeScan {
-    private static final String SCAN_ROOT = "com.xyz";
-    private static final boolean INDENT_JSON = true;
-    private static final String OUTPUT_FILENAME = "scanresult.json";
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            throw new RuntimeException("Please specify output directory");
-        }
-        String dir = args[0];
-        File jsonFile = new File(dir, OUTPUT_FILENAME);
-        try (ScanResult scanResult = new ClassGraph()
-                    .acceptPackages(SCAN_ROOT)
-                    .enableAllInfo()
-                    .scan()) {
-            String scanResultJson = scanResult.toJSON(INDENT_JSON ? 2 : 0);
-            try (PrintWriter writer = new PrintWriter(jsonFile)) {
-                writer.print(scanResultJson);
-            }
-        }
-    }
-}
-```
-
-See [Maven configuration of build-time scanning](#maven-configuration-for-build-time-scanning) above for how to run this class at build-time.
-
-#### Notes:
-
-1. For serialization at build time and deserialization at runtime to be useful and accurate, the classpath at buildtime should be the same as the classpath expected at runtime.
-2. The mapping between classes and ClassLoaders is not preserved by serialization to JSON, so if you try to load classes based on a serialized/deserialized `ScanResult`, your mileage may vary (after deserialization, ClassGraph will try to create a single unified `URLClassLoader` that will try to load classes from the original jar and directory paths that the classes were found in, and failing that working, the context ClassLoader will be called to try to load classes).
-
 ### Including scanning code directly in `pom.xml`
 
 As an alternative to the `exec-maven-plugin`, as shown above, you could use the `gmaven-plugin` to put the build-time classpath scanning code directly into your `pom.xml` file as a Groovy script, as shown in [this example](https://stackoverflow.com/questions/19813097/is-it-possible-to-use-reflections-maven-to-scan-for-classes-inside-jars-in-web-i/20772596#20772596) for build-time scanning with Reflections.
@@ -219,11 +158,11 @@ Build-time scanning can be performed for Android projects using the following Gr
 ```groovy
 buildscript {
     repositories {
-        jcenter()
+        mavenCentral()
     }
     dependencies {
         // [Put latest ClassGraph version number here]
-        classpath 'io.github.classgraph:classgraph:4.2.12'
+        classpath 'io.github.classgraph:classgraph:5.0.0'
     }
 }
 
@@ -324,10 +263,10 @@ ClassGraph works under GraalVM `native-image`, but **only if the scan is run at 
 
 A native image does not contain classfiles, and does not have a classpath -- inside a running native image, `System.getProperty("java.class.path")` is the empty string, and `ClassLoader#getResources("")` returns nothing. There is therefore nothing for ClassGraph to enumerate. `native-image` also cannot load classes that were not compiled into the image.
 
-Consequently the standard pattern is to run the scan at **image build time**, using `--initialize-at-build-time`, and to store the results (a class list, a map, a serialized `ScanResult`, etc.) in a static field. GraalVM snapshots the contents of that static field into the image heap, so the result is available at image runtime with no scan and no startup cost:
+Consequently the standard pattern is to run the scan at **image build time**, using `--initialize-at-build-time`, and to store the results (a class list, a name-to-`Class` map, etc.) in a static field. GraalVM snapshots the contents of that static field into the image heap, so the result is available at image runtime with no scan and no startup cost:
 
 ```
---initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph
+--initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,io.github.classgraph.base,io.github.classgraph.vfs,io.github.classgraph.classpath
 ```
 
 ### Why a build-time scan finds nothing by default
@@ -335,7 +274,7 @@ Consequently the standard pattern is to run the scan at **image build time**, us
 When `native-image` runs your static initializer at build time, it runs it inside the **image builder's own HotSpot JVM** (`System.getProperty("java.vm.name")` returns `Java HotSpot(TM) 64-Bit Server VM`, not `Substrate VM`). In that JVM:
 
 * `System.getProperty("java.class.path")` is **empty** -- the image builder does not put the application classpath there. (`jdk.module.path` contains only the builder's own jars.)
-* Your classes are loaded by `com.oracle.svm.hosted.NativeImageClassLoader`, an internal GraalVM classloader. It is not a `URLClassLoader`, it exposes no public accessor for its classpath, and its internal `ucp` field is not reflectively accessible (it lives in module `org.graalvm.nativeimage.builder`, which does not `opens com.oracle.svm.hosted`).
+* Your classes are loaded by `com.oracle.svm.hosted.NativeImageClassLoader`, an internal GraalVM classloader. It is not a `URLClassLoader`, it exposes no public accessor for its classpath, and its internal `ucp` field is not reflectively accessible (it lives in module `org.graalvm.nativeimage.builder`, which does not `opens com.oracle.svm.hosted`, so standard reflection cannot reach it).
 
 Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan simply succeeds with an empty result.
 
@@ -358,16 +297,19 @@ public class MyRegistry {
                 .disableModuleScanning()
                 .acceptPackages("com.xyz")
                 .enableAnnotationInfo()
-                .enableMethodInfo()
-                .initializeLoadedClasses();
+                .enableMethodInfo();
         if (classpath != null) {
             classGraph.overrideClasspath(classpath);
         }
 
         try (ScanResult scanResult = classGraph.scan()) {
-            for (ClassInfo classInfo : scanResult.getSubclasses(MyBase.class)) {
-                NAME_CLASS_MAP.put(classInfo.getSimpleName(), classInfo.loadClass());
+            for (ClassInfo classInfo : scanResult.getAllSubclasses(MyBase.class)) {
+                NAME_CLASS_MAP.put(classInfo.getSimpleName(),
+                        Class.forName(classInfo.getName(), /* initialize = */ true,
+                                MyRegistry.class.getClassLoader()));
             }
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
         }
     }
 }
@@ -378,7 +320,7 @@ The property is passed to the **builder** JVM, using `native-image`'s `-J` prefi
 ```
 native-image -cp <app-classpath> \
     -J-Dcom.xyz.scanClasspath=<app-classpath> \
-    --initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph \
+    --initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,io.github.classgraph.base,io.github.classgraph.vfs,io.github.classgraph.classpath \
     -o myapp com.xyz.Main
 ```
 
@@ -393,7 +335,8 @@ graalvmNative {
             buildArgs.add("-J-Dcom.xyz.scanClasspath=" +
                     sourceSets.main.runtimeClasspath.asPath)
             buildArgs.add("--initialize-at-build-time=com.xyz.MyRegistry," +
-                    "io.github.classgraph,nonapi.io.github.classgraph")
+                    "io.github.classgraph,io.github.classgraph.base," +
+                    "io.github.classgraph.vfs,io.github.classgraph.classpath")
         }
     }
 }
@@ -422,13 +365,15 @@ In Maven, first have `maven-dependency-plugin` write the runtime classpath into 
   <configuration>
     <buildArgs>
       <buildArg>-J-Dcom.xyz.scanClasspath=${project.build.outputDirectory}${path.separator}${scan.dependency.classpath}</buildArg>
-      <buildArg>--initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,nonapi.io.github.classgraph</buildArg>
+      <buildArg>--initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,io.github.classgraph.base,io.github.classgraph.vfs,io.github.classgraph.classpath</buildArg>
     </buildArgs>
   </configuration>
 </plugin>
 ```
 
-With this in place, the build-time scan finds the classes, `ClassInfo#loadClass()` returns the real `Class` objects, and the populated map is snapshotted into the image heap.
+With this in place, the build-time scan finds the classes, and the populated map is snapshotted into the image heap.
+
+> 💡 ClassGraph never loads classes itself -- it reads classfiles directly. If you need `Class` references, load them yourself with `Class.forName()`, passing the classloader of your own scanning class, as shown above.
 
 #### Checking that it worked
 
@@ -463,13 +408,13 @@ If you defer the scan to image runtime (i.e. you do *not* use `--initialize-at-b
 
 * Scanning the image's own contents is **not possible** -- there is no classpath inside the image, and no classfiles.
 * Scanning classfiles that exist on disk *next to* the native executable **does** work, if you point ClassGraph at them with `overrideClasspath`. ClassGraph reads classfiles directly, so all of the `ClassInfo` / `MethodInfo` / `FieldInfo` metadata is available.
-* However, `ClassInfo#loadClass()` on a class found this way throws `ClassNotFoundException` unless that class was compiled into the image *and* registered for reflection in `reflect-config.json`. A native image cannot load new classes at runtime.
+* However, `Class.forName()` on a class found this way throws `ClassNotFoundException` unless that class was compiled into the image *and* registered for reflection in `reflect-config.json`. A native image cannot load new classes at runtime.
 
 So scanning external classfiles at image runtime is useful for reading metadata, but is not a way to load plugins that were not known at build time.
 
 ### Summary of what works under `native-image`
 
-| Scenario | Scan finds classes? | `loadClass()` works? |
+| Scenario | Scan finds classes? | `Class.forName()` works? |
 | --- | --- | --- |
 | Build-time init, no `overrideClasspath` | **No** (0 classpath elements) | n/a |
 | Build-time init, with `overrideClasspath` | **Yes** | **Yes** |

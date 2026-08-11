@@ -4,112 +4,122 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [`Resource` usage pattern](#resource-usage-pattern)
 * [`Resource`](#resource)
+* [`CloseableByteBuffer`](#closeablebytebuffer)
 * [`ResourceList`](#resourcelist)
 
 ## `Resource` usage pattern
 
-💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`.
+💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`, which loads the content and closes the resource for you.
 
-A `Resource` can be opened as a `ByteBuffer`, `InputStream` or loaded as a `byte[]` array. For `ByteBuffer` and `InputStream`, be sure to call `.close()` on the `Resource` once you have finished with it:
+A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. For `open()` and `read()`, you must call `.close()` on the `Resource` once you have finished with it, to close the `InputStream` or release the `ByteBuffer`. `Resource` implements `Closeable`, so try-with-resources does this for you:
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
 for (Resource resource : matchingResources) {
-    try {
+    try (resource; InputStream inputStream = resource.open()) {
+        // ... Use inputStream ...
+    }
+}
+```
+
+`ResourceList` also implements `AutoCloseable`, and closing the list closes every `Resource` in it, so a single try-with-resources block can cover the whole list:
+
+```java
+try (ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml")) {
+    for (Resource resource : matchingResources) {
         InputStream inputStream = resource.open();
         // ... Use inputStream ...
-    } finally {
-        resource.close();
     }
 }
 ```
 
-The above is equivalent to the following pattern (putting `Resource resToClose = resource;` as the first entry in the `try` header will cause `resource` to be closed after `inputStream` is closed):
+Alternatively you can use the `ResourceList#forEach*()` methods, which open the resource, hand its content to your consumer, and then close the resource for you:
 
 ```java
-ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
-for (Resource resource : matchingResources) {
-    try (Resource resToClose = resource; InputStream inputStream = resource.open()) {
-        // ... Use inputStream ...
-    }
-}
-```
-
-Alternatively you can use the `ResourceList#forEach*()` methods, which call `Resource#close()` for you:
-
-```
-ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
-matchingResources.forEachInputStreamIgnoringIOException((resource, inputStream) -> {
+scanResult.getResourcesWithPath("config/cfg.xml").forEachInputStream((resource, inputStream) -> {
     // ... Use inputStream ...
 });
 ```
 
 ## `Resource`
 
-A reference to a file found within a classath directory or jarfile, or within a module. Obtained by calling `ScanResult#getAllResources()` and related methods.
+A reference to a file found within a classpath directory or jarfile, or within a module. Obtained by calling `ScanResult#getAllResources()` and related methods.
 
-In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in accepted packages during the scan (including classfiles and non-class files). The content of any resource file, or resource files with paths matching a certain pattern, can be read after the scan.
+In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in accepted packages during the scan (including classfiles and non-class files). The content of any resource file, or of resource files with paths matching a certain pattern, can be read after the scan.
 
-Behind the scenes, ClassGraph tries to open resources as memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API mechanism you want to use to read the resource, allowing you to access the resource as either an `InputStream`, `ByteBuffer` or `byte[]` array, in the fastest way possible.
+Behind the scenes, ClassGraph opens resources as a memory-mapped file channel wherever possible for speed, while transparently translating from the fastest available API for accessing any given resource to whichever API you want to use to read it, so that you can access the resource as an `InputStream`, a `ByteBuffer` or a `byte[]` array, in the fastest way possible.
 
 * **Reading resource content:**
-  > 💡 The best way to read from resources is by filtering a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) for resources with paths of interest, then calling `.forEachByteArrayIgnoringIOException(ByteArrayConsumer)`, `.forEachByteArrayThrowingIOException(ByteArrayConsumerThrowsIOException)`, `.forEachInputStreamIgnoringIOException(InputStreamConsumer)`, `.forEachInputStreamThrowingIOException(InputStreamConsumerThrowsIOException)`, `.forEachByteBufferIgnoringIOException(InputStreamConsumer)` or `.forEachByteBufferThrowingIOException(InputStreamConsumerTrowsIOException)`, since these all properly close the `Resource` after the consumer has read from the resource.
+  > 💡 The simplest way to read from resources is by filtering a [`ResourceList`](#resourcelist) down to the resources with paths of interest, then calling one of the `.forEach*()` methods on the list, since those all close each `Resource` after the consumer has read from it.
 
-  > 💡 However, if you want to read the contents of a `Resource` manually, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from the resource.
+  > 💡 If you read the content of a `Resource` yourself, using one of the following methods, don't forget to call `Resource#close()` when you have finished reading from it (or open the `Resource` in a try-with-resources block).
 
-  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
-
-  > 🛑 **Important:** `Resource` is not threadsafe -- you should only have any given `Resource` open in one thread at a time.
+  > 🛑 **Important:** `Resource` is not threadsafe -- any given `Resource` should only be open in one thread at a time. Opening a `Resource` that is already open, or opening any `Resource` after the `ScanResult` has been closed, throws `IllegalStateException`.
   * **`.open()`** opens the resource as an `InputStream`.
-  * **`.read()`** opens the resource as a `ByteBuffer`. Note that you must call `.close()` on the `Resource` when you are finished with this `ByteBuffer` to release the `ByteBuffer`. Alternatively, call `Resource#readCloseable()` instead (see below).
-  * **`.readCloseable()`** returns a `CloseableByteBuffer` that implements the `Closeable` interface, so that when its `close()` method is called, it automatically calls `Resource#close()` to release the wrapped `ByteBuffer`. Call `CloseableByteBuffer#getByteBuffer()` to get the wrapped `ByteBuffer`.
-  * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all content is loaded.)
-  * **`.getContentAsString()**` is a convenience method that calls `.load()` to get the resource content, then defines and returns `String`. (Assumes UTF8 encoding.)
-  * **`.close()`** closes the underlying `InputStream` or releases/unmaps the underlying `ByteBuffer` for the `Resource`.
+  * **`.read()`** opens the resource as a `ByteBuffer` (memory-mapped where possible). You must call `.close()` on the `Resource` when you are finished with this `ByteBuffer`, to release or unmap it. Alternatively call `.readCloseable()` (see below).
+  * **`.readCloseable()`** returns a `CloseableByteBuffer`, which wraps the `ByteBuffer` in a `Closeable`, so that closing it releases the buffer by calling `Resource#close()` for you. See [`CloseableByteBuffer`](#closeablebytebuffer).
+  * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all the content has been loaded.)
+  * **`.getContentAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
+  * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
 * **Reading resource metadata:**
-  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. The value generally remains unknown until `.read()` or `.load()` is called. If you call `.open()`, the length of the resulting `InputStream` may or may not be known.
-  * **`getPosixPermissions()`** returns the POSIX file permissions for the `Resource` as a `Set<PosixFilePermission>`, obtained from either the directory entry for the containing directory (for dir-based resources), or the zipfile central directory (for jarfile resources). If not available or unknown (e.g. for system module resources or jlink'd resources), returns null.
-  * **`getLastModified()`** returns the last modified timestamp for the resource (in milliseconds since the epoch), if known. If not available or unknown (e.g. for system module resources or jlink'd resources), returns `0L`.
-  * **`.getPath()`** returns the path of the resource, relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`.
-  * **`.getPathRelativeToClasspathElement()`** returns the path of the resource relative to the classpath element (instead of relative to the package root) as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml`, returns `BOOT-INF/classes/com/xyz/resource.xml`, even if the package root is `BOOT-INF/classes/`.
+  * **`.getPath()`** returns the path of the resource relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`. Version prefixes in multi-version jars are also dropped, so for a resource path of `META-INF/versions/11/com/xyz/resource.xml`, this returns `com/xyz/resource.xml`.
+  * **`.getPathRelativeToClasspathElement()`** returns the full path of the resource within the classpath element, as a `String`, i.e. `BOOT-INF/classes/com/xyz/resource.xml` or `META-INF/versions/11/com/xyz/resource.xml` for the two examples above.
+  * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. This only reliably returns a valid value after calling `.read()` or `.load()` -- and after `.open()`, only if the underlying jarfile records the length in the zip entry, which not all jarfiles do.
+  * **`.getLastModifiedMillis()`** returns the last modified time of the resource, in milliseconds since the epoch, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns `0L` if unknown (e.g. for system module resources or jlink'd resources).
+    > 💡 The ZIP format has no notion of timezone, so ClassGraph assumes that zipfile timestamps are UTC. If you know the timezone the zipfile was created in, and it was not UTC, you will need to apply the corresponding correction yourself.
+  * **`.getPosixFilePermissions()`** returns the POSIX file permissions of the resource as a `Set<PosixFilePermission>`, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns null if unknown (e.g. for system module resources or jlink'd resources, or on filesystems or operating systems that are not POSIX-compliant).
   * **`.getURI()`** returns a `URI` for the resource.
-  * **`.getURL()`** returns a `URL` for the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
-  * **`.getClasspathElementURI()`** returns a `URI` for the classpath element containing the resource.
-  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element containing the resource. Note that this will throw `IllegalArgumentException` if the resource was obtained from a system module or a jlink'd runtime image, since the URI scheme of `jrt:` is only supported by `URI`, not by `URL`.
-  * **`.getClasspathElementFile()`** returns a `File` for the classpath element containing the resource, or null if the resource was contained in a system module or jlink`d runtime image (since the `.getClasspathElementURI()` will return a `URI` with `jrt:` scheme, which cannot be resolved to a file).
-  * **`.getModuleRef()`** returns a [`ModuleRef`](https://github.com/classgraph/classgraph/wiki/ModuleRef-API#moduleref) for the module containing the resource, or null if the resource was contained in a directory or jarfile on the traditional classpath.
+  * **`.getURL()`** returns a `URL` for the resource. Note that this throws `IllegalStateException` if the resource was obtained from a system module or a jlink'd runtime image, since the `jrt:` URI scheme is only supported by `URI`, not by `URL`.
+  * **`.getClasspathElementURI()`** returns a `URI` for the classpath element or module containing the resource.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element or module containing the resource. This throws `IllegalStateException` for `jrt:` URIs, for the same reason as `.getURL()`.
+  * **`.getClasspathElementFile()`** returns a `File` for the package root directory or jarfile containing the resource, or null if there is no such file -- which is the case for resources in system modules or jlink'd runtime images (whose location is a `jrt:` URI), for modules with an unknown location, and for jars downloaded from an `http://` or `https://` classpath entry straight into RAM rather than to a temporary file.
+  * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module containing the resource, or null if the resource was found in a directory or jarfile on the traditional classpath.
+
+## `CloseableByteBuffer`
+
+Returned by `Resource#readCloseable()`. Wraps a `ByteBuffer` in a `Closeable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
+
+* **`.getByteBuffer()`** returns the wrapped `ByteBuffer`.
+* **`.close()`** releases the wrapped `ByteBuffer`, by calling `Resource#close()` on the `Resource` it came from.
+
+```java
+try (CloseableByteBuffer buf = resource.readCloseable()) {
+    ByteBuffer byteBuffer = buf.getByteBuffer();
+    // ... Use byteBuffer ...
+}
+```
 
 ## `ResourceList`
 
-Extends `ArrayList<Resource>` with the following convenience methods:
+Extends `ArrayList<Resource>`, and implements `AutoCloseable`, with the following convenience methods.
 
+> 💡 `ResourceList` instances returned by the ClassGraph API are unmodifiable: any attempt to add, remove, replace or sort their elements throws `UnsupportedOperationException`. Copy the list if you need a modifiable version of it, e.g. `new ArrayList<>(resourceList)`.
+
+* **Closing:**
+  * **`.close()`** closes every [`Resource`](#resource) in the list, releasing any open file handles or memory mappings. This makes a `ResourceList` usable as the resource of a try-with-resources block.
 * **Converting to `Map`:**
-  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` that maps paths to a `ResourceList` of resources that have each path.
-    > 💡 If the resource path is duplicated across different classpath elements, the `ResourceList` in the map values will contain more than one element. See also `.findDuplicatePaths()`.
-* **Reading resource metadata for each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in the list:**
-  * **`.getPaths()`** returns a list of the paths of resources in this list relative to the package root, by calling `.getPath()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in the list. Returns a `List<String>`.
-  * **`.getPathsRelativeToClasspathElement()`** returns a list of the paths of resources in this list relative to the classpath element (instead of relative to the package root) by calling `.getPathRelativeToClasspathElement()` for each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in the list. Returns a `List<String>`.
-  * **`.getURLs()`** returns a list of the URLs of resources in this list, as a `List<URL>`. You should probably use `.getURIs()` instead, since resource URIs can contain `jrt:/` schemes if the resource is in a jlink'd image or a system module, and `URL` does not support this scheme.
-  * **`.getURIs()`** returns a list of the URIs of resources in this list, as a `List<URI>`.
-  * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) object in this list, producing a `List<string>` of `String` representations of each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) location.
-* **Filtering [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) elements:**
-  * **`.filter(ResourceFilter filter)`** returns a `ResourceList` that is a subset of the original list, obtained by applying the given filter predicate to each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in the list.
-    * **`ResourceFilter`** is a `FunctionalInterface` with the single abstract method `boolean accept(Resource resource)`.
-  * **`.classFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) paths end with ".class". 
-  * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) paths do not end with ".class".
-* **Finding resources with duplicate paths:**
-  * **`.findDuplicatePaths()`** returns all [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) elements in this `ResourceList` with duplicated paths, as a `List<Entry<String, ResourceList>>` set of `Entry` pairs, with the  path as the key, and the `ResourceList` (consisting of two or more [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) elements) as the value.
-* **Reading content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in the list:** (these methods all have unique names to avoid running into problems of ambiguous overloaded method resolution when lambdas are used rather than classes for the `consumer` parameter):
-  > 💡 ClassGraph will transparently translate the mechanism for accessing the underlying resource type (whether the resource is a file in a directory, or an entry in a jarfile, or a resource in a module) to `ByteBuffer`, `InputStream` or `byte[]` array, in the most efficient manner possible.
-  * **`.forEachByteArrayIgnoringIOException(ByteArrayConsumer consumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
-    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, byte[] byteArray)`
-  * **`.forEachByteArrayThrowingIOException(ByteArrayConsumerThrowsIOException consumer)`** loads the complete content of each resource in the list, calls the `ByteArrayConsumer` with the content, then calls `Resource#close()` to clean up resources. Any `IOException` thrown while trying to open or read a resource causes the exception to be thrown to the caller.
-    * **`ByteArrayConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, byte[] byteArray) throws IOException`
-  * **`.forEachInputStreamIgnoringIOException(InputStreamConsumer consumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
-    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, InputStream inputStream)`
-  * **`.forEachInputStreamThrowingingIOException(InputStreamConsumerThrowsIOException consumer)`** opens each resource in the list as an `InputStream`, calls the `InputStreamConsumer` with the content, then calls `Resource#close()` to close the `InputStream`. Any `IOException` thrown while trying to open or read a resource causes the resource to be thrown to the caller.
-    * **`InputStreamConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, InputStream inputStream) throws IOException`
-  * **`.forEachByteBufferIgnoringIOException(InputStreamConsumer consumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`. Any `IOException` thrown while trying to open or read a resource causes the resource to be skipped.
-    * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, ByteBuffer byteBuffer)`
-  * **`.forEachByteBufferThrowingIOException(InputStreamConsumerThrowsIOException consumer)`** opens each resource in the list as a `ByteBuffer` (memory-mapped if possible), calls the `ByteBufferConsumer` with the content, then calls `Resource#close()` to release the `ByteBuffer`. Any `IOException` thrown while trying to open or read a resource causes the resource to be thrown to the caller.
-    * **`ByteBufferConsumerThrowsIOException`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, ByteBuffer byteBuffer) throws IOException`
+  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` that maps each path to a `ResourceList` of the resources with that path.
+    > 💡 If a resource path is duplicated across different classpath elements, the `ResourceList` in the map value will contain more than one element. See also `.findDuplicatePaths()`.
+  * **`.findDuplicatePaths()`** returns the [`Resource`](#resource) elements in this list that have a non-unique path, as a `List<Entry<String, ResourceList>>`, with the path as the key and a `ResourceList` of two or more [`Resource`](#resource) objects with that path as the value. The list is sorted in lexicographic order of path.
+* **Reading resource metadata for each [`Resource`](#resource) in the list:**
+  * **`.getPaths()`** returns the paths of the resources in this list relative to the package root, by calling `.getPath()` on each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getPathsRelativeToClasspathElement()`** returns the paths of the resources in this list relative to the classpath element, by calling `.getPathRelativeToClasspathElement()` on each [`Resource`](#resource) in the list. Returns a `List<String>`.
+  * **`.getURIs()`** returns the URIs of the resources in this list, as a `List<URI>`.
+  * **`.getURLs()`** returns the URLs of the resources in this list, as a `List<URL>`. You should probably use `.getURIs()` instead, since a resource in a jlink'd image or a system module has a `jrt:` URI, and `URL` does not support that scheme.
+* **Selecting [`Resource`](#resource) elements:**
+  * **`.get(String resourcePath)`** returns a `ResourceList` of the resources in this list with the given path, or the empty list if there are none. (This returns a list rather than a single [`Resource`](#resource), because the same path may occur in more than one classpath element or module.)
+  * **`.filter(Predicate<Resource> filter)`** returns a `ResourceList` that is the subset of the original list for which the given predicate returns true.
+  * **`.classFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose paths end with `.class`.
+  * **`.nonClassFilesOnly()`** returns a `ResourceList` that is the subset of the original list whose paths do not end with `.class`.
+* **Reading the content of each [`Resource`](#resource) in the list:**
+  > 💡 These methods all have distinct names, rather than being overloads of a single name, so that a lambda passed as the consumer is never ambiguous.
+
+  > 💡 Each of the three content types comes in two forms: the plain form propagates any `IOException` thrown while opening or reading a resource (or thrown by the consumer itself) to the caller, and the `IgnoringIOException` form silently skips that resource and continues with the rest of the list.
+
+  > 💡 All six methods call `Resource#close()` after the consumer returns, and return `this`, for method chaining.
+  * **`.forEachByteArray(ByteArrayConsumer consumer)`** / **`.forEachByteArrayIgnoringIOException(ByteArrayConsumer consumer)`** loads the complete content of each resource in the list, and calls the consumer with the content.
+    * **`ByteArrayConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, byte[] byteArray) throws IOException`.
+  * **`.forEachInputStream(InputStreamConsumer consumer)`** / **`.forEachInputStreamIgnoringIOException(InputStreamConsumer consumer)`** opens each resource in the list as an `InputStream`, and calls the consumer with the stream.
+    * **`InputStreamConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, InputStream inputStream) throws IOException`.
+  * **`.forEachByteBuffer(ByteBufferConsumer consumer)`** / **`.forEachByteBufferIgnoringIOException(ByteBufferConsumer consumer)`** reads each resource in the list as a `ByteBuffer` (memory-mapped where possible), and calls the consumer with the buffer.
+    * **`ByteBufferConsumer`** is a `FunctionalInterface` with the single abstract method `void accept(Resource resource, ByteBuffer byteBuffer) throws IOException`.
