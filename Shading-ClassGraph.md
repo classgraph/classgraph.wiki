@@ -1,6 +1,8 @@
 ### Shading with maven-shade-plugin
 
-It is important to shade both `io.github.classgraph.` and `nonapi.io.github.classgraph.`, otherwise you may get a `ClassCastException` when ClassGraph starts up. 
+Everything in ClassGraph lives under `io.github.classgraph.`, including the internals, so a single relocation covers all five libraries.
+
+Include in `<artifactSet>` every ClassGraph artifact your project depends on. `classgraph` pulls in `classgraph-classpath`, `classgraph-vfs` and `classgraph-base`, and all four have to be shaded together, otherwise the shaded classes and the unshaded ones will not be able to see each other, and you may get a `ClassCastException` or a `NoClassDefFoundError` when ClassGraph starts up.
 
 ```xml
 <plugin>
@@ -15,6 +17,11 @@ It is important to shade both `io.github.classgraph.` and `nonapi.io.github.clas
         <artifactSet>
           <includes>
             <include>io.github.classgraph:classgraph</include>
+            <include>io.github.classgraph:classgraph-classpath</include>
+            <include>io.github.classgraph:classgraph-vfs</include>
+            <include>io.github.classgraph:classgraph-base</include>
+            <!-- Add this one too, if you use the GraphViz library: -->
+            <!-- <include>io.github.classgraph:classgraph-viz</include> -->
           </includes>
         </artifactSet>
         <relocations>
@@ -22,13 +29,13 @@ It is important to shade both `io.github.classgraph.` and `nonapi.io.github.clas
             <pattern>io.github.classgraph.</pattern>
             <shadedPattern>some.prefix.shaded.io.github.classgraph.</shadedPattern>
           </relocation>
-          <relocation>
-            <pattern>nonapi.io.github.classgraph.</pattern>
-            <shadedPattern>some.prefix.shaded.nonapi.io.github.classgraph.</shadedPattern>
-          </relocation>
         </relocations>
       </configuration>
     </execution>
   </executions>
 </plugin>
 ```
+
+### Shading and the module system
+
+Each ClassGraph jarfile contains a `module-info.class` naming its own module, and the modules `export` and `require` each other by name. Shading and the module system do not mix well in general, so if your project is modular, add ClassGraph to the module path unshaded rather than shading it.
