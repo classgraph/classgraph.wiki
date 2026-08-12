@@ -1079,9 +1079,14 @@ cd classgraph.wiki
 git checkout v4
 ```
 
-The 4.x Javadoc remains on [javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/), by
-version number, and the 4.x source remains on the `v4` branch of the
-[main repository](https://github.com/classgraph/classgraph/tree/v4).
+The 4.x source remains on the [`v4` branch](https://github.com/classgraph/classgraph/tree/v4) of the
+main repository. The last 4.x release is
+[4.8.190](https://github.com/classgraph/classgraph/releases/tag/classgraph-4.8.190), and its Javadoc,
+along with that of every earlier version, remains on
+[javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/4.8.190).
+
+The `v4` branch stays open for backwards-compatibility fixes, so 4.x code that cannot be ported yet
+is not stranded.
 
 For the full list of changes between 4.x and 5.x, with the reasoning behind each one, see
 [CHANGES.md](https://github.com/classgraph/classgraph/blob/main/CHANGES.md).
