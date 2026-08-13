@@ -597,7 +597,7 @@ and likewise for `forEachInputStream` and `forEachByteBuffer`. The
 `InputStreamConsumer` and `ByteBufferConsumer` now declare `throws IOException` on `accept`.
 
 ⚠️ **`forEachByteArray(consumer)` is a silent behavior change** — see
-[Step 8](#forEach-now-throws-ioexception).
+[Step 8](#foreach-now-throws-ioexception).
 
 These six methods now return the `ResourceList`, rather than `void`, so they can be chained. Code that
 ignores the return value is unaffected.

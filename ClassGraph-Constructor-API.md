@@ -128,6 +128,8 @@ With a configured `ClassGraph` instance, you can call one of the following metho
 
   > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a [try-with-resources block](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult-lifecycle).
 
+  > 💡 If a synchronous scan fails, it throws `ClassGraphException`, which extends `RuntimeException`, so it does not have to be declared or caught. Whatever went wrong is its cause: an `InterruptedException` if the calling thread was interrupted while waiting for the scan (the thread's interrupt status is restored before the exception is thrown), otherwise the exception thrown by the scan. The asynchronous methods do not wrap anything: `Future#get()` throws the usual `ExecutionException`, and the failure handler is passed the original `Throwable`.
+
 * **Synchronous scanning (the standard scanning method):**
   > 💡 This causes ClassGraph to scan in parallel with the default number of worker threads: 1.25x the number of available processors for scanning, plus up to 4 more for I/O, and never fewer than 2 in total. Blocks until scanning is complete.
   * **`.scan()`** returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult).

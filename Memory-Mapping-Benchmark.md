@@ -159,8 +159,8 @@ notice. Mapping nowhere is wrong too, because it gives up a win on Windows that 
 this page. And leaving it to the user as an opt-in asks a question no one can answer without repeating this
 whole exercise on their own workload.
 
-So **ClassGraph memory-maps on Windows and reads through the channel on every other platform**, and the 4.x
-opt-in `ClassGraph#enableMemoryMapping()` has been removed. There is nothing to configure.
+So **ClassGraph memory-maps on Windows and reads through the channel on every other platform**, chosen for you.
+There is nothing to configure.
 
 The measurement that would change this: a bare-metal Windows machine with local NVMe showing the same gap. The
 Windows numbers here come from a GitHub Actions VM with network-backed storage and only one sample, so it is not

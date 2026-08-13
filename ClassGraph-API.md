@@ -3,6 +3,8 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 ### Contents
 
 * [General usage pattern](#general-usage-pattern)
+* [What all the info lists have in common](#what-all-the-info-lists-have-in-common)
+* [Shared supertypes](#shared-supertypes)
 * [API index](#api-index)
 
 ## General usage pattern
@@ -30,6 +32,40 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
 
 See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for specific examples of how to use the ClassGraph API.
+
+## What all the info lists have in common
+
+Every list of scan results -- [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist), [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist), [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), `AnnotationParameterValueList`, [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist), [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfolist) and [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) -- extends `ArrayList`, so it can be iterated with a for-each loop, streamed, or passed anywhere a `List` is expected. They also share the following.
+
+* **A list that came from a scan is unmodifiable.** `add`, `remove`, `set`, `sort`, `clear` and every other mutation method throw `UnsupportedOperationException`, whether or not the call would actually have changed anything. To sort or modify the contents, copy the list first:
+
+    ```java
+    List<ClassInfo> sorted = new ArrayList<>(scanResult.getAllClasses());
+    sorted.sort(Comparator.comparing(ClassInfo::getSimpleName));
+    ```
+
+    A list you construct yourself, using the public no-arg constructor of any of these classes, is modifiable.
+
+* **Lookup by name:** `.get(String name)` returns the entry with that name, or null if there is none, and `.containsName(String name)` tests for it without fetching it. `.asMap()` returns the whole list as a `Map<String, ...>` if you need to look up many names.
+  * [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) is the exception, because a method name can be overloaded: there, `.get(String name)` returns a `MethodInfoList` of *all* methods with that name, and `.getSingleMethod(String name)` returns the single method with that name, or throws `IllegalArgumentException` if the name is overloaded.
+  * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) is keyed by resource path rather than by name, and has `.getPaths()`, `.getURIs()` and `.getURLs()` in place of the name methods below.
+
+* **Names and strings:** `.getNames()` returns the name of every entry as a `List<String>`. `.getAsStrings()` returns the `toString()` of every entry -- for a method or field list, that is the full declaration, including modifiers, generic types and annotations. `.getAsStringsWithSimpleNames()` does the same using simple class names rather than fully-qualified ones, which is easier to read.
+
+* **`.filter(...)`** returns a new list holding just the entries that your predicate accepts (on every list but `AnnotationParameterValueList`). [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) additionally has `.union(...)`, `.intersect(...)` and `.exclude(...)` for combining lists.
+
+* **`.emptyList()`** is a static method on most of these classes, returning a shared unmodifiable empty list, which is what a query with no results gives you. **No ClassGraph method ever returns null in place of an empty list**, so there is no need to null-check a returned list.
+
+* **Order:** [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist) and [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfolist) are sorted by name. The methods and fields declared by a class are listed in the order the classfile declares them, which is the order `javap` shows them in.
+
+## Shared supertypes
+
+Four types exist so that code can be written against what several result types have in common, rather than against each of them separately:
+
+* **`HasName`** is implemented by everything with a name: [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo), [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo), [`AnnotationParameterValue`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationparametervalue), [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) and [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfo). It declares only `.getName()`, and it is what makes the name lookups above possible for every info list.
+* **`HasAnnotations`** is implemented by everything that can be annotated: [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo), [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) and [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfo). It declares the whole annotation-query API -- `.getAllAnnotationInfo()`, `.getDirectAnnotationInfo()`, their by-name and by-`Class` forms, the `Repeatable` forms, and `.hasAnnotation(...)` -- so one method can take a `HasAnnotations` and read annotations off a class, a method, a field, a parameter, a package or a module alike.
+* **`ClassMemberInfo`** is the common superclass of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) and [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo). It holds everything a method and a field have in common: the declaring class, the name, the modifiers (`.getModifiers()`, `.isPublic()`, `.isStatic()`, ...), the type descriptor and type signature, the annotations, and `.getClassDependencies()`.
+* **`HierarchicalTypeSignature`** is the root of the [type signature](https://github.com/classgraph/classgraph/wiki/TypeSignature-API) hierarchy. It declares `.getTypeAnnotationInfo()`, and the `.toString()` / `.toStringWithSimpleNames()` pair that renders any type signature back into Java source form.
 
 ## API Index
 
