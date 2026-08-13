@@ -102,6 +102,39 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       > 💡 The JDK's own application and platform classloaders do not expose the locations they load classes from, so they cannot be scanned as classloaders. If one of them is passed in -- e.g. the value returned by `ClassLoader#getSystemClassLoader()` or `Thread#getContextClassLoader()` -- then the scanning mechanism that can reach the classes it loads is used instead: for the application classloader, the `java.class.path` classpath and the non-system modules are scanned; for the platform classloader, the system modules are scanned, as if `.enableSystemJarsAndModules()` had been called.
     * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
     * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
+    * **`.registerClassLoaderHandler(ClassLoaderHandler classLoaderHandler)`** teaches ClassGraph how to read the classpath out of a classloader that it does not already know about. ClassGraph ships with handlers for the classloaders of the common application servers, build tools and frameworks (see [Classpath Specification Mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms)), so this is only needed for a classloader that none of those handle. Registered handlers are offered each classloader before the built-in handlers are, in the order they were registered, so a registered handler can also override a built-in one: the built-in handlers still run afterwards, but a classloader or classpath entry that has already been placed keeps the position the registered handler gave it.
+      > 💡 A `ClassLoaderHandler` has to be stateless, since one instance is shared by every scan. For work that should only happen once per scan, such as reading a container-wide set of classpath entries that every one of its classloaders would yield, call `ClasspathOrder#claimOncePerScan(String)`, which returns true only for the first caller in each scan.
+
+      ```java
+      public class MyClassLoaderHandler implements ClassLoaderHandler {
+          @Override
+          public boolean canHandle(Class<?> classLoaderClass, ClassGraphLog log) {
+              return classIsOrExtendsOrImplements(classLoaderClass, "com.example.MyClassLoader");
+          }
+
+          @Override
+          public void findClassLoaderOrder(ClassLoader classLoader, ClassLoaderOrder classLoaderOrder,
+                  ClassGraphLog log) {
+              // This classloader resolves classes parent-last, so add it before delegating to its parent
+              classLoaderOrder.add(classLoader, log);
+              classLoaderOrder.delegateTo(classLoader.getParent(), /* isParent = */ true, log);
+          }
+
+          @Override
+          public void findClasspathOrder(ClassLoader classLoader, ClasspathOrder classpathOrder,
+                  ClassGraphLog log) {
+              classpathOrder.addClasspathEntry(((MyClassLoader) classLoader).getClasspath(), classLoader, log);
+          }
+      }
+      ```
+
+      ```java
+      try (ScanResult scanResult = new ClassGraph()
+              .registerClassLoaderHandler(new MyClassLoaderHandler())
+              .enableAllInfo().scan()) {
+          // ...
+      }
+      ```
   * **Module path / layers:**
     > 💡 (See also `.acceptModules(moduleName)` / `.rejectModules(moduleName)`)
     * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.

@@ -71,6 +71,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `overrideClassLoaders(ClassLoader... classLoaders)` | Search these classloaders instead of the ones found in the environment. This also causes `java.class.path` to be ignored. |
 | `addClassLoader(ClassLoader classLoader)` | Search this classloader as well as the ones found in the environment. Can only widen the search, never narrow it, and has no effect if the classpath is overridden. |
 | `ignoreParentClassLoaders()` | Do not search the parents of the classloaders that are searched. Elements that only a parent declares are left out. |
+| `registerClassLoaderHandler(ClassLoaderHandler handler)` | Teach this library how to read the classpath out of a classloader that it does not already know about. Registered handlers are offered each classloader before the built-in handlers are, so a registered handler can also override a built-in one. See [writing a `ClassLoaderHandler`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance) for an example. |
 | `overrideModuleLayers(ModuleLayer... layers)` | Search these module layers instead of the ones visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. |
 | `addModuleLayer(ModuleLayer layer)` | Search this module layer as well as the ones visible from the caller. |
 | `ignoreModules()` | Do not look for modules at all, so `Classpath#getModules()` is empty and only classpath elements are reported. |
