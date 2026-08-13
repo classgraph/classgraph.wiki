@@ -1551,6 +1551,34 @@ where to find out that it will change.
   skipped; it was not, and never had been — the entry is still read, using the values in its central
   directory record. Only the message was wrong, and it now says what actually happened.
 
+* An entry whose compressed size runs past the end of the zipfile was read anyway when the size was
+  large enough to overflow a 64-bit addition. The check that an entry's data lies within the file
+  compared the end of the entry against the end of the file by addition, and a Zip64 compressed size
+  near `Long.MAX_VALUE` wraps that sum negative, which makes an out-of-range entry look contained:
+  reading the entry returned its real content followed by whatever bytes happened to follow it in
+  the file. Where the sum did not overflow, the entry was rejected, but with an
+  `IllegalArgumentException` escaping from methods whose contract is to throw `IOException`. The
+  check is now made by subtraction, which cannot overflow, and an entry that does not fit in the
+  zipfile is reported as an unexpected EOF.
+
+* An Info-ZIP Unicode path extra field (tag 0x7075) with an empty data area made the whole zipfile
+  unreadable. The field gives an entry's name in UTF-8, and its data area begins with a version
+  byte; that byte was read whether or not the field had one, so for an empty field it came from
+  whatever followed: the next extra field, the next central directory record, or, when the field was
+  the last thing in the central directory, from outside it altogether. A byte that is not part of
+  the field almost never reads as version 1, and the resulting `Unknown Unicode entry name format`
+  error ends the reading of the zipfile rather than skipping the one entry. The field is now read
+  only if it has a data area to read.
+
+* A central directory record declaring an extra field area that extends past the end of the central
+  directory also made the whole zipfile unreadable, for the same reason: reading the extra fields
+  ran off the end of the central directory. A record whose *filename* extends past the end has
+  always been handled by keeping the entries read so far and dropping the rest, since the length of
+  such a record — and so the position of the record after it — is unknown; the extra field area is
+  now bounds-checked in the same way, and handled the same way. (The comment length is deliberately
+  not checked, because the comment is never read: an entry whose comment is the only part of it that
+  does not fit is still perfectly readable.)
+
 * A `Class-Path:` manifest entry inside a jarfile fetched over `http://` or `https://`, or over any
   custom URL scheme with an authority, resolved to a URL that could not be fetched, so the classpath
   element it declared was silently lost. The entry names a path relative to the directory the jar
