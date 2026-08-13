@@ -620,6 +620,12 @@ no change. `MethodInfo#getThrownExceptions()` already returned a `ClassInfoList`
 `Resource#load()` still returns `byte[]` (it is file content, not a collection, and each call already
 returns a fresh array).
 
+### `CloseableByteBuffer#close()` no longer declares `IOException`
+
+Nothing in it can throw one. Drop the `catch (IOException)` around a `CloseableByteBuffer` used in a
+try-with-resources: if there is nothing else in the block that can throw `IOException`, the `catch`
+has to go, since catching a checked exception that cannot be thrown does not compile.
+
 ### `ClassGraphException` no longer extends `IllegalArgumentException`
 
 It extends `RuntimeException` directly — a failed scan is not a bad argument, and catching
@@ -812,6 +818,13 @@ No JDK class, package or module is added to the scan result by this: the classes
 external classes, so they do not appear in `getAllClasses()` unless `enableExternalClasses()` is
 called. `java.lang.Object` is still never read, so its methods and fields are never reported.
 
+Only **reject** criteria stop a classfile being read this way: a module excluded with
+`rejectModules()` is never read from, but a module that simply was not accepted can still have
+individual classfiles read out of it. This is the rule that already applied to classes. And nothing
+changes at all where ClassGraph does not enumerate modules — after `disableModuleScanning()`, or
+after `overrideClasspath()` or `overrideClassLoaders()` without the application classloader — unless
+a module is asked for by name, or `enableSystemJarsAndModules()` is called.
+
 ### Collections returned by the API are now unmodifiable
 
 **Every `List` and `Map` handed back by the public API is unmodifiable.** In 4.x some were and some
@@ -976,6 +989,15 @@ calls return** — copy it first if you need to modify it.
   only affects you if you run on JDK 17–23, explicitly opt in with `-Djava.security.manager=allow`,
   and grant ClassGraph's jar more permissions than the calling code — in which case, grant the calling
   code the same permissions instead. The Security Manager is permanently disabled in JDK 24 (JEP 486).
+* **`ModuleInfo#getPackageInfo()` is now unmodifiable for a module with no packages too.** It used to
+  return a fresh modifiable empty list in that one case, and an unmodifiable one otherwise. Adding to
+  the returned list never affected the scan result, so the only change is that it now throws
+  `UnsupportedOperationException`.
+* **Method annotations now wrap in the class graph `.dot` file.** In the node for a class, each method
+  is a row of three cells — its annotations, its name, and its parameters — and only the parameter
+  cell wrapped, so a class with heavily annotated methods produced a node many times wider than it
+  needed to be. The annotation cell now wraps at the same width. The same annotations, methods and
+  parameters are listed; only the layout changes.
 * **`getURL()` now works for system modules and jlink'd runtime images.** `Resource#getURL()`,
   `Resource#getClasspathElementURL()`, `ClassInfo#getClasspathElementURL()` and
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.
