@@ -148,7 +148,7 @@ column, not the right one.
 | `ScanResult#getSubinterfaces(Class \| String)` | `ScanResult#getAllSubinterfaces(...)` | `ScanResult#getDirectSubinterfaces(...)` |
 | `ScanResult#getAnnotationsOnClass(String)` | `ScanResult#getAllAnnotationsOnClass(...)` | `ScanResult#getDirectAnnotationsOnClass(...)` |
 
-Three notes:
+Five notes:
 
 * **`PackageInfo` and `ModuleInfo` are the exception.** Their 4.x `getAnnotationInfo(...)` returned
   only the annotations written on `package-info.class` / `module-info.class`, without expanding
@@ -487,7 +487,7 @@ could only be generated as a string.
 
 ### The callback interfaces
 
-ClassGraph's ten single-method interfaces are gone, replaced by the JDK functional interfaces they
+ClassGraph's eleven single-method interfaces are gone, replaced by the JDK functional interfaces they
 duplicated:
 
 | Removed interface | Now takes |
@@ -1106,13 +1106,16 @@ ClassGraph modules above them:
 | `nonapi.io.github.classgraph.fastzipfilereader` | `io.github.classgraph.vfs.internal.zip` |
 | `nonapi.io.github.classgraph.fileslice` | `io.github.classgraph.vfs.internal.slice` |
 | `nonapi.io.github.classgraph.fileslice.reader` | `io.github.classgraph.vfs.internal.slice.reader` |
-| `nonapi.io.github.classgraph.vfsspec` | `io.github.classgraph.vfs.internal.spec` |
 | `nonapi.io.github.classgraph.classpath` | `io.github.classgraph.classpath.internal` |
 | `nonapi.io.github.classgraph.classloaderhandler` | `io.github.classgraph.classpath.internal.classloaderhandler` |
-| `nonapi.io.github.classgraph.classpathspec` | `io.github.classgraph.classpath.internal.spec` |
-| `nonapi.io.github.classgraph.scanspec` | `io.github.classgraph.internal.scanspec` |
 | `nonapi.io.github.classgraph.types` | `io.github.classgraph.internal.types` |
 | `nonapi.io.github.classgraph.json` | *(deleted — see [JSON serialization](#json-serialization))* |
+
+`nonapi.io.github.classgraph.scanspec` held the settings of a scan, which are now split across the
+modules that read them: `ScanSpec` is in `io.github.classgraph.internal.scanspec`, the classpath and
+classloader settings are in `io.github.classgraph.classpath.internal.spec`, the jarfile-reading
+settings are in `io.github.classgraph.vfs.internal.spec`, and `AcceptReject` — which is glob matching
+rather than a setting — is in `io.github.classgraph.base.internal.utils`.
 
 Nothing in the public API refers to these packages, so this only affects code that reached into
 ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were depending on an
