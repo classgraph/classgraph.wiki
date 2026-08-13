@@ -541,6 +541,8 @@ To narrow the *scan* rather than the results, use `acceptClasses("com.xyz.*Contr
 
 A resource is any file found in an accepted package, including classfiles. Resources are recorded by every scan, whether or not class info is enabled.
 
+A scan is not the only way to reach these files. The `classgraph-vfs` library reads the entries of a jarfile directly, with no scanner and no classfile parsing at all -- see [Reading jarfiles without scanning](#reading-jarfiles-without-scanning).
+
 ### Find resources by file extension
 
 ```java
