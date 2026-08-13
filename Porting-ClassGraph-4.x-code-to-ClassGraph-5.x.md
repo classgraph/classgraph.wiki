@@ -1111,11 +1111,11 @@ ClassGraph modules above them:
 | `nonapi.io.github.classgraph.types` | `io.github.classgraph.internal.types` |
 | `nonapi.io.github.classgraph.json` | *(deleted — see [JSON serialization](#json-serialization))* |
 
-A few classes moved to the module that is now their only user, rather than to the row their old
-package maps to: `WorkQueue`, `AutoCloseableExecutorService` and `SimpleThreadFactory` are in
-`io.github.classgraph.internal.concurrency`, `URLPathEncoder` and `ProxyingInputStream` are in
-`io.github.classgraph.internal.utils`, and `OffHeapMemory` is in
-`io.github.classgraph.vfs.internal.slice`.
+Three classes did not follow the row their old package maps to. `Parser` and `ParseException` are
+generic parsing machinery rather than anything to do with Java type signatures, so they are in
+`io.github.classgraph.base.internal.parser`; only `TypeUtils` is left in
+`io.github.classgraph.internal.types`. `CallStackReader` is a `StackWalker` wrapper rather than
+anything to do with finding a classpath, so it is in `io.github.classgraph.base.internal.reflection`.
 
 `nonapi.io.github.classgraph.scanspec` held the settings of a scan, which are now split across the
 modules that read them: `ScanSpec` is in `io.github.classgraph.internal.scanspec`, the classpath and
