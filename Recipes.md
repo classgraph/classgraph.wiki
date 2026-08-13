@@ -1,0 +1,880 @@
+Short, self-contained answers to "how do I ...?", across all of the ClassGraph libraries. For a guided introduction, start with [Code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) and the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API); for the full API of any class named here, follow the links at the end of each section.
+
+Every recipe below assumes these imports:
+
+```java
+import io.github.classgraph.*;
+import io.github.classgraph.classpath.*;
+import io.github.classgraph.vfs.*;
+import io.github.classgraph.viz.*;
+```
+
+## Contents
+
+* [Setting up a scan](#setting-up-a-scan)
+  * [Scan, and always close the ScanResult](#scan-and-always-close-the-scanresult)
+  * [Only scan your own packages](#only-scan-your-own-packages)
+  * [Scan a jarfile that is not on the classpath](#scan-a-jarfile-that-is-not-on-the-classpath)
+  * [Scan only the classpath elements you choose](#scan-only-the-classpath-elements-you-choose)
+  * [Speed up a scan by turning things off](#speed-up-a-scan-by-turning-things-off)
+  * [Find out why a scan found nothing](#find-out-why-a-scan-found-nothing)
+  * [Scan on a thread pool you control](#scan-on-a-thread-pool-you-control)
+  * [Scan in the background](#scan-in-the-background)
+* [Finding classes](#finding-classes)
+  * [Find every implementation of an interface](#find-every-implementation-of-an-interface)
+  * [Find only the direct implementations](#find-only-the-direct-implementations)
+  * [Find every subclass of a class](#find-every-subclass-of-a-class)
+  * [Find every class annotated with an annotation](#find-every-class-annotated-with-an-annotation)
+  * [Find classes with all, or any, of several annotations](#find-classes-with-all-or-any-of-several-annotations)
+  * [Find every enum, or every record](#find-every-enum-or-every-record)
+  * [List the classes in a package](#list-the-classes-in-a-package)
+  * [Combine criteria with set operations](#combine-criteria-with-set-operations)
+  * [Combine criteria with a predicate](#combine-criteria-with-a-predicate)
+  * [Load the classes you found](#load-the-classes-you-found)
+  * [Find plugin classes that can actually be instantiated](#find-plugin-classes-that-can-actually-be-instantiated)
+  * [Find every class with a `main` method](#find-every-class-with-a-main-method)
+  * [Sort the results](#sort-the-results)
+* [Annotations](#annotations)
+  * [Read the parameter values of an annotation](#read-the-parameter-values-of-an-annotation)
+  * [Read a class-valued or enum-valued annotation parameter](#read-a-class-valued-or-enum-valued-annotation-parameter)
+  * [Read repeated annotations](#read-repeated-annotations)
+  * [Find meta-annotated annotations](#find-meta-annotated-annotations)
+  * [Find the methods annotated with an annotation](#find-the-methods-annotated-with-an-annotation)
+  * [Find the fields annotated with an annotation](#find-the-fields-annotated-with-an-annotation)
+* [Methods, fields and types](#methods-fields-and-types)
+  * [List the methods of a class](#list-the-methods-of-a-class)
+  * [Look up one method by name](#look-up-one-method-by-name)
+  * [Read method parameter names and annotations](#read-method-parameter-names-and-annotations)
+  * [Read the constant value of a `static final` field](#read-the-constant-value-of-a-static-final-field)
+  * [List the constants of an enum](#list-the-constants-of-an-enum)
+  * [Read the generic type arguments of a superclass](#read-the-generic-type-arguments-of-a-superclass)
+  * [Find the methods that throw a given exception](#find-the-methods-that-throw-a-given-exception)
+  * [Find the classes whose name matches a pattern](#find-the-classes-whose-name-matches-a-pattern)
+* [Resources](#resources)
+  * [Find resources by file extension](#find-resources-by-file-extension)
+  * [Find resources by wildcard or regular expression](#find-resources-by-wildcard-or-regular-expression)
+  * [Read a resource as a string](#read-a-resource-as-a-string)
+  * [Read every matching resource in one pass](#read-every-matching-resource-in-one-pass)
+  * [Copy resources out to a directory](#copy-resources-out-to-a-directory)
+  * [List resources without parsing any classfiles](#list-resources-without-parsing-any-classfiles)
+  * [Read every `META-INF/services` registration](#read-every-meta-infservices-registration)
+  * [Find resources that are defined more than once](#find-resources-that-are-defined-more-than-once)
+  * [Hand a resource to a library that wants a URL](#hand-a-resource-to-a-library-that-wants-a-url)
+* [The classpath and the module path](#the-classpath-and-the-module-path)
+  * [Get the classpath without scanning anything](#get-the-classpath-without-scanning-anything)
+  * [List the classpath entries and where they came from](#list-the-classpath-entries-and-where-they-came-from)
+  * [Read the module path arguments the JVM was launched with](#read-the-module-path-arguments-the-jvm-was-launched-with)
+  * [Scan modules only, or skip modules entirely](#scan-modules-only-or-skip-modules-entirely)
+  * [Find which jarfile or module a class came from](#find-which-jarfile-or-module-a-class-came-from)
+  * [Check whether the classpath has changed since the scan](#check-whether-the-classpath-has-changed-since-the-scan)
+  * [Scan the classpath of a classloader you built yourself](#scan-the-classpath-of-a-classloader-you-built-yourself)
+* [Reading jarfiles without scanning](#reading-jarfiles-without-scanning)
+  * [List the entries of a jarfile](#list-the-entries-of-a-jarfile)
+  * [Read one entry out of a jarfile nested in another jarfile](#read-one-entry-out-of-a-jarfile-nested-in-another-jarfile)
+  * [Read the classes of a Spring Boot jarfile](#read-the-classes-of-a-spring-boot-jarfile)
+  * [Read a jarfile from a URL](#read-a-jarfile-from-a-url)
+  * [List every resource on the classpath, without the scanner](#list-every-resource-on-the-classpath-without-the-scanner)
+* [Dependencies and diagrams](#dependencies-and-diagrams)
+  * [List what a class depends on](#list-what-a-class-depends-on)
+  * [List what depends on a class](#list-what-depends-on-a-class)
+  * [Draw a class graph](#draw-a-class-graph)
+
+## Setting up a scan
+
+### Scan, and always close the ScanResult
+
+A `ScanResult` holds open jarfiles and memory-mapped buffers, so close it when you are done with it. Everything obtained from it -- `ClassInfo`, `Resource`, and the lists of them -- is only usable until it is closed.
+
+```java
+try (ScanResult scanResult = new ClassGraph().enableClassInfo().scan()) {
+    System.out.println(scanResult.getAllClasses().size() + " classes");
+}
+```
+
+Nothing about classes is recorded unless you ask for it: `enableClassInfo()` records the class graph, `enableMethodInfo()` and `enableFieldInfo()` record members, `enableAnnotationInfo()` records annotations, and `enableAllInfo()` turns on all of them. With none of them called, a scan still lists every [resource](#resources) it finds, and nothing else.
+
+### Only scan your own packages
+
+Scanning everything on the classpath of a large application takes far longer than scanning the handful of packages you care about. Accept criteria are recursive; `acceptPackagesNonRecursive()` and `acceptPathsNonRecursive()` are not.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableAllInfo()
+        .acceptPackages("com.xyz.model", "com.xyz.controller")
+        .rejectPackages("com.xyz.model.generated")
+        .scan()) {
+    // ...
+}
+```
+
+`acceptPackages()` takes package names (`com.xyz.model`); `acceptPaths()` takes resource paths (`META-INF/config`). Both accept the same glob syntax, so `acceptPackages("com.xyz.*.model")` works. `acceptJars("mylib-*.jar")` and `acceptModules("com.xyz.*")` narrow the scan to whole classpath elements rather than to packages within them.
+
+### Scan a jarfile that is not on the classpath
+
+`overrideClasspath()` replaces the classpath entirely, so nothing is read from the running JVM's own classloaders. Entries can be directories or jarfiles, and are separated by the platform path separator, or given as separate arguments.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableAllInfo()
+        .overrideClasspath("/path/to/library.jar", "/path/to/classes")
+        .scan()) {
+    // ...
+}
+```
+
+To scan a jarfile nested inside another jarfile, name it with `!/`, to any depth: `overrideClasspath("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")`.
+
+### Scan only the classpath elements you choose
+
+Rather than replacing the classpath, you can filter the one ClassGraph found:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo()
+        .filterClasspathElements(path -> !path.contains("/.gradle/"))
+        .scan()) {
+    // ...
+}
+```
+
+`filterClasspathElementsByURL()` does the same with the `URL` of each element, for filtering by protocol or host.
+
+### Speed up a scan by turning things off
+
+Each of these removes work from the scan. Turn off what your query does not need:
+
+```java
+ClassGraph classGraph = new ClassGraph()
+        .enableClassInfo()          // ... but not method, field or annotation info
+        .acceptPackages("com.xyz")  // don't look outside your own code
+        .disableJarScanning()       // only scan directory classpath entries
+        .disableNestedJarScanning() // don't open jarfiles inside jarfiles
+        .disableModuleScanning()    // don't scan the module path
+        .disableRuntimeInvisibleAnnotations(); // only read runtime-visible annotations
+```
+
+System jarfiles and system modules (`java.base` and the rest of the JDK) are not scanned unless you call `enableSystemJarsAndModules()`.
+
+### Find out why a scan found nothing
+
+The verbose log says which classpath elements were found, which were rejected and why, and which resources within them were accepted:
+
+```java
+try (ScanResult scanResult = new ClassGraph().verbose().enableAllInfo().scan()) {
+    // The log is written to stderr when the scan finishes
+}
+```
+
+By default the log is buffered and written in one piece at the end of the scan, so that the lines stay in tree order. If a scan hangs or crashes and you need to see how far it got, add `enableRealtimeLogging()`, which writes each line as it is produced.
+
+### Scan on a thread pool you control
+
+By default ClassGraph creates its own worker threads and shuts them down when the scan finishes. To scan on an executor you already have:
+
+```java
+ExecutorService executorService = Executors.newFixedThreadPool(4);
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan(executorService, 4)) {
+    // ...
+}
+```
+
+`scan(int numThreads)` keeps ClassGraph's own thread pool but sets the number of threads.
+
+### Scan in the background
+
+`scanAsync()` returns immediately. The `Future` form gives you a `ScanResult` when you ask for it; the callback form hands it to you when the scan finishes.
+
+```java
+ExecutorService executorService = Executors.newFixedThreadPool(4);
+Future<ScanResult> future = new ClassGraph().enableClassInfo().scanAsync(executorService, 4);
+// ... do something else ...
+try (ScanResult scanResult = future.get()) {
+    // ...
+}
+```
+
+## Finding classes
+
+### Find every implementation of an interface
+
+This finds implementations at any depth: classes that implement the interface, classes that implement a sub-interface of it, and subclasses of both.
+
+```java
+try (ScanResult scanResult = new ClassGraph().enableClassInfo().acceptPackages("com.xyz").scan()) {
+    for (ClassInfo widgetClass : scanResult.getAllClassesImplementing("com.xyz.Widget")) {
+        System.out.println(widgetClass.getName());
+    }
+}
+```
+
+Every relationship query has an `getAll...` form, which is the transitive closure, and a `getDirect...` form, which is only one step. `getClassesImplementing()` does not exist -- the name always says which of the two you are asking for.
+
+### Find only the direct implementations
+
+```java
+ClassInfoList direct = scanResult.getDirectClassesImplementing("com.xyz.Widget");
+```
+
+The same pair exists for `getAllSubclasses()`/`getDirectSubclasses()`, `getAllSuperclasses()`, `getAllSuperinterfaces()`/`getDirectSuperinterfaces()`, `getAllSubinterfaces()`/`getDirectSubinterfaces()`, and `getAllAnnotationsOnClass()`/`getDirectAnnotationsOnClass()`.
+
+### Find every subclass of a class
+
+Either name the class as a string, or pass the `Class<?>` reference if you have one:
+
+```java
+ClassInfoList boxes = scanResult.getAllSubclasses(com.xyz.Box.class);
+List<String> names = boxes.getNames();
+```
+
+`getNames()` is on every list of named things -- `ClassInfoList`, `MethodInfoList`, `FieldInfoList`, `AnnotationInfoList`, `PackageInfoList` and `ModuleInfoList`.
+
+### Find every class annotated with an annotation
+
+Annotation info has to be enabled before the scan for any of the annotation queries to return anything.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableAnnotationInfo().acceptPackages("com.xyz").scan()) {
+    ClassInfoList routes = scanResult.getClassesWithAnnotation("com.xyz.Route");
+}
+```
+
+This finds meta-annotated classes too: a class annotated with `@com.xyz.Rest`, where `@Rest` is itself annotated with `@Route`, is in the list. And if the annotation is annotated with `@Inherited`, subclasses of an annotated class are included, exactly as they would be at runtime. To ask only about the annotations written directly on a class, use `ClassInfo#getDirectAnnotations()` or `ScanResult#getDirectAnnotationsOnClass()`.
+
+### Find classes with all, or any, of several annotations
+
+```java
+ClassInfoList both = scanResult.getClassesWithAllAnnotations("com.xyz.Route", "com.xyz.Secured");
+ClassInfoList either = scanResult.getClassesWithAnyAnnotation("com.xyz.Route", "com.xyz.Rpc");
+```
+
+### Find every enum, or every record
+
+```java
+ClassInfoList enums = scanResult.getAllEnums();
+ClassInfoList records = scanResult.getAllRecords();
+```
+
+`getAllStandardClasses()` returns the classes that are neither interfaces, annotations, enums nor records; `getAllInterfaces()` and `getAllAnnotations()` return those; `getAllClasses()` returns everything scanned.
+
+### List the classes in a package
+
+```java
+PackageInfo packageInfo = scanResult.getPackageInfo("com.xyz.model");
+if (packageInfo != null) {
+    ClassInfoList inPackage = packageInfo.getClassInfo();            // just this package
+    ClassInfoList inSubtree = packageInfo.getClassInfoRecursive();   // and its subpackages
+}
+```
+
+`PackageInfo#getParent()` and `#getChildren()` walk the package tree, and `PackageInfo#getAllAnnotationInfo()` reads the annotations on a `package-info.java` file.
+
+### Combine criteria with set operations
+
+`ClassInfoList` has `union()`, `intersect()` and `exclude()`, which do what their names say:
+
+```java
+ClassInfoList checkedBoxes = scanResult.getAllSubclasses("com.xyz.Box")
+        .intersect(scanResult.getClassesWithAnnotation("com.xyz.Checked"))
+        .exclude(scanResult.getClassesWithAnnotation("com.xyz.Deprecated"));
+```
+
+### Combine criteria with a predicate
+
+For anything set operations cannot express, filter the list:
+
+```java
+ClassInfoList concretePublicWidgets = scanResult.getAllClassesImplementing("com.xyz.Widget")
+        .filter(ci -> ci.isPublic() && !ci.isAbstract() && !ci.isInterface()
+                && ci.getName().endsWith("Widget"));
+```
+
+`ClassInfoList` also has ready-made narrowing methods: `getStandardClasses()`, `getInterfaces()`, `getAnnotations()`, `getEnums()`, `getRecords()`, `getImplementedInterfaces()` and `getAssignableTo(...)`.
+
+### Load the classes you found
+
+ClassGraph 5 does not load classes -- it reads classfiles, and never runs any of the code it finds. Load a class yourself, with the classloader your application wants to use:
+
+```java
+for (ClassInfo classInfo : scanResult.getAllClassesImplementing("com.xyz.Widget")) {
+    Class<?> cls = Class.forName(classInfo.getName(), /* initialize = */ true,
+            Thread.currentThread().getContextClassLoader());
+    Widget widget = (Widget) cls.getDeclaredConstructor().newInstance();
+}
+```
+
+### Find plugin classes that can actually be instantiated
+
+A plugin loader usually wants the concrete implementations that have a public no-argument constructor. Constructor info requires `enableMethodInfo()`.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableMethodInfo().acceptPackages("com.xyz.plugin").scan()) {
+    ClassInfoList plugins = scanResult.getAllClassesImplementing("com.xyz.Plugin")
+            .filter(ci -> !ci.isAbstract() && !ci.isInterfaceOrAnnotation() && !ci.isInnerClass()
+                    && !ci.getDeclaredConstructorInfo()
+                            .filter(c -> c.isPublic() && c.getParameterInfo().isEmpty()).isEmpty());
+}
+```
+
+### Find every class with a `main` method
+
+```java
+ClassInfoList mainClasses = scanResult.getAllClasses().filter(ci ->
+        !ci.getDeclaredMethodInfo("main").filter(m -> m.isPublic() && m.isStatic()
+                && m.getParameterInfo().size() == 1
+                && m.getParameterInfo().get(0).getTypeDescriptor().toString()
+                        .equals("java.lang.String[]")).isEmpty());
+```
+
+### Sort the results
+
+Every list ClassGraph returns is unmodifiable, so sort a copy:
+
+```java
+List<ClassInfo> byName = new ArrayList<>(scanResult.getAllClasses());
+Collections.sort(byName);   // ClassInfo, MethodInfo and FieldInfo are all Comparable
+```
+
+## Annotations
+
+### Read the parameter values of an annotation
+
+`getParameterValues()` includes the annotation's default values for any parameter that was not given explicitly; `getDeclaredParameterValues()` returns only what was written at the annotation site.
+
+```java
+for (ClassInfo classInfo : scanResult.getClassesWithAnnotation("com.xyz.Route")) {
+    AnnotationInfo route = classInfo.getAllAnnotationInfo("com.xyz.Route");
+    String path = (String) route.getParameterValues().getValue("path");
+    System.out.println(classInfo.getName() + " -> " + path);
+}
+```
+
+`AnnotationParameterValueList#getValue(String)` returns `null` if the annotation has no such parameter. Array-valued parameters come back as arrays of the corresponding type, e.g. `String[]`.
+
+### Read a class-valued or enum-valued annotation parameter
+
+A `Class<?>` parameter is returned as an `AnnotationClassRef`, and an enum constant as an `AnnotationEnumValue`, since reading either as a live object would mean loading the class.
+
+```java
+AnnotationInfo ann = classInfo.getAllAnnotationInfo("com.xyz.Handler");
+Object handlerType = ann.getParameterValues().getValue("type");
+if (handlerType instanceof AnnotationClassRef classRef) {
+    String className = classRef.getName();               // e.g. "com.xyz.JsonHandler"
+    ClassInfo referenced = classRef.getClassInfo();      // null if that class was not scanned
+}
+Object mode = ann.getParameterValues().getValue("mode");
+if (mode instanceof AnnotationEnumValue enumValue) {
+    String constantName = enumValue.getValueName();      // e.g. "STRICT"
+    String enumClassName = enumValue.getClassName();     // e.g. "com.xyz.Mode"
+}
+```
+
+### Read repeated annotations
+
+A repeated annotation is stored in the classfile inside its container annotation. `getAllAnnotationInfoRepeatable()` unwraps the container for you and returns the individual annotations.
+
+```java
+AnnotationInfoList routes = classInfo.getAllAnnotationInfoRepeatable("com.xyz.Route");
+for (AnnotationInfo route : routes) {
+    System.out.println(route.getParameterValues().getValue("path"));
+}
+```
+
+### Find meta-annotated annotations
+
+Annotations are classes, so the class graph covers annotations on annotations to any depth:
+
+```java
+// Every annotation annotated with @com.xyz.Marker, at any depth
+ClassInfoList markedAnnotations = scanResult.getClassesWithAnnotation("com.xyz.Marker")
+        .getAnnotations();
+
+// Every annotation on com.xyz.Route, including meta-annotations
+ClassInfoList metaAnnotations = scanResult.getAllAnnotationsOnClass("com.xyz.Route");
+```
+
+`getDirectAnnotationsOnClass()` returns only the annotations written directly on the class.
+
+### Find the methods annotated with an annotation
+
+`getClassesWithMethodAnnotation()` finds the classes; `getMethodInfoWithAnnotation()` finds the methods within one class. Both need `enableMethodInfo()` and `enableAnnotationInfo()`.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableMethodInfo().enableAnnotationInfo()
+        .acceptPackages("com.xyz").scan()) {
+    for (ClassInfo classInfo : scanResult.getClassesWithMethodAnnotation("com.xyz.Route")) {
+        for (MethodInfo method : classInfo.getMethodInfoWithAnnotation("com.xyz.Route")) {
+            AnnotationInfo route = method.getAllAnnotationInfo("com.xyz.Route");
+            System.out.println(classInfo.getName() + "#" + method.getName()
+                    + " -> " + route.getParameterValues().getValue("path"));
+        }
+    }
+}
+```
+
+`getClassesWithMethodParameterAnnotation()` does the same for annotations on method parameters.
+
+### Find the fields annotated with an annotation
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableFieldInfo().enableAnnotationInfo()
+        .acceptPackages("com.xyz").scan()) {
+    for (ClassInfo classInfo : scanResult.getClassesWithFieldAnnotation("com.xyz.Inject")) {
+        for (FieldInfo field : classInfo.getFieldInfoWithAnnotation("com.xyz.Inject")) {
+            System.out.println(field.getClassName() + "." + field.getName()
+                    + " : " + field.getTypeSignatureOrTypeDescriptor());
+        }
+    }
+}
+```
+
+## Methods, fields and types
+
+Everywhere below, the `getDeclared...` form returns only the members declared by the class itself, and the form without `Declared` also returns the members it inherits.
+
+### List the methods of a class
+
+```java
+ClassInfo classInfo = scanResult.getClassInfo("com.xyz.Form");
+if (classInfo != null) {
+    for (MethodInfo method : classInfo.getDeclaredMethodInfo()) {
+        System.out.println(method);         // e.g. "public void submit(java.lang.String)"
+    }
+}
+```
+
+`getDeclaredMethodAndConstructorInfo()` includes constructors, which `getDeclaredMethodInfo()` leaves out; `getDeclaredConstructorInfo()` returns only the constructors. Only public members are recorded unless you call `ignoreMethodVisibility()` or `ignoreFieldVisibility()` before scanning.
+
+### Look up one method by name
+
+```java
+MethodInfoList submitOverloads = classInfo.getDeclaredMethodInfo("submit");
+MethodInfo theOnlySubmit = classInfo.getDeclaredMethodInfo().getSingleMethod("submit");
+```
+
+`getSingleMethod()` returns `null` if there is no such method, and throws `IllegalArgumentException` if the name is overloaded.
+
+### Read method parameter names and annotations
+
+Parameter names are only present if the class was compiled with `-parameters`; otherwise `getName()` returns `null` and you have the index and the type.
+
+```java
+for (MethodParameterInfo param : method.getParameterInfo()) {
+    System.out.println(param.getIndex() + ": " + param.getName()
+            + " : " + param.getTypeSignatureOrTypeDescriptor()
+            + " " + param.getAllAnnotationInfo().getNames());
+}
+```
+
+### Read the constant value of a `static final` field
+
+The constant initializer value of a `static final` field is stored in the classfile, and can be read without loading the class -- but it is not read unless you ask for it, since most scans do not need it.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableFieldInfo().enableStaticFinalFieldConstantInitializerValues()
+        .acceptPackages("com.xyz").scan()) {
+    for (FieldInfo field : scanResult.getClassInfo("com.xyz.Config").getDeclaredFieldInfo()) {
+        Object value = field.getConstantInitializerValue();
+        if (value != null) {
+            System.out.println(field.getName() + " = " + value);
+        }
+    }
+}
+```
+
+This only works for the primitive and `String` constants that the compiler inlines into the constant pool; a `static final` field initialized in a static block has no constant value in the classfile.
+
+### List the constants of an enum
+
+Enum constants are stored as fields, so this needs `enableFieldInfo()`, and throws `IllegalStateException` if the class is not an enum.
+
+```java
+ClassInfo mode = scanResult.getClassInfo("com.xyz.Mode");
+for (FieldInfo constant : mode.getEnumConstants()) {
+    System.out.println(constant.getName());
+}
+```
+
+### Read the generic type arguments of a superclass
+
+The generic signature says what `class StringBox extends Box<String>` was declared with, which the plain type descriptor does not.
+
+```java
+ClassTypeSignature sig = classInfo.getTypeSignature();
+if (sig != null) {
+    ClassRefTypeSignature superclassSig = sig.getSuperclassSignature();
+    if (superclassSig != null) {
+        System.out.println(superclassSig.getFullyQualifiedClassName()
+                + " " + superclassSig.getTypeArguments());   // e.g. "com.xyz.Box [java.lang.String]"
+    }
+}
+```
+
+`getTypeSignature()` returns `null` for a class with no generic signature; `getTypeSignatureOrTypeDescriptor()` falls back to the type descriptor in that case, and is usually what you want. The same three methods exist on `MethodInfo`, `FieldInfo` and `MethodParameterInfo`.
+
+### Find the methods that throw a given exception
+
+```java
+MethodInfoList throwers = classInfo.getDeclaredMethodInfo()
+        .filter(m -> m.getThrownExceptionNames().contains("java.io.IOException"));
+```
+
+`getThrownExceptions()` returns the same list as `ClassInfo` objects, for the exception classes that were scanned.
+
+### Find the classes whose name matches a pattern
+
+There is no name-pattern query, because a predicate says it more clearly:
+
+```java
+Pattern pattern = Pattern.compile("^com\\.xyz\\..*Controller$");
+ClassInfoList controllers = scanResult.getAllClasses()
+        .filter(ci -> pattern.matcher(ci.getName()).matches());
+```
+
+To narrow the *scan* rather than the results, use `acceptClasses("com.xyz.*Controller")`, which takes the same glob syntax as the other accept criteria.
+
+## Resources
+
+A resource is any file found in an accepted package, including classfiles. Resources are recorded by every scan, whether or not class info is enabled.
+
+### Find resources by file extension
+
+```java
+try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/config").scan()) {
+    for (Resource resource : scanResult.getResourcesWithExtension("xml")) {
+        System.out.println(resource.getPath() + " in " + resource.getClasspathElementURI());
+    }
+}
+```
+
+`getResourcesWithLeafName("logback.xml")` matches on the filename alone, and `getResourcesWithPath("META-INF/config/cfg.xml")` on the whole path.
+
+### Find resources by wildcard or regular expression
+
+```java
+ResourceList services = scanResult.getResourcesMatchingWildcard("META-INF/services/*");
+ResourceList props = scanResult.getResourcesMatchingPattern(Pattern.compile(".*\\.properties$"));
+```
+
+### Read a resource as a string
+
+`getContentAsString()` reads the resource as UTF-8 and closes it for you.
+
+```java
+for (Resource resource : scanResult.getResourcesWithLeafName("app.properties")) {
+    System.out.println(resource.getContentAsString());
+}
+```
+
+If you open a resource yourself with `open()`, `read()` or `load()`, close it when you are finished -- `Resource` is `Closeable`, and so is `ResourceList`, which closes every resource in it.
+
+### Read every matching resource in one pass
+
+The `forEach...` methods open each resource, hand its content to your consumer, and close it again.
+
+```java
+scanResult.getResourcesWithExtension("json").forEachByteArray((resource, content) -> {
+    System.out.println(resource.getPath() + ": " + content.length + " bytes");
+});
+```
+
+There is a `forEachInputStream()` and a `forEachByteBuffer()` as well. Each of the three propagates `IOException`, and each has an `...IgnoringIOException()` variant that skips any resource that cannot be read.
+
+### Copy resources out to a directory
+
+```java
+Path outputDir = Path.of("/tmp/extracted");
+scanResult.getResourcesMatchingWildcard("static/**").forEachInputStream((resource, inputStream) -> {
+    Path outputPath = outputDir.resolve(resource.getPath());
+    Files.createDirectories(outputPath.getParent());
+    Files.copy(inputStream, outputPath, StandardCopyOption.REPLACE_EXISTING);
+});
+```
+
+### List resources without parsing any classfiles
+
+A scan with no `enable...Info()` call parses no classfiles at all, and is much faster than one that does. This is the fastest way to ask what files are on the classpath:
+
+```java
+try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
+    List<String> paths = scanResult.getAllResources().getPaths();
+}
+```
+
+`ResourceList#classFilesOnly()` and `#nonClassFilesOnly()` split a list by whether the path ends in `.class`.
+
+### Read every `META-INF/services` registration
+
+```java
+try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/services").scan()) {
+    for (Resource resource : scanResult.getAllResources()) {
+        String serviceInterface = resource.getPath().substring("META-INF/services/".length());
+        System.out.println(serviceInterface + " <- " + resource.getContentAsString());
+    }
+}
+```
+
+### Find resources that are defined more than once
+
+Two jarfiles that both contain the same path is a common cause of "it works on my machine". Only the first is visible to a classloader; `findDuplicatePaths()` lists all of them.
+
+```java
+try (ScanResult scanResult = new ClassGraph().scan()) {
+    for (Map.Entry<String, ResourceList> dup : scanResult.getAllResources().findDuplicatePaths()) {
+        System.out.println(dup.getKey());
+        for (Resource resource : dup.getValue()) {
+            System.out.println("    " + resource.getClasspathElementURI());
+        }
+    }
+}
+```
+
+Restrict this to duplicate class definitions with `scanResult.getAllResources().classFilesOnly().findDuplicatePaths()`.
+
+### Hand a resource to a library that wants a URL
+
+`Resource#getURL()` returns a URL that names the resource within its classpath element, including a `jar:` URL for a resource inside a jarfile.
+
+```java
+Resource resource = scanResult.getResourcesWithPath("META-INF/config/cfg.xml").get(0);
+URL url = resource.getURL();
+URI uri = resource.getURI();
+```
+
+A resource inside a *nested* jarfile gets a doubly-nested URL, `jar:file:/outer.jar!/lib/inner.jar!/com/xyz/cfg.xml`. ClassGraph can read it, but the JDK's own `jar:` URL handler cannot open it, so `url.openStream()` on one of these throws `FileNotFoundException` -- read the content through the `Resource` instead.
+
+## The classpath and the module path
+
+The `classgraph-classpath` library finds the classpath and the module path on its own, without scanning anything. See the [Classpath API](https://github.com/classgraph/classgraph/wiki/Classpath-API).
+
+### Get the classpath without scanning anything
+
+`ClassGraph` can answer this without a scan, if you already depend on `classgraph`:
+
+```java
+ClassGraph classGraph = new ClassGraph();
+List<URI> uris = classGraph.getClasspathURIs();
+List<File> files = classGraph.getClasspathFiles();
+String classpath = classGraph.getClasspath();  // path-separator-delimited
+```
+
+`getClasspath()` lists only directories and jarfiles, since the path separator on Linux and macOS is also the URL scheme separator -- use `getClasspathURIs()` if the classpath might contain a URL, a package root or a nested jarfile.
+
+If you do not need the scanner, depend on `classgraph-classpath` alone and use `ClasspathFinder`, which is where this work is actually done:
+
+```java
+try (Classpath classpath = new ClasspathFinder().find()) {
+    for (String location : classpath.getLocations()) {
+        System.out.println(location);
+    }
+}
+```
+
+### List the classpath entries and where they came from
+
+A `ClasspathEntry` is a record of the location, the classloader that produced it, and the package roots within it (`BOOT-INF/classes` for a Spring Boot jarfile, for instance).
+
+```java
+try (Classpath classpath = new ClasspathFinder().find()) {
+    for (ClasspathEntry entry : classpath.getEntries()) {
+        System.out.println(entry.location()
+                + "  [" + entry.classLoaderName() + "]"
+                + "  roots=" + entry.packageRootPrefixes());
+    }
+}
+```
+
+### Read the module path arguments the JVM was launched with
+
+```java
+try (Classpath classpath = new ClasspathFinder().find()) {
+    ModulePathInfo info = classpath.getModulePathInfo();
+    System.out.println(info.getModulePath());   // --module-path
+    System.out.println(info.getAddModules());   // --add-modules
+    System.out.println(info.getAddOpens());     // --add-opens
+    for (ModuleReference module : classpath.getNonSystemModules()) {
+        System.out.println(module.descriptor().name());
+    }
+}
+```
+
+`getModules()` returns every module, `getSystemModules()` only the JDK's own.
+
+### Scan modules only, or skip modules entirely
+
+```java
+ClassGraph modulesOnly = new ClassGraph().enableClassInfo()
+        .disableJarScanning().disableDirScanning();
+ClassGraph classpathOnly = new ClassGraph().enableClassInfo()
+        .disableModuleScanning();
+```
+
+`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath.
+
+### Find which jarfile or module a class came from
+
+```java
+ClassInfo classInfo = scanResult.getClassInfo("com.xyz.Widget");
+System.out.println(classInfo.getClasspathElementURI());   // jarfile, directory or module
+System.out.println(classInfo.getClasspathElementFile());  // null for a module with no location
+ModuleInfo moduleInfo = classInfo.getModuleInfo();        // null if not found in a module
+if (moduleInfo != null) {
+    System.out.println(moduleInfo.getName() + " @ " + moduleInfo.getLocationURI());
+}
+System.out.println(classInfo.getResource().getURI());     // the classfile itself
+```
+
+### Check whether the classpath has changed since the scan
+
+This compares the last modified time of every file the scan read, so it is far cheaper than scanning again -- useful for a cache that has to be rebuilt when a jarfile is replaced.
+
+```java
+if (scanResult.isClasspathContentsModifiedSinceScan()) {
+    // ... rescan ...
+}
+```
+
+### Scan the classpath of a classloader you built yourself
+
+```java
+URL[] urls = { URI.create("file:/path/to/library.jar").toURL() };
+URLClassLoader classLoader = new URLClassLoader(urls);
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo()
+        .overrideClassLoaders(classLoader)
+        .ignoreParentClassLoaders()
+        .scan()) {
+    // ...
+}
+```
+
+`overrideClassLoaders()` replaces the classloaders that would have been searched; `addClassLoader()` adds one to them. `ignoreParentClassLoaders()` stops the search from walking up the classloader chain.
+
+## Reading jarfiles without scanning
+
+The `classgraph-vfs` library reads jarfiles, including jarfiles nested inside other jarfiles to any depth, without extracting anything to disk, and without any scanning. See the [Archive API](https://github.com/classgraph/classgraph/wiki/Archive-API).
+
+### List the entries of a jarfile
+
+```java
+try (ArchiveReader reader = new ArchiveReader()) {
+    Archive archive = reader.open("/path/to/library.jar");
+    for (ArchiveEntry entry : archive.getEntries()) {
+        System.out.println(entry.getName()
+                + " (" + entry.getUncompressedSize() + " bytes, "
+                + entry.getCompressedSize() + " compressed)");
+    }
+}
+```
+
+Closing the `ArchiveReader` closes every `Archive` it opened, and deletes any temporary file it had to spill. Nothing read from an archive is usable after that.
+
+### Read one entry out of a jarfile nested in another jarfile
+
+```java
+try (ArchiveReader reader = new ArchiveReader()) {
+    Archive inner = reader.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+    ArchiveEntry entry = inner.getEntry("com/xyz/Widget.class");
+    if (entry != null) {
+        byte[] classfile = entry.readAllBytes();
+    }
+}
+```
+
+Opening the same jarfile twice reads it once: the reader hands out the same `Archive` to every caller, from any thread.
+
+### Read the classes of a Spring Boot jarfile
+
+If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names.
+
+```java
+try (ArchiveReader reader = new ArchiveReader()) {
+    Archive classes = reader.open("/path/to/app.jar!/BOOT-INF/classes");
+    // An entry stored as "BOOT-INF/classes/com/xyz/Widget.class"
+    // is reported as "com/xyz/Widget.class"
+    ArchiveEntry widget = classes.getEntry("com/xyz/Widget.class");
+}
+```
+
+### Read a jarfile from a URL
+
+Downloading is off by default, and each URL scheme has to be enabled explicitly. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than `maxBufferedJarRAMSize`.
+
+```java
+try (ArchiveReader reader = new ArchiveReader().enableURLScheme("https")) {
+    Archive archive = reader.open("https://example.com/library.jar");
+    // ...
+}
+```
+
+The scanner has the same setting, as `ClassGraph#enableURLScheme(String)`, plus `enableRemoteJarScanning()`, which enables `http` and `https` together.
+
+### List every resource on the classpath, without the scanner
+
+`ClasspathFinder` finds the classpath entries and `ArchiveReader` reads the jarfiles among them, so the two libraries together list and read the contents of the classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph. Directory entries you walk yourself:
+
+```java
+try (Classpath classpath = new ClasspathFinder().find();
+        ArchiveReader reader = new ArchiveReader()) {
+    for (ClasspathEntry entry : classpath.getEntries()) {
+        Path path = Path.of(entry.location());
+        if (Files.isDirectory(path)) {
+            try (Stream<Path> walk = Files.walk(path)) {
+                walk.filter(Files::isRegularFile).forEach(System.out::println);
+            }
+        } else {
+            for (ArchiveEntry archiveEntry : reader.open(entry.location()).getEntries()) {
+                System.out.println(entry.location() + "!/" + archiveEntry.getName());
+            }
+        }
+    }
+}
+```
+
+A `ClasspathEntry` location may be a URL rather than a filesystem path, and `Path.of()` will reject it -- check for a scheme first if the classpath might contain one.
+
+## Dependencies and diagrams
+
+### List what a class depends on
+
+Inter-class dependencies are the classes named anywhere in a class's constant pool, signatures and annotations. They have to be enabled before the scan.
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableClassInfo().enableInterClassDependencies().acceptPackages("com.xyz").scan()) {
+    ClassInfoList dependencies = scanResult.getClassInfo("com.xyz.Widget").getClassDependencies();
+    Map<ClassInfo, ClassInfoList> allDependencies = scanResult.getClassDependencyMap();
+}
+```
+
+Classes outside the accepted packages are only included if you also call `enableExternalClasses()`.
+
+### List what depends on a class
+
+```java
+Map<ClassInfo, ClassInfoList> reverse = scanResult.getReverseClassDependencyMap();
+ClassInfoList dependents = reverse.get(scanResult.getClassInfo("com.xyz.Widget"));
+```
+
+### Draw a class graph
+
+`classgraph-viz` writes a GraphViz `.dot` file, which `dot -Tsvg` turns into a diagram. See the [GraphViz API](https://github.com/classgraph/classgraph/wiki/GraphViz-API).
+
+```java
+try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz").scan()) {
+    // The class hierarchy, with fields, methods and annotations
+    GraphVizDotFile.write(scanResult, scanResult.getAllClasses(), Path.of("classgraph.dot"));
+
+    // Just the boxes and the edges between them
+    String dot = GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
+            new GraphVizDotFileOptions()
+                    .hideFields().hideMethods().hideAnnotations()
+                    .layoutSize(20f, 12f));
+}
+```
+
+`generateFromInterClassDependencies()` and `writeFromInterClassDependencies()` draw the dependency graph instead of the class hierarchy, and need `enableInterClassDependencies()`.

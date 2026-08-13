@@ -16,6 +16,7 @@ ClassGraph is a fast classpath scanner and module scanner for JVM languages, ena
 * **Start here:**
   * [Code examples](https://github.com/classgraph/classgraph/wiki/Code-examples)
   * [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API)
+  * [Recipes](https://github.com/classgraph/classgraph/wiki/Recipes) -- about fifty worked examples, from setting up a scan to reading jarfiles without scanning
 * **Additional documentation:**
   * [JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
   * [Porting ClassGraph 4.x code to ClassGraph 5.x](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x)
