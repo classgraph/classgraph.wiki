@@ -9,6 +9,7 @@ Classpath and module path finding is implemented by the `classgraph-classpath` l
 * ClassGraph includes reflection code to extract path entries from specific **classloaders from a wide range of common runtime environments**:
   * The **Spring**, **Spring-Boot**, and **Spring-Boot executable jar** classloaders, including properly handling nested classpaths (jars within jars) in an optimal way, by "slicing" the jarfile to extract entries directly from nested jars (which is what Spring Boot also does for speed).
     * Also works with **Spring Boot Dev Tools'** `RestartClassLoader` for hot reload (though you will have to run a new scan on each restart).
+    * Understands the `nested:` URL protocol that Spring Boot 3.2 and later use to address entries within an executable jar or war, e.g. `jar:nested:/path/to/app.jar/!BOOT-INF/lib/dependency.jar!/`.
   * The **JBoss WildFly** classloader, including JARs and WARs nested inside EARs.
   * The **WebLogic** classloader.
   * The **OSGi Eclipse** `DefaultClassLoader`.
