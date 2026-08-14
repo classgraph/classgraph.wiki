@@ -38,6 +38,13 @@ To take the measurements again: populate the corpus with
 `benchmark/Bench.java` locally, or copy `benchmark/benchmark-workflow.yml` into `.github/workflows` and push the
 branch it names. `benchmark/evict.py` is what drops a file from the Linux page cache between cold runs.
 
+The corpus sizes in the table above are what `benchmark/pom.xml` resolved to when these timings were taken, at
+commit [`ae76dbc6`](https://github.com/classgraph/classgraph/blob/ae76dbc6/benchmark/pom.xml). Two of the pinned
+jars have been bumped since, to move off published CVEs, so the same command today yields a slightly larger
+corpus — 142 jars, 130 MB, 66012 classes. That does not affect the comparison the page is making, since both
+arms of every pair always scan the same corpus as each other, but it does mean the absolute millisecond figures
+below belong to the older one. Re-pin to the versions at that commit to reproduce them exactly.
+
 ## Warm page cache, median milliseconds
 
 Lower is better. `off` is mapping disabled, `on` is mapping enabled.
