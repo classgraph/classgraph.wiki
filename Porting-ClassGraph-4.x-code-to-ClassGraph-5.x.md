@@ -1121,7 +1121,7 @@ that takes a `Path` can read a nested jarfile or a module without knowing that i
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
-use is reported, unless `Vfs#enableMultiReleaseVersions()` is called. The `Vfs` owns the file handles,
+use is reported, unless the `Vfs` was constructed with multi-release versions enabled. The `Vfs` owns the file handles,
 memory mappings and temporary files behind everything it opened, so it must be closed, and it must
 stay open for as long as its entries are being read. It is also safe to use from many threads at once,
 unlike `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.

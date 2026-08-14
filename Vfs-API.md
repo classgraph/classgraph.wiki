@@ -46,7 +46,7 @@ The point of the library is that the same three lines of code read all of these,
 | A `File` | `vfs.open(file)` |
 | A `Path`, in any filesystem provider | `vfs.open(path)` |
 | A `URI` or a `URL` | `vfs.open(uri)`, `vfs.open(url)` |
-| A jarfile at an HTTPS address | `vfs.enableURLScheme("https")`, then `vfs.open("https://.../lib.jar")` |
+| A jarfile at an HTTPS address | `vfs.open("https://.../lib.jar")`, on a `Vfs` constructed with `"https"` as an allowed scheme |
 | A jarfile inside another jarfile, to any depth | `vfs.open("outer.jar!/lib/inner.jar")` |
 | A package root inside a jarfile | `vfs.open("app.jar!/BOOT-INF/classes")` |
 | A module | `vfs.open(moduleReference)` |
@@ -110,7 +110,7 @@ try (VfsRoot inner = vfs.open("outer.jar!/lib/inner.jar!/lib/innermost.jar")) {
 }
 ```
 
-A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds `maxBufferedJarRAMSize` (64MB by default); any such file is deleted when the `Vfs` is closed. Call `disableNestedJars()` if `!/` should only ever mean a package root.
+A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds the maximum buffered jar RAM size (64MB by default); any such file is deleted when the `Vfs` is closed. Construct the `Vfs` with nested jars disabled if `!/` should only ever mean a package root.
 
 A `jar:` or `jar:file:` prefix is accepted, but is not needed and changes nothing: `/path/outer.jar!/lib/inner.jar`, `file:/path/outer.jar!/lib/inner.jar` and `jar:file:/path/outer.jar!/lib/inner.jar` all open the same nested jarfile. Which `!` separates the levels is not decided by the prefix, because it cannot be: `!` is a legal filename character on every platform, `JarURLConnection` defines the separator as `!/` and offers no way to escape a literal one, so `/dir!/x.jar` is genuinely ambiguous between a jarfile `x.jar` in a directory named `dir!` and an entry `x.jar` inside a jarfile named `dir`. It is decided by looking at the storage instead: each `!` is tried in turn, and the first one whose preceding path names an existing file is the separator, since the outermost jarfile has to exist to be read at all. A path with a remote URL scheme cannot be checked that way, so for those the first `!` is taken to be the separator.
 
@@ -128,7 +128,7 @@ try (Vfs vfs = new Vfs();
 
 `VfsRoot#getPath()` returns the jarfile's path without the package root; `VfsRoot#getPackageRoot()` returns the package root, or the empty string if the whole jarfile is the root.
 
-For a **multi-release** jarfile, only the newest version of each entry that the running JVM can use is reported, and the `META-INF/versions/<version>/` prefix is stripped from the name -- so `getEntry("com/xyz/Widget.class")` returns the right version of the class for this JVM, and `META-INF/versions/` never appears in an entry name. Call `enableMultiReleaseVersions()` to see every version instead.
+For a **multi-release** jarfile, only the newest version of each entry that the running JVM can use is reported, and the `META-INF/versions/<version>/` prefix is stripped from the name -- so `getEntry("com/xyz/Widget.class")` returns the right version of the class for this JVM, and `META-INF/versions/` never appears in an entry name. Construct the `Vfs` with multi-release versions enabled to see every version instead.
 
 ## Vfs
 
@@ -139,21 +139,35 @@ A `Vfs` opens things, and owns the file handles, memory mappings and temporary f
 | `VfsRoot open(String path)` | Open a directory or jarfile named by a path, which may contain `!/` sections and may be a URL. Throws `IOException` if it could not be opened or read. |
 | `VfsRoot open(File file)` | Open a directory or jarfile named by a `File`. |
 | `VfsRoot open(Path path)` | Open a directory or jarfile named by a `Path`, in any filesystem provider, not only the default one. |
-| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. `file:` and `jar:` always work; any other scheme has to be enabled first. |
+| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. `file:` and `jar:` always work; any other scheme has to be one the `Vfs` was constructed with. |
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
 | `void close()` | Close every root this `Vfs` opened, release every file handle and memory mapping, and delete every temporary file. |
 
-| Configuration | Effect |
-| --- | --- |
-| `void verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. |
-| `void disableNestedJars()` | Do not open jarfiles nested within other jarfiles, so a `!/` section can only name a package root. |
-| `void enableMultiReleaseVersions()` | Report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
-| `void enableURLScheme(String scheme)` | Allow jarfiles to be opened from URLs with the given scheme, e.g. `"https"`. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. The scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
-| `void maxBufferedJarRAMSize(int bytes)` | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Default 64MB. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
+### Options
 
-The configuration methods are intended to be called before the first call to `open`, and throw `IllegalStateException` after the `Vfs` has been closed. They return `void` rather than `this`: a fluent setter on an `AutoCloseable` is reported as a resource leak by the resource analysis that Eclipse and VS Code run by default, and there is no way to write the call that avoids it. Nothing is lost, since a `Vfs` has to be held in a try-with-resources anyway, and so cannot be configured and used inline.
+A `Vfs` is configured by its constructor and cannot be reconfigured afterwards, so that the threads sharing it never see a setting change under them. `new Vfs()` uses the default of every option; the four-argument constructor sets them all:
+
+```java
+new Vfs(/* enableNestedJars = */ true, /* enableMultiReleaseVersions = */ false,
+        /* urlSchemes = */ Set.of("https"), /* maxBufferedJarRAMSize = */ 64 * 1024 * 1024)
+```
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `boolean enableNestedJars` | `true` | Whether `!/` in a path may name a jarfile within a jarfile, rather than only a package root within a jarfile. |
+| `boolean enableMultiReleaseVersions` | `false` | Whether to report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
+| `Collection<String> urlSchemes` | none | The URL schemes a jarfile may be opened from, e.g. `Set.of("https")`. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. Each scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. May be null for none. |
+| `int maxBufferedJarRAMSize` | 64MB | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
+
+`Vfs.DEFAULT_ENABLE_NESTED_JARS`, `Vfs.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` and `Vfs.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE` name the defaults, for setting one option and leaving the rest alone. An invalid URL scheme or a negative `maxBufferedJarRAMSize` throws `IllegalArgumentException`.
+
+| Diagnostics | Effect |
+| --- | --- |
+| `void verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. Throws `IllegalStateException` after the `Vfs` has been closed. |
+
+`verbose()` returns `void` rather than `this`: a method on an `AutoCloseable` that returns the `AutoCloseable` is reported as a resource leak by the resource analysis that Eclipse and VS Code run, both when it is called as a statement and when it is chained onto a constructor in a try-with-resources block, and there is no way to write the call that avoids it.
 
 A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once.
 

@@ -827,18 +827,17 @@ try (Vfs vfs = new Vfs();
 
 ### Read a jarfile from a URL, a stream, or memory
 
-Downloading is off by default, and each URL scheme has to be enabled explicitly. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than `maxBufferedJarRAMSize`.
+Downloading is off by default: the `Vfs` has to be constructed with the URL scheme allowed. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than the maximum buffered jar RAM size.
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    vfs.enableURLScheme("https");
-    try (VfsRoot root = vfs.open("https://example.com/library.jar")) {
-        // ...
-    }
+try (Vfs vfs = new Vfs(Vfs.DEFAULT_ENABLE_NESTED_JARS, Vfs.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS,
+                Set.of("https"), Vfs.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE);
+        VfsRoot root = vfs.open("https://example.com/library.jar")) {
+    // ...
 }
 ```
 
-The scanner has the same setting, as `ClassGraph#enableURLScheme(String)`, plus `enableRemoteJarScanning()`, which enables `http` and `https` together.
+The scanner has the same setting, as `ClassGraph#enableURLScheme(String)`, plus `enableRemoteJarScanning()`, which enables `http` and `https` together. Both are fluent, since `ClassGraph` is a builder rather than a resource that has to be closed.
 
 To do the fetching yourself, or to read a jarfile that was never on a disk at all, hand over the stream or the bytes instead:
 
