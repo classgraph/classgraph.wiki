@@ -11,7 +11,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`, which loads the content and closes the resource for you.
 
-A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. For `open()` and `read()`, you must call `.close()` on the `Resource` once you have finished with it, to close the `InputStream` or release the `ByteBuffer`. `Resource` implements `AutoCloseable`, so try-with-resources does this for you:
+A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. After calling `open()` or `read()`, you must close either the `Resource` or the `InputStream` / `CloseableByteBuffer` you were handed, so that the stream is closed or the buffer is released. All three implement `AutoCloseable`, so try-with-resources does this for you, and closing both the `Resource` and what it handed you is safe:
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
@@ -56,8 +56,7 @@ Behind the scenes, ClassGraph opens resources as a memory-mapped file channel wh
 
   > 🛑 **Important:** `Resource` is not threadsafe -- any given `Resource` should only be open in one thread at a time. Opening a `Resource` that is already open, or opening any `Resource` after the `ScanResult` has been closed, throws `IllegalStateException`.
   * **`.open()`** opens the resource as an `InputStream`.
-  * **`.read()`** opens the resource as a `ByteBuffer` (memory-mapped where possible). You must call `.close()` on the `Resource` when you are finished with this `ByteBuffer`, to release or unmap it. Alternatively call `.readCloseable()` (see below).
-  * **`.readCloseable()`** returns a `CloseableByteBuffer`, which wraps the `ByteBuffer` in an `AutoCloseable`, so that closing it releases the buffer by calling `Resource#close()` for you. See [`CloseableByteBuffer`](#closeablebytebuffer).
+  * **`.read()`** reads the resource as a `ByteBuffer` (memory-mapped where possible), wrapped in a [`CloseableByteBuffer`](#closeablebytebuffer). Call `.getByteBuffer()` on the returned instance to reach the `ByteBuffer`. Close the `CloseableByteBuffer` when you are finished with it, to release or unmap the buffer; closing the `Resource` does this for you.
   * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all the content has been loaded.)
   * **`.getContentAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
@@ -74,16 +73,19 @@ Behind the scenes, ClassGraph opens resources as a memory-mapped file channel wh
   * **`.getClasspathElementURL()`** returns a `URL` for the classpath element or module containing the resource. This throws `IllegalStateException` for `jrt:` URIs, for the same reason as `.getURL()`.
   * **`.getClasspathElementFile()`** returns a `File` for the package root directory or jarfile containing the resource, or null if there is no such file -- which is the case for resources in system modules or jlink'd runtime images (whose location is a `jrt:` URI), for modules with an unknown location, and for jars downloaded from an `http://` or `https://` classpath entry straight into RAM rather than to a temporary file.
   * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module containing the resource, or null if the resource was found in a directory or jarfile on the traditional classpath.
+* **Reaching the virtual filesystem:**
+  * **`.getVfsEntry()`** returns the [`VfsEntry`](https://github.com/classgraph/classgraph/wiki/Vfs-API#vfsentry) that the resource is read from, giving you the rest of the [`Vfs` API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for it: reading it as a `ReadableByteChannel`, addressing it as a `java.nio.file.Path` of a read-only virtual filesystem, or asking for its compressed size.
+    > 🛑 The returned `VfsEntry` stops working once the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) that the `Resource` came from is closed, since closing the `ScanResult` closes the `Vfs` that the entry is read through.
 
 ## `CloseableByteBuffer`
 
-Returned by `Resource#readCloseable()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
+Returned by `Resource#read()` and by `VfsEntry#read()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
 
-* **`.getByteBuffer()`** returns the wrapped `ByteBuffer`.
-* **`.close()`** releases the wrapped `ByteBuffer`, by calling `Resource#close()` on the `Resource` it came from.
+* **`.getByteBuffer()`** returns the wrapped `ByteBuffer`, or null once the `CloseableByteBuffer` has been closed.
+* **`.close()`** releases the wrapped `ByteBuffer`. For a buffer returned by `Resource#read()`, this closes the `Resource` it came from. Closing twice has no effect, so the buffer is only released once, however many times it is closed.
 
 ```java
-try (CloseableByteBuffer buf = resource.readCloseable()) {
+try (CloseableByteBuffer buf = resource.read()) {
     ByteBuffer byteBuffer = buf.getByteBuffer();
     // ... Use byteBuffer ...
 }

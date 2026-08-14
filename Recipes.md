@@ -60,6 +60,7 @@ import io.github.classgraph.viz.*;
   * [Read every `META-INF/services` registration](#read-every-meta-infservices-registration)
   * [Find resources that are defined more than once](#find-resources-that-are-defined-more-than-once)
   * [Hand a resource to a library that wants a URL](#hand-a-resource-to-a-library-that-wants-a-url)
+  * [Reach the virtual filesystem from a scanned resource](#reach-the-virtual-filesystem-from-a-scanned-resource)
 * [The classpath and the module path](#the-classpath-and-the-module-path)
   * [Get the classpath without scanning anything](#get-the-classpath-without-scanning-anything)
   * [List the classpath entries and where they came from](#list-the-classpath-entries-and-where-they-came-from)
@@ -573,7 +574,7 @@ for (Resource resource : scanResult.getResourcesWithLeafName("app.properties")) 
 }
 ```
 
-If you open a resource yourself with `open()`, `read()` or `load()`, close it when you are finished -- `Resource` is `AutoCloseable`, and so is `ResourceList`, which closes every resource in it.
+If you open a resource yourself, close it when you are finished: `open()` hands you an `InputStream` and `read()` a `CloseableByteBuffer`, and closing either of those, or the `Resource` itself, releases what was opened. `load()` and `getContentAsString()` close the `Resource` for you, since they copy the content into a `byte[]` first. `Resource` is `AutoCloseable`, and so is `ResourceList`, which closes every resource in it.
 
 ### Read every matching resource in one pass
 
@@ -649,6 +650,22 @@ URI uri = resource.getURI();
 ```
 
 A resource inside a *nested* jarfile gets a doubly-nested URL, `jar:file:/outer.jar!/lib/inner.jar!/com/xyz/cfg.xml`. ClassGraph can read it, but the JDK's own `jar:` URL handler cannot open it, so `url.openStream()` on one of these throws `FileNotFoundException` -- read the content through the `Resource` instead.
+
+### Reach the virtual filesystem from a scanned resource
+
+`Resource#getVfsEntry()` returns the [`VfsEntry`](https://github.com/classgraph/classgraph/wiki/Vfs-API#vfsentry) that the resource is read from -- the same one the scanner reads it through, so nothing is opened a second time. That gives a scanned file everything in the [`Vfs` API](https://github.com/classgraph/classgraph/wiki/Vfs-API) that `Resource` does not offer itself: reading it as a `ReadableByteChannel`, addressing it as a `java.nio.file.Path`, or asking how much space it takes up compressed.
+
+```java
+try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
+    for (Resource resource : scanResult.getAllResources()) {
+        VfsEntry entry = resource.getVfsEntry();
+        System.out.println(resource.getPath() + ": " + entry.getLength() + " bytes, "
+                + entry.getCompressedSize() + " compressed");
+    }
+}
+```
+
+Closing the `ScanResult` closes the `Vfs` that its resources are read through, so a `VfsEntry` obtained this way stops working at the end of the `try` block, along with the `Resource` it came from.
 
 ## The classpath and the module path
 
@@ -850,8 +867,8 @@ The JDK's own zip filesystem provider cannot do any of those three: given `jar:f
 `ClasspathFinder` finds the classpath entries and the module path, and the virtual filesystem reads whatever they turn out to be, so the two libraries together list and read the whole classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph:
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find();
-        Vfs vfs = new Vfs()) {
+try (Classpath classpath = new ClasspathFinder().find()) {
+    Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath.getEntries()) {
         for (VfsEntry resource : vfs.open(entry.location()).getEntries()) {
             System.out.println(resource.getPath());
@@ -865,7 +882,9 @@ try (Classpath classpath = new ClasspathFinder().find();
 }
 ```
 
-There is no need to ask whether a classpath entry is a directory or a jarfile, and no need to walk directories by hand: `vfs.open()` takes whichever it is, and `resource.getPath()` names the file the same way in both cases. `entry.location()` may be a URL rather than a filesystem path, which `vfs.open()` also accepts, though a remote scheme has to be allowed with `enableURLScheme` first.
+There is no need to ask whether a classpath entry is a directory or a jarfile, and no need to walk directories by hand: `vfs.open()` takes whichever it is, and `resource.getPath()` names the file the same way in both cases. `entry.location()` may be a URL rather than a filesystem path, which `vfs.open()` also accepts, though a remote scheme has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`.
+
+`classpath.getVfs()` is the virtual filesystem that the classpath was found through -- the jarfiles' manifests were read through it, so they are still open and their central directories have already been parsed. Opening a `new Vfs()` here instead would read every jarfile on the classpath a second time. It is closed by `classpath.close()`, so nothing it hands out should escape the `try` block.
 
 ## Dependencies and diagrams
 

@@ -8,7 +8,7 @@ The `classgraph-classpath` library works out where a running JVM loads its class
 </dependency>
 ```
 
-If you already depend on `classgraph`, you have this library too -- it is one of the four artifacts that `classgraph` brings in.
+If you already depend on `classgraph`, you have this library too: `classgraph` depends on `classgraph-classpath`, which depends on `classgraph-vfs`, which depends on `classgraph-base`.
 
 ## Contents
 
@@ -86,6 +86,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `List<ModuleReference> getSystemModules()` | The modules whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`, in name order -- the ones that ship with the JDK. |
 | `List<ModuleReference> getNonSystemModules()` | The modules other than those, in name order. |
 | `ModulePathInfo getModulePathInfo()` | The module path switches this JVM was launched with. |
+| `Vfs getVfs()` | The [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API) that the jarfiles' manifests were read through, so that a classpath element can be read without opening it a second time. A `ClasspathEntry#location()` can be handed straight to `Vfs#open(String)`, whether it names a directory, a jarfile or a jarfile nested inside another jarfile. Closed by `close()`, so do not close it yourself, and do not let anything it hands out escape the block. |
 | `void close()` | Close the jarfiles that were opened to read their manifests, and delete any temporary files. Calling it more than once has no further effect. |
 
 `toString()` returns the classpath elements and then the modules, one per line.

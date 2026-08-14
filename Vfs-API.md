@@ -8,9 +8,9 @@ The `classgraph-vfs` library is a read-only virtual filesystem. It reads directo
 </dependency>
 ```
 
-If you already depend on `classgraph`, you have this library too -- it is one of the four artifacts that `classgraph` brings in.
+If you already depend on `classgraph`, you have this library too: `classgraph` depends on `classgraph-classpath`, which depends on `classgraph-vfs`, which depends on `classgraph-base`.
 
-The whole API is three classes: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it.
+Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it. Two more turn up as you use them: **`CloseableByteBuffer`** wraps a buffer you have to close, and **`VfsVisitor`** is the callback that `VfsRoot#walk()` takes. That is the entire public API.
 
 ```java
 import io.github.classgraph.vfs.*;
@@ -192,6 +192,8 @@ One file within a root.
 | `String loadAsString()` | The whole content, decoded as UTF-8. |
 | `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. |
 | `Path getNioPath()` | The entry's `Path` in the filesystem, or null if it is not a file this JVM has mounted, which is the case for a jarfile entry and a module resource. |
+
+`VfsEntry` has two further public methods, `getZipEntry()` and `openClassfileReader()`, which return types from the library's internal packages. Those packages are exported only to ClassGraph's own modules, so the methods cannot be called from a module of your own, and they are not covered by the API compatibility guarantees.
 
 `CloseableByteBuffer` is `AutoCloseable`, and `getByteBuffer()` returns the buffer:
 

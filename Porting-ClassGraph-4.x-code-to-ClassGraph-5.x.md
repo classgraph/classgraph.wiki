@@ -619,6 +619,39 @@ no change. `MethodInfo#getThrownExceptions()` already returned a `ClassInfoList`
 `Resource#load()` still returns `byte[]` (it is file content, not a collection, and each call already
 returns a fresh array).
 
+### `Resource#read()` returns a `CloseableByteBuffer`, and `readCloseable()` is gone
+
+There was one way to read a resource as a buffer and get it back closeable, and another way to read
+it and have to remember to close the `Resource` yourself. There is now one way:
+
+```java
+// ClassGraph 4.x
+ByteBuffer byteBuffer = resource.read();
+try {
+    // ... use byteBuffer ...
+} finally {
+    resource.close();
+}
+
+// ClassGraph 4.x, the other way
+try (CloseableByteBuffer buf = resource.readCloseable()) {
+    ByteBuffer byteBuffer = buf.getByteBuffer();
+    // ... use byteBuffer ...
+}
+
+// ClassGraph 5.x
+try (CloseableByteBuffer buf = resource.read()) {
+    ByteBuffer byteBuffer = buf.getByteBuffer();
+    // ... use byteBuffer ...
+}
+```
+
+Delete the `readCloseable` in a `readCloseable()` call and it compiles unchanged. A `read()` call
+needs `.getByteBuffer()` adding to reach the buffer, and its result belongs in a try-with-resources.
+Closing the returned buffer closes the `Resource` it came from, so a separate `resource.close()` is
+no longer needed, though it is still harmless. `ResourceList#forEachByteBuffer()` is unaffected --
+it still hands the consumer a plain `ByteBuffer`, and still closes it afterwards.
+
 ### `CloseableByteBuffer#close()` no longer declares `IOException`
 
 Nothing in it can throw one. Drop the `catch (IOException)` around a `CloseableByteBuffer` used in a
@@ -1051,7 +1084,10 @@ The classpath it returns is the full, expanded classpath: the jarfiles in a jar'
 (`lib/`, `BOOT-INF/lib/`, `WEB-INF/lib/`), and the entries of its manifest's `Class-Path` and
 `Bundle-ClassPath` attributes, followed recursively, each reported directly after the element that
 declared it. Reading those manifests means opening the jarfiles, so `Classpath` is `AutoCloseable`;
-the entries can still be read after it has been closed.
+the entries can still be read after it has been closed. While it is open, those jarfiles are too, so
+`Classpath#getVfs()` hands back the
+[virtual filesystem](#read-directories-jarfiles-and-modules-without-scanning) they were read through,
+and a classpath element can be read without being opened a second time.
 
 Note that it reports where classes and resources *would be* loaded from, so an element that is named
 but is not there is still reported, and a nested jar is reported in the `outer.jar!/inner.jar` form
@@ -1088,6 +1124,11 @@ use is reported, unless `Vfs#enableMultiReleaseVersions()` is called. The `Vfs` 
 memory mappings and temporary files behind everything it opened, so it must be closed, and it must
 stay open for as long as its entries are being read. It is also safe to use from many threads at once,
 unlike `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
+
+The scanner and the virtual filesystem are not separate worlds. `Resource#getVfsEntry()` returns the
+`VfsEntry` that a scanned resource is read from, so everything above is available for a resource the
+scanner found — reading it as a channel, addressing it as a `Path`, asking for its compressed size —
+without opening anything a second time.
 
 See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for the full reference.
 
