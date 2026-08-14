@@ -68,11 +68,12 @@ import io.github.classgraph.viz.*;
   * [Find which jarfile or module a class came from](#find-which-jarfile-or-module-a-class-came-from)
   * [Check whether the classpath has changed since the scan](#check-whether-the-classpath-has-changed-since-the-scan)
   * [Scan the classpath of a classloader you built yourself](#scan-the-classpath-of-a-classloader-you-built-yourself)
-* [Reading jarfiles without scanning](#reading-jarfiles-without-scanning)
-  * [List the entries of a jarfile](#list-the-entries-of-a-jarfile)
+* [Reading files without scanning](#reading-files-without-scanning)
+  * [List what is in a directory, a jarfile or a module](#list-what-is-in-a-directory-a-jarfile-or-a-module)
   * [Read one entry out of a jarfile nested in another jarfile](#read-one-entry-out-of-a-jarfile-nested-in-another-jarfile)
   * [Read the classes of a Spring Boot jarfile](#read-the-classes-of-a-spring-boot-jarfile)
-  * [Read a jarfile from a URL](#read-a-jarfile-from-a-url)
+  * [Read a jarfile from a URL, a stream, or memory](#read-a-jarfile-from-a-url-a-stream-or-memory)
+  * [Hand any of it to code that reads through java.nio.file](#hand-any-of-it-to-code-that-reads-through-javaniofile)
   * [List every resource on the classpath, without the scanner](#list-every-resource-on-the-classpath-without-the-scanner)
 * [Dependencies and diagrams](#dependencies-and-diagrams)
   * [List what a class depends on](#list-what-a-class-depends-on)
@@ -541,7 +542,7 @@ To narrow the *scan* rather than the results, use `acceptClasses("com.xyz.*Contr
 
 A resource is any file found in an accepted package, including classfiles. Resources are recorded by every scan, whether or not class info is enabled.
 
-A scan is not the only way to reach these files. The `classgraph-vfs` library reads the entries of a jarfile directly, with no scanner and no classfile parsing at all -- see [Reading jarfiles without scanning](#reading-jarfiles-without-scanning).
+A scan is not the only way to reach these files. The `classgraph-vfs` library reads the contents of a directory, a jarfile or a module directly, with no scanner and no classfile parsing at all -- see [Reading files without scanning](#reading-files-without-scanning).
 
 ### Find resources by file extension
 
@@ -756,88 +757,115 @@ try (ScanResult scanResult = new ClassGraph()
 
 `overrideClassLoaders()` replaces the classloaders that would have been searched; `addClassLoader()` adds one to them. `ignoreParentClassLoaders()` stops the search from walking up the classloader chain.
 
-## Reading jarfiles without scanning
+## Reading files without scanning
 
-The `classgraph-vfs` library reads jarfiles, including jarfiles nested inside other jarfiles to any depth, without extracting anything to disk, and without any scanning. See the [Archive API](https://github.com/classgraph/classgraph/wiki/Archive-API).
+The `classgraph-vfs` library is a read-only virtual filesystem. It reads directories, jarfiles and modules through one interface, including jarfiles nested inside other jarfiles to any depth, without extracting anything to disk, and without any scanning. See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API).
 
-### List the entries of a jarfile
+### List what is in a directory, a jarfile or a module
 
 ```java
-try (ArchiveReader reader = new ArchiveReader()) {
-    Archive archive = reader.open("/path/to/library.jar");
-    for (ArchiveEntry entry : archive.getEntries()) {
-        System.out.println(entry.getName()
-                + " (" + entry.getUncompressedSize() + " bytes, "
-                + entry.getCompressedSize() + " compressed)");
+try (Vfs vfs = new Vfs()) {
+    List<VfsRoot> roots = List.of(
+            vfs.open("/path/to/classes"),
+            vfs.open("/path/to/library.jar"),
+            vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow()));
+    for (VfsRoot root : roots) {
+        System.out.println(root + " (" + root.getKind() + ")");
+        for (VfsEntry entry : root.getEntries()) {
+            System.out.println("  " + entry.getName() + " (" + entry.getLength() + " bytes)");
+        }
     }
 }
 ```
 
-Closing the `ArchiveReader` closes every `Archive` it opened, and deletes any temporary file it had to spill. Nothing read from an archive is usable after that.
+Nothing in that loop says which kind of storage it is reading: `getEntries()` lists files, not directories, and names them relative to the root, so the same code walks all three.
+
+Closing the `Vfs` closes every root it opened, releases every file handle and memory mapping, and deletes any temporary file it had to spill. Nothing obtained from it is usable after that, with one exception: `entry.load()` returns a `byte[]` that is your own copy, and stays valid.
 
 ### Read one entry out of a jarfile nested in another jarfile
 
 ```java
-try (ArchiveReader reader = new ArchiveReader()) {
-    Archive inner = reader.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
-    ArchiveEntry entry = inner.getEntry("com/xyz/Widget.class");
+try (Vfs vfs = new Vfs()) {
+    VfsRoot inner = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+    VfsEntry entry = inner.getEntry("com/xyz/Widget.class");
     if (entry != null) {
-        byte[] classfile = entry.readAllBytes();
+        byte[] classfile = entry.load();
     }
 }
 ```
 
-Opening the same jarfile twice reads it once: the reader hands out the same `Archive` to every caller, from any thread.
+Opening the same path twice reads it once: the `Vfs` hands out the same `VfsRoot` to every caller, from any thread.
 
 ### Read the classes of a Spring Boot jarfile
 
 If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names.
 
 ```java
-try (ArchiveReader reader = new ArchiveReader()) {
-    Archive classes = reader.open("/path/to/app.jar!/BOOT-INF/classes");
+try (Vfs vfs = new Vfs()) {
+    VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes");
     // An entry stored as "BOOT-INF/classes/com/xyz/Widget.class"
     // is reported as "com/xyz/Widget.class"
-    ArchiveEntry widget = classes.getEntry("com/xyz/Widget.class");
+    VfsEntry widget = classes.getEntry("com/xyz/Widget.class");
 }
 ```
 
-### Read a jarfile from a URL
+### Read a jarfile from a URL, a stream, or memory
 
 Downloading is off by default, and each URL scheme has to be enabled explicitly. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than `maxBufferedJarRAMSize`.
 
 ```java
-try (ArchiveReader reader = new ArchiveReader().enableURLScheme("https")) {
-    Archive archive = reader.open("https://example.com/library.jar");
+try (Vfs vfs = new Vfs().enableURLScheme("https")) {
+    VfsRoot root = vfs.open("https://example.com/library.jar");
     // ...
 }
 ```
 
 The scanner has the same setting, as `ClassGraph#enableURLScheme(String)`, plus `enableRemoteJarScanning()`, which enables `http` and `https` together.
 
+To do the fetching yourself, or to read a jarfile that was never on a disk at all, hand over the stream or the bytes instead:
+
+```java
+try (Vfs vfs = new Vfs();
+        InputStream inputStream = new URL(url).openStream()) {
+    VfsRoot root = vfs.open(inputStream, "downloaded.jar");
+    // ...
+}
+```
+
+### Hand any of it to code that reads through java.nio.file
+
+`root.asFileSystem()` returns a read-only `FileSystem`, so a library that takes a `Path` can read a jarfile nested inside another jarfile, a module, or a jarfile that only exists in RAM, without knowing that is what it has:
+
+```java
+try (Vfs vfs = new Vfs()) {
+    FileSystem fs = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar").asFileSystem();
+    byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
+}
+```
+
+The JDK's own zip filesystem provider cannot do any of those three: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/` and silently opens `outer.jar` instead.
+
 ### List every resource on the classpath, without the scanner
 
-`ClasspathFinder` finds the classpath entries and `ArchiveReader` reads the jarfiles among them, so the two libraries together list and read the contents of the classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph. Directory entries you walk yourself:
+`ClasspathFinder` finds the classpath entries and the module path, and the virtual filesystem reads whatever they turn out to be, so the two libraries together list and read the whole classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph:
 
 ```java
 try (Classpath classpath = new ClasspathFinder().find();
-        ArchiveReader reader = new ArchiveReader()) {
+        Vfs vfs = new Vfs()) {
     for (ClasspathEntry entry : classpath.getEntries()) {
-        Path path = Path.of(entry.location());
-        if (Files.isDirectory(path)) {
-            try (Stream<Path> walk = Files.walk(path)) {
-                walk.filter(Files::isRegularFile).forEach(System.out::println);
-            }
-        } else {
-            for (ArchiveEntry archiveEntry : reader.open(entry.location()).getEntries()) {
-                System.out.println(entry.location() + "!/" + archiveEntry.getName());
-            }
+        for (VfsEntry resource : vfs.open(entry.location()).getEntries()) {
+            System.out.println(resource.getPath());
+        }
+    }
+    for (ModuleReference module : classpath.getNonSystemModules()) {
+        for (VfsEntry resource : vfs.open(module).getEntries()) {
+            System.out.println(resource.getPath());
         }
     }
 }
 ```
 
-A `ClasspathEntry` location may be a URL rather than a filesystem path, and `Path.of()` will reject it -- check for a scheme first if the classpath might contain one.
+There is no need to ask whether a classpath entry is a directory or a jarfile, and no need to walk directories by hand: `vfs.open()` takes whichever it is, and `resource.getPath()` names the file the same way in both cases. `entry.location()` may be a URL rather than a filesystem path, which `vfs.open()` also accepts, though a remote scheme has to be allowed with `enableURLScheme` first.
 
 ## Dependencies and diagrams
 

@@ -33,7 +33,7 @@ ClassGraph is published as five Maven artifacts, each of which is also a Java mo
 | Artifact | Module | Contents | Documentation |
 | --- | --- | --- | --- |
 | `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared internals; no API of its own | — |
-| `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | Reading jarfiles, including nested jarfiles | [Archive API](https://github.com/classgraph/classgraph/wiki/Archive-API) |
+| `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | A read-only virtual filesystem over directories, jarfiles and modules | [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) |
 | `io.github.classgraph:classgraph-classpath` | `io.github.classgraph.classpath` | Finding the classpath and the module path | [Classpath API](https://github.com/classgraph/classgraph/wiki/Classpath-API) |
 | `io.github.classgraph:classgraph` | `io.github.classgraph` | Scanning, and the class graph API | [ClassGraph API](https://github.com/classgraph/classgraph/wiki/ClassGraph-API) |
 | `io.github.classgraph:classgraph-viz` | `io.github.classgraph.viz` | GraphViz `.dot` file generation | [GraphViz API](https://github.com/classgraph/classgraph/wiki/GraphViz-API) |
@@ -48,7 +48,7 @@ Depending on `classgraph` therefore brings in `classgraph-classpath`, `classgrap
 </dependency>
 ```
 
-The two lower libraries can also be used on their own, without scanning anything: `classgraph-classpath` finds the classpath and the module path of the running JVM, and `classgraph-vfs` reads jarfiles, including jarfiles nested inside other jarfiles to any depth.
+The two lower libraries can also be used on their own, without scanning anything: `classgraph-classpath` finds the classpath and the module path of the running JVM, and `classgraph-vfs` reads directories, jarfiles and modules -- including jarfiles nested inside other jarfiles to any depth -- through one read-only virtual filesystem.
 
 `classgraph-base` has no public API of its own, and is never named directly by a project that uses ClassGraph. It is listed here only because it appears in dependency trees.
 

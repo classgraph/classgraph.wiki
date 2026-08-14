@@ -47,7 +47,7 @@ only on the part of ClassGraph it uses. Each artifact depends on the one above i
 | Artifact | Java module | Contents |
 | --- | --- | --- |
 | `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared internals; no API of its own |
-| `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | Reading jarfiles, including nested jarfiles |
+| `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | A read-only virtual filesystem over directories, jarfiles and modules |
 | `io.github.classgraph:classgraph-classpath` | `io.github.classgraph.classpath` | Finding the classpath and the module path |
 | `io.github.classgraph:classgraph` | `io.github.classgraph` | Scanning, and the class graph API |
 | `io.github.classgraph:classgraph-viz` | `io.github.classgraph.viz` | GraphViz .dot file generation |
@@ -67,7 +67,7 @@ in transitively:
 **If you also generate GraphViz .dot files**, add `classgraph-viz` as well — the generators are no
 longer in the core artifact (see [Step 6](#graphviz-dot-file-generation)).
 
-**If you use only the classpath finder or only the jarfile reader**, you can now depend on
+**If you use only the classpath finder or only the virtual filesystem**, you can now depend on
 `classgraph-classpath` or `classgraph-vfs` alone. See
 [the new capabilities](#optional-adopt-the-new-capabilities).
 
@@ -83,7 +83,7 @@ and nothing needs to change. Add a `requires` line for each further ClassGraph m
 requires io.github.classgraph;          // Scanning and the class graph API
 requires io.github.classgraph.viz;      // Only if you generate .dot files
 requires io.github.classgraph.classpath; // Only if you use ClasspathFinder directly
-requires io.github.classgraph.vfs;      // Only if you use ArchiveReader directly
+requires io.github.classgraph.vfs;      // Only if you use Vfs directly
 ```
 
 If you use `maven-shade-plugin`, the packages to relocate have changed: there is no longer a `nonapi`
@@ -1058,30 +1058,38 @@ but is not there is still reported, and a nested jar is reported in the `outer.j
 rather than being extracted. `ClassGraph#getClasspathFiles()` and friends still drop the elements that
 are not there and strip package roots, so they remain the ones to use when you need real files.
 
-### Read jarfiles, including nested jarfiles, without scanning
+### Read directories, jarfiles and modules without scanning
 
-`classgraph-vfs` is ClassGraph's zipfile reader, which is faster than `java.util.zip.ZipFile` and can
-read a jarfile nested inside another jarfile — as produced by Spring Boot and other executable-jar
-formats — without extracting it to a temporary directory first:
+`classgraph-vfs` is a read-only virtual filesystem: the storage layer ClassGraph scans through, now
+usable on its own. It reads a directory, a jarfile or a module through one interface, however the
+thing was named, and it reads a jarfile nested inside another jarfile — as produced by Spring Boot and
+other executable-jar formats — without extracting it to a temporary directory first:
 
 ```java
-try (ArchiveReader reader = new ArchiveReader()) {
-    for (ArchiveEntry entry : reader.open("outer.jar!/lib/inner.jar").getEntries()) {
-        System.out.println(entry.getName() + " (" + entry.getUncompressedSize() + " bytes)");
+try (Vfs vfs = new Vfs()) {
+    for (VfsEntry entry : vfs.open("outer.jar!/lib/inner.jar").getEntries()) {
+        System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
     }
 }
 ```
 
-Nested jarfiles are named by separating each jarfile from the one that encloses it with `"!/"`, to any
-depth; a trailing `"!/"` section naming a directory rather than a jarfile is used as the package root
+`Vfs#open` accepts a path string, a `File`, a `Path` in any filesystem provider, a `URI`, a `URL`, a
+`ModuleReference`, an `InputStream`, or a `byte[]`, and returns a `VfsRoot` in every case. Nested
+jarfiles are named by separating each jarfile from the one that encloses it with `"!/"`, to any depth;
+a trailing `"!/"` section naming a directory rather than a jarfile is used as the package root
 (`"spring-boot-app.jar!/BOOT-INF/classes"`), so entry names are reported relative to it. An entry's
-content is read with `ArchiveEntry#open()` or `#readAllBytes()`.
+content is read with `VfsEntry#open()`, `#openChannel()`, `#read()`, `#load()` or `#loadAsString()`,
+and `VfsRoot#asFileSystem()` presents any root as a read-only `java.nio.file.FileSystem`, so a library
+that takes a `Path` can read a nested jarfile or a module without knowing that is what it has.
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
-use is reported, unless `ArchiveReader#enableMultiReleaseVersions()` is called. The reader owns the
-file handles, memory mappings and temporary files behind everything it opened, so it must be closed,
-and it must stay open for as long as its entries are being read.
+use is reported, unless `Vfs#enableMultiReleaseVersions()` is called. The `Vfs` owns the file handles,
+memory mappings and temporary files behind everything it opened, so it must be closed, and it must
+stay open for as long as its entries are being read. It is also safe to use from many threads at once,
+unlike `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
+
+See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for the full reference.
 
 ### Smaller additions
 

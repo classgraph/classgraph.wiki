@@ -124,6 +124,6 @@ Four types exist so that code can be written against what several result types h
 
 Two of the libraries that ClassGraph is built out of have an API of their own, and can be used without scanning anything. There is also a library that renders a scan result as a graph. See [the five libraries](https://github.com/classgraph/classgraph/wiki#the-five-libraries) for how they fit together.
 
-* [Archive API](https://github.com/classgraph/classgraph/wiki/Archive-API) -- read jarfiles, including jarfiles nested inside other jarfiles, without scanning anything.
+* [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) -- read directories, jarfiles and modules through one read-only virtual filesystem, without scanning anything.
 * [Classpath API](https://github.com/classgraph/classgraph/wiki/Classpath-API) -- find the classpath elements and modules a JVM loads from, without scanning them.
 * [GraphViz API](https://github.com/classgraph/classgraph/wiki/GraphViz-API) -- render a scan result as a GraphViz `.dot` file.
