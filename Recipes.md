@@ -572,7 +572,7 @@ for (Resource resource : scanResult.getResourcesWithLeafName("app.properties")) 
 }
 ```
 
-If you open a resource yourself with `open()`, `read()` or `load()`, close it when you are finished -- `Resource` is `Closeable`, and so is `ResourceList`, which closes every resource in it.
+If you open a resource yourself with `open()`, `read()` or `load()`, close it when you are finished -- `Resource` is `AutoCloseable`, and so is `ResourceList`, which closes every resource in it.
 
 ### Read every matching resource in one pass
 

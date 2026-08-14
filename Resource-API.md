@@ -11,7 +11,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`, which loads the content and closes the resource for you.
 
-A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. For `open()` and `read()`, you must call `.close()` on the `Resource` once you have finished with it, to close the `InputStream` or release the `ByteBuffer`. `Resource` implements `Closeable`, so try-with-resources does this for you:
+A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. For `open()` and `read()`, you must call `.close()` on the `Resource` once you have finished with it, to close the `InputStream` or release the `ByteBuffer`. `Resource` implements `AutoCloseable`, so try-with-resources does this for you:
 
 ```java
 ResourceList matchingResources = scanResult.getResourcesWithPath("config/cfg.xml");
@@ -57,7 +57,7 @@ Behind the scenes, ClassGraph opens resources as a memory-mapped file channel wh
   > 🛑 **Important:** `Resource` is not threadsafe -- any given `Resource` should only be open in one thread at a time. Opening a `Resource` that is already open, or opening any `Resource` after the `ScanResult` has been closed, throws `IllegalStateException`.
   * **`.open()`** opens the resource as an `InputStream`.
   * **`.read()`** opens the resource as a `ByteBuffer` (memory-mapped where possible). You must call `.close()` on the `Resource` when you are finished with this `ByteBuffer`, to release or unmap it. Alternatively call `.readCloseable()` (see below).
-  * **`.readCloseable()`** returns a `CloseableByteBuffer`, which wraps the `ByteBuffer` in a `Closeable`, so that closing it releases the buffer by calling `Resource#close()` for you. See [`CloseableByteBuffer`](#closeablebytebuffer).
+  * **`.readCloseable()`** returns a `CloseableByteBuffer`, which wraps the `ByteBuffer` in an `AutoCloseable`, so that closing it releases the buffer by calling `Resource#close()` for you. See [`CloseableByteBuffer`](#closeablebytebuffer).
   * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all the content has been loaded.)
   * **`.getContentAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
@@ -77,7 +77,7 @@ Behind the scenes, ClassGraph opens resources as a memory-mapped file channel wh
 
 ## `CloseableByteBuffer`
 
-Returned by `Resource#readCloseable()`. Wraps a `ByteBuffer` in a `Closeable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
+Returned by `Resource#readCloseable()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
 
 * **`.getByteBuffer()`** returns the wrapped `ByteBuffer`.
 * **`.close()`** releases the wrapped `ByteBuffer`, by calling `Resource#close()` on the `Resource` it came from.

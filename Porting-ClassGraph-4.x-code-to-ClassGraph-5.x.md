@@ -625,6 +625,14 @@ Nothing in it can throw one. Drop the `catch (IOException)` around a `CloseableB
 try-with-resources: if there is nothing else in the block that can throw `IOException`, the `catch`
 has to go, since catching a checked exception that cannot be thrown does not compile.
 
+### `Closeable` is now `AutoCloseable`
+
+`ScanResult`, `Resource` and `CloseableByteBuffer` implement `java.lang.AutoCloseable` rather than
+`java.io.Closeable`. None of their `close()` methods throws `IOException`, which is the only thing
+`Closeable` adds. try-with-resources is unaffected, and so is any call to `close()`. Only code that
+names the interface breaks: assigning one of these to a `Closeable` variable, or passing it to a
+method that takes a `Closeable`. Use `AutoCloseable` instead.
+
 ### `ClassGraphException` no longer extends `IllegalArgumentException`
 
 It extends `RuntimeException` directly — a failed scan is not a bad argument, and catching
