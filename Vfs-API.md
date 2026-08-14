@@ -17,7 +17,7 @@ import io.github.classgraph.vfs.*;
 
 try (Vfs vfs = new Vfs();
         VfsRoot root = vfs.open("outer.jar!/lib/inner.jar")) {
-    for (VfsEntry entry : root.getEntries()) {
+    for (VfsEntry entry : root) {
         System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
     }
 }
@@ -53,7 +53,7 @@ The point of the library is that the same three lines of code read all of these,
 | A jarfile arriving on a stream | `vfs.open(inputStream, "name.jar")` |
 | A jarfile already in memory | `vfs.open(bytes, "name.jar")` |
 
-Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects with `getEntries()` or `walk()`. `root.getKind()` tells you which of `DIRECTORY`, `ARCHIVE` or `MODULE` you got, if you care; most code does not need to.
+Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects: it is `Iterable<VfsEntry>`, so a for-each loop over the root visits them all, and `getEntries()` and `walk()` are there for the cases a for-each loop does not cover. `root.getKind()` tells you which of `DIRECTORY`, `ARCHIVE` or `MODULE` you got, if you care; most code does not need to.
 
 Once you have a `VfsEntry`, there are seven ways to read it, so that you can hand its content to whatever the next piece of code expects without a copy in between:
 
@@ -170,7 +170,7 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
 | `String getPackageRoot()` | The package root within the root, without a trailing `/`, or the empty string if the whole root is the package root. |
 | `String getModuleName()` | The module's name for a module, or the `Automatic-Module-Name` manifest entry for a jarfile, or null if there is none. |
-| `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it. Unmodifiable, and in a deterministic order: central directory order for a jarfile, and sorted for a directory or a module, neither of which specifies an order of its own. Does not include directories. |
+| `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it, which is what iterating the root itself gives. Unmodifiable, and in a deterministic order: central directory order for a jarfile, and sorted for a directory or a module, neither of which specifies an order of its own. Does not include directories. |
 | `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is none. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
 | `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, and closing either one closes the other. |
@@ -216,7 +216,7 @@ try (Vfs vfs = new Vfs();
 
 ## VfsVisitor
 
-`getEntries()` builds a list of every file in the root. When only some of them are wanted, `walk()` is cheaper: it offers each directory before the entries in it, so an unwanted one can be skipped, and for a directory tree a skipped directory is never even listed.
+Iterating a root, or calling `getEntries()`, builds a list of every file in it. When only some of them are wanted, `walk()` is cheaper: it offers each directory before the entries in it, so an unwanted one can be skipped, and for a directory tree a skipped directory is never even listed.
 
 ```java
 try (Vfs vfs = new Vfs();
@@ -258,7 +258,7 @@ That matters more than it might sound, because `java.util.zip.ZipFile` serialize
 
 ## What is not reported
 
-`getEntries()` and `walk()` report files, not directories, and skip anything that cannot be read as a file:
+Iterating a root, `getEntries()` and `walk()` report files, not directories, and skip anything that cannot be read as a file:
 
 * **Directory entries**, i.e. zip entries whose name ends in `/`.
 * **Encrypted entries.**

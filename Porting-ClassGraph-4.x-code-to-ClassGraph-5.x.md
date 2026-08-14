@@ -1068,7 +1068,7 @@ non-system, and the module path switches the JVM was launched with:
 
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
-    for (ClasspathEntry entry : classpath.getEntries()) {
+    for (ClasspathEntry entry : classpath) {
         System.out.println(entry.location());
     }
 }
@@ -1087,7 +1087,7 @@ declared it. Reading those manifests means opening the jarfiles, so `Classpath` 
 the entries can still be read after it has been closed. While it is open, those jarfiles are too, so
 `Classpath#getVfs()` hands back the
 [virtual filesystem](#read-directories-jarfiles-and-modules-without-scanning) they were read through,
-and a classpath element can be read without being opened a second time.
+so `ClasspathEntry#open(Vfs)` reads a classpath element without opening it a second time.
 
 Note that it reports where classes and resources *would be* loaded from, so an element that is named
 but is not there is still reported, and a nested jar is reported in the `outer.jar!/inner.jar` form
@@ -1104,7 +1104,7 @@ other executable-jar formats — without extracting it to a temporary directory 
 ```java
 try (Vfs vfs = new Vfs();
         VfsRoot root = vfs.open("outer.jar!/lib/inner.jar")) {
-    for (VfsEntry entry : root.getEntries()) {
+    for (VfsEntry entry : root) {
         System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
     }
 }

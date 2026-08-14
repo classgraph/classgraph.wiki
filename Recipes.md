@@ -696,11 +696,11 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 
 ### List the classpath entries and where they came from
 
-A `ClasspathEntry` is a record of the location, the classloader that produced it, and the package roots within it (`BOOT-INF/classes` for a Spring Boot jarfile, for instance).
+A `ClasspathEntry` gives the location, the classloader that produced it, and the package roots within it (`BOOT-INF/classes` for a Spring Boot jarfile, for instance). Iterating the `Classpath` iterates its entries, in classpath order.
 
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
-    for (ClasspathEntry entry : classpath.getEntries()) {
+    for (ClasspathEntry entry : classpath) {
         System.out.println(entry.location()
                 + "  [" + entry.classLoaderName() + "]"
                 + "  roots=" + entry.packageRootPrefixes());
@@ -787,14 +787,14 @@ try (Vfs vfs = new Vfs();
         VfsRoot module = vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow())) {
     for (VfsRoot root : List.of(dir, jar, module)) {
         System.out.println(root + " (" + root.getKind() + ")");
-        for (VfsEntry entry : root.getEntries()) {
+        for (VfsEntry entry : root) {
             System.out.println("  " + entry.getName() + " (" + entry.getLength() + " bytes)");
         }
     }
 }
 ```
 
-Nothing in that loop says which kind of storage it is reading: `getEntries()` lists files, not directories, and names them relative to the root, so the same code walks all three.
+Nothing in that loop says which kind of storage it is reading: a root is `Iterable<VfsEntry>`, and iterating it lists files, not directories, and names them relative to the root, so the same code walks all three.
 
 Closing the `Vfs` closes every root it opened, releases every file handle and memory mapping, and deletes any temporary file it had to spill. Nothing obtained from it is usable after that, with one exception: `entry.load()` returns a `byte[]` that is your own copy, and stays valid.
 
@@ -871,16 +871,16 @@ The JDK's own zip filesystem provider cannot do any of those three: given `jar:f
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
     Vfs vfs = classpath.getVfs();
-    for (ClasspathEntry entry : classpath.getEntries()) {
-        try (VfsRoot root = vfs.open(entry.location())) {
-            for (VfsEntry resource : root.getEntries()) {
+    for (ClasspathEntry entry : classpath) {
+        try (VfsRoot root = entry.open(vfs)) {
+            for (VfsEntry resource : root) {
                 System.out.println(resource.getPath());
             }
         }
     }
     for (ModuleReference module : classpath.getNonSystemModules()) {
         try (VfsRoot root = vfs.open(module)) {
-            for (VfsEntry resource : root.getEntries()) {
+            for (VfsEntry resource : root) {
                 System.out.println(resource.getPath());
             }
         }
@@ -888,7 +888,9 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 }
 ```
 
-There is no need to ask whether a classpath entry is a directory or a jarfile, and no need to walk directories by hand: `vfs.open()` takes whichever it is, and `resource.getPath()` names the file the same way in both cases. `entry.location()` may be a URL rather than a filesystem path, which `vfs.open()` also accepts, though a remote scheme has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`.
+There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a remote scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
+
+`entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.location()` and parsing that back. That is what lets it reach an element a location cannot name, such as a `Path` in a filesystem other than the default one. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 
 `classpath.getVfs()` is the virtual filesystem that the classpath was found through -- the jarfiles' manifests were read through it, so they are still open and their central directories have already been parsed. Opening a `new Vfs()` here instead would read every jarfile on the classpath a second time. It is closed by `classpath.close()`, so nothing it hands out should escape the `try` block.
 

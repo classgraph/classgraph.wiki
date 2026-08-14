@@ -25,7 +25,7 @@ If you already depend on `classgraph`, you have this library too: `classgraph` d
 import io.github.classgraph.classpath.*;
 
 try (Classpath classpath = new ClasspathFinder().find()) {
-    for (ClasspathEntry entry : classpath.getEntries()) {
+    for (ClasspathEntry entry : classpath) {
         System.out.println(entry.location() + " (from " + entry.classLoaderName() + ")");
     }
     for (java.lang.module.ModuleReference module : classpath.getNonSystemModules()) {
@@ -66,7 +66,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | Method | Effect |
 | --- | --- |
 | `overrideClasspath(String classpath)` | Search this classpath instead of the one the environment declares, with elements separated by `File.pathSeparatorChar`. The classloaders, `java.class.path` and the modules are all ignored. |
-| `overrideClasspath(Object... elements)` | The same, but each argument is one classpath entry and is *not* split on `File.pathSeparatorChar`. An element may be of any type whose `toString()` is a location, e.g. `String`, `File` or `Path`. |
+| `overrideClasspath(Object... elements)` | The same, but each argument is one classpath entry and is *not* split on `File.pathSeparatorChar`. A `String`, `File`, `Path`, `URL` or `URI` is kept in that form, and is what the entry is later opened with; an element of any other type is read by its `toString()`. |
 | `overrideClasspath(Iterable<?> elements)` | The same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements. |
 | `overrideClassLoaders(ClassLoader... classLoaders)` | Search these classloaders instead of the ones found in the environment. This also causes `java.class.path` to be ignored. |
 | `addClassLoader(ClassLoader classLoader)` | Search this classloader as well as the ones found in the environment. Can only widen the search, never narrow it, and has no effect if the classpath is overridden. |
@@ -86,8 +86,10 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `List<ModuleReference> getSystemModules()` | The modules whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`, in name order -- the ones that ship with the JDK. |
 | `List<ModuleReference> getNonSystemModules()` | The modules other than those, in name order. |
 | `ModulePathInfo getModulePathInfo()` | The module path switches this JVM was launched with. |
-| `Vfs getVfs()` | The [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API) that the jarfiles' manifests were read through, so that a classpath element can be read without opening it a second time. A `ClasspathEntry#location()` can be handed straight to `Vfs#open(String)`, whether it names a directory, a jarfile or a jarfile nested inside another jarfile. Closed by `close()`, so do not close it yourself, and do not let anything it hands out escape the block. |
+| `Vfs getVfs()` | The [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API) that the jarfiles' manifests were read through, so that a classpath element can be read without opening it a second time. Pass it to `ClasspathEntry#open(Vfs)` to read a classpath element, or to `Vfs#open(ModuleReference)` to read a module. Closed by `close()`, so do not close it yourself, and do not let anything it hands out escape the block. |
 | `void close()` | Close the jarfiles that were opened to read their manifests, and delete any temporary files. Calling it more than once has no further effect. |
+
+A `Classpath` is `Iterable<ClasspathEntry>`, so a for-each loop over it iterates the same entries as `getEntries()`, in the same order. The modules are a separate list, and iterating a `Classpath` does not visit them.
 
 `toString()` returns the classpath elements and then the modules, one per line.
 
@@ -95,15 +97,53 @@ Modules are reported as JDK [`ModuleReference`](https://docs.oracle.com/en/java/
 
 ## ClasspathEntry
 
-A `record` describing one element of the classpath: a directory or a jarfile that classes and resources are loaded from.
+One element of the classpath: a directory or a jarfile that classes and resources are loaded from.
 
-| Component | Meaning |
+| Method | Returns |
 | --- | --- |
 | `String location()` | Where the element is. An absolute path for a local directory or jarfile, with `/` as the separator on every platform. A jarfile nested inside another jarfile is written in the Java `outer.jar!/inner.jar` form. Anything that is not a local file, e.g. an element served over HTTP by a container, is the URL or URI it was found as. The location is not checked, so it may name something that does not exist. |
 | `String classLoaderName()` | The `toString()` of the classloader this element was obtained from, or null if it did not come from a classloader -- for example an entry from `java.class.path`, or from an overridden classpath. Only the string is kept, so that finding the classpath does not keep a classloader alive. |
 | `List<String> packageRootPrefixes()` | The directory prefixes to look for within this element and strip if present, because a classloader of this type can put the root of the package hierarchy below them, e.g. `"BOOT-INF/classes/"` for a Spring Boot jar. These are the layouts the classloader *could* have used, not the ones this element actually uses, so a prefix is listed whether or not a directory with that name is there. Empty for a classloader whose elements always have their classes at the root; never contains the empty string. |
+| `VfsRoot open(Vfs vfs)` | Open the element for reading, and return a [`VfsRoot`](https://github.com/classgraph/classgraph/wiki/Vfs-API) over its contents. Pass `classpath.getVfs()`, so that a jarfile that was already opened to read its manifest is not read a second time. Throws `IOException` if the element could not be opened or read. |
 
 `toString()` is the location, followed by the classloader name in square brackets if there is one.
+
+### Reading a classpath element
+
+```java
+try (Classpath classpath = new ClasspathFinder().find()) {
+    Vfs vfs = classpath.getVfs();
+    for (ClasspathEntry entry : classpath) {
+        for (VfsEntry resource : entry.open(vfs)) {
+            System.out.println(resource.getPath());
+        }
+    }
+}
+```
+
+`open(Vfs)` opens the element in whichever form the classloader named it in, rather than flattening it to `location()` and parsing that back into an object. That matters for the forms a location cannot round-trip: a `Path` in a filesystem other than the default one is reached only through its own filesystem, and a `URL` keeps the scheme it was found with. A remote scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or `open` throws `IOException`.
+
+### The forms a classpath element can be found in
+
+`ClasspathEntry` is a `sealed` class, with one subclass per form a classloader can name an element in. Code that needs the object the element was found as can ask for it; code that only wants to read the element does not need to know which subclass it has.
+
+| Subclass | Accessor | Found when |
+| --- | --- | --- |
+| `ClasspathEntry.OfPathString` | -- | The element was named by a path string, which is the usual case, or by an object of a type this library does not recognize, whose `toString()` was taken as the location. |
+| `ClasspathEntry.OfFile` | `File file()` | The element was named by a `File`. Spelled with `location()`, so on Windows `File#getPath()` comes back with backslashes. |
+| `ClasspathEntry.OfPath` | `Path path()` | The element was named by a `Path`. It may belong to a filesystem other than the default one, e.g. a jarfile mounted with `FileSystems#newFileSystem`, in which case `location()` names it but nothing can be opened by that name. |
+| `ClasspathEntry.OfURL` | `URL url()` | The element was named by a `URL`, or by a URI or path string with a scheme that had to be parsed as a URL. |
+| `ClasspathEntry.OfURI` | `URI uri()` | The element was named by a `URI` that did not have to be parsed as a URL. |
+
+Because the type is sealed, those five are the only possibilities, so a `switch` over them is checked for exhaustiveness on Java 21 and later:
+
+```java
+if (entry instanceof ClasspathEntry.OfURL urlEntry) {
+    System.out.println("Served over " + urlEntry.url().getProtocol());
+}
+```
+
+Two entries are equal if they were found in the same form, at the same location, from the same classloader, with the same package root prefixes -- so the same jarfile named by a `File` in one classpath and by a `Path` in another gives two entries that are not equal. Within a single classpath the question does not arise: an element is listed once, at the first position it is reached at, whichever form it was named in there, since duplicates are recognized by location.
 
 ## ModulePathInfo
 
