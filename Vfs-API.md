@@ -143,6 +143,7 @@ A `Vfs` opens things, and owns the file handles, memory mappings and temporary f
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
+| `boolean hasTempFiles()` | Whether anything read through this `Vfs` had to be extracted to a temporary file, i.e. whether closing it will have to delete anything from disk. |
 | `void close()` | Close every root this `Vfs` opened, release every file handle and memory mapping, and delete every temporary file. |
 
 ### Options
