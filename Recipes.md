@@ -781,12 +781,11 @@ The `classgraph-vfs` library is a read-only virtual filesystem. It reads directo
 ### List what is in a directory, a jarfile or a module
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    List<VfsRoot> roots = List.of(
-            vfs.open("/path/to/classes"),
-            vfs.open("/path/to/library.jar"),
-            vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow()));
-    for (VfsRoot root : roots) {
+try (Vfs vfs = new Vfs();
+        VfsRoot dir = vfs.open("/path/to/classes");
+        VfsRoot jar = vfs.open("/path/to/library.jar");
+        VfsRoot module = vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow())) {
+    for (VfsRoot root : List.of(dir, jar, module)) {
         System.out.println(root + " (" + root.getKind() + ")");
         for (VfsEntry entry : root.getEntries()) {
             System.out.println("  " + entry.getName() + " (" + entry.getLength() + " bytes)");
@@ -802,8 +801,8 @@ Closing the `Vfs` closes every root it opened, releases every file handle and me
 ### Read one entry out of a jarfile nested in another jarfile
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    VfsRoot inner = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+try (Vfs vfs = new Vfs();
+        VfsRoot inner = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")) {
     VfsEntry entry = inner.getEntry("com/xyz/Widget.class");
     if (entry != null) {
         byte[] classfile = entry.load();
@@ -818,8 +817,8 @@ Opening the same path twice reads it once: the `Vfs` hands out the same `VfsRoot
 If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names.
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes");
+try (Vfs vfs = new Vfs();
+        VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes")) {
     // An entry stored as "BOOT-INF/classes/com/xyz/Widget.class"
     // is reported as "com/xyz/Widget.class"
     VfsEntry widget = classes.getEntry("com/xyz/Widget.class");
@@ -831,9 +830,11 @@ try (Vfs vfs = new Vfs()) {
 Downloading is off by default, and each URL scheme has to be enabled explicitly. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than `maxBufferedJarRAMSize`.
 
 ```java
-try (Vfs vfs = new Vfs().enableURLScheme("https")) {
-    VfsRoot root = vfs.open("https://example.com/library.jar");
-    // ...
+try (Vfs vfs = new Vfs()) {
+    vfs.enableURLScheme("https");
+    try (VfsRoot root = vfs.open("https://example.com/library.jar")) {
+        // ...
+    }
 }
 ```
 
@@ -843,8 +844,8 @@ To do the fetching yourself, or to read a jarfile that was never on a disk at al
 
 ```java
 try (Vfs vfs = new Vfs();
-        InputStream inputStream = new URL(url).openStream()) {
-    VfsRoot root = vfs.open(inputStream, "downloaded.jar");
+        InputStream inputStream = URI.create(url).toURL().openStream();
+        VfsRoot root = vfs.open(inputStream, "downloaded.jar")) {
     // ...
 }
 ```
@@ -854,8 +855,9 @@ try (Vfs vfs = new Vfs();
 `root.asFileSystem()` returns a read-only `FileSystem`, so a library that takes a `Path` can read a jarfile nested inside another jarfile, a module, or a jarfile that only exists in RAM, without knowing that is what it has:
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    FileSystem fs = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar").asFileSystem();
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+        FileSystem fs = root.asFileSystem()) {
     byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
 }
 ```
@@ -870,13 +872,17 @@ The JDK's own zip filesystem provider cannot do any of those three: given `jar:f
 try (Classpath classpath = new ClasspathFinder().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath.getEntries()) {
-        for (VfsEntry resource : vfs.open(entry.location()).getEntries()) {
-            System.out.println(resource.getPath());
+        try (VfsRoot root = vfs.open(entry.location())) {
+            for (VfsEntry resource : root.getEntries()) {
+                System.out.println(resource.getPath());
+            }
         }
     }
     for (ModuleReference module : classpath.getNonSystemModules()) {
-        for (VfsEntry resource : vfs.open(module).getEntries()) {
-            System.out.println(resource.getPath());
+        try (VfsRoot root = vfs.open(module)) {
+            for (VfsEntry resource : root.getEntries()) {
+                System.out.println(resource.getPath());
+            }
         }
     }
 }

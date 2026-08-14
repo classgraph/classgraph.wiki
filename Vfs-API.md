@@ -15,8 +15,9 @@ Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one open
 ```java
 import io.github.classgraph.vfs.*;
 
-try (Vfs vfs = new Vfs()) {
-    for (VfsEntry entry : vfs.open("outer.jar!/lib/inner.jar").getEntries()) {
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("outer.jar!/lib/inner.jar")) {
+    for (VfsEntry entry : root.getEntries()) {
         System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
     }
 }
@@ -45,7 +46,7 @@ The point of the library is that the same three lines of code read all of these,
 | A `File` | `vfs.open(file)` |
 | A `Path`, in any filesystem provider | `vfs.open(path)` |
 | A `URI` or a `URL` | `vfs.open(uri)`, `vfs.open(url)` |
-| A jarfile at an HTTPS address | `new Vfs().enableURLScheme("https")`, then `vfs.open("https://.../lib.jar")` |
+| A jarfile at an HTTPS address | `vfs.enableURLScheme("https")`, then `vfs.open("https://.../lib.jar")` |
 | A jarfile inside another jarfile, to any depth | `vfs.open("outer.jar!/lib/inner.jar")` |
 | A package root inside a jarfile | `vfs.open("app.jar!/BOOT-INF/classes")` |
 | A module | `vfs.open(moduleReference)` |
@@ -60,7 +61,7 @@ Once you have a `VfsEntry`, there are seven ways to read it, so that you can han
 | --- | --- | --- |
 | `InputStream` | `entry.open()` | Decompressed on the fly. You own it, and must close it. |
 | `ReadableByteChannel` | `entry.openChannel()` | Likewise. |
-| `ByteBuffer` | `entry.read()` | Returns a `CloseableByteBuffer`, which you must close. Where the entry is stored uncompressed in a file that can be mapped, this *is* the memory mapping, with no copy. |
+| `ByteBuffer` | `entry.read()` | Returns a `CloseableByteBuffer`, which you must close. Where the entry is stored uncompressed in a file that is memory-mapped, this *is* a slice of the mapping, with no copy; otherwise the content is read into a buffer of its own. |
 | `byte[]` | `entry.load()` | Your own copy, so it stays valid after the `Vfs` is closed. |
 | `String` | `entry.loadAsString()` | Decoded as UTF-8. |
 | `Path` | `entry.asPath()` | A path in the read-only filesystem view of the root, for code that reads through `java.nio.file.Files`. |
@@ -69,9 +70,9 @@ Once you have a `VfsEntry`, there are seven ways to read it, so that you can han
 For example, this reads one file out of a jarfile nested inside another jarfile, decodes it, and never writes anything to disk:
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    VfsEntry entry = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")
-            .getEntry("META-INF/MANIFEST.MF");
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")) {
+    VfsEntry entry = root.getEntry("META-INF/MANIFEST.MF");
     if (entry != null) {
         System.out.println(entry.loadAsString());
     }
@@ -83,8 +84,9 @@ try (Vfs vfs = new Vfs()) {
 `root.asFileSystem()` returns a read-only `java.nio.file.FileSystem` over any root, so anything that takes a `Path` can read a directory, a jarfile, a nested jarfile, a package root, a module, or a jarfile that exists only in RAM, without knowing which it has:
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    FileSystem fs = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar").asFileSystem();
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+        FileSystem fs = root.asFileSystem()) {
     byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
     try (Stream<Path> paths = Files.walk(fs.getPath("/"))) {
         paths.filter(Files::isRegularFile).forEach(System.out::println);
@@ -94,7 +96,7 @@ try (Vfs vfs = new Vfs()) {
 
 The separator is `/` and the root directory is `/`, whichever kind of root it is a view of. Files are read with `Files.newInputStream`, `Files.newByteChannel`, `Files.readAllBytes` and `Files.readString`; directories are listed with `Files.newDirectoryStream`, `Files.list` and `Files.walk`, and are synthesized from the names of the entries below them, since a jarfile need not contain an entry for every directory whose contents it holds. `getPathMatcher` supports both `glob:` and `regex:`. `basic` is the only attribute view.
 
-Everything that would write -- `Files.delete`, `Files.write`, `Files.copy`, `Files.move`, `Files.createDirectory`, `Files.newOutputStream`, `setTimes`, and `newByteChannel` with a write option -- throws `ReadOnlyFileSystemException`. `FileSystem#close()` throws `UnsupportedOperationException`, because the `Vfs` owns the file handles, memory mappings and temporary files behind it: close the `VfsRoot` to drop this view of it, or the `Vfs` to release the storage. Either one makes `isOpen()` return false.
+Everything that would write -- `Files.delete`, `Files.write`, `Files.copy`, `Files.move`, `Files.createDirectory`, `Files.newOutputStream`, `setTimes`, and `newByteChannel` with a write option -- throws `ReadOnlyFileSystemException`. `FileSystem#close()` closes the `VfsRoot` it is a view of, and closing the root closes the filesystem, so either one can go in the try-with-resources; after that `isOpen()` returns false and every read throws `ClosedFileSystemException`, as `java.nio.file.FileSystem` specifies. Neither of them releases any storage: the file handles, memory mappings and temporary files belong to the `Vfs`, and are released when the `Vfs` is closed, which also makes every filesystem view it handed out report itself closed.
 
 The JDK ships a zip filesystem provider, and it is the right tool when you have a jarfile you can name as a `Path`. It cannot open a module, and it cannot open a jarfile that was never written to disk. It also cannot name a nested jarfile: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/`, and silently opens `outer.jar` instead, so the entries of `inner.jar` are not there.
 
@@ -103,16 +105,20 @@ The JDK ships a zip filesystem provider, and it is the right tool when you have 
 A jarfile inside another jarfile is named by separating the two with `!/`, to any depth:
 
 ```java
-VfsRoot inner = vfs.open("outer.jar!/lib/inner.jar!/lib/innermost.jar");
+try (VfsRoot inner = vfs.open("outer.jar!/lib/inner.jar!/lib/innermost.jar")) {
+    // ...
+}
 ```
 
 A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds `maxBufferedJarRAMSize` (64MB by default); any such file is deleted when the `Vfs` is closed. Call `disableNestedJars()` if `!/` should only ever mean a package root.
 
+A `jar:` or `jar:file:` prefix is accepted, but is not needed and changes nothing: `/path/outer.jar!/lib/inner.jar`, `file:/path/outer.jar!/lib/inner.jar` and `jar:file:/path/outer.jar!/lib/inner.jar` all open the same nested jarfile. Which `!` separates the levels is not decided by the prefix, because it cannot be: `!` is a legal filename character on every platform, `JarURLConnection` defines the separator as `!/` and offers no way to escape a literal one, so `/dir!/x.jar` is genuinely ambiguous between a jarfile `x.jar` in a directory named `dir!` and an entry `x.jar` inside a jarfile named `dir`. It is decided by looking at the storage instead: each `!` is tried in turn, and the first one whose preceding path names an existing file is the separator, since the outermost jarfile has to exist to be read at all. A path with a remote URL scheme cannot be checked that way, so for those the first `!` is taken to be the separator.
+
 If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names. This is how a Spring Boot jarfile's classes are read:
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes");
+try (Vfs vfs = new Vfs();
+        VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes")) {
     // An entry stored as "BOOT-INF/classes/com/xyz/Widget.class"
     // is reported as "com/xyz/Widget.class"
     VfsEntry widget = classes.getEntry("com/xyz/Widget.class");
@@ -141,13 +147,13 @@ A `Vfs` opens things, and owns the file handles, memory mappings and temporary f
 
 | Configuration | Effect |
 | --- | --- |
-| `Vfs verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. |
-| `Vfs disableNestedJars()` | Do not open jarfiles nested within other jarfiles, so a `!/` section can only name a package root. |
-| `Vfs enableMultiReleaseVersions()` | Report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
-| `Vfs enableURLScheme(String scheme)` | Allow jarfiles to be opened from URLs with the given scheme, e.g. `"https"`. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. The scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
-| `Vfs maxBufferedJarRAMSize(int bytes)` | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Default 64MB. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
+| `void verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. |
+| `void disableNestedJars()` | Do not open jarfiles nested within other jarfiles, so a `!/` section can only name a package root. |
+| `void enableMultiReleaseVersions()` | Report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
+| `void enableURLScheme(String scheme)` | Allow jarfiles to be opened from URLs with the given scheme, e.g. `"https"`. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. The scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
+| `void maxBufferedJarRAMSize(int bytes)` | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Default 64MB. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
 
-The configuration methods return `this`, so they can be chained, and are intended to be called before the first call to `open`.
+The configuration methods are intended to be called before the first call to `open`, and throw `IllegalStateException` after the `Vfs` has been closed. They return `void` rather than `this`: a fluent setter on an `AutoCloseable` is reported as a resource leak by the resource analysis that Eclipse and VS Code run by default, and there is no way to write the call that avoids it. Nothing is lost, since a `Vfs` has to be held in a try-with-resources anyway, and so cannot be configured and used inline.
 
 A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once.
 
@@ -167,9 +173,9 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it. Unmodifiable, and in a deterministic order: central directory order for a jarfile, and sorted for a directory or a module, neither of which specifies an order of its own. Does not include directories. |
 | `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is none. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
-| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. |
+| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, and closing either one closes the other. |
 | `Vfs getVfs()` | The `Vfs` this root was opened by. |
-| `void close()` | Drop this root. Its entries and its `FileSystem` view stop working. |
+| `void close()` | Drop this root. Its entries stop working, its `FileSystem` view starts throwing `ClosedFileSystemException`, and opening the same path again builds a fresh root. Releases no storage -- only closing the `Vfs` does that. |
 
 ## VfsEntry
 
@@ -189,17 +195,18 @@ One file within a root.
 | `ReadableByteChannel openChannel()` | The content, as a channel. You own it and must close it. |
 | `CloseableByteBuffer read()` | The whole content, as a read-only `ByteBuffer`. You own it and must close it: it may be a memory mapping, or may belong to the module reader that produced it. Throws `OutOfMemoryError` if the entry is larger than 2GB, which is the largest a `ByteBuffer` can be. |
 | `byte[] load()` | The whole content, as your own copy, which stays valid after the `Vfs` is closed. |
-| `String loadAsString()` | The whole content, decoded as UTF-8. |
+| `String loadAsString()`<br>`String loadAsString(Charset)` | The whole content, decoded as UTF-8, or as the given charset. |
 | `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. |
 | `Path getNioPath()` | The entry's `Path` in the filesystem, or null if it is not a file this JVM has mounted, which is the case for a jarfile entry and a module resource. |
 
-`VfsEntry` has two further public methods, `getZipEntry()` and `openClassfileReader()`, which return types from the library's internal packages. Those packages are exported only to ClassGraph's own modules, so the methods cannot be called from a module of your own, and they are not covered by the API compatibility guarantees.
+`VfsEntry` has one further public method, `getZipEntry()`, which returns a type from the library's internal packages. Those packages are exported only to ClassGraph's own modules, so the method cannot be called from a module of your own, and it is not covered by the API compatibility guarantees.
 
 `CloseableByteBuffer` is `AutoCloseable`, and `getByteBuffer()` returns the buffer:
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    VfsEntry entry = vfs.open("/path/to/library.jar").getEntry("com/xyz/Widget.class");
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/library.jar")) {
+    VfsEntry entry = root.getEntry("com/xyz/Widget.class");
     try (CloseableByteBuffer buf = entry.read()) {
         ByteBuffer byteBuffer = buf.getByteBuffer();
         // ...
@@ -212,8 +219,9 @@ try (Vfs vfs = new Vfs()) {
 `getEntries()` builds a list of every file in the root. When only some of them are wanted, `walk()` is cheaper: it offers each directory before the entries in it, so an unwanted one can be skipped, and for a directory tree a skipped directory is never even listed.
 
 ```java
-try (Vfs vfs = new Vfs()) {
-    vfs.open("/path/to/classes").walk(new VfsVisitor() {
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/classes")) {
+    root.walk(new VfsVisitor() {
         @Override
         public boolean enterDirectory(String dirName) {
             // Return false to skip this directory
@@ -236,7 +244,9 @@ How much a skipped directory skips differs by root, and the difference matters: 
 
 A `Vfs` owns storage: the open file handles, the memory mappings, and the temporary files that a nested jarfile has to be spilled to when it cannot be read in place. Closing the `Vfs` releases all of them and closes every root it handed out, so a `Vfs` belongs in a try-with-resources block, and no `VfsRoot`, `VfsEntry`, `InputStream` or `ByteBuffer` obtained from it should be allowed to escape that block. The one exception is `entry.load()`, which returns your own copy of the content and stays valid afterwards.
 
-A `VfsRoot` is `AutoCloseable` too, but closing one only drops that root: its entries and its `FileSystem` view stop working, and opening the same path again builds a fresh root. The jarfile behind it stays open, because other roots may be reading the same jarfile. Only the `Vfs` releases storage.
+A `VfsRoot` is `AutoCloseable` too, but closing one only drops that root: its entries stop working, its `FileSystem` view starts throwing `ClosedFileSystemException`, and opening the same path again builds a fresh root. The jarfile behind it stays open, because other roots may be reading the same jarfile. Only the `Vfs` releases storage.
+
+So a root does not have to be closed, and there is nothing to leak by not closing one -- it is worth closing when a long-lived `Vfs` opens many roots, since a `Vfs` holds every root it has opened until it is closed itself. An IDE cannot know that, though: with resource analysis switched on, which is the default in Eclipse, `VfsRoot root = vfs.open(path)` is reported as *"Potential resource leak: 'root' may not be closed"*, because `vfs.open()` returns an `AutoCloseable`. Declaring the root in the try-with-resources silences it and costs nothing, and every example on this page does that. Where a root is opened and used without being named -- `vfs.open(path).getEntries()` -- the same warning is reported against the unnamed value, and can be ignored.
 
 Reading anything after the `Vfs` has been closed throws `IOException` rather than returning wrong bytes.
 
@@ -244,7 +254,7 @@ Reading anything after the `Vfs` has been closed throws `IOException` rather tha
 
 A `Vfs` and everything it hands out is safe to use from many threads at once. Two threads that open the same path get the same `VfsRoot`, and only one of them does the work of reading it. This is what lets ClassGraph scan a jarfile in parallel.
 
-That matters more than it might sound, because `java.util.zip.ZipFile` serializes on the instance monitor: every public method takes `synchronized (this)`, and so does every `read` call on the streams it hands out. `classgraph-vfs` never has a cursor to protect -- entries are read through memory-mapped `ByteBuffer` slices with absolute indexing, and the central directory is parsed once into an immutable index -- so entry lookup and entry reads take no locks at all. Entry lookup under `ZipFile` does not merely fail to speed up with more threads, it gets slower; see the measurements in [the classgraph-vfs README](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#concurrency).
+That matters more than it might sound, because `java.util.zip.ZipFile` serializes on the instance monitor: every public method takes `synchronized (this)`, and so does every `read` call on the streams it hands out. `classgraph-vfs` never has a cursor to protect. Every read names the absolute offset it wants: a file is read either through a memory-mapped `ByteBuffer`, which is indexed absolutely, or through `FileChannel#read(ByteBuffer, long)`, which takes the position as an argument rather than carrying one, and which reaches `pread` without taking the channel's position lock. The central directory is parsed once into an immutable index. So entry lookup and entry reads take no locks at all. Entry lookup under `ZipFile` does not merely fail to speed up with more threads, it gets slower; see the measurements in [the classgraph-vfs README](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#concurrency).
 
 ## What is not reported
 
