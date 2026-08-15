@@ -134,6 +134,8 @@ For a **multi-release** jarfile, only the newest version of each entry that the 
 
 A `Vfs` opens things, and owns the file handles, memory mappings and temporary files that back them. It is `AutoCloseable`, and belongs in a try-with-resources block.
 
+A directory or jarfile is opened once however it is named, so the same `VfsRoot` comes back for a plain path, for the `file:` or `jar:` URL of the same thing, for a path that reaches it through a symlink, and, on Windows, for a path written with backslashes rather than forward slashes, or one that names a directory by its 8.3 short name. A root names itself at the canonical path, so `getPath()` is not always the path you opened it by.
+
 | Method | Effect |
 | --- | --- |
 | `VfsRoot open(String path)` | Open a directory or jarfile named by a path, which may contain `!/` sections and may be a URL. Throws `IOException` if it could not be opened or read. |
@@ -177,7 +179,7 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | Method | Returns |
 | --- | --- |
 | `Kind getKind()` | `DIRECTORY`, `ARCHIVE` or `MODULE`. |
-| `String getPath()` | The directory path, or the path of the jarfile with `!/` separating each nested jarfile from the one enclosing it, or the module name. Does not include the package root. |
+| `String getPath()` | The directory path, or the path of the jarfile with `!/` separating each nested jarfile from the one enclosing it, or the module name. Does not include the package root. A directory or jarfile is named by its canonical path, so this is not always the path the root was opened by. |
 | `URI getURI()`<br>`URL getURL()` | The location of the root. Throws `IllegalStateException` if one cannot be formed, which includes a module that does not know its own location. |
 | `File getFile()`<br>`Path getNioPath()` | The directory or jarfile in the filesystem, or null if this root is a module, or a jarfile that was read from a stream or downloaded into RAM rather than to a temporary file. |
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
