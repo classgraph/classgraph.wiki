@@ -53,7 +53,7 @@ The point of the library is that the same three lines of code read all of these,
 | A jarfile arriving on a stream | `vfs.open(inputStream, "name.jar")` |
 | A jarfile already in memory | `vfs.open(bytes, "name.jar")` |
 
-Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects: it is `Iterable<VfsEntry>`, so a for-each loop over the root visits them all, and `getEntries()` and `walk()` are there for the cases a for-each loop does not cover. `root.getKind()` tells you which of `DIRECTORY`, `ARCHIVE` or `MODULE` you got, if you care; most code does not need to.
+Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects: it is `Iterable<VfsEntry>`, so a for-each loop over the root visits them all, and `getEntries()`, `getEntries(prefix)` and `walk()` are there for the cases a for-each loop does not cover. `root.getKind()` tells you which of `DIRECTORY`, `ARCHIVE` or `MODULE` you got, if you care; most code does not need to.
 
 Once you have a `VfsEntry`, there are seven ways to read it, so that you can hand its content to whatever the next piece of code expects without a copy in between:
 
@@ -166,9 +166,7 @@ new Vfs(/* enableNestedJars = */ true, /* enableMultiReleaseVersions = */ false,
 
 | Diagnostics | Effect |
 | --- | --- |
-| `void verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. Throws `IllegalStateException` after the `Vfs` has been closed. |
-
-`verbose()` returns `void` rather than `this`: a method on an `AutoCloseable` that returns the `AutoCloseable` is reported as a resource leak by the resource analysis that Eclipse and VS Code run, both when it is called as a statement and when it is chained onto a constructor in a try-with-resources block, and there is no way to write the call that avoids it.
+| `Vfs verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. Returns `this`, so it can be chained onto the constructor: `try (Vfs vfs = new Vfs().verbose())`. Throws `IllegalStateException` after the `Vfs` has been closed. |
 
 A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once.
 
@@ -185,8 +183,11 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
 | `String getPackageRoot()` | The package root within the root, without a trailing `/`, or the empty string if the whole root is the package root. |
 | `String getModuleName()` | The module's name for a module, or the `Automatic-Module-Name` manifest entry for a jarfile, or null if there is none. |
-| `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it, which is what iterating the root itself gives. Unmodifiable, and in a deterministic order: central directory order for a jarfile, and sorted for a directory or a module, neither of which specifies an order of its own. Does not include directories. |
-| `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is none. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. |
+| `Map<String, String> getManifest()` | The main section of the root's `META-INF/MANIFEST.MF`, keyed case-insensitively by attribute name, or null if the root has no manifest file. Unmodifiable, read on first use and cached. A manifest is really only meaningful for a jarfile, but it is read the same way for a directory and for a module, so an exploded jarfile is described by its manifest just as the jarfile it was exploded from is. A root opened at a package root reports the manifest of the container it was opened within, since that is the one that describes the jarfile as a whole. |
+| `String getManifestEntry(String key)` | The value of one manifest attribute, e.g. `"Class-Path"`, or null if the root has no manifest file or its manifest does not declare that attribute. Attribute names are case insensitive. |
+| `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it, which is what iterating the root itself gives. Unmodifiable, and in a deterministic order: a jarfile's entries come back in the order its central directory holds them, which is the order they were written in; a module's sorted by name; and a directory tree's from the top down, each directory's own files before its subdirectories, with the children of a directory sorted by name. Does not include directories. |
+| `List<VfsEntry> getEntries(String pathPrefix)` | The entries whose name starts with the prefix, in the same order and leaving out the same entries as `getEntries()`. A prefix ending in `/` names a directory, and everything beneath it is returned, however deeply nested; the empty string matches every entry. For a directory tree only the directories that could hold a match are listed, so listing `"BOOT-INF/lib/"` costs far less than listing the whole tree. |
+| `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is no *readable* entry with that name. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. Null does not say which reason applies: for a directory, the name may not exist, may name a directory rather than a file, may name a file the process cannot read, or may point outside the root once `..` sections are resolved; for a jarfile or module, it may not exist, or may be one of the entries [that are not reported](#what-is-not-reported). Test for the file directly if the difference matters. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
 | `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, and closing either one closes the other. |
 | `Vfs getVfs()` | The `Vfs` this root was opened by. |
@@ -231,7 +232,7 @@ try (Vfs vfs = new Vfs();
 
 ## VfsVisitor
 
-Iterating a root, or calling `getEntries()`, builds a list of every file in it. When only some of them are wanted, `walk()` is cheaper: it offers each directory before the entries in it, so an unwanted one can be skipped, and for a directory tree a skipped directory is never even listed.
+Iterating a root, or calling `getEntries()`, builds a list of every file in it. When only some of them are wanted, `walk()` is cheaper: it offers each directory before the entries in it, so an unwanted one can be skipped, and for a directory tree a skipped directory is never even listed. When the wanted entries all sit under one path, `getEntries(prefix)` does exactly this for you.
 
 ```java
 try (Vfs vfs = new Vfs();
@@ -281,3 +282,5 @@ Iterating a root, `getEntries()` and `walk()` report files, not directories, and
 * **Entries whose central directory record is inconsistent** -- a compressed or uncompressed size, an offset, or a local header position that falls outside the file.
 
 Open the `Vfs` with `verbose()` to see which entries were skipped and why.
+
+One thing a **directory** root does still report is a file the process has no permission to read. Telling the files from the subdirectories uses the metadata the walk already reads, and a permission check would cost a second syscall per file, so the walk does not make one. Reading such an entry throws an `IOException`, and `getEntry()` returns null for its name -- so a name that iterating the root reported can still come back null from `getEntry()`.

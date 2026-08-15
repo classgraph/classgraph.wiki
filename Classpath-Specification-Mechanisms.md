@@ -39,14 +39,11 @@ Classpath and module path finding is implemented by the `classgraph-classpath` l
   * ClassGraph's custom jarfile reader has full support for Zip64. This extension of the zip file format is triggered if a jarfile contains more than 65536 entries, or any entry is over 4GB in uncompressed size, or the entire jar is over 4GB in size.
   * ClassGraph's jarfile reader contains workarounds for the Java `ByteBuffer` and array size limit of 2GB, by reading or mmap'ing large jarfiles in 2GB chunks, and seamlessly swapping in new chunks as needed.
 * The package hierarchy being rooted at a non-root path within a jarfile, e.g. `BOOT-INF/classes/` (Spring-Boot), `WEB-INF/classes/` (Tomcat), and `classes/` (Ant). (Note that the standard Java classloaders do not support this.)
-* **Nested lib and ext jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
-  * `lib/`
-  * `lib/ext/`
-  * `main/`
-  * `BOOT-INF/lib/`
-  * `WEB-INF/lib/`
-  * `WEB-INF/lib-provided/`
-  * `META-INF/lib/`
+* **Nested lib jars** at the following relative paths, which are implicitly part of the classpath in some runtime environments. A lib dir is only looked for in classpath elements obtained from a classloader that really does load from it: several of these are also legal package names, and looking for those everywhere would put every jarfile of a package of that name on the classpath. Jarfiles in a subdirectory of a lib dir are found too, since a classloader that adds the jarfiles of a lib dir looks below it as well.
+  * `BOOT-INF/lib/`, `WEB-INF/lib/` and `WEB-INF/lib-provided/`, which are looked for in every classpath element, since neither `BOOT-INF` nor `WEB-INF` can be a real package name (a hyphen is not a legal character in a Java identifier), so a jarfile found in one of them really is on the classpath of the archive that contains it, rather than a resource that happens to be a jarfile.
+  * `META-INF/lib/`, which is only looked for in classpath elements obtained from an OSGi framework (Eclipse Equinox or Apache Felix), since an OSGi bundle names the jarfiles it loads from in its `Bundle-ClassPath` manifest attribute, and by convention keeps them there.
+  * `lib/`, which is only looked for in classpath elements obtained from Tomcat or TomEE, which serve the container's shared jarfiles from a `lib/` dir of their own, or from Uno-Jar/One-JAR.
+  * `main/`, which is only looked for in classpath elements obtained from Uno-Jar/One-JAR, which puts the jarfile it launches there, and the jarfiles that jarfile depends upon in `lib/`.
 * **Auto-detects nested package roots** at the following relative paths, which are implicitly part of the classpath in some runtime environments:
   * `BOOT-INF/classes/` and `WEB-INF/classes/`, which are looked for in every classpath element, since neither `BOOT-INF` nor `WEB-INF` can be a real package name (a hyphen is not a legal character in a Java identifier).
   * `classes/` and `test-classes/`, which are only looked for in classpath elements obtained from a general-purpose classloader. These are both legal package names, so treating them as package roots is a heuristic rather than a certainty.

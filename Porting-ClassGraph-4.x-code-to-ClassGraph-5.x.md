@@ -1080,12 +1080,17 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 finds classpath elements from the same custom container classloaders — Spring Boot, Tomcat, JBoss,
 WebLogic, Quarkus and the rest.
 
-The classpath it returns is the full, expanded classpath: the jarfiles in a jar's automatic lib dirs
-(`lib/`, `BOOT-INF/lib/`, `WEB-INF/lib/`), and the entries of its manifest's `Class-Path` and
+The classpath it returns is the full, expanded classpath: the jarfiles in a classpath element's
+automatic lib dirs (`BOOT-INF/lib/` and `WEB-INF/lib/` everywhere, plus the ones the classloader it
+came from loads from, such as `lib/` for Tomcat), and the entries of its manifest's `Class-Path` and
 `Bundle-ClassPath` attributes, followed recursively, each reported directly after the element that
-declared it. Reading those manifests means opening the jarfiles, so `Classpath` is `AutoCloseable`;
-the entries can still be read after it has been closed. While it is open, those jarfiles are too, so
-`Classpath#getVfs()` hands back the
+declared it. A directory is expanded the same way a jarfile is, so an exploded jarfile declares the
+same children the jarfile it was exploded from did, and a child named by a relative path is resolved
+beside the element that declared it, in whatever `FileSystem` that element lives in.
+
+Reading those manifests means opening the classpath elements, so `Classpath` is `AutoCloseable`; the
+entries can still be read after it has been closed. While it is open, those elements are open too,
+so `Classpath#getVfs()` hands back the
 [virtual filesystem](#read-directories-jarfiles-and-modules-without-scanning) they were read through,
 so `ClasspathEntry#open(Vfs)` reads a classpath element without opening it a second time.
 

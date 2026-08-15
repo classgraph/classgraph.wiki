@@ -128,6 +128,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       }
       ```
 
+      A handler can also override `getPackageRootPrefixes()` and `getLibDirPrefixes()`, which both default to an empty array. The first names the directories the classloader may root the package hierarchy at, e.g. `"BOOT-INF/classes/"`, which are looked for within each classpath entry and stripped if present. The second names the directories the classloader loads jarfiles from without listing them as classpath entries, e.g. `"BOOT-INF/lib/"`; the jarfiles found in one, at any depth, are added to the classpath after the entry that contains them. Only declare a prefix the classloader really uses: several of the conventional names are also legal package names, so declaring `"classes/"` or `"lib/"` for a classloader that does not use them would make a real package of that name be misread.
+
       ```java
       try (ScanResult scanResult = new ClassGraph()
               .registerClassLoaderHandler(new MyClassLoaderHandler())
