@@ -451,7 +451,7 @@ switch one option away from its default:
 
 ```java
 GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
-        new GraphVizDotFileOptions().layoutSize(12, 8).hideFields().hideMethods());
+        new GraphVizDotFileOptions().setLayoutSize(12, 8).hideFields().hideMethods());
 ```
 
 | ClassGraph 4.x (on `ClassInfoList`) | ClassGraph 5.x (on `GraphVizDotFile`) |
@@ -466,7 +466,7 @@ GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
 | `generateGraphVizDotFileFromInterClassDependencies(float, float, boolean)` | `generateFromInterClassDependencies(scanResult, classes, options)` |
 | `generateGraphVizDotFileFromClassDependencies()` (deprecated) | `generateFromInterClassDependencies(scanResult, classes)` |
 
-The options, with their defaults: `layoutSize(10.5f, 8.0f)`; `hideFields()`,
+The options, with their defaults: `setLayoutSize(10.5f, 8.0f)`; `hideFields()`,
 `hideFieldTypeDependencyEdges()`, `hideMethods()`, `hideMethodTypeDependencyEdges()`,
 `hideAnnotations()` and `hideAnnotationDependencyEdges()` (everything is shown by default, subject to
 the corresponding `ClassGraph#enable*Info()` call having been made before the scan);
@@ -1094,16 +1094,16 @@ non-system, and the module path switches the JVM was launched with:
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
     for (ClasspathEntry entry : classpath) {
-        System.out.println(entry.location());
+        System.out.println(entry.getLocation());
     }
 }
 ```
 
 `ClasspathFinder` has the same classloader, module layer and classpath override methods as
 `ClassGraph` (`overrideClasspath`, `overrideClassLoaders`, `addClassLoader`,
-`ignoreParentClassLoaders`, `overrideModuleLayers`, `addModuleLayer`, `ignoreModules`, `verbose`), and
-finds classpath elements from the same custom container classloaders — Spring Boot, Tomcat, JBoss,
-WebLogic, Quarkus and the rest.
+`ignoreParentClassLoaders`, `overrideModuleLayers`, `addModuleLayer`, `disableModuleScanning`,
+`verbose`), and finds classpath elements from the same custom container classloaders — Spring Boot,
+Tomcat, JBoss, WebLogic, Quarkus and the rest.
 
 The classpath it returns is the full, expanded classpath: the jarfiles in a classpath element's
 automatic lib dirs (`BOOT-INF/lib/` and `WEB-INF/lib/` everywhere, plus the ones the classloader it

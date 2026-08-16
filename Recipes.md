@@ -702,9 +702,9 @@ A `ClasspathEntry` gives the location, the classloader that produced it, and the
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
     for (ClasspathEntry entry : classpath) {
-        System.out.println(entry.location()
-                + "  [" + entry.classLoaderName() + "]"
-                + "  roots=" + entry.packageRootPrefixes());
+        System.out.println(entry.getLocation()
+                + "  [" + entry.getClassLoaderName() + "]"
+                + "  roots=" + entry.getPackageRootPrefixes());
     }
 }
 ```
@@ -889,7 +889,7 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 
 There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a remote scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
 
-`entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.location()` and parsing that back. That is what lets it reach an element a location cannot name, such as a `Path` in a filesystem other than the default one. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
+`entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.getLocation()` and parsing that back. That is what lets it reach an element a location cannot name, such as a `Path` in a filesystem other than the default one. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 
 `classpath.getVfs()` is the virtual filesystem that the classpath was found through -- the jarfiles' manifests were read through it, so they are still open and their central directories have already been parsed. Opening a `new Vfs()` here instead would read every jarfile on the classpath a second time. It is closed by `classpath.close()`, so nothing it hands out should escape the `try` block.
 
@@ -988,7 +988,7 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
     String dot = GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
             new GraphVizDotFileOptions()
                     .hideFields().hideMethods().hideAnnotations()
-                    .layoutSize(20f, 12f));
+                    .setLayoutSize(20f, 12f));
 }
 ```
 

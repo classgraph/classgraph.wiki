@@ -72,27 +72,28 @@ Every method is static, and takes the `ScanResult` the classes came from, and th
 
 ## GraphVizDotFileOptions
 
-A freshly constructed `GraphVizDotFileOptions` holds the defaults. Each method switches one option away from its default and returns `this`, so options can be chained:
+A freshly constructed `GraphVizDotFileOptions` holds the defaults. Each method sets one option and returns `this`, so options can be chained:
 
 ```java
 GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
-        new GraphVizDotFileOptions().layoutSize(12, 8).hideFields().hideMethods());
+        new GraphVizDotFileOptions().setLayoutSize(12, 8).hideFields().hideMethods());
 ```
 
-| Method | Effect | Default |
-| --- | --- | --- |
-| `layoutSize(float sizeX, float sizeY)` | The image output size in inches, for when GraphViz renders the file. | 10.5 by 8 inches |
-| `hideFields()` | Do not show fields within class boxes. | fields shown |
-| `hideFieldTypeDependencyEdges()` | Do not draw edges from a class to the types of its fields. | edges shown |
-| `hideMethods()` | Do not show methods within class boxes. | methods shown |
-| `hideMethodTypeDependencyEdges()` | Do not draw edges from a class to its methods' return and parameter types. | edges shown |
-| `hideAnnotations()` | Do not show annotations within class boxes. Covers annotations on the class, and on its fields, its methods and their parameters. | annotations shown |
-| `hideAnnotationDependencyEdges()` | Do not draw edges from a class to the annotations on it. | edges shown |
-| `useFullyQualifiedNames()` | Show class names in field and method type signatures fully qualified. | package name stripped |
-| `includeExternalClasses()` | Show external (non-accepted) classes in the inter-class dependency graph. Only has an effect if `ClassGraph#enableExternalClasses()` was called before scanning. | follows the scan's own setting |
-| `excludeExternalClasses()` | Do not show external classes in the inter-class dependency graph, even if `ClassGraph#enableExternalClasses()` was called. | follows the scan's own setting |
+Every option can be set either way round, so an instance handed on from elsewhere can be moved to whichever setting is wanted, rather than only away from the default:
 
-The inter-class dependency graph reads only `layoutSize`, `includeExternalClasses` and `excludeExternalClasses` -- the options that show or hide the contents of a class box have no effect on it, since it does not draw class contents.
+| Methods | Effect | Default |
+| --- | --- | --- |
+| `setLayoutSize(float sizeX, float sizeY)` | The image output size in inches, for when GraphViz renders the file. | 10.5 by 8 inches |
+| `showFields()` / `hideFields()` | Show or do not show fields within class boxes. | shown |
+| `showFieldTypeDependencyEdges()` / `hideFieldTypeDependencyEdges()` | Draw or do not draw edges from a class to the types of its fields. | drawn |
+| `showMethods()` / `hideMethods()` | Show or do not show methods within class boxes. | shown |
+| `showMethodTypeDependencyEdges()` / `hideMethodTypeDependencyEdges()` | Draw or do not draw edges from a class to its methods' return and parameter types. | drawn |
+| `showAnnotations()` / `hideAnnotations()` | Show or do not show annotations within class boxes. Covers annotations on the class, and on its fields, its methods and their parameters. | shown |
+| `showAnnotationDependencyEdges()` / `hideAnnotationDependencyEdges()` | Draw or do not draw edges from a class to the annotations on it. | drawn |
+| `useSimpleNames()` / `useFullyQualifiedNames()` | Show class names in field and method type signatures with the package name stripped, or fully qualified. | package name stripped |
+| `includeExternalClasses()` / `excludeExternalClasses()` | Show or do not show external (non-accepted) classes in the inter-class dependency graph. `includeExternalClasses()` only has an effect if `ClassGraph#enableExternalClasses()` was called before scanning; `excludeExternalClasses()` hides them even if it was. | follows the scan's own setting |
+
+The inter-class dependency graph reads only `setLayoutSize`, `includeExternalClasses` and `excludeExternalClasses` -- the options that show or hide the contents of a class box have no effect on it, since it does not draw class contents.
 
 ## What has to be enabled before scanning
 

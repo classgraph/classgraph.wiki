@@ -300,7 +300,7 @@ A `VfsRoot` is `AutoCloseable` too, but closing one only drops that root: its en
 
 So a root does not have to be closed, and there is nothing to leak by not closing one -- it is worth closing when a long-lived `Vfs` opens many roots, since a `Vfs` holds every root it has opened until it is closed itself. An IDE cannot know that, though: with resource analysis switched on, which is the default in Eclipse, `VfsRoot root = vfs.open(path)` is reported as *"Potential resource leak: 'root' may not be closed"*, because `vfs.open()` returns an `AutoCloseable`. Declaring the root in the try-with-resources silences it and costs nothing, and every example on this page does that. Where a root is opened and used without being named -- `vfs.open(path).getEntries()` -- the same warning is reported against the unnamed value, and can be ignored.
 
-Reading anything after the `Vfs` has been closed throws `IOException` rather than returning wrong bytes.
+Asking a closed `Vfs`, or a closed `VfsRoot`, for anything it holds throws `IOException` rather than returning wrong bytes, a closed object, or a stale answer out of a cache that was filled while it was still open.
 
 ## Thread safety
 
