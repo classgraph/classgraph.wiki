@@ -1038,6 +1038,14 @@ calls return** — copy it first if you need to modify it.
   cell wrapped, so a class with heavily annotated methods produced a node many times wider than it
   needed to be. The annotation cell now wraps at the same width. The same annotations, methods and
   parameters are listed; only the layout changes.
+* **`getResourcesWithPathIgnoringAccept()` now matches the path exactly on every operating system.**
+  For a directory classpath element, 4.x looked the path up through the filesystem, and the
+  filesystems of Windows and macOS ignore case — so on those two,
+  `getResourcesWithPathIgnoringAccept("com/xyz/widget.xml")` found a file stored as
+  `com/xyz/Widget.xml`, while the same call found nothing on Linux, and nothing on any of the three
+  for the same tree packaged as a jarfile. 5.x matches the case of every character everywhere, so a
+  path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an exact
+  match and is unchanged.
 * **`getURL()` now works for system modules and jlink'd runtime images.** `Resource#getURL()`,
   `Resource#getClasspathElementURL()`, `ClassInfo#getClasspathElementURL()` and
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.

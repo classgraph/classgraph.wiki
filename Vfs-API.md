@@ -28,6 +28,7 @@ try (Vfs vfs = new Vfs();
 * [One interface over every kind of storage](#one-interface-over-every-kind-of-storage)
 * [Reading through java.nio.file](#reading-through-javaniofile)
 * [Nested jarfiles, package roots and multi-release jarfiles](#nested-jarfiles-package-roots-and-multi-release-jarfiles)
+* [Matching entry names](#matching-entry-names)
 * [Vfs](#vfs)
 * [VfsRoot](#vfsroot)
 * [VfsEntry](#vfsentry)
@@ -130,6 +131,24 @@ try (Vfs vfs = new Vfs();
 
 For a **multi-release** jarfile, only the newest version of each entry that the running JVM can use is reported, and the `META-INF/versions/<version>/` prefix is stripped from the name -- so `getEntry("com/xyz/Widget.class")` returns the right version of the class for this JVM, and `META-INF/versions/` never appears in an entry name. Construct the `Vfs` with multi-release versions enabled to see every version instead.
 
+## Matching entry names
+
+`getEntry(name)` matches the name exactly, including the case of every character, on every operating system and for every kind of root, so a name it finds is a name a classloader will also find.
+
+That is worth saying because the filesystem underneath does not always agree. Windows and macOS ignore case, so asking the filesystem for `com/xyz/widget.txt` hands back a file stored as `Com/Xyz/Widget.txt`; Linux does not, and neither does a jarfile or a module on any of the three, since each carries its own exact namespace. Left to the storage, the same tree would answer the same question four different ways depending on where it was read and whether it had been unpacked. A lookup that a case-insensitive filesystem answered by folding the case of the name is therefore rejected here, rather than handing back an entry under a name that is not the one it is stored under. A name that reaches a file through a symbolic link is the one exception: following the link changes the path by more than the case of its characters, which is the only thing that tells a folded name from a followed link, so on a case-insensitive filesystem such a name can still be found in a case it is not stored in.
+
+When the case should be ignored instead, ask for that:
+
+```java
+// Finds "Com/Xyz/Widget.txt" too
+VfsEntry entry = root.getEntryCaseInsensitive("com/xyz/widget.txt");
+
+// Every entry whose name matches when case is ignored
+List<VfsEntry> entries = root.getEntriesCaseInsensitive("com/xyz/widget.txt");
+```
+
+A root can hold more than one entry whose names differ only in case -- a zipfile is free to store both `META-INF/MANIFEST.MF` and `meta-inf/manifest.mf`, and a case-sensitive filesystem is free to hold both as files -- which is why the second one exists. `getEntryCaseInsensitive` returns the first of them in the order `getEntries()` reports, whether or not a later one matches the name exactly, so call `getEntry` first if an exactly named entry should win. Both behave the same way on every operating system and for every kind of root, and the entries they return carry the name they are stored under, not the name they were asked for. Only the directories on the way to the name are listed, so neither costs much more than an exact lookup does.
+
 ## Vfs
 
 A `Vfs` opens things, and owns the file handles, memory mappings and temporary files that back them. It is `AutoCloseable`, and belongs in a try-with-resources block.
@@ -185,11 +204,13 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
 | `String getPackageRoot()` | The package root within the root, without a trailing `/`, or the empty string if the whole root is the package root. |
 | `String getModuleName()` | The module's name for a module, or the `Automatic-Module-Name` manifest entry for a jarfile, or null if there is none. |
-| `Map<String, String> getManifest()` | The main section of the root's `META-INF/MANIFEST.MF`, keyed case-insensitively by attribute name, or null if the root has no manifest file. Unmodifiable, read on first use and cached. A manifest is really only meaningful for a jarfile, but it is read the same way for a directory and for a module, so an exploded jarfile is described by its manifest just as the jarfile it was exploded from is. A root opened at a package root reports the manifest of the container it was opened within, since that is the one that describes the jarfile as a whole. |
+| `Map<String, String> getManifest()` | The main section of the root's `META-INF/MANIFEST.MF`, keyed case-insensitively by attribute name, or null if the root has no manifest file. Unmodifiable, read on first use and cached. A manifest is really only meaningful for a jarfile, but it is read the same way for a directory and for a module, so an exploded jarfile is described by its manifest just as the jarfile it was exploded from is. A root opened at a package root reports the manifest of the container it was opened within, since that is the one that describes the jarfile as a whole. A jarfile written by a tool that lower-cased its entry names still has a manifest, and it is found: the canonical name is looked for first, and then the same name with the case of both ignored. A module is the one exception, because searching one that way means listing the whole module, and a module of the running JDK carries no manifest at all. |
 | `String getManifestEntry(String key)` | The value of one manifest attribute, e.g. `"Class-Path"`, or null if the root has no manifest file or its manifest does not declare that attribute. Attribute names are case insensitive. |
 | `List<VfsEntry> getEntries()` | Every file under the package root, named relative to it, which is what iterating the root itself gives. Unmodifiable, and in a deterministic order: a jarfile's entries come back in the order its central directory holds them, which is the order they were written in; a module's sorted by name; and a directory tree's from the top down, each directory's own files before its subdirectories, with the children of a directory sorted by name. Does not include directories. |
 | `List<VfsEntry> getEntries(String pathPrefix)` | The entries whose name starts with the prefix, in the same order and leaving out the same entries as `getEntries()`. A prefix ending in `/` names a directory, and everything beneath it is returned, however deeply nested; the empty string matches every entry. For a directory tree only the directories that could hold a match are listed, so listing `"BOOT-INF/lib/"` costs far less than listing the whole tree. |
-| `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is no *readable* entry with that name. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. Null does not say which reason applies: for a directory, the name may not exist, may name a directory rather than a file, may name a file the process cannot read, or may point outside the root once `..` sections are resolved; for a jarfile or module, it may not exist, or may be one of the entries [that are not reported](#what-is-not-reported). Test for the file directly if the difference matters. |
+| `VfsEntry getEntry(String name)` | The entry with that name, relative to the package root, or null if there is no *readable* entry with that name. The name is [matched exactly](#matching-entry-names), including the case of every character. If a jarfile holds more than one entry with the same name, the first is returned, which is the one a classloader would find. Null does not say which reason applies: for a directory, the name may not exist, may name a directory rather than a file, may name a file the process cannot read, or may point outside the root once `..` sections are resolved; for a jarfile or module, it may not exist, or may be one of the entries [that are not reported](#what-is-not-reported). Test for the file directly if the difference matters. |
+| `VfsEntry getEntryCaseInsensitive(String name)` | The first entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them, or null for the same reasons `getEntry()` returns null. Ignores the case on every operating system and for every kind of root. |
+| `List<VfsEntry> getEntriesCaseInsensitive(String name)` | Every entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them. Unmodifiable. A root can hold several: a zipfile is free to store both `META-INF/MANIFEST.MF` and `meta-inf/manifest.mf`, and a case-sensitive filesystem is free to hold both as files. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
 | `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, and closing either one closes the other. |
 | `Vfs getVfs()` | The `Vfs` this root was opened by. |
