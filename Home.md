@@ -126,7 +126,7 @@ So the "tl;dr" version is:
 1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be *exported*, either to ClassGraph or to the world.
 2. If ClassGraph cannot read your classpath from your classloader, you need to open the module containing your classloader to ClassGraph, or add Narcissus to your project.
 
-Your options for opening the module or package to ClassGraph or to the world, given a module name of `your.module`, are:
+Your options for opening the module or package to ClassGraph or to the world, given a module name of `your.module` and a package name of `your.pkg`, are:
 
 1. Open the entire module for reflection:
   ```java
@@ -138,13 +138,13 @@ Your options for opening the module or package to ClassGraph or to the world, gi
   ```java
     module your.module {
         requires io.github.classgraph;
-        opens some.package;
+        opens your.pkg;
     }
   ```
 3. Open selected package(s) to ClassGraph specifically:
   ```java
     module your.module {
         requires io.github.classgraph;
-        opens some.package to io.github.classgraph;
+        opens your.pkg to io.github.classgraph;
     }
   ```

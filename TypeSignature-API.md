@@ -117,8 +117,8 @@ interface Base<T> {
     T getT();
 }
 
-class DerivedA implements Base<String>  { }
-class DerivedB implements Base<Integer> { }
+class DerivedA implements Base<String>  { public String  getT() { return ""; } }
+class DerivedB implements Base<Integer> { public Integer getT() { return 0;  } }
 ```
 
 the result type of `Base#getT()` is genuinely just `T`. It is `String` only when viewed through `DerivedA`, and `Integer` only when viewed through `DerivedB`.

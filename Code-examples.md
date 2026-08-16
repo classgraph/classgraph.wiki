@@ -182,6 +182,7 @@ Annotations (optionally with parameters) can be added to types in Java. The foll
 ```java
 public class TypeAnnotation {
     @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.TYPE_USE)
     public @interface Size {
         int value();
     }
