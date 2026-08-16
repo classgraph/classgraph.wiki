@@ -1170,40 +1170,63 @@ See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for the
 
 ## Appendix A: internal package moves
 
-ClassGraph's internal classes used to live under a top-level `nonapi` package. Each module's internals
-now sit under that module's own package, in a package named `internal`, and are exported only to the
-ClassGraph modules above them:
+ClassGraph's internal classes used to live under a top-level `nonapi` package. Each library's
+internals now sit in a package named `internal` under that library's own package, exported only to
+the ClassGraph libraries above it. The core library is the exception: nothing is layered on top of
+it, so its internals need no export at all, and are package-private in `io.github.classgraph`.
+
+These packages moved as a whole:
 
 | Was | Is now |
 | --- | --- |
-| `nonapi.io.github.classgraph.utils` | `io.github.classgraph.base.internal.utils` |
 | `nonapi.io.github.classgraph.reflection` | `io.github.classgraph.base.internal.reflection` |
-| `nonapi.io.github.classgraph.concurrency` | `io.github.classgraph.base.internal.concurrency` |
-| `nonapi.io.github.classgraph.recycler` | `io.github.classgraph.base.internal.recycler` |
+| `nonapi.io.github.classgraph.recycler` | `io.github.classgraph.vfs.internal` |
 | `nonapi.io.github.classgraph.fastzipfilereader` | `io.github.classgraph.vfs.internal.zip` |
 | `nonapi.io.github.classgraph.fileslice` | `io.github.classgraph.vfs.internal.slice` |
 | `nonapi.io.github.classgraph.fileslice.reader` | `io.github.classgraph.vfs.internal.slice.reader` |
-| `nonapi.io.github.classgraph.classpath` | `io.github.classgraph.classpath.internal` |
 | `nonapi.io.github.classgraph.classloaderhandler` | `io.github.classgraph.classpath.internal.classloaderhandler` |
-| `nonapi.io.github.classgraph.types` | `io.github.classgraph.internal.types` |
+| `nonapi.io.github.classgraph.types` | `io.github.classgraph`, package-private |
 | `nonapi.io.github.classgraph.json` | *(deleted — see [JSON serialization](#json-serialization))* |
 
-Three classes did not follow the row their old package maps to. `Parser` and `ParseException` are
-generic parsing machinery rather than anything to do with Java type signatures, so they are in
-`io.github.classgraph.base.internal.parser`; only `TypeUtils` is left in
-`io.github.classgraph.internal.types`. `CallStackReader` is a `StackWalker` wrapper rather than
-anything to do with finding a classpath, so it is in `io.github.classgraph.base.internal.reflection`.
+`Parser` and `ParseException` were renamed `TypeSignatureParser` and `TypeSignatureParseException`
+when they moved, since parsing type signatures is all they do.
 
-`nonapi.io.github.classgraph.scanspec` held the settings of a scan, which are now split across the
-modules that read them: `ScanSpec` is in `io.github.classgraph.internal.scanspec`, the classpath and
-classloader settings are in `io.github.classgraph.classpath.internal.spec`, the jarfile-reading
-settings are in `io.github.classgraph.vfs.internal.spec`, and `AcceptReject` — which is glob matching
-rather than a setting — is in `io.github.classgraph.base.internal.utils`.
+The other four packages were split up, because each had collected classes belonging to different
+libraries:
 
-Nothing in the public API refers to these packages, so this only affects code that reached into
-ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were depending on an
-internal class, say so in an [issue](https://github.com/classgraph/classgraph/issues) — it usually
-means something is missing from the public API.
+* **`nonapi.io.github.classgraph.utils`** was a grab bag. `Assert`, `CollectionUtils`,
+  `ProxyingInputStream`, `StringUtils` and `VersionFinder` are in
+  `io.github.classgraph.base.internal.utils`; the path and URL code — `FastPathResolver`,
+  `FileUtils`, and `URLPathEncoder`, now `URLPaths` — is in
+  `io.github.classgraph.base.internal.path`; and `LogNode` is in
+  `io.github.classgraph.base.internal.log`. `JarUtils` was three unrelated things under one name, so
+  it is gone: splitting and joining path strings is `PathList` and reading their syntax is
+  `PathSyntax`, both in `io.github.classgraph.base.internal.path`, converting between a classfile
+  path and a class name is `ClassNames`, and deriving an automatic module name from a jar's filename
+  is `AutomaticModuleName`, both package-private in `io.github.classgraph`.
+* **`nonapi.io.github.classgraph.concurrency`** held both shared machinery and the scanner's thread
+  pool. `InterruptionChecker` and `SingletonMap` are used by every library, so they are in
+  `io.github.classgraph.base.internal.concurrency`; `WorkQueue`, `SimpleThreadFactory` and
+  `AutoCloseableExecutorService` only ever run a scan, so they are package-private in
+  `io.github.classgraph`.
+* **`nonapi.io.github.classgraph.scanspec`** held the settings of a scan, which are now split across
+  the libraries that read them: `ScanSpec` is package-private in `io.github.classgraph`, the
+  classpath and classloader settings are `ClasspathSpec` in
+  `io.github.classgraph.classpath.internal`, the jarfile-reading settings are `VfsSpec` in
+  `io.github.classgraph.vfs.internal`, and `AcceptReject` — which is glob matching rather than a
+  setting — is in `io.github.classgraph.base.internal.filter`.
+* **`nonapi.io.github.classgraph.classpath`** is now mostly public API: `ClasspathFinder`,
+  `ClasspathOrder` and `ClassLoaderOrder` are in `io.github.classgraph.classpath`, along with the
+  rest of [the new classpath API](#find-the-classpath-without-scanning). `CallStackReader`,
+  `ClassLoaderFinder`, `ModuleFinder` and `ClassLoaderOrder`'s implementation stayed internal, in
+  `io.github.classgraph.classpath.internal`. `SystemJarFinder` is gone: it looked for the `rt.jar`
+  and `lib/ext` jars of a pre-JDK-9 runtime, which 5.x does not run on.
+
+Nothing in the public API refers to the internal packages, so their moves only affect code that
+reached into ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were
+depending on an internal class, say so in an
+[issue](https://github.com/classgraph/classgraph/issues) — it usually means something is missing
+from the public API.
 
 Note also that `Classpath` is spelled with a lowercase `p` throughout the new classpath API —
 `Classpath`, `ClasspathEntry`, `ClasspathFinder` — matching `ClassGraph#getClasspath()`,
