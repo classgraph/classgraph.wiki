@@ -164,6 +164,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
+| `Iterator<VfsRoot> iterator()` | The roots that are currently open in this `Vfs`, sorted by path. A snapshot, so a root opened or closed by another thread afterwards does not change what it reports. |
 | `boolean hasTempFiles()` | Whether anything read through this `Vfs` had to be extracted to a temporary file, i.e. whether closing it will have to delete anything from disk. |
 | `void close()` | Close every root this `Vfs` opened, release every file handle and memory mapping, and delete every temporary file. |
 
@@ -189,7 +190,15 @@ new Vfs(/* enableNestedJars = */ true, /* enableMultiReleaseVersions = */ false,
 | --- | --- |
 | `Vfs verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. Returns `this`, so it can be chained onto the constructor: `try (Vfs vfs = new Vfs().verbose())`. Throws `IllegalStateException` after the `Vfs` has been closed. |
 
-A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once.
+A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once. A `Vfs` is `Iterable<VfsRoot>`, just as a `VfsRoot` is `Iterable<VfsEntry>`, so a for-each loop over it visits the roots that are currently open:
+
+```java
+for (VfsRoot root : vfs) {
+    System.out.println(root.getPath());
+}
+```
+
+Each root is reported once, however many paths it was opened by, and a root that has been closed, or that was read from a stream or a byte array rather than opened from a path, is not among them.
 
 ## VfsRoot
 
