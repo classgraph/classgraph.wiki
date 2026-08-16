@@ -1050,6 +1050,15 @@ calls return** — copy it first if you need to modify it.
   return a fresh modifiable empty list in that one case, and an unmodifiable one otherwise. Adding to
   the returned list never affected the scan result, so the only change is that it now throws
   `UnsupportedOperationException`.
+* **`ClassInfoList` and `AnnotationInfoList` now compare as plain lists.** In 4.x their `equals()` and
+  `hashCode()` took something beyond the elements into account: the set of classes or annotations that
+  were *directly* related, rather than reached transitively. That broke symmetry with every other
+  `List` — `new ArrayList<>(classInfoList).equals(classInfoList)` was true while
+  `classInfoList.equals(new ArrayList<>(classInfoList))` was false, and the two hashed differently, so
+  a result list and a plain copy of it were not interchangeable in a `HashSet` or `HashMap`, and
+  `contains()` or `indexOf()` over a collection of lists found one but not the other. Both now compare
+  and hash on their elements alone, like every other result list. If you were relying on the old
+  behavior to tell two lists apart, compare `directOnly()` as well.
 * **Method annotations now wrap in the class graph `.dot` file.** In the node for a class, each method
   is a row of three cells — its annotations, its name, and its parameters — and only the parameter
   cell wrapped, so a class with heavily annotated methods produced a node many times wider than it
