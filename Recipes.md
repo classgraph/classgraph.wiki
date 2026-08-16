@@ -76,6 +76,7 @@ import io.github.classgraph.viz.*;
   * [Read a jarfile from a URL, a stream, or memory](#read-a-jarfile-from-a-url-a-stream-or-memory)
   * [Hand any of it to code that reads through java.nio.file](#hand-any-of-it-to-code-that-reads-through-javaniofile)
   * [List every resource on the classpath, without the scanner](#list-every-resource-on-the-classpath-without-the-scanner)
+  * [Read from many threads at once](#read-from-many-threads-at-once)
 * [Dependencies and diagrams](#dependencies-and-diagrams)
   * [List what a class depends on](#list-what-a-class-depends-on)
   * [List what depends on a class](#list-what-depends-on-a-class)
@@ -892,6 +893,65 @@ There is no need to ask whether a classpath entry is a directory, a jarfile, a j
 `entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.location()` and parsing that back. That is what lets it reach an element a location cannot name, such as a `Path` in a filesystem other than the default one. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 
 `classpath.getVfs()` is the virtual filesystem that the classpath was found through -- the jarfiles' manifests were read through it, so they are still open and their central directories have already been parsed. Opening a `new Vfs()` here instead would read every jarfile on the classpath a second time. It is closed by `classpath.close()`, so nothing it hands out should escape the `try` block.
+
+### Read from many threads at once
+
+A `Vfs` and everything it hands out is safe to use from as many threads as you like, and entry lookups and entry reads take no locks at all, so reading gets faster with every thread you give it -- unlike `java.util.zip.ZipFile`, which serializes every call on the instance monitor. The way to make use of that is one `Callable` per entry on an executor, and a `get()` loop to join them at the end:
+
+```java
+try (Vfs vfs = new Vfs();
+        VfsRoot root = vfs.open("/path/to/library.jar")) {
+    ExecutorService executor = Executors.newFixedThreadPool(
+            Runtime.getRuntime().availableProcessors());
+    try {
+        List<Future<String>> futures = new ArrayList<>();
+        for (VfsEntry entry : root) {
+            futures.add(executor.submit(() -> {
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                try (CloseableByteBuffer content = entry.read()) {
+                    digest.update(content.getByteBuffer());
+                }
+                return entry.getName() + "  " + HexFormat.of().formatHex(digest.digest());
+            }));
+        }
+        // Join here, inside the block, while the Vfs is still open
+        for (Future<String> future : futures) {
+            System.out.println(future.get());
+        }
+    } finally {
+        executor.shutdown();
+    }
+}
+```
+
+The join is not there only to collect the results: it has to be inside the try-with-resources block, because closing the `Vfs` releases the file handles and memory mappings the tasks are reading through, and a task still running when that happens fails with an `IOException`. Nor may a task return anything that points back into the `Vfs` -- which is why the digest above is computed in the task rather than the buffer being passed back. A `byte[]` from `entry.load()` is the exception: it is your own copy, and stays valid afterwards.
+
+Every task shares the one `Vfs`, and should: two threads that open the same path get the same `VfsRoot`, and only one of them does the work of reading it, so a `Vfs` per thread would read the same jarfile once per thread. `Future#get()` wraps whatever a task threw in an `ExecutionException`, so an unreadable entry surfaces there rather than on the thread that read it.
+
+To read a whole classpath, put one task per classpath entry instead, and let each one open its own root:
+
+```java
+try (Classpath classpath = new ClasspathFinder().find()) {
+    Vfs vfs = classpath.getVfs();
+    ExecutorService executor = Executors.newFixedThreadPool(
+            Runtime.getRuntime().availableProcessors());
+    try {
+        List<Future<Integer>> futures = new ArrayList<>();
+        for (ClasspathEntry entry : classpath) {
+            futures.add(executor.submit(() -> entry.open(vfs).getEntries().size()));
+        }
+        int total = 0;
+        for (Future<Integer> future : futures) {
+            total += future.get();
+        }
+        System.out.println(total + " files on the classpath");
+    } finally {
+        executor.shutdown();
+    }
+}
+```
+
+That is the shape of ClassGraph's own scan: one work unit per classpath element, all of them reading through one shared `Vfs`. To run a scan on an executor you already have, see [Scan on a thread pool you control](#scan-on-a-thread-pool-you-control).
 
 ## Dependencies and diagrams
 

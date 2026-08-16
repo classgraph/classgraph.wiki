@@ -295,6 +295,8 @@ A `Vfs` and everything it hands out is safe to use from many threads at once. Tw
 
 That matters more than it might sound, because `java.util.zip.ZipFile` serializes on the instance monitor: every public method takes `synchronized (this)`, and so does every `read` call on the streams it hands out. `classgraph-vfs` never has a cursor to protect. Every read names the absolute offset it wants: a file is read either through a memory-mapped `ByteBuffer`, which is indexed absolutely, or through `FileChannel#read(ByteBuffer, long)`, which takes the position as an argument rather than carrying one, and which reaches `pread` without taking the channel's position lock. The central directory is parsed once into an immutable index. So entry lookup and entry reads take no locks at all. Entry lookup under `ZipFile` does not merely fail to speed up with more threads, it gets slower; see the measurements in [the classgraph-vfs README](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#concurrency).
 
+[Read from many threads at once](https://github.com/classgraph/classgraph/wiki/Recipes#read-from-many-threads-at-once) in the recipes shows the shape of it: one `Callable` per entry or per root, one `Vfs` shared by all of them, and a join before the `Vfs` is closed -- the one rule to get right, since closing the `Vfs` releases the storage that a task still running is reading through.
+
 ## What is not reported
 
 Iterating a root, `getEntries()` and `walk()` report files, not directories, and skip anything that cannot be read as a file:

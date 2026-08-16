@@ -1,4 +1,4 @@
-See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API), and the [Recipes](https://github.com/classgraph/classgraph/wiki/Recipes) page for about fifty short worked examples.
+See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/wiki/ClassGraph-API), and the [Recipes](https://github.com/classgraph/classgraph/wiki/Recipes) page for over sixty short worked examples.
 
 ### Contents
 
