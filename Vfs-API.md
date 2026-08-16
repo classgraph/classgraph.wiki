@@ -170,25 +170,29 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 
 ### Options
 
-A `Vfs` is configured by its constructor and cannot be reconfigured afterwards, so that the threads sharing it never see a setting change under them. `new Vfs()` uses the default of every option; the four-argument constructor sets them all:
+How storage is read is set by a `VfsSpec`, which the `Vfs` constructor takes. Each setting is changed by a method that returns the same `VfsSpec`, so the ones that differ from the default can be chained onto the constructor call and the rest left alone. `new Vfs()` uses the default of every setting.
 
 ```java
-new Vfs(/* enableNestedJars = */ true, /* enableMultiReleaseVersions = */ false,
-        /* urlSchemes = */ Set.of("https"), /* maxBufferedJarRAMSize = */ 64 * 1024 * 1024)
+try (Vfs vfs = new Vfs(new VfsSpec().enableURLScheme("https").setMaxBufferedJarRAMSize(65536))) {
+    // ...
+}
 ```
 
-| Parameter | Default | Effect |
-| --- | --- | --- |
-| `boolean enableNestedJars` | `true` | Whether `!/` in a path may name a jarfile within a jarfile, rather than only a package root within a jarfile. |
-| `boolean enableMultiReleaseVersions` | `false` | Whether to report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
-| `Collection<String> urlSchemes` | none | The URL schemes a jarfile may be opened from, e.g. `Set.of("https")`. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. Each scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. May be null for none. |
-| `int maxBufferedJarRAMSize` | 64MB | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
+| Setting | Getter | Default | Effect |
+| --- | --- | --- | --- |
+| `VfsSpec enableNestedJars()`<br>`VfsSpec disableNestedJars()` | `boolean isNestedJarsEnabled()` | enabled | Whether `!/` in a path may name a jarfile within a jarfile, rather than only a package root within a jarfile. |
+| `VfsSpec enableMultiReleaseVersions()`<br>`VfsSpec disableMultiReleaseVersions()` | `boolean isMultiReleaseVersionsEnabled()` | disabled | Whether to report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
+| `VfsSpec enableURLScheme(String scheme)` | `Set<String> getAllowedURLSchemes()` | none | A URL scheme a jarfile may be opened from, e.g. `"https"`. Call it once per scheme; each call adds to the ones already allowed. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. A scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
+| `VfsSpec setMaxBufferedJarRAMSize(int size)` | `int getMaxBufferedJarRAMSize()` | 64MB | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
 
-`Vfs.DEFAULT_ENABLE_NESTED_JARS`, `Vfs.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` and `Vfs.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE` name the defaults, for setting one option and leaving the rest alone. An invalid URL scheme or a negative `maxBufferedJarRAMSize` throws `IllegalArgumentException`.
+`VfsSpec.DEFAULT_ENABLE_NESTED_JARS`, `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` and `VfsSpec.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE` name the defaults. An invalid URL scheme or a negative `maxBufferedJarRAMSize` throws `IllegalArgumentException`.
+
+The `VfsSpec` is held by the `Vfs`, not copied, and each setting is read where it is needed, so a setting should be chosen before the `Vfs` opens anything -- a setting changed while entries are being read takes effect for some of them and not others. Changing one is safe from any thread: every setting is held in a volatile field.
 
 | Diagnostics | Effect |
 | --- | --- |
 | `Vfs verbose()` | Log what is read to the `io.github.classgraph.ClassGraph` logger, at `INFO` level, when the `Vfs` is closed. For diagnosis only; not a stable output format. Returns `this`, so it can be chained onto the constructor: `try (Vfs vfs = new Vfs().verbose())`. Throws `IllegalStateException` after the `Vfs` has been closed. |
+| `VfsRoot open(String path, LogNode log)`<br>`void close(LogNode log)`<br>`void VfsRoot#walk(VfsVisitor visitor, LogNode log)` | The same operations, logging into a log tree of your own rather than into the one `verbose()` turns on. `LogNode` is in `io.github.classgraph.base`; add a child node with `log.log(String)`, and print the tree with `flush()`. Pass null to log nothing. |
 
 A `Vfs` caches every root it opens, so opening the same path twice returns the same `VfsRoot`, and a jarfile that encloses several nested jarfiles is only read once. A `Vfs` is `Iterable<VfsRoot>`, just as a `VfsRoot` is `Iterable<VfsEntry>`, so a for-each loop over it visits the roots that are currently open:
 

@@ -1151,10 +1151,12 @@ that takes a `Path` can read a nested jarfile or a module without knowing that i
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
-use is reported, unless the `Vfs` was constructed with multi-release versions enabled. The `Vfs` owns the file handles,
-memory mappings and temporary files behind everything it opened, so it must be closed, and it must
-stay open for as long as its entries are being read. It is also safe to use from many threads at once,
-unlike `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
+use is reported, unless the `Vfs` was constructed with multi-release versions enabled — settings are
+passed as a `VfsSpec`, whose setters chain, so
+`new Vfs(new VfsSpec().enableMultiReleaseVersions())`. The `Vfs` owns the file handles, memory
+mappings and temporary files behind everything it opened, so it must be closed, and it must stay open
+for as long as its entries are being read. It is also safe to use from many threads at once, unlike
+`java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
 
 The scanner and the virtual filesystem are not separate worlds. `Resource#getVfsEntry()` returns the
 `VfsEntry` that a scanned resource is read from, so everything above is available for a resource the
@@ -1235,8 +1237,8 @@ libraries:
   `ProxyingInputStream`, `StringUtils` and `VersionFinder` are in
   `io.github.classgraph.base.internal.utils`; the path and URL code — `FastPathResolver`,
   `FileUtils`, and `URLPathEncoder`, now `URLPaths` — is in
-  `io.github.classgraph.base.internal.path`; and `LogNode` is in
-  `io.github.classgraph.base.internal.log`. `JarUtils` was three unrelated things under one name, so
+  `io.github.classgraph.base.internal.path`; and `LogNode` is now public API, in
+  `io.github.classgraph.base`. `JarUtils` was three unrelated things under one name, so
   it is gone: splitting and joining path strings is `PathList` and reading their syntax is
   `PathSyntax`, both in `io.github.classgraph.base.internal.path`, converting between a classfile
   path and a class name is `ClassNames`, and deriving an automatic module name from a jar's filename
@@ -1250,8 +1252,8 @@ libraries:
   the libraries that read them: `ScanSpec` is package-private in `io.github.classgraph`, the
   classpath and classloader settings are `ClasspathSpec` in
   `io.github.classgraph.classpath.internal`, the jarfile-reading settings are `VfsSpec` in
-  `io.github.classgraph.vfs.internal`, and `AcceptReject` — which is glob matching rather than a
-  setting — is in `io.github.classgraph.base.internal.filter`.
+  `io.github.classgraph.vfs`, where they are public API, and `AcceptReject` — which is glob matching
+  rather than a setting — is in `io.github.classgraph.base.internal.filter`.
 * **`nonapi.io.github.classgraph.classpath`** is now mostly public API: `ClasspathFinder`,
   `ClasspathOrder` and `ClassLoaderOrder` are in `io.github.classgraph.classpath`, along with the
   rest of [the new classpath API](#find-the-classpath-without-scanning). `ClasspathOrder` and
