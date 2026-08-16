@@ -54,7 +54,7 @@ Every list of scan results -- [`ClassInfoList`](https://github.com/classgraph/cl
 
 * **`.filter(...)`** returns a new list holding just the entries that your predicate accepts (on every list but `AnnotationParameterValueList`). [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) additionally has `.union(...)`, `.intersect(...)` and `.exclude(...)` for combining lists.
 
-* **`.emptyList()`** is a static method on most of these classes, returning a shared unmodifiable empty list, which is what a query with no results gives you. **No ClassGraph method ever returns null in place of an empty list**, so there is no need to null-check a returned list.
+* **`.emptyList()`** is a static method on every one of these classes, returning a shared unmodifiable empty list, which is what a query with no results gives you. **No ClassGraph method ever returns null in place of an empty list**, so there is no need to null-check a returned list.
 
 * **Order:** [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist) and [`ModuleInfoList`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfolist) are sorted by name. The methods and fields declared by a class are listed in the order the classfile declares them, which is the order `javap` shows them in.
 

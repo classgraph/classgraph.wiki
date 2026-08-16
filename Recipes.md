@@ -567,15 +567,15 @@ ResourceList props = scanResult.getResourcesMatchingPattern(Pattern.compile(".*\
 
 ### Read a resource as a string
 
-`getContentAsString()` reads the resource as UTF-8 and closes it for you.
+`loadAsString()` reads the resource as UTF-8 and closes it for you.
 
 ```java
 for (Resource resource : scanResult.getResourcesWithLeafName("app.properties")) {
-    System.out.println(resource.getContentAsString());
+    System.out.println(resource.loadAsString());
 }
 ```
 
-If you open a resource yourself, close it when you are finished: `open()` hands you an `InputStream` and `read()` a `CloseableByteBuffer`, and closing either of those, or the `Resource` itself, releases what was opened. `load()` and `getContentAsString()` close the `Resource` for you, since they copy the content into a `byte[]` first. `Resource` is `AutoCloseable`, and so is `ResourceList`, which closes every resource in it.
+If you open a resource yourself, close it when you are finished: `open()` hands you an `InputStream` and `read()` a `CloseableByteBuffer`, and closing either of those, or the `Resource` itself, releases what was opened. `load()` and `loadAsString()` close the `Resource` for you, since they copy the content into a `byte[]` first. `Resource` is `AutoCloseable`, and so is `ResourceList`, which closes every resource in it.
 
 ### Read every matching resource in one pass
 
@@ -618,7 +618,7 @@ try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
 try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/services").scan()) {
     for (Resource resource : scanResult.getAllResources()) {
         String serviceInterface = resource.getPath().substring("META-INF/services/".length());
-        System.out.println(serviceInterface + " <- " + resource.getContentAsString());
+        System.out.println(serviceInterface + " <- " + resource.loadAsString());
     }
 }
 ```

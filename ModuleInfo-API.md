@@ -27,7 +27,7 @@ Holds information about a module encountered during scanning. Obtained by callin
 
 ## `ModuleInfoList`
 
-Extends `ArrayList<ModuleInfo>` with the following convenience methods:
+Extends `ArrayList<ModuleInfo>` -- [unmodifiable when it came from a scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
 * **`.asMap()`** returns the `ModuleInfoList` as a `Map<String, ModuleInfo>` mapping the module name to the corresponding [`ModuleInfo`](#moduleinfo) object.
 * **`.getNames()`** returns a list of the names of the modules in this list as a `List<String>`.

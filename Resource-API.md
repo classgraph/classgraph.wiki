@@ -9,7 +9,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `Resource` usage pattern
 
-💡 If you just need the content of the resource as a `String`, call `Resource#getContentAsString()`, which loads the content and closes the resource for you.
+💡 If you just need the content of the resource as a `String`, call `Resource#loadAsString()`, which loads the content and closes the resource for you.
 
 A `Resource` can be opened as an `InputStream` or a `ByteBuffer`, or loaded as a `byte[]` array. After calling `open()` or `read()`, you must close either the `Resource` or the `InputStream` / `CloseableByteBuffer` you were handed, so that the stream is closed or the buffer is released. All three implement `AutoCloseable`, so try-with-resources does this for you, and closing both the `Resource` and what it handed you is safe:
 
@@ -58,7 +58,7 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
   * **`.open()`** opens the resource as an `InputStream`.
   * **`.read()`** reads the resource as a `ByteBuffer`, wrapped in a [`CloseableByteBuffer`](#closeablebytebuffer). Where the resource is stored uncompressed in a file that is memory-mapped, the buffer is a slice of the mapping, with no copy; otherwise the content is read into a buffer of its own. Call `.getByteBuffer()` on the returned instance to reach the `ByteBuffer`. Close the `CloseableByteBuffer` when you are finished with it, to release or unmap the buffer; closing the `Resource` does this for you.
   * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all the content has been loaded.)
-  * **`.getContentAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
+  * **`.loadAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
 * **Reading resource metadata:**
   * **`.getPath()`** returns the path of the resource relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`. Version prefixes in multi-version jars are also dropped, so for a resource path of `META-INF/versions/11/com/xyz/resource.xml`, this returns `com/xyz/resource.xml`.

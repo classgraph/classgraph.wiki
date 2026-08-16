@@ -212,6 +212,7 @@ One opened directory, jarfile or module. `AutoCloseable`.
 | `File getFile()`<br>`Path getNioPath()` | The directory or jarfile in the filesystem, or null if this root is a module, or a jarfile that was read from a stream or downloaded into RAM rather than to a temporary file. |
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
 | `String getPackageRoot()` | The package root within the root, without a trailing `/`, or the empty string if the whole root is the package root. |
+| `VfsRoot getContainerRoot()` | This root with its package root removed, so that the rest of the container it was opened within can be reached. For a Spring Boot application's `app.jar!/BOOT-INF/classes` that is the whole of `app.jar`, including the `BOOT-INF/lib/` directory of jarfiles the application depends on, which lies outside the package root and is therefore invisible from this root. Returns this root itself if it was not opened at a package root, which is always the case for a directory and for a module. Closing this root closes the returned root too. |
 | `String getModuleName()` | The module's name for a module, or the `Automatic-Module-Name` manifest entry for a jarfile, or null if there is none. |
 | `Map<String, String> getManifest()` | The main section of the root's `META-INF/MANIFEST.MF`, keyed case-insensitively by attribute name, or null if the root has no manifest file. Unmodifiable, read on first use and cached. A manifest is really only meaningful for a jarfile, but it is read the same way for a directory and for a module, so an exploded jarfile is described by its manifest just as the jarfile it was exploded from is. A root opened at a package root reports the manifest of the container it was opened within, since that is the one that describes the jarfile as a whole. A jarfile written by a tool that lower-cased its entry names still has a manifest, and it is found: the canonical name is looked for first, and then the same name with the case of both ignored. A module is the one exception, because searching one that way means listing the whole module, and a module of the running JDK carries no manifest at all. |
 | `String getManifestEntry(String key)` | The value of one manifest attribute, e.g. `"Class-Path"`, or null if the root has no manifest file or its manifest does not declare that attribute. Attribute names are case insensitive. |
@@ -232,12 +233,13 @@ One file within a root.
 | Method | Returns |
 | --- | --- |
 | `String getName()` | The name of the entry relative to the package root, with `/` as the separator and no leading `/`, e.g. `"com/xyz/Widget.class"`. For a multi-release entry the `META-INF/versions/<version>/` prefix is stripped, so the same entry has the same name whichever version was selected. |
+| `String getStoredName()` | The name the entry is stored under within its root, before the package root prefix was stripped and before any multi-release version prefix was resolved. Use `getName()` to look an entry up or to match it against a path, and this to report where the entry physically lies within its root. The two differ only for a jarfile entry: in a root opened at a package root this name still carries the package root prefix, and for an entry that a multi-release jarfile only holds for some JDK versions, this is the versioned name. |
 | `String getPath()` | The full path, which locates the entry on the machine rather than within its root: a filesystem path for a file in a directory, the jarfile path then `!/` then the entry's name for a jarfile entry, and the module name then `:` then the entry's name for a module resource. |
 | `URI getURI()`<br>`URL getURL()` | The location of the entry: a `file:` URI in a directory, a `jar:` URI in a jarfile, and whatever the module names it as for a module resource, which is a `jrt:` URI for a module of the running JDK. |
 | `VfsRoot getRoot()` | The root this entry is in. |
 | `long getLength()` | The size of the content once decompressed, or -1 if that is not known without reading the entry, which is the case for a module resource. |
 | `long getCompressedSize()` | The number of bytes the entry occupies in its root, i.e. its size after compression, or -1 if that is not known. The same as `getLength()` for an entry that is not stored compressed. |
-| `long getLastModifiedTimeMillis()` | The last modified time in milliseconds since the epoch, or 0 if the root does not record one, which is the case for a module resource. |
+| `long getLastModifiedMillis()` | The last modified time in milliseconds since the epoch, or 0 if the root does not record one, which is the case for a module resource. |
 | `Set<PosixFilePermission> getPosixFilePermissions()` | The permissions, or null if the root does not record them -- which is the case for a module resource, a jarfile written without them, and a filesystem that does not support them. |
 | `InputStream open()` | The content, as a stream, decompressed on the fly. You own it and must close it. |
 | `ReadableByteChannel openChannel()` | The content, as a channel. You own it and must close it. |
@@ -246,8 +248,6 @@ One file within a root.
 | `String loadAsString()`<br>`String loadAsString(Charset)` | The whole content, decoded as UTF-8, or as the given charset. |
 | `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. |
 | `Path getNioPath()` | The entry's `Path` in the filesystem, or null if it is not a file this JVM has mounted, which is the case for a jarfile entry and a module resource. |
-
-`VfsEntry` has one further public method, `getZipEntry()`, which returns a type from the library's internal packages. Those packages are exported only to ClassGraph's own modules, so the method cannot be called from a module of your own, and it is not covered by the API compatibility guarantees.
 
 `CloseableByteBuffer` is `AutoCloseable`, and `getByteBuffer()` returns the buffer:
 

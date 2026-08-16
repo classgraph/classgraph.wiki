@@ -41,7 +41,7 @@ Holds an annotation parameter name and value.
 
 ## `AnnotationParameterValueList`
 
-Extends `ArrayList<AnnotationParameterValue>` with the following convenience methods:
+Extends `ArrayList<AnnotationParameterValue>` -- [unmodifiable when it came from a scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
 * **`.asMap()`** returns the `AnnotationParameterValueList` as a `Map<String, AnnotationParameterValue>` mapping each annotation parameter name to the corresponding [`AnnotationParameterValue`](#annotationparametervalue) object.
 * **`.getNames()`** returns a list of the names of the annotation parameters in this list, as a `List<String>`.
@@ -70,7 +70,7 @@ Represents a `Class<?>` reference in an annotation parameter value. Only the nam
 
 ## `AnnotationInfoList`
 
-Extends `ArrayList<AnnotationInfo>` with the following convenience methods:
+Extends `ArrayList<AnnotationInfo>` -- [unmodifiable when it came from a scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
 * **`.asMap()`** returns the `AnnotationInfoList` as a `Map<String, AnnotationInfo>` mapping each annotation name to the corresponding [`AnnotationInfo`](#annotationinfo) object.
 * **`.directOnly()`** returns the list of direct annotations, excluding meta-annotations. If this `AnnotationInfoList` consists of class annotations, i.e. if it was produced by calling `ClassInfo#getAllAnnotationInfo()`, then the returned list also excludes annotations inherited from a superclass or implemented interface that was annotated with `@java.lang.annotation.Inherited`. (Calling `.getDirectAnnotationInfo()` on the annotated element is shorthand for exactly this.)

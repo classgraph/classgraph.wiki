@@ -216,6 +216,17 @@ the same string for the same type.
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
 
+### `Resource#getContentAsString()` is now `Resource#loadAsString()`
+
+| ClassGraph 4.x | ClassGraph 5.x |
+| --- | --- |
+| `Resource#getContentAsString()` | `Resource#loadAsString()` |
+
+The two methods that copy a resource's whole content out now share one name stem: `load()` for the
+bytes and `loadAsString()` for the text, the same pair that
+[`VfsEntry`](Vfs-API#vfsentry) uses. Both still close the `Resource` for you, and `loadAsString()`
+still decodes as UTF-8. The new `loadAsString(Charset)` overload decodes in any other charset.
+
 ### `AnnotationInfo#getParameterValues(boolean)` is now two methods
 
 | ClassGraph 4.x | ClassGraph 5.x |
@@ -1243,10 +1254,11 @@ libraries:
   setting — is in `io.github.classgraph.base.internal.filter`.
 * **`nonapi.io.github.classgraph.classpath`** is now mostly public API: `ClasspathFinder`,
   `ClasspathOrder` and `ClassLoaderOrder` are in `io.github.classgraph.classpath`, along with the
-  rest of [the new classpath API](#find-the-classpath-without-scanning). `CallStackReader`,
-  `ClassLoaderFinder`, `ModuleFinder` and `ClassLoaderOrder`'s implementation stayed internal, in
-  `io.github.classgraph.classpath.internal`. `SystemJarFinder` is gone: it looked for the `rt.jar`
-  and `lib/ext` jars of a pre-JDK-9 runtime, which 5.x does not run on.
+  rest of [the new classpath API](#find-the-classpath-without-scanning). `ClasspathOrder` and
+  `ClassLoaderOrder` are now interfaces, and their implementations — `ClasspathOrderBuilder` and
+  `ClassLoaderOrderBuilder` — stayed internal, in `io.github.classgraph.classpath.internal`, along
+  with `CallStackReader`, `ClassLoaderFinder` and `ModuleFinder`. `SystemJarFinder` is gone: it
+  looked for the `rt.jar` and `lib/ext` jars of a pre-JDK-9 runtime, which 5.x does not run on.
 
 Nothing in the public API refers to the internal packages, so their moves only affect code that
 reached into ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were
@@ -1270,9 +1282,9 @@ git checkout v4
 
 The 4.x source remains on the [`v4` branch](https://github.com/classgraph/classgraph/tree/v4) of the
 main repository. The last 4.x release is
-[4.8.190](https://github.com/classgraph/classgraph/releases/tag/classgraph-4.8.190), and its Javadoc,
+[4.8.192](https://github.com/classgraph/classgraph/releases/tag/classgraph-4.8.192), and its Javadoc,
 along with that of every earlier version, remains on
-[javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/4.8.190).
+[javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/4.8.192).
 
 The `v4` branch stays open for backwards-compatibility fixes, so 4.x code that cannot be ported yet
 is not stranded.
