@@ -1018,6 +1018,12 @@ calls return** — copy it first if you need to modify it.
 * **A jar or directory reachable both as a module and as a classpath entry is now listed once**, as
   the module. This is a bug fix — the methods were always documented to return the *unique* classpath
   elements — and it does not change which classes or resources a scan returns.
+* **`acceptJars()` and `rejectJars()` now match the jar's leafname ignoring case.** Two filenames that
+  differ only in case name the same file on Windows and macOS, so in 4.x the same criterion meant
+  something different depending on the filesystem the classpath happened to be stored on, and a
+  criterion written with the wrong capitalization silently matched nothing. If you were relying on
+  `rejectJars("mylib.jar")` leaving a `MyLib.jar` in the same directory alone — which is only possible
+  on a case-sensitive filesystem — that jar is now rejected too.
 * **Reading from a `Resource`'s `InputStream` after closing it** now fails with
   `IOException: Stream closed` rather than `NullPointerException`.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x

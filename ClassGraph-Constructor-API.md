@@ -67,9 +67,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.acceptClasses(String... classNames)`** accepts specific classes for scanning, even if they are not in an accepted package. May include a glob wildcard (`*`) in the class name, but it is not possible to match any package by glob prefix (e.g. `*Suffix`) without using a glob in the package name (e.g. `new ClassGraph().acceptClasses("*.*Suffix")`).
     * **`.rejectClasses(String... classNames)`** rejects specific classes so that they are not scanned, even if they are in an accepted package. May include a glob wildcard (`*`) in the class name, but it is not possible to match any package by glob prefix (e.g. `*Suffix`) without using a glob in the package name (e.g. `new ClassGraph().rejectClasses("*.*Suffix")`).
   * **Jars:**
-    * **`.acceptJars(String... jarLeafNames)`** accepts specific jars for scanning (if not specified, all jars in the classpath are scanned to look for accepted packages). May include a glob wildcard (`*`).
+    * **`.acceptJars(String... jarLeafNames)`** accepts specific jars for scanning (if not specified, all jars in the classpath are scanned to look for accepted packages). May include a glob wildcard (`*`). The leafname is matched ignoring case, since two filenames that differ only in case name the same file on Windows and macOS.
       > 💡 Only the leafname of the jar should be provided, not the full path.
-    * **`.rejectJars(String... jarLeafNames)`** rejects specific jars that should not be scanned. May include a glob wildcard (`*`).
+    * **`.rejectJars(String... jarLeafNames)`** rejects specific jars that should not be scanned. May include a glob wildcard (`*`). The leafname is matched ignoring case.
       > 💡 Only the leafname of the jar should be provided, not the full path.
   * **Modules:**
     * **`.acceptModules(String... moduleNames)`** accepts specific modules for scanning. If no accept is provided, all non-system modules are scanned by default. May include a glob wildcard (`*`).
