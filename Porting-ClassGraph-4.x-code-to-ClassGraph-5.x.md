@@ -1152,6 +1152,32 @@ without opening anything a second time.
 
 See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for the full reference.
 
+### Teach ClassGraph about a classloader it does not know
+
+`ClassLoaderHandler` is now public API, and you can register your own. In 4.x the set of handlers was
+a fixed internal registry that a project could not add to, so a container ClassGraph had never seen
+had to be worked around with `overrideClasspath`:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .registerClassLoaderHandler(new MyClassLoaderHandler())
+        .enableAllInfo()
+        .scan()) {
+    // ...
+}
+```
+
+The same method is on `ClasspathFinder`, for finding the classpath without scanning. A handler says
+which classloader classes it can handle, where each one sits in the delegation order, and which
+classpath entries it contributes; two more methods, both with sensible defaults, say what to look for
+*within* each entry it contributes. Check first whether you need one at all — a `URLClassLoader`
+subclass is read automatically, and needs a handler of its own only if it searches its classpath in a
+different order.
+
+See
+[Teach it about a classloader it does not know](https://github.com/classgraph/classgraph/blob/main/classgraph-classpath/README.md#teach-it-about-a-classloader-it-does-not-know)
+in the `classgraph-classpath` README for a worked example.
+
 ### Smaller additions
 
 * `ScanResult#isClassInfoEnabled()`, `#isFieldInfoEnabled()`, `#isMethodInfoEnabled()`,
