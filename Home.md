@@ -32,25 +32,25 @@ ClassGraph is published as five Maven artifacts, each of which is also a Java mo
 
 | Artifact | Module | Contents | Documentation |
 | --- | --- | --- | --- |
-| `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared internals; no API of its own | — |
+| `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared internals, and the verbose-log types `ClassGraphLog` and `LogNode` | — |
 | `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | A read-only virtual filesystem over directories, jarfiles and modules | [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) |
 | `io.github.classgraph:classgraph-classpath` | `io.github.classgraph.classpath` | Finding the classpath and the module path | [Classpath API](https://github.com/classgraph/classgraph/wiki/Classpath-API) |
 | `io.github.classgraph:classgraph` | `io.github.classgraph` | Scanning, and the class graph API | [ClassGraph API](https://github.com/classgraph/classgraph/wiki/ClassGraph-API) |
 | `io.github.classgraph:classgraph-viz` | `io.github.classgraph.viz` | GraphViz `.dot` file generation | [GraphViz API](https://github.com/classgraph/classgraph/wiki/GraphViz-API) |
 
-Depending on `classgraph` therefore brings in `classgraph-classpath`, `classgraph-vfs` and `classgraph-base` too, and that is all most projects need:
+Depending on `classgraph` therefore brings in `classgraph-classpath`, `classgraph-vfs` and `classgraph-base` too, and that is all most projects need. Replace `X.Y.Z` with the latest [release number](https://github.com/classgraph/classgraph/releases):
 
 ```xml
 <dependency>
     <groupId>io.github.classgraph</groupId>
     <artifactId>classgraph</artifactId>
-    <version>LATEST</version>
+    <version>X.Y.Z</version>
 </dependency>
 ```
 
 The two lower libraries can also be used on their own, without scanning anything: `classgraph-classpath` finds the classpath and the module path of the running JVM, and `classgraph-vfs` reads directories, jarfiles and modules -- including jarfiles nested inside other jarfiles to any depth -- through one read-only virtual filesystem.
 
-`classgraph-base` has no public API of its own, and is never named directly by a project that uses ClassGraph. It is listed here only because it appears in dependency trees.
+`classgraph-base` exports only two types, `ClassGraphLog` and `LogNode`, which together are the verbose log that ClassGraph writes to and hands to any code it calls out to, such as a `ClassLoaderHandler`. It is rarely named directly by a project that uses ClassGraph -- it is listed here mostly because it appears in dependency trees.
 
 ## Downloading/Building
 
@@ -68,13 +68,13 @@ The JDK enforces strong encapsulation, which means that ClassGraph may not be ab
 
 ClassGraph can use the library [Narcissus](https://github.com/toolfactory/narcissus) (also by the ClassGraph author) to circumvent Java's access checks and strong encapsulation, in order to read the classpath from private fields and methods of classloaders. Narcissus reads fields and invokes methods through JNI, which is not subject to Java's access controls.
 
-To use Narcissus, add it to your project as an extra dependency:
+To use Narcissus, add it to your project as an extra dependency, with `X.Y.Z` replaced by the latest [Narcissus release number](https://github.com/toolfactory/narcissus/releases):
 
 ```xml
 <dependency>
     <groupId>io.github.toolfactory</groupId>
     <artifactId>narcissus</artifactId>
-    <version>LATEST</version>
+    <version>X.Y.Z</version>
 </dependency>
 ```
 

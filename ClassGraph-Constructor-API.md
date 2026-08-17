@@ -128,6 +128,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       }
       ```
 
+      The `log` handed to each method is null unless verbose logging is switched on, which it is not by default. Pass it straight through to the methods that take one, as above -- every one of them accepts null -- and null-check it before calling it yourself.
+
       A handler can also override `getPackageRootPrefixes()` and `getLibDirPrefixes()`. The first names the directories the classloader may root the package hierarchy at, which are looked for within each classpath entry and stripped if present; it defaults to `classes/`, `test-classes/`, `BOOT-INF/classes/` and `WEB-INF/classes/`. The second names the directories the classloader loads jarfiles from without listing them as classpath entries; the jarfiles found in one, at any depth, are added to the classpath after the entry that contains them, and it defaults to `BOOT-INF/lib/`, `WEB-INF/lib/` and `WEB-INF/lib-provided/`. Both defaults are the layouts that any classloader can be handed, whatever container it belongs to. To add a directory that is specific to your own container, keep the defaults with `ClassLoaderHandler.prefixesPlus(...)`:
 
       ```java

@@ -102,7 +102,7 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
     <dependency>
       <groupId>io.github.classgraph</groupId>
       <artifactId>classgraph</artifactId>
-      <version>LATEST</version>
+      <version>X.Y.Z</version>
     </dependency>
   </dependencies>
 </project>
@@ -139,7 +139,7 @@ You could also try `gmavenplus-plugin`:
     <dependency>
       <groupId>io.github.classgraph</groupId>
       <artifactId>classgraph</artifactId>
-      <version>LATEST</version>
+      <version>X.Y.Z</version>
     </dependency>
   </dependencies>
 </project>

@@ -1,16 +1,16 @@
-The `classgraph-vfs` library is a read-only virtual filesystem. It reads directories, jarfiles and modules through one interface, however they are named, and lets you read what you find as a stream, a channel, a byte array, a string, a `ByteBuffer`, or a `java.nio.file.Path`. It is the storage layer that ClassGraph itself scans through, and it can be used on its own, with no scanning involved.
+The `classgraph-vfs` library is a read-only virtual filesystem. It reads directories, jarfiles and modules through one interface, however they are named, and lets you read what you find as a stream, a channel, a byte array, a string, a `ByteBuffer`, or a `java.nio.file.Path`. It is the storage layer that ClassGraph itself scans through, and it can be used on its own, with no scanning involved. Replace `X.Y.Z` with the latest [release number](https://github.com/classgraph/classgraph/releases):
 
 ```xml
 <dependency>
     <groupId>io.github.classgraph</groupId>
     <artifactId>classgraph-vfs</artifactId>
-    <version>LATEST</version>
+    <version>X.Y.Z</version>
 </dependency>
 ```
 
 If you already depend on `classgraph`, you have this library too: `classgraph` depends on `classgraph-classpath`, which depends on `classgraph-vfs`, which depends on `classgraph-base`.
 
-Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it. Two more turn up as you use them: **`CloseableByteBuffer`** wraps a buffer you have to close, and **`VfsVisitor`** is the callback that `VfsRoot#walk()` takes. That is the entire public API.
+Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it. Three more turn up as you use them: **`VfsSpec`** holds the settings a `Vfs` is constructed with, **`CloseableByteBuffer`** wraps a buffer you have to close, and **`VfsVisitor`** is the callback that `VfsRoot#walk()` takes. Those six types are the whole public API.
 
 ```java
 import io.github.classgraph.vfs.*;

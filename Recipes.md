@@ -210,7 +210,7 @@ try (ScanResult scanResult = new ClassGraph().enableClassInfo().acceptPackages("
 }
 ```
 
-Every relationship query has an `getAll...` form, which is the transitive closure, and a `getDirect...` form, which is only one step. `getClassesImplementing()` does not exist -- the name always says which of the two you are asking for.
+Every relationship query has a `getAll...` form, which is the transitive closure, and a `getDirect...` form, which is only one step. `getClassesImplementing()` does not exist -- the name always says which of the two you are asking for.
 
 ### Find only the direct implementations
 

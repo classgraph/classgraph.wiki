@@ -1,10 +1,10 @@
-The `classgraph-viz` library renders a scan result as a [GraphViz](https://graphviz.org/) `.dot` file, which GraphViz can then lay out and turn into an image.
+The `classgraph-viz` library renders a scan result as a [GraphViz](https://graphviz.org/) `.dot` file, which GraphViz can then lay out and turn into an image. Replace `X.Y.Z` with the latest [release number](https://github.com/classgraph/classgraph/releases):
 
 ```xml
 <dependency>
     <groupId>io.github.classgraph</groupId>
     <artifactId>classgraph-viz</artifactId>
-    <version>LATEST</version>
+    <version>X.Y.Z</version>
 </dependency>
 ```
 

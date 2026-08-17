@@ -1,10 +1,10 @@
-The `classgraph-classpath` library works out where a running JVM loads its classes and resources from: the classpath elements, the module path, and the locations that a container's custom classloaders load from. It is the classpath finder that ClassGraph itself scans with, and it can be used on its own, without scanning anything.
+The `classgraph-classpath` library works out where a running JVM loads its classes and resources from: the classpath elements, the module path, and the locations that a container's custom classloaders load from. It is the classpath finder that ClassGraph itself scans with, and it can be used on its own, without scanning anything. Replace `X.Y.Z` with the latest [release number](https://github.com/classgraph/classgraph/releases):
 
 ```xml
 <dependency>
     <groupId>io.github.classgraph</groupId>
     <artifactId>classgraph-classpath</artifactId>
-    <version>LATEST</version>
+    <version>X.Y.Z</version>
 </dependency>
 ```
 
