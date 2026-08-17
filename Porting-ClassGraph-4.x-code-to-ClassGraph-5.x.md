@@ -1141,8 +1141,8 @@ thing was named, and it reads a jarfile nested inside another jarfile — as pro
 other executable-jar formats — without extracting it to a temporary directory first:
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot root = vfs.open("outer.jar!/lib/inner.jar")) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot root = vfs.open("outer.jar!/lib/inner.jar");
     for (VfsEntry entry : root) {
         System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
     }

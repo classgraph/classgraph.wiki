@@ -782,10 +782,10 @@ The `classgraph-vfs` library is a read-only virtual filesystem. It reads directo
 ### List what is in a directory, a jarfile or a module
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot dir = vfs.open("/path/to/classes");
-        VfsRoot jar = vfs.open("/path/to/library.jar");
-        VfsRoot module = vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow())) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot dir = vfs.open("/path/to/classes");
+    VfsRoot jar = vfs.open("/path/to/library.jar");
+    VfsRoot module = vfs.open(ModuleFinder.ofSystem().find("java.logging").orElseThrow());
     for (VfsRoot root : List.of(dir, jar, module)) {
         System.out.println(root + " (" + root.getKind() + ")");
         for (VfsEntry entry : root) {
@@ -802,8 +802,8 @@ Closing the `Vfs` closes every root it opened, releases every file handle and me
 ### Read one entry out of a jarfile nested in another jarfile
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot inner = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot inner = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
     VfsEntry entry = inner.getEntry("com/xyz/Widget.class");
     if (entry != null) {
         byte[] classfile = entry.load();
@@ -818,8 +818,8 @@ Opening the same path twice reads it once: the `Vfs` hands out the same `VfsRoot
 If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names.
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes")) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot classes = vfs.open("/path/to/app.jar!/BOOT-INF/classes");
     // An entry stored as "BOOT-INF/classes/com/xyz/Widget.class"
     // is reported as "com/xyz/Widget.class"
     VfsEntry widget = classes.getEntry("com/xyz/Widget.class");
@@ -843,8 +843,8 @@ To do the fetching yourself, or to read a jarfile that was never on a disk at al
 
 ```java
 try (Vfs vfs = new Vfs();
-        InputStream inputStream = URI.create(url).toURL().openStream();
-        VfsRoot root = vfs.open(inputStream, "downloaded.jar")) {
+        InputStream inputStream = URI.create(url).toURL().openStream()) {
+    VfsRoot root = vfs.open(inputStream, "downloaded.jar");
     // ...
 }
 ```
@@ -854,9 +854,9 @@ try (Vfs vfs = new Vfs();
 `root.asFileSystem()` returns a read-only `FileSystem`, so a library that takes a `Path` can read a jarfile nested inside another jarfile, a module, or a jarfile that only exists in RAM, without knowing that is what it has:
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot root = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
-        FileSystem fs = root.asFileSystem()) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot root = vfs.open("/path/to/outer.jar!/BOOT-INF/lib/inner.jar");
+    FileSystem fs = root.asFileSystem();
     byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
 }
 ```
@@ -871,17 +871,13 @@ The JDK's own zip filesystem provider cannot do any of those three: given `jar:f
 try (Classpath classpath = new ClasspathFinder().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath) {
-        try (VfsRoot root = entry.open(vfs)) {
-            for (VfsEntry resource : root) {
-                System.out.println(resource.getPath());
-            }
+        for (VfsEntry resource : entry.open(vfs)) {
+            System.out.println(resource.getPath());
         }
     }
     for (ModuleReference module : classpath.getNonSystemModules()) {
-        try (VfsRoot root = vfs.open(module)) {
-            for (VfsEntry resource : root) {
-                System.out.println(resource.getPath());
-            }
+        for (VfsEntry resource : vfs.open(module)) {
+            System.out.println(resource.getPath());
         }
     }
 }
@@ -898,8 +894,8 @@ There is no need to ask whether a classpath entry is a directory, a jarfile, a j
 A `Vfs` and everything it hands out is safe to use from as many threads as you like, and entry lookups and entry reads take no locks at all, so reading gets faster with every thread you give it -- unlike `java.util.zip.ZipFile`, which serializes every call on the instance monitor. The way to make use of that is one `Callable` per entry on an executor, and a `get()` loop to join them at the end:
 
 ```java
-try (Vfs vfs = new Vfs();
-        VfsRoot root = vfs.open("/path/to/library.jar")) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot root = vfs.open("/path/to/library.jar");
     ExecutorService executor = Executors.newFixedThreadPool(
             Runtime.getRuntime().availableProcessors());
     try {
@@ -923,7 +919,7 @@ try (Vfs vfs = new Vfs();
 }
 ```
 
-The join is not there only to collect the results: it has to be inside the try-with-resources block, because closing the `Vfs` releases the file handles and memory mappings the tasks are reading through, and a task still running when that happens fails with an `IOException`. Nor may a task return anything that points back into the `Vfs` -- which is why the digest above is computed in the task rather than the buffer being passed back. A `byte[]` from `entry.load()` is the exception: it is your own copy, and stays valid afterwards.
+The join is not there only to collect the results: it has to be inside the try-with-resources block, because closing the `Vfs` releases the file handles and memory mappings the tasks are reading through, and a task still running when that happens fails with an `IOException`. Nothing else has to be closed -- a `VfsRoot` is not `AutoCloseable`, and the tasks share the one the loop opened. Nor may a task return anything that points back into the `Vfs` -- which is why the digest above is computed in the task rather than the buffer being passed back. A `byte[]` from `entry.load()` is the exception: it is your own copy, and stays valid afterwards.
 
 Every task shares the one `Vfs`, and should: two threads that open the same path get the same `VfsRoot`, and only one of them does the work of reading it, so a `Vfs` per thread would read the same jarfile once per thread. `Future#get()` wraps whatever a task threw in an `ExecutionException`, so an unreadable entry surfaces there rather than on the thread that read it.
 
