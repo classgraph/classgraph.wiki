@@ -586,9 +586,9 @@ an `IllegalStateException`, which ClassGraph reports as the `IOException` that a
 interrupted by a close throws. Below JDK 22 the only way to unmap on demand is
 `sun.misc.Unsafe#invokeCleaner`, which frees the address range whatever any other thread is doing
 with it, so a thread that reads one byte afterwards takes a `SIGSEGV` and the JVM dies. ClassGraph
-therefore uses it only once nothing it handed out can still read the mapping: a `ByteBuffer` from
-`Resource#read()` that you have not closed yet keeps the file mapped, and closing the last one
-unmaps it. The details, and the measurements behind them, are under
+therefore uses it only once nothing it handed out can still read the mapping: a `CloseableByteBuffer`
+from `Resource#read()` or `VfsEntry#read()` that you have not closed yet keeps the file mapped, and
+closing the last one unmaps it. The details, and the measurements behind them, are under
 [releasing a mapping](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark#releasing-a-mapping).
 
 Mapping everywhere would regress the cold, resource-heavy Linux case; mapping nowhere would give up
