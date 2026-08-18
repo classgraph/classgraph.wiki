@@ -556,8 +556,8 @@ search path holds only in internal bookkeeping.
 
 ### `enableMemoryMapping()`
 
-Removed; delete the call. ClassGraph now decides for you: it memory-maps on Windows on JDK 22 or
-later, and reads through the file channel everywhere else. There is nothing to configure.
+Removed; delete the call. ClassGraph now decides for you: it memory-maps on Windows, and reads
+through the file channel everywhere else. There is nothing to configure.
 
 The decision came out of a benchmark across all three platforms, two JDKs, three workloads and both
 warm and cold page caches. Its conclusions:
@@ -577,13 +577,19 @@ warm and cold page caches. Its conclusions:
   open, and on Linux and macOS both can), and `FileChannel` monitor contention is not what mapping is
   avoiding on Linux — the gap is the same 4% at 1 thread and at 32.
 
-The JDK floor is a safety matter rather than a speed one. A mapping has to be unmapped when the
-`ScanResult` that owns it is closed, and before JDK 22 the only way to do that was
-`sun.misc.Unsafe#invokeCleaner`, which unmaps the region whatever any other thread is doing with it:
-a thread that reads one byte afterwards takes a `SIGSEGV`, and the JVM dies. JDK 22's `Arena` API
-turns that race into an `IllegalStateException` on the reading thread, which ClassGraph reports as
-the `IOException` that any other read interrupted by a close throws. So mapping is used only where
-unmapping is safe.
+The JDK version does not change whether a file is mapped, only how the mapping is released once the
+`ScanResult` that owns it is closed. Either way it is released before the close returns: Windows
+refuses to delete, rename or overwrite a file while it is mapped, so a close that left its mappings
+in place would leave the scanned jars locked. On JDK 22 and later the file is mapped in a shared
+`Arena`, and closing that arena unmaps it at the instant of the close; a thread still reading gets
+an `IllegalStateException`, which ClassGraph reports as the `IOException` that any other read
+interrupted by a close throws. Below JDK 22 the only way to unmap on demand is
+`sun.misc.Unsafe#invokeCleaner`, which frees the address range whatever any other thread is doing
+with it, so a thread that reads one byte afterwards takes a `SIGSEGV` and the JVM dies. ClassGraph
+therefore uses it only once nothing it handed out can still read the mapping: a `ByteBuffer` from
+`Resource#read()` that you have not closed yet keeps the file mapped, and closing the last one
+unmaps it. The details, and the measurements behind them, are under
+[releasing a mapping](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark#releasing-a-mapping).
 
 Mapping everywhere would regress the cold, resource-heavy Linux case; mapping nowhere would give up
 the Windows win; and leaving it as an opt-in asks a question no one can answer without repeating the

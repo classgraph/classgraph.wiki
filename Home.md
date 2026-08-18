@@ -23,7 +23,7 @@ ClassGraph is a fast classpath scanner and module scanner for JVM languages, ena
   * [Classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) -- what ClassGraph can find, and where
   * [Build-time scanning](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) -- scanning in Maven or Gradle, for Android, and for GraalVM `native-image`
   * [How fast is ClassGraph?](https://github.com/classgraph/classgraph/wiki/How-fast-is-ClassGraph)
-  * [Memory mapping benchmark](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark) -- why ClassGraph memory-maps jarfiles on Windows on JDK 22 or later, and not anywhere else
+  * [Memory mapping benchmark](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark) -- why ClassGraph memory-maps jarfiles on Windows and not anywhere else
   * [Shading ClassGraph](https://github.com/classgraph/classgraph/wiki/Shading-ClassGraph)
 
 ## The five libraries
