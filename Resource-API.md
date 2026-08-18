@@ -47,7 +47,7 @@ A reference to a file found within a classpath directory or jarfile, or within a
 
 In addition to optionally scanning classes on the classpath, ClassGraph always records the names of all resources (files) encountered in accepted packages during the scan (including classfiles and non-class files). The content of any resource file, or of resource files with paths matching a certain pattern, can be read after the scan.
 
-Behind the scenes, ClassGraph reads resources through the [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API), which reads a file through an NIO `FileChannel`, memory-mapping it on Windows and using positioned channel reads on Linux and macOS, because that is the faster of the two on each of those platforms. It translates transparently from the fastest available API for accessing any given resource to whichever API you want to use to read it, so that you can access the resource as an `InputStream`, a `ByteBuffer` or a `byte[]` array, in the fastest way possible.
+Behind the scenes, ClassGraph reads resources through the [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API), which reads a file through an NIO `FileChannel`, memory-mapping it on Windows on JDK 22 or later, and using positioned channel reads everywhere else. It translates transparently from the fastest available API for accessing any given resource to whichever API you want to use to read it, so that you can access the resource as an `InputStream`, a `ByteBuffer` or a `byte[]` array, in the fastest way possible.
 
 * **Reading resource content:**
   > 💡 The simplest way to read from resources is by filtering a [`ResourceList`](#resourcelist) down to the resources with paths of interest, then calling one of the `.forEach*()` methods on the list, since those all close each `Resource` after the consumer has read from it.
@@ -56,7 +56,7 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
 
   > 🛑 **Important:** `Resource` is not threadsafe -- any given `Resource` should only be open in one thread at a time. Opening a `Resource` that is already open, or opening any `Resource` after the `ScanResult` has been closed, throws `IllegalStateException`.
   * **`.open()`** opens the resource as an `InputStream`.
-  * **`.read()`** reads the resource as a `ByteBuffer`, wrapped in a [`CloseableByteBuffer`](#closeablebytebuffer). Where the resource is stored uncompressed in a file that is memory-mapped, the buffer is a slice of the mapping, with no copy; otherwise the content is read into a buffer of its own. Call `.getByteBuffer()` on the returned instance to reach the `ByteBuffer`. Close the `CloseableByteBuffer` when you are finished with it, to release or unmap the buffer; closing the `Resource` does this for you.
+  * **`.read()`** reads the resource as a `ByteBuffer`, wrapped in a [`CloseableByteBuffer`](#closeablebytebuffer). Where the resource is stored uncompressed in a file that is memory-mapped, the buffer is a slice of the mapping, with no copy; otherwise the content is read into a buffer of its own. Call `.getByteBuffer()` on the returned instance to reach the `ByteBuffer`. Close the `CloseableByteBuffer` when you are finished with it, to release the storage the buffer holds; closing the `Resource` does this for you. Where the buffer is a slice of a mapping, it must not be read after the `ScanResult` is closed, even while the `CloseableByteBuffer` is still open: the mapping is gone by then, and reading it throws `IllegalStateException`.
   * **`.load()`** loads the entire content of the resource as a `byte[]` array. (This calls `.close()` on the `Resource` once all the content has been loaded.)
   * **`.loadAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
@@ -79,7 +79,7 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
 
 ## `CloseableByteBuffer`
 
-Returned by `Resource#read()` and by `VfsEntry#read()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that the buffer is released or unmapped when the `CloseableByteBuffer` is closed.
+Returned by `Resource#read()` and by `VfsEntry#read()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that whatever storage the buffer holds is handed back when the `CloseableByteBuffer` is closed. Some of these buffers own nothing of their own -- an entry read from inside a jarfile is a slice of the jarfile, which is released when the `ScanResult` or `Vfs` is closed -- so closing one can do nothing at all, but the wrapper is the same either way, so the calling code does not have to know which kind it has.
 
 * **`.getByteBuffer()`** returns the wrapped `ByteBuffer`, or null once the `CloseableByteBuffer` has been closed.
 * **`.close()`** releases the wrapped `ByteBuffer`. For a buffer returned by `Resource#read()`, this closes the `Resource` it came from. Closing twice has no effect, so the buffer is only released once, however many times it is closed.

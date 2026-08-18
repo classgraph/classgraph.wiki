@@ -1,9 +1,11 @@
 # Memory mapping benchmark
 
 ClassGraph can read jarfiles through `FileChannel#map` rather than through positioned `FileChannel#read` calls.
-Which one it uses is not configurable: **ClassGraph memory-maps on Windows, and reads through the file channel on
-Linux and macOS.** This page records the measurements that decision rests on, so that it rests on numbers rather
-than on folklore, and so that anyone who wants to challenge it knows exactly what to measure.
+Which one it uses is not configurable: **ClassGraph memory-maps on Windows on JDK 22 or later, and reads through
+the file channel everywhere else.** This page records the measurements the platform half of that decision rests
+on, so that it rests on numbers rather than on folklore, and so that anyone who wants to challenge it knows
+exactly what to measure. The JDK half is not a speed question at all, and is explained under
+[unmapping](#unmapping-is-only-safe-on-jdk-22-or-later).
 
 The benchmark sources named below are in the
 [`benchmark` directory](https://github.com/classgraph/classgraph/tree/main/benchmark) of the ClassGraph
@@ -152,6 +154,28 @@ If a jar is truncated while it is being scanned, a positioned read returns `-1` 
 end of file. A mapping turns the same event into a `java.lang.InternalError` raised from a signal handler, which
 cannot be handled meaningfully. Verified on JDK 17 and JDK 26.
 
+## Unmapping is only safe on JDK 22 or later
+
+A mapping outlives the read that created it. It stays until the `ScanResult` or the `Vfs` that owns it is closed,
+and it has to be unmapped at that point rather than left for the garbage collector to unmap whenever it next
+runs: on Windows a mapping keeps the file locked, so the jar cannot be deleted until the mapping is gone.
+
+Before JDK 22 the only way to unmap on demand was `sun.misc.Unsafe#invokeCleaner`, which tears the mapping down
+immediately and unconditionally, whatever any other thread is doing with it. Its contract puts the burden on the
+caller: the buffer, and every duplicate and slice of it, must be out of use everywhere before the call. A library
+cannot enforce that, because the buffer is handed to the caller, who may slice it, duplicate it, or keep it in a
+field. A thread that reads one byte after the unmap does not get an exception -- it takes a `SIGSEGV`, and the
+whole JVM dies. Reproduced on JDK 17.0.12: closing a `Vfs` while another thread was reading a mapped entry killed
+the JVM with exit code 134.
+
+JDK 22's `Arena` API makes the same race safe. Closing a shared arena synchronizes with the threads reading
+through it, and a thread that touches the region afterwards gets an `IllegalStateException` rather than a signal.
+ClassGraph reports that as the `IOException` that any other read interrupted by a close throws, so closing early
+becomes a recoverable error instead of a crash.
+
+So mapping is used only where unmapping is safe. On Windows on JDK 17 to 21, ClassGraph reads through the file
+channel, giving up the speed measured here to keep the failure mode survivable.
+
 ## Conclusion
 
 Memory mapping earns its place on Windows and nowhere else:
@@ -166,8 +190,9 @@ notice. Mapping nowhere is wrong too, because it gives up a win on Windows that 
 this page. And leaving it to the user as an opt-in asks a question no one can answer without repeating this
 whole exercise on their own workload.
 
-So **ClassGraph memory-maps on Windows and reads through the channel on every other platform**, chosen for you.
-There is nothing to configure.
+So **ClassGraph memory-maps on Windows on JDK 22 or later, and reads through the channel everywhere else**,
+chosen for you. There is nothing to configure. The platform half of that is the measurement above; the JDK half
+is that unmapping cannot be made safe before JDK 22, whatever the numbers say.
 
 The measurement that would change this: a bare-metal Windows machine with local NVMe showing the same gap. The
 Windows numbers here come from a GitHub Actions VM with network-backed storage and only one sample, so it is not

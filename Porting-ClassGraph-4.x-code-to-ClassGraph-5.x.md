@@ -556,8 +556,8 @@ search path holds only in internal bookkeeping.
 
 ### `enableMemoryMapping()`
 
-Removed; delete the call. ClassGraph now decides by platform: it memory-maps on Windows, and reads
-through the file channel on Linux and macOS. There is nothing to configure.
+Removed; delete the call. ClassGraph now decides for you: it memory-maps on Windows on JDK 22 or
+later, and reads through the file channel everywhere else. There is nothing to configure.
 
 The decision came out of a benchmark across all three platforms, two JDKs, three workloads and both
 warm and cold page caches. Its conclusions:
@@ -576,6 +576,14 @@ warm and cold page caches. Its conclusions:
   harder to delete than reading it does (on Windows neither can be deleted while the `ScanResult` is
   open, and on Linux and macOS both can), and `FileChannel` monitor contention is not what mapping is
   avoiding on Linux — the gap is the same 4% at 1 thread and at 32.
+
+The JDK floor is a safety matter rather than a speed one. A mapping has to be unmapped when the
+`ScanResult` that owns it is closed, and before JDK 22 the only way to do that was
+`sun.misc.Unsafe#invokeCleaner`, which unmaps the region whatever any other thread is doing with it:
+a thread that reads one byte afterwards takes a `SIGSEGV`, and the JVM dies. JDK 22's `Arena` API
+turns that race into an `IllegalStateException` on the reading thread, which ClassGraph reports as
+the `IOException` that any other read interrupted by a close throws. So mapping is used only where
+unmapping is safe.
 
 Mapping everywhere would regress the cold, resource-heavy Linux case; mapping nowhere would give up
 the Windows win; and leaving it as an opt-in asks a question no one can answer without repeating the
