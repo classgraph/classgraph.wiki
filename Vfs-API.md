@@ -30,6 +30,7 @@ try (Vfs vfs = new Vfs()) {
 * [Nested jarfiles, package roots and multi-release jarfiles](#nested-jarfiles-package-roots-and-multi-release-jarfiles)
 * [Matching entry names](#matching-entry-names)
 * [Vfs](#vfs)
+* [Custom URL schemes](#custom-url-schemes)
 * [VfsRoot](#vfsroot)
 * [VfsEntry](#vfsentry)
 * [VfsVisitor](#vfsvisitor)
@@ -47,7 +48,7 @@ The point of the library is that the same three lines of code read all of these,
 | A `File` | `vfs.open(file)` |
 | A `Path`, in any filesystem provider | `vfs.open(path)` |
 | A `URI` or a `URL` | `vfs.open(uri)`, `vfs.open(url)` |
-| A jarfile at an HTTPS address | `vfs.open("https://.../lib.jar")`, on a `Vfs` constructed with `"https"` as an allowed scheme |
+| A jarfile at an HTTPS address | `vfs.open("https://.../lib.jar")` |
 | A jarfile inside another jarfile, to any depth | `vfs.open("outer.jar!/lib/inner.jar")` |
 | A package root inside a jarfile | `vfs.open("app.jar!/BOOT-INF/classes")` |
 | A module | `vfs.open(moduleReference)` |
@@ -111,7 +112,7 @@ VfsRoot inner = vfs.open("outer.jar!/lib/inner.jar!/lib/innermost.jar");
 
 A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds the maximum buffered jar RAM size (64MB by default); any such file is deleted when the `Vfs` is closed. Construct the `Vfs` with nested jars disabled if `!/` should only ever mean a package root.
 
-A `jar:` or `jar:file:` prefix is accepted, but is not needed and changes nothing: `/path/outer.jar!/lib/inner.jar`, `file:/path/outer.jar!/lib/inner.jar` and `jar:file:/path/outer.jar!/lib/inner.jar` all open the same nested jarfile. Which `!` separates the levels is not decided by the prefix, because it cannot be: `!` is a legal filename character on every platform, `JarURLConnection` defines the separator as `!/` and offers no way to escape a literal one, so `/dir!/x.jar` is genuinely ambiguous between a jarfile `x.jar` in a directory named `dir!` and an entry `x.jar` inside a jarfile named `dir`. It is decided by looking at the storage instead: each `!` is tried in turn, and the first one whose preceding path names an existing file is the separator, since the outermost jarfile has to exist to be read at all. A path with a remote URL scheme cannot be checked that way, so for those the first `!` is taken to be the separator.
+A `jar:` or `jar:file:` prefix is accepted, but is not needed and changes nothing: `/path/outer.jar!/lib/inner.jar`, `file:/path/outer.jar!/lib/inner.jar` and `jar:file:/path/outer.jar!/lib/inner.jar` all open the same nested jarfile. Which `!` separates the levels is not decided by the prefix, because it cannot be: `!` is a legal filename character on every platform, `JarURLConnection` defines the separator as `!/` and offers no way to escape a literal one, so `/dir!/x.jar` is genuinely ambiguous between a jarfile `x.jar` in a directory named `dir!` and an entry `x.jar` inside a jarfile named `dir`. It is decided by looking at the storage instead: each `!` is tried in turn, and the first one whose preceding path names an existing file is the separator, since the outermost jarfile has to exist to be read at all. A path that still has a URL scheme once `jar:` and `file:` have been stripped -- a network scheme, or a custom one -- cannot be checked that way, since the check stats the local filesystem, so for those the first `!` is taken to be the separator.
 
 If the last `!/` section names a directory rather than a jarfile, it is a **package root**: only the entries below it are reported, and the root is stripped from their names. This is how a Spring Boot jarfile's classes are read:
 
@@ -158,7 +159,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(String path)` | Open a directory or jarfile named by a path, which may contain `!/` sections and may be a URL. Throws `IOException` if it could not be opened or read. |
 | `VfsRoot open(File file)` | Open a directory or jarfile named by a `File`. |
 | `VfsRoot open(Path path)` | Open a directory or jarfile named by a `Path`, in any filesystem provider, not only the default one. |
-| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. `file:` and `jar:` always work; any other scheme has to be one the `Vfs` was constructed with. |
+| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`disableURLScheme()`](#vfsspec). |
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
@@ -172,7 +173,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 How storage is read is set by a `VfsSpec`, which the `Vfs` constructor takes. Each setting is changed by a method that returns the same `VfsSpec`, so the ones that differ from the default can be chained onto the constructor call and the rest left alone. `new Vfs()` uses the default of every setting.
 
 ```java
-try (Vfs vfs = new Vfs(new VfsSpec().enableURLScheme("https").setMaxBufferedJarRAMSize(65536))) {
+try (Vfs vfs = new Vfs(new VfsSpec().disableURLScheme("https").setMaxBufferedJarRAMSize(65536))) {
     // ...
 }
 ```
@@ -181,7 +182,7 @@ try (Vfs vfs = new Vfs(new VfsSpec().enableURLScheme("https").setMaxBufferedJarR
 | --- | --- | --- | --- |
 | `VfsSpec enableNestedJars()`<br>`VfsSpec disableNestedJars()` | `boolean isNestedJarsEnabled()` | enabled | Whether `!/` in a path may name a jarfile within a jarfile, rather than only a package root within a jarfile. |
 | `VfsSpec enableMultiReleaseVersions()`<br>`VfsSpec disableMultiReleaseVersions()` | `boolean isMultiReleaseVersionsEnabled()` | disabled | Whether to report every version of a multi-release jarfile's entries, rather than only the newest version this JVM can use. |
-| `VfsSpec enableURLScheme(String scheme)` | `Set<String> getAllowedURLSchemes()` | none | A URL scheme a jarfile may be opened from, e.g. `"https"`. Call it once per scheme; each call adds to the ones already allowed. `file:` and `jar:` are always allowed. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. A scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
+| `VfsSpec disableURLScheme(String scheme)`<br>`VfsSpec enableURLScheme(String scheme)` | `Set<String> getDeniedURLSchemes()` | none denied | A URL scheme a jarfile may **not** be opened from, e.g. `"https"`. Every scheme the JVM has a handler for is opened unless it is named here -- see [custom URL schemes](#custom-url-schemes). Call `disableURLScheme()` once per scheme; `enableURLScheme()` takes one back off the list. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. A scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
 | `VfsSpec setMaxBufferedJarRAMSize(int size)` | `int getMaxBufferedJarRAMSize()` | 64MB | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
 
 `VfsSpec.DEFAULT_ENABLE_NESTED_JARS`, `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` and `VfsSpec.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE` name the defaults. An invalid URL scheme or a negative `maxBufferedJarRAMSize` throws `IllegalArgumentException`.
@@ -203,9 +204,47 @@ for (VfsRoot root : vfs) {
 
 Each root is reported once, however many paths it was opened by, and a root that was read from a stream or a byte array rather than opened from a path is not among them, since it is not cached. `vfs.evict(root)` takes a root out of the cache, so that it is no longer among them either.
 
+## Custom URL schemes
+
+A path handed to `vfs.open(String)` that starts with a URL scheme is opened as a URL, and a `Vfs` opens whatever the JVM can open. There is nothing to register with ClassGraph: a scheme is openable because the JDK ships a handler for it, or because the application registered one through one of the two JDK service provider interfaces below.
+
+| Registered as | Registered by | How the `Vfs` reads it |
+| --- | --- | --- |
+| `java.net.URLStreamHandler` | `URL.setURLStreamHandlerFactory(factory)`, a `java.net.spi.URLStreamHandlerProvider` on the module path or in `META-INF/services`, or the `java.protocol.handler.pkgs` system property | The jarfile is downloaded in full through the handler's `URLConnection`, into RAM or a temporary file |
+| `java.nio.file.spi.FileSystemProvider` | A provider on the module path or in `META-INF/services` | `Path.of(uri)` resolves through the provider and the jarfile is read in place, with no copy |
+
+A `FileSystemProvider` wins where both are registered for a scheme: reading in place beats downloading. It is tried first, and a `FileSystemNotFoundException` from it is what falls back to the download. The two exceptions are `http` and `https`, which are always downloaded, since a URL at either is remote by definition. This is why a classpath URL on a custom filesystem such as [Jimfs](https://github.com/google/jimfs) is read with a `FileChannel` rather than fetched.
+
+The JDK ships handlers for `file`, `jar`, `http`, `https`, `ftp`, `mailto`, `jrt` and `jmod` (measured on JDK 17 and JDK 26), and installed `FileSystemProvider`s for `file`, `jar` and `jrt`. So opening `s3://bucket/lib.jar` works exactly when something in the application has registered an `s3` handler or filesystem provider, and fails with the JVM's own report otherwise:
+
+```
+java.io.IOException: Could not open s3://bucket/lib.jar :
+    java.io.IOException: Could not parse URL (java.net.MalformedURLException: unknown protocol: s3): s3://bucket/lib.jar
+```
+
+To keep a jarfile from being fetched over a scheme, name it:
+
+```java
+new Vfs(new VfsSpec().disableURLScheme("https"))
+```
+
+A `Vfs` denies nothing by default. [`ClassGraph`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API) and [`ClasspathFinder`](https://github.com/classgraph/classgraph/wiki/Classpath-API) construct theirs with `http`, `https`, `ftp` and `mailto` denied, because a classpath is not always something the caller wrote, and those four fetch over a network on any JVM. `enableURLScheme(String)` takes a scheme back off that list.
+
+The list is a deny list rather than an allow list because there is no way to build the allow list: the JDK offers no way to enumerate the registered schemes. `URL`'s handler table is private, and `setAccessible` on it throws `InaccessibleObjectException` on JDK 17 and later, since `java.base` does not open `java.net`; `ServiceLoader<URLStreamHandlerProvider>` sees only the providers declared in service files, so it misses every handler installed by `URL.setURLStreamHandlerFactory`; and the `URLConnection` a handler returns does not say who registered it, because a custom handler that delegates to `file:` returns the JDK's own `sun.net.www.protocol.file.FileURLConnection`. Requiring each scheme to be enabled would therefore have meant every application that installs a handler also naming it here, to no benefit -- installing the handler is already the statement that those URLs are meant to be read.
+
+To sidestep URL handling altogether, open a `Path` instead: `vfs.open(Path)` reads through whatever filesystem the `Path` belongs to, and never looks at a scheme.
+
+```java
+try (FileSystem fs = FileSystems.newFileSystem(URI.create("s3://bucket"), Map.of());
+        Vfs vfs = new Vfs()) {
+    VfsRoot root = vfs.open(fs.getPath("/lib/library.jar"));
+    System.out.println(root.getEntries().size() + " entries");
+}
+```
+
 ## VfsRoot
 
-One opened directory, jarfile or module. `AutoCloseable`.
+One opened directory, jarfile or module. Not `AutoCloseable` -- the `Vfs` owns everything a root reads through, so closing the `Vfs` is what releases it.
 
 | Method | Returns |
 | --- | --- |

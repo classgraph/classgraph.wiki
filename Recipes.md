@@ -828,16 +828,16 @@ try (Vfs vfs = new Vfs()) {
 
 ### Read a jarfile from a URL, a stream, or memory
 
-Downloading is off by default: the URL scheme has to be enabled on the `VfsSpec` the `Vfs` is constructed with. The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than the maximum buffered jar RAM size.
+A `Vfs` opens a URL with any scheme the JVM has a handler for, including one the application registered itself -- see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes). The jarfile is downloaded to RAM, and spilled to a temporary file only if it is larger than the maximum buffered jar RAM size.
 
 ```java
-try (Vfs vfs = new Vfs(new VfsSpec().enableURLScheme("https"));
-        VfsRoot root = vfs.open("https://example.com/library.jar")) {
+try (Vfs vfs = new Vfs()) {
+    VfsRoot root = vfs.open("https://example.com/library.jar");
     // ...
 }
 ```
 
-The scanner has the same setting, as `ClassGraph#enableURLScheme(String)`, plus `enableRemoteJarScanning()`, which enables `http` and `https` together.
+`new VfsSpec().disableURLScheme("https")` stops a scheme from being fetched over. The scanner starts out with `http`, `https`, `ftp` and `mailto` denied, since a classpath is not always something the caller wrote; `ClassGraph#enableURLScheme(String)` takes one back off that list, and `enableRemoteJarScanning()` allows `http` and `https` together.
 
 To do the fetching yourself, or to read a jarfile that was never on a disk at all, hand over the stream or the bytes instead:
 
@@ -883,9 +883,9 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 }
 ```
 
-There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a remote scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
+There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a network scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
 
-`entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.getLocation()` and parsing that back. That is what lets it reach an element a location cannot name, such as a `Path` in a filesystem other than the default one. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
+`entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.getLocation()` and parsing that back. That is what lets it reach an element its location does not reliably name, such as a `Path` in a filesystem other than the default one, which is read through that filesystem whether or not its `toUri()` form resolves back to it. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 
 `classpath.getVfs()` is the virtual filesystem that the classpath was found through -- the jarfiles' manifests were read through it, so they are still open and their central directories have already been parsed. Opening a `new Vfs()` here instead would read every jarfile on the classpath a second time. It is closed by `classpath.close()`, so nothing it hands out should escape the `try` block.
 

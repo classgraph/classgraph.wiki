@@ -1025,6 +1025,20 @@ calls return** — copy it first if you need to modify it.
   argument was at least two characters, so `enableURLScheme("s3:")` — written with its colon, an easy
   mistake — was accepted and then never matched anything. The argument must now be a scheme name as
   defined by RFC 3986, and `IllegalArgumentException` is thrown if it is not.
+* **A custom URL scheme no longer has to be enabled to be scanned.** In 4.x, a classpath element
+  named by a URL was only fetched if `enableURLScheme()` had named its scheme. 5.x instead denies the
+  four schemes that fetch over a network — `http`, `https`, `ftp` and `mailto` — and opens anything
+  else the JVM has a handler for, whether the JDK registered it or the application did. So the
+  `enableURLScheme("jimfs")` calls a 4.x application needed can be dropped, and
+  `enableRemoteJarScanning()` still means what it did. It is a deny list rather than an allow list
+  because the JDK offers no way to enumerate the registered schemes — see
+  [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) for
+  why. `disableURLScheme(String)` is new, and denies a further scheme.
+
+  One case still needs the scheme named: `overrideClasspath(String)` takes a classpath as a single
+  `':'`-separated string, and knowing the scheme is what keeps that string from being split at the
+  scheme's own colon. Keep the `enableURLScheme()` call if you pass a classpath string; drop it if you
+  pass `URL`s, `URI`s, `Path`s or a classloader.
 * **A system module accepted by name is now scanned without `enableSystemJarsAndModules()`.** In 4.x,
   `acceptModules("jdk.compiler")` found nothing unless `enableSystemJarsAndModules()` was also called.
   If your code calls both, you can drop the second one — it now means "scan *all* system modules",
