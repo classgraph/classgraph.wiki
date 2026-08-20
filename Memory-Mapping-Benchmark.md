@@ -27,7 +27,7 @@ Three workloads, all built from the same Maven dependency set:
 | `huge`   | 1 jar, 59 MB (`kotlin-compiler-embeddable`) | One very large jar, where mapping has the least per-file overhead to amortize |
 
 Two page-cache states. **Warm** means the corpus was just read, so it is all in the page cache. **Cold** means
-the corpus was evicted first — with `posix_fadvise(POSIX_FADV_DONTNEED)` per file on Linux, and with `purge` on
+the corpus was evicted first -- with `posix_fadvise(POSIX_FADV_DONTNEED)` per file on Linux, and with `purge` on
 macOS. Windows has no equivalent that does not need a third-party tool, so Windows is measured warm only.
 
 The cross-platform numbers come from GitHub Actions runners (`ubuntu-latest`, `windows-latest`, `macos-latest`)
@@ -43,7 +43,7 @@ branch it names. `benchmark/evict.py` is what drops a file from the Linux page c
 The corpus sizes in the table above are what `benchmark/pom.xml` resolved to when these timings were taken, at
 commit [`ae76dbc6`](https://github.com/classgraph/classgraph/blob/ae76dbc6/benchmark/pom.xml). Two of the pinned
 jars have been bumped since, to move off published CVEs, so the same command today yields a slightly larger
-corpus — 142 jars, 130 MB, 66012 classes. That does not affect the comparison the page is making, since both
+corpus -- 142 jars, 130 MB, 66012 classes. That does not affect the comparison the page is making, since both
 arms of every pair always scan the same corpus as each other, but it does mean the absolute millisecond figures
 below belong to the older one. Re-pin to the versions at that commit to reproduce them exactly.
 
@@ -77,8 +77,8 @@ own files and everything else.
 
 ## The one clear regression, on local hardware
 
-On a 32-core Linux workstation with local NVMe storage and JDK 26, scanning a real Maven repository — 200 jars,
-345 MB, 41353 classes, so mostly *not* classfiles — mapping is the slower option when the cache is cold:
+On a 32-core Linux workstation with local NVMe storage and JDK 26, scanning a real Maven repository -- 200 jars,
+345 MB, 41353 classes, so mostly *not* classfiles -- mapping is the slower option when the cache is cold:
 
 | Page cache | off | on |
 |---|---|---|
@@ -121,7 +121,7 @@ it while the `ScanResult` is open and again after it is closed:
 | Windows | `FileSystemException: ... being used by another process` | `FileSystemException: ... being used by another process` | deleted |
 
 Windows refuses the delete either way, because ClassGraph holds the file open regardless of how it reads it. So
-"mapping locks the file on Windows" is not a reason to leave mapping off — the lock is already there. Mapping
+"mapping locks the file on Windows" is not a reason to leave mapping off -- the lock is already there. Mapping
 does add a second lock that outlives the file handle, and releasing that one is what
 [the next section](#releasing-a-mapping) is about; the "after close" column above is
 measured with that release in place.
@@ -142,7 +142,7 @@ with thread count; it does not.
 
 ## What other software does
 
-- The JDK's own `java.util.zip.ZipFile` does not map at all — it reads through a `RandomAccessFile` with
+- The JDK's own `java.util.zip.ZipFile` does not map at all -- it reads through a `RandomAccessFile` with
   `readFullyAt`. The JDK maps the modules image (`jdk.internal.jimage.BasicImageReader` maps the whole jimage on
   64-bit), but that is one file opened once for the life of the VM, not a set of user-supplied jars.
 - Lucene's `MMapDirectory` is the best-known argument for mapping, and Lucene has spent years on its sharp

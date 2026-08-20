@@ -843,7 +843,7 @@ To do the fetching yourself, or to read a jarfile that was never on a disk at al
 
 ```java
 try (Vfs vfs = new Vfs();
-        InputStream inputStream = URI.create(url).toURL().openStream()) {
+        InputStream inputStream = URI.create("https://example.com/library.jar").toURL().openStream()) {
     VfsRoot root = vfs.open(inputStream, "downloaded.jar");
     // ...
 }

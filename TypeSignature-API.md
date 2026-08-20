@@ -138,7 +138,7 @@ resultType.toString();                                    // "T"
 resultType.resolveTypeVariables(derivedA).toString();      // "java.lang.String"
 ```
 
-`contextClass` is the *subtype you are viewing the declaring class through* — it is the answer to "what type does this method return when called on a `DerivedA`?". It is not an enclosing class, and it is required rather than inferred because a `MethodInfo` or `FieldInfo` belongs to the class that declares it and is shared by every subclass that inherits it, so it does not itself record which subtype you reached it through.
+`contextClass` is the *subtype you are viewing the declaring class through* -- it is the answer to "what type does this method return when called on a `DerivedA`?". It is not an enclosing class, and it is required rather than inferred because a `MethodInfo` or `FieldInfo` belongs to the class that declares it and is shared by every subclass that inherits it, so it does not itself record which subtype you reached it through.
 
 Because the method is defined on `TypeSignature`, it applies equally to method result types, method parameter types and field types:
 
@@ -158,14 +158,14 @@ class Mid<U> implements Base<U> { }
 class Derived extends Mid<Integer> { }   // Base's T resolves to Integer
 ```
 
-Type variables are substituted inside type arguments at any depth (`Map<A, List<B>>`) and inside array element types (`T[][]`). The original type signature is never modified — a new one is returned, or the same object if nothing was substituted.
+Type variables are substituted inside type arguments at any depth (`Map<A, List<B>>`) and inside array element types (`T[][]`). The original type signature is never modified -- a new one is returned, or the same object if nothing was substituted.
 
 A type variable is deliberately **left unchanged** when it cannot be resolved:
 
 * the context class is not a subtype of the class declaring the type variable;
 * the supertype is used in raw form, so supplies no type argument;
 * the type variable is shadowed by a type parameter of the method that declares the type (`<T> T identity(T t)` declares its own `T`);
-* the type argument is a wildcard with no equivalent outside type-argument position — `?` or `? super X`. An upper-bounded wildcard `? extends X` resolves to `X`. Within type-argument position, wildcards are substituted verbatim, so `List<T>` with `T := ? extends Number` resolves to `List<? extends Number>`;
+* the type argument is a wildcard with no equivalent outside type-argument position -- `?` or `? super X`. An upper-bounded wildcard `? extends X` resolves to `X`. Within type-argument position, wildcards are substituted verbatim, so `List<T>` with `T := ? extends Number` resolves to `List<? extends Number>`;
 * the type variable is one that an inner class inherits from its enclosing class, since the classfile records it as declared by the inner class, which is not on the supertype chain of a subclass of the enclosing class.
 
 ### Other options

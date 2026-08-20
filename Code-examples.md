@@ -244,7 +244,7 @@ public void scan(String pathToScan) {
 
 Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) can be opened or read as an `InputStream`, `ByteBuffer`, or `byte[]` array.
 
-Note that [you should close `Resource` objects after reading from them](https://github.com/classgraph/classgraph/wiki/Resource-API#resource-usage-pattern). 
+Note that [you should close `Resource` objects after reading from them](https://github.com/classgraph/classgraph/wiki/Resource-API#resource-usage-pattern).
 
 ### Read the content of all XML resource files in `META-INF/config`
 

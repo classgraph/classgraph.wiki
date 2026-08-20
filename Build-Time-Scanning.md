@@ -36,7 +36,7 @@ At build time, you can scan the classpath, then save the names of classes that m
 public class BuildTimeScan {
     private static final String SCAN_ROOT = "com.xyz";
     private static final String OUTPUT_FILENAME = "annotated-classes.txt";
-    
+
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
             throw new RuntimeException("Please specify output directory");
@@ -88,7 +88,7 @@ Once you have a build-time scanning class, put the following in your `pom.xml` f
           <commandlineArgs>${project.build.outputDirectory}</commandlineArgs>
           <!-- Make resources visible to build-time scanner -->
           <addResourcesToClasspath>true</addResourcesToClasspath>
-          <!-- Avoid IllegalThreadStateException if you use 
+          <!-- Avoid IllegalThreadStateException if you use
                ForkJoinPool.commonPool() -- see:
                    https://stackoverflow.com/a/25166013/3950982
                    https://github.com/classgraph/classgraph/issues/221
@@ -162,7 +162,7 @@ buildscript {
     }
     dependencies {
         // [Put latest ClassGraph version number here]
-        classpath 'io.github.classgraph:classgraph:5.0.0'
+        classpath 'io.github.classgraph:classgraph:X.Y.Z'
     }
 }
 
