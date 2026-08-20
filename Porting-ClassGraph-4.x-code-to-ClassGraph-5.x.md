@@ -326,6 +326,9 @@ Its six `public final Set<String>` fields are now private, behind getters that r
 | `modulePathInfo.addOpens` | `modulePathInfo.getAddOpens()` |
 | `modulePathInfo.addReads` | `modulePathInfo.getAddReads()` |
 
+The class is also now `final`, as are the other classes of the new API that are not designed for
+extension, so a subclass of `ModulePathInfo` no longer compiles.
+
 ## Step 6: Replace the removed features
 
 ### Classloading
