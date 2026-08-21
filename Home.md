@@ -38,7 +38,7 @@ ClassGraph can use the library [Narcissus](https://github.com/toolfactory/narcis
 
 To use Narcissus:
 
-* Add the [Narcissus](https://github.com/toolfactory/narcissus) library to your project as an extra dependency (this includes a native library, and only Linux x64, Windows x64, macOS x64 and macOS arm64 are currently supported -- feel free to contribute native code builds for other platforms or architectures).
+* Add the [Narcissus](https://github.com/toolfactory/narcissus) library to your project as an extra dependency (this includes a native library, and only Linux x64, Linux arm64, Windows x64, macOS x64 and macOS arm64 are currently supported -- feel free to contribute native code builds for other platforms or architectures).
 * Set `ClassGraph.CIRCUMVENT_ENCAPSULATION = CircumventEncapsulationMethod.NARCISSUS;` before interacting with ClassGraph in any other way (this will load the Narcissus library as ClassGraph's reflection driver).
 * To avoid the warning `WARNING: java.lang.System::load has been called by io.github.toolfactory.narcissus.LibraryLoader in an unnamed module` on the commandline in newer JDK versions, you need to add `--enable-native-access=ALL-UNNAMED` to your JRE launch arguments. This is needed because Narcissus is a native library, and the Java maintainers have decided to always warn when native libraries are loaded, whenever this commandline argument was not specified.
 
