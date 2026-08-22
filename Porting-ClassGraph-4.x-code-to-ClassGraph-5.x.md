@@ -1225,7 +1225,10 @@ which classloader classes it can handle, where each one sits in the delegation o
 classpath entries it contributes; two more methods, both with sensible defaults, say what to look for
 *within* each entry it contributes. Check first whether you need one at all — a `URLClassLoader`
 subclass is read automatically, and needs a handler of its own only if it searches its classpath in a
-different order.
+different order. When more than one handler can handle the same classloader, only the handlers that
+name the most specific classloader class are used, so a handler that names a subclass of
+`URLClassLoader` replaces the built-in `URLClassLoader` handler rather than running alongside it, and
+has to add the classloader's own URLs itself. A handler you registered is never dropped this way.
 
 See
 [Teach it about a classloader it does not know](https://github.com/classgraph/classgraph/blob/main/classgraph-classpath/README.md#teach-it-about-a-classloader-it-does-not-know)
