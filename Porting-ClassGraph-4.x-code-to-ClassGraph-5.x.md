@@ -1015,6 +1015,44 @@ first, then inherited, then reached as a meta-annotation. So `getAllAnnotationIn
 annotation on the class or member itself whenever there is one. An annotation reached twice by the
 same route is now listed once rather than twice.
 
+### A package root is now found only where a classloader really looks for one
+
+4.x looked for a package root at `BOOT-INF/classes/` and `WEB-INF/classes/` inside every classpath
+element, and at `classes/` and `test-classes/` inside every element that came from a general-purpose
+classloader, and it added the jarfiles it found in `BOOT-INF/lib/`, `WEB-INF/lib/` and
+`WEB-INF/lib-provided/` to the classpath. None of that is how a classloader works: a classloader
+loads classes from the classpath elements it was given, and `URLClassLoader` has no automatic package
+roots or lib dirs at all. A directory called `classes` inside a classpath element is a package named
+`classes`, and a jarfile inside one is a resource, unless the classloader that yielded the element has
+its own code that goes looking there.
+
+So a package root or lib dir is now declared per classloader, by the `ClassLoaderHandler` for it, and
+only where the classloader's own source shows it looking in a directory of a fixed name: Tomcat's
+`WebappClassLoaderBase` declares `WEB-INF/classes/` and `WEB-INF/lib/`, Uno-Jar and One-JAR's
+`JarClassLoader` declares `main/` and `lib/`, and every other supported classloader declares nothing.
+
+Under a real runtime nothing changes. A Spring Boot application's launcher hands its classloader an
+explicit URL for `BOOT-INF/classes` and one for each jarfile in `BOOT-INF/lib`, so both are ordinary
+classpath elements, and Tomcat's own layout is declared by its handler.
+
+What changes is a hand-written classpath. Scanning `"app.jar!/BOOT-INF/classes"` now scans exactly
+that package root:
+
+* The `!/BOOT-INF/classes` suffix is no longer stripped back to the jarfile, so the classpath element
+  is the package root, not `app.jar`.
+* `Resource#getPathRelativeToClasspathElement()` therefore no longer carries the
+  `BOOT-INF/classes/` prefix, and is the same as `Resource#getPath()`.
+* The sibling jarfiles in `BOOT-INF/lib/` are no longer pulled in. Name them too if they should be
+  scanned: `overrideClasspath("app.jar!/BOOT-INF/classes", "app.jar!/BOOT-INF/lib/dep.jar")`.
+
+Likewise, scanning `app.jar` itself finds only what is at its root, so an Ant project directory whose
+classes live under `classes/` has to be named as `project/classes` rather than `project`.
+
+If you scan a container of your own whose classloader really does look in a fixed directory, declare
+it by overriding `getPackageRootPrefixes()` or `getLibDirPrefixes()` on a `ClassLoaderHandler` and
+registering it — see
+[Teach ClassGraph about a classloader it does not know](#teach-classgraph-about-a-classloader-it-does-not-know).
+
 ### `AnnotationParameterValue#getValue()` returns the stored array
 
 For an array of a reference type (`String[]`, `Class[]`, arrays of enum constants or nested
@@ -1146,8 +1184,8 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 Tomcat, JBoss, WebLogic, Quarkus and the rest.
 
 The classpath it returns is the full, expanded classpath: the jarfiles in a classpath element's
-automatic lib dirs (`BOOT-INF/lib/` and `WEB-INF/lib/` everywhere, plus the ones the classloader it
-came from loads from, such as `lib/` for Tomcat), and the entries of its manifest's `Class-Path` and
+automatic lib dirs (the ones the classloader it came from loads from without listing them, such as
+`WEB-INF/lib/` for a Tomcat webapp), and the entries of its manifest's `Class-Path` and
 `Bundle-ClassPath` attributes, followed recursively, each reported directly after the element that
 declared it. A directory is expanded the same way a jarfile is, so an exploded jarfile declares the
 same children the jarfile it was exploded from did, and a child named by a relative path is resolved
@@ -1222,8 +1260,9 @@ try (ScanResult scanResult = new ClassGraph()
 
 The same method is on `ClasspathFinder`, for finding the classpath without scanning. A handler says
 which classloader classes it can handle, where each one sits in the delegation order, and which
-classpath entries it contributes; two more methods, both with sensible defaults, say what to look for
-*within* each entry it contributes. Check first whether you need one at all — a `URLClassLoader`
+classpath entries it contributes; two more methods say which package root and lib directory the
+classloader looks for *within* each entry it contributes, and both default to none, since almost no
+classloader looks for either. Check first whether you need one at all — a `URLClassLoader`
 subclass is read automatically, and needs a handler of its own only if it searches its classpath in a
 different order. When more than one handler can handle the same classloader, only the handlers that
 name the most specific classloader class are used, so a handler that names a subclass of

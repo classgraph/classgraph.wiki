@@ -697,7 +697,7 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 
 ### List the classpath entries and where they came from
 
-A `ClasspathEntry` gives the location, the classloader that produced it, and the package roots within it (`BOOT-INF/classes` for a Spring Boot jarfile, for instance). Iterating the `Classpath` iterates its entries, in classpath order.
+A `ClasspathEntry` gives the location, the classloader that produced it, and the package roots within it (`WEB-INF/classes` for a Tomcat webapp classloader, for instance). Iterating the `Classpath` iterates its entries, in classpath order.
 
 ```java
 try (Classpath classpath = new ClasspathFinder().find()) {
