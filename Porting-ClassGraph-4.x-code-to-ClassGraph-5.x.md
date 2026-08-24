@@ -1131,6 +1131,36 @@ it by overriding `getPackageRootPrefixes()` or `getLibDirPrefixes()` on a `Class
 registering it — see
 [Teach ClassGraph about a classloader it does not know](#teach-classgraph-about-a-classloader-it-does-not-know).
 
+### A classloader is now ordered ahead of its own ancestors
+
+`enableClasspath()` finds several classloaders in the environment — the thread context classloader,
+ClassGraph's own classloader, the system classloader, and the classloader of the class in every frame
+of the call stack — and then walks each one's delegation chain. 4.x kept those classloaders in the
+order it happened to find them in, which put the thread context classloader, ClassGraph's own
+classloader and the system classloader ahead of anything found on the call stack.
+
+That order decides only where the *first* classloader of a delegation chain to be reached goes: once
+a classloader is reached, its `ClassLoaderHandler` decides where its ancestors' classpath elements
+go relative to its own, by delegating to the parent before or after adding the classloader itself.
+So if one of the classloaders found first happened to be an *ancestor* of another one — the usual
+case, since the thread context classloader is often the application classloader while the code doing
+the scanning was loaded by a child of it — the ancestor was pinned in front of its own descendant
+before the descendant's handler ever ran. For a classloader that delegates to its parent **last**,
+which is the default for Tomcat's `WebappClassLoader` and for Spring Boot DevTools'
+`RestartClassLoader`, that silently turned parent-last delegation into parent-first delegation and
+inverted the class masking order.
+
+5.x sorts the classloaders it found so that a classloader always comes before its own ancestors,
+which no longer allows this, and reads the call stack innermost frame first, so that the immediate
+caller's classloader is preferred over that of the code that called it — matching how
+`Class.forName(String)` resolves against its immediate caller.
+
+**What this changes for you:** if the same class or resource is present in more than one classpath
+element, and those elements come from a parent-last classloader and its parent, the copy that is
+reported first is now the one that classloader would actually load. `ScanResult#getClasspath()`, and
+the order of `ClassInfo` and `Resource` results for a duplicated name, change accordingly. Under a
+single classloader, or under parent-first delegation, nothing changes.
+
 ### `AnnotationParameterValue#getValue()` returns the stored array
 
 For an array of a reference type (`String[]`, `Class[]`, arrays of enum constants or nested
