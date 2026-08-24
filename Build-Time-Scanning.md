@@ -12,8 +12,8 @@ There are several different ways to perform build-time scanning. Build-time scan
   * [Android code](#android-code)
 * [Build-time scanning for GraalVM](#build-time-scanning-for-graalvm)
   * [Why scanning must be done at build time](#why-scanning-must-be-done-at-build-time)
-  * [Why a build-time scan finds nothing by default](#why-a-build-time-scan-finds-nothing-by-default)
-  * [The fix: `overrideClasspath`](#the-fix-overrideclasspath)
+  * [Why `enableClasspath()` finds nothing in the image builder](#why-enableclasspath-finds-nothing-in-the-image-builder)
+  * [The fix: `enableClasspathEntries`](#the-fix-enableclasspathentries)
   * [Scanning at image runtime](#scanning-at-image-runtime)
   * [Summary of what works under `native-image`](#summary-of-what-works-under-native-image)
 
@@ -44,6 +44,7 @@ public class BuildTimeScan {
         String dir = args[0];
         File outputFile = new File(dir, OUTPUT_FILENAME);
         try (ScanResult scanResult = new ClassGraph()
+                    .enableClasspath()
                     .acceptPackages(SCAN_ROOT)
                     .enableAllInfo()
                     .scan()) {
@@ -189,7 +190,7 @@ afterEvaluate { project ->
         println "Scanning " + classPackageRoot
         new io.github.classgraph.ClassGraph()
                 // [Configure your ClassGraph instance here]
-                .overrideClasspath(classPackageRoot)
+                .enableClasspathEntries(classPackageRoot)
                 .acceptPackages(packageToScan)
                 .enableAllInfo()
                  // .verbose()
@@ -255,7 +256,7 @@ try (BufferedReader reader = new BufferedReader(new InputStreamReader(
 
 Andrea Di Cesare put together [this project](https://github.com/SoftInstigate/classgraph-on-graalvm) demonstrating how to use ClassGraph for build-time scanning with GraalVM.
 
-ClassGraph works under GraalVM `native-image`, but **only if the scan is run at image build time, and only if you tell ClassGraph what the classpath is** by calling `ClassGraph#overrideClasspath`. If you do not override the classpath, the scan silently returns zero classes. The rest of this section explains why, and what to do about it.
+ClassGraph works under GraalVM `native-image`, but **only if the scan is run at image build time, and only if you tell ClassGraph what the classpath is** by calling `ClassGraph#enableClasspathEntries`. Calling `ClassGraph#enableClasspath()` -- which scans the classpath of every classloader that can be found, and is enough on an ordinary JVM -- silently returns zero classes here. The rest of this section explains why, and what to do about it.
 
 (All of the behavior described below was verified with Oracle GraalVM 21.0.12, `native-image` 21.0.12.)
 
@@ -269,20 +270,20 @@ Consequently the standard pattern is to run the scan at **image build time**, us
 --initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,io.github.classgraph.base,io.github.classgraph.vfs,io.github.classgraph.classpath
 ```
 
-### Why a build-time scan finds nothing by default
+### Why `enableClasspath()` finds nothing in the image builder
 
 When `native-image` runs your static initializer at build time, it runs it inside the **image builder's own HotSpot JVM** (`System.getProperty("java.vm.name")` returns `Java HotSpot(TM) 64-Bit Server VM`, not `Substrate VM`). In that JVM:
 
 * `System.getProperty("java.class.path")` is **empty** -- the image builder does not put the application classpath there. (`jdk.module.path` contains only the builder's own jars.)
 * Your classes are loaded by `com.oracle.svm.hosted.NativeImageClassLoader`, an internal GraalVM classloader. It is not a `URLClassLoader`, it exposes no public accessor for its classpath, and its internal `ucp` field is not reflectively accessible (it lives in module `org.graalvm.nativeimage.builder`, which does not `opens com.oracle.svm.hosted`, so standard reflection cannot reach it).
 
-Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan simply succeeds with an empty result.
+Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so with `enableClasspath()` called and nothing else, `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan simply succeeds with an empty result.
 
 This is the cause of the empty map reported in [issue #867](https://github.com/classgraph/classgraph/issues/867).
 
-### The fix: `overrideClasspath`
+### The fix: `enableClasspathEntries`
 
-Pass the application classpath into the image builder as a system property, and hand it to ClassGraph with `ClassGraph#overrideClasspath`:
+Pass the application classpath into the image builder as a system property, and hand it to ClassGraph with `ClassGraph#enableClasspathEntries`:
 
 ```java
 public class MyRegistry {
@@ -293,13 +294,16 @@ public class MyRegistry {
         // running on a plain JVM, e.g. in unit tests
         String classpath = System.getProperty("com.xyz.scanClasspath");
 
+        // No module source is enabled, since the module graph of the image
+        // builder is not the module graph of your application
         ClassGraph classGraph = new ClassGraph()
-                .disableModuleScanning()
                 .acceptPackages("com.xyz")
                 .enableAnnotationInfo()
                 .enableMethodInfo();
         if (classpath != null) {
-            classGraph.overrideClasspath(classpath);
+            classGraph.enableClasspathEntries(classpath);
+        } else {
+            classGraph.enableClasspath();
         }
 
         try (ScanResult scanResult = classGraph.scan()) {
@@ -396,7 +400,7 @@ Calling `ClassGraph#verbose()` in the static initializer will also dump ClassGra
 `ClassLoader#getResources("")` *does* return the classpath roots under `NativeImageClassLoader`, so this works without any extra build flags:
 
 ```java
-classGraph.overrideClasspath(
+classGraph.enableClasspathEntries(
         Collections.list(MyRegistry.class.getClassLoader().getResources("")).toArray());
 ```
 
@@ -407,7 +411,7 @@ However, this is less reliable than passing the classpath explicitly: a jarfile 
 If you defer the scan to image runtime (i.e. you do *not* use `--initialize-at-build-time` for your scanning class), then:
 
 * Scanning the image's own contents is **not possible** -- there is no classpath inside the image, and no classfiles.
-* Scanning classfiles that exist on disk *next to* the native executable **does** work, if you point ClassGraph at them with `overrideClasspath`. ClassGraph reads classfiles directly, so all of the `ClassInfo` / `MethodInfo` / `FieldInfo` metadata is available.
+* Scanning classfiles that exist on disk *next to* the native executable **does** work, if you point ClassGraph at them with `enableClasspathEntries`. ClassGraph reads classfiles directly, so all of the `ClassInfo` / `MethodInfo` / `FieldInfo` metadata is available.
 * However, `Class.forName()` on a class found this way throws `ClassNotFoundException` unless that class was compiled into the image *and* registered for reflection in `reflect-config.json`. A native image cannot load new classes at runtime.
 
 So scanning external classfiles at image runtime is useful for reading metadata, but is not a way to load plugins that were not known at build time.
@@ -416,9 +420,9 @@ So scanning external classfiles at image runtime is useful for reading metadata,
 
 | Scenario | Scan finds classes? | `Class.forName()` works? |
 | --- | --- | --- |
-| Build-time init, no `overrideClasspath` | **No** (0 classpath elements) | n/a |
-| Build-time init, with `overrideClasspath` | **Yes** | **Yes** |
-| Image runtime, no `overrideClasspath` | **No** (image has no classpath) | n/a |
-| Image runtime, `overrideClasspath` to classfiles on disk | **Yes** | Only if the class is in the image and in `reflect-config.json` |
+| Build-time init, `enableClasspath()` only | **No** (0 classpath elements) | n/a |
+| Build-time init, with `enableClasspathEntries` | **Yes** | **Yes** |
+| Image runtime, `enableClasspath()` only | **No** (image has no classpath) | n/a |
+| Image runtime, `enableClasspathEntries` to classfiles on disk | **Yes** | Only if the class is in the image and in `reflect-config.json` |
 
-Note that `ClassGraph#disableModuleScanning()` is recommended in all of these cases, since the module graph of the image builder is not the module graph of your application.
+Note that no module source (`enableModules()`, `enableNonSystemModules()`, `enableSystemModules()` or `enableModuleLayers(...)`) should be enabled in any of these cases, since the module graph of the image builder is not the module graph of your application. Nothing is scanned unless it is enabled, so simply leave those calls out -- see [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).

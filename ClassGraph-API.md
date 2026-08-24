@@ -10,6 +10,7 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 ## General usage pattern
 
 1. **Create a `new ClassGraph()` instance**, and [configure it for scanning](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance):
+    * **[Say what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan)** -- nothing is scanned unless it is enabled. Call `.enableClasspath()` for the classpath of every classloader that can be found, and `.enableNonSystemModules()` for the modules of the visible module layers; or use the varargs forms (`.enableClassLoaders(...)`, `.enableClasspathEntries(...)`, `.enableModuleLayers(...)`) to scan exactly what you name, and nothing from the environment.
     * Optionally call `.verbose()` to enable verbose logging to stderr.
     * Enable classfile scanning, if you want to scan classes -- in the simplest case, call `.enableAllInfo()` to enable the scanning of classes, methods, fields, and annotations.
     * Call `.acceptPackages(String... packages)` to accept specific packages to scan, or `.acceptPaths(String... paths)` if you only want to scan resources and not classes. If you don't call either of these methods, then all packages or paths will be scanned.

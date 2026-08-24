@@ -13,7 +13,8 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
   > 🛑 Make sure you call `ScanResult#close()` when you have finished with the `ScanResult`, or allocate the `ScanResult` in a try-with-resources block -- see [`ScanResult` lifecycle](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult-lifecycle) below.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableAllInfo().scan()) {
     // ...
 }
 ```
@@ -93,7 +94,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan()) {
 #### try-with-resources in Java:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .scan()) {
     // Use scanResult here
 }
 ```
@@ -101,7 +103,7 @@ try (ScanResult scanResult = new ClassGraph().scan()) {
 #### `.use { ... }` in Kotlin:
 
 ```kotlin
-ClassGraph().scan().use { scanResult ->
+ClassGraph().enableNonSystemModules().enableClasspath().scan().use { scanResult ->
     // Use scanResult here
 }
 ```
@@ -109,7 +111,7 @@ ClassGraph().scan().use { scanResult ->
 #### `.withCloseable { ... }` in Groovy:
 
 ```groovy
-new ClassGraph().scan().withCloseable { scanResult ->
+new ClassGraph().enableNonSystemModules().enableClasspath().scan().withCloseable { scanResult ->
     // Use scanResult here
 }
 ```
@@ -120,7 +122,7 @@ new ClassGraph().scan().withCloseable { scanResult ->
 
 ```scala
 {
-  val scanResult = new ClassGraph().scan()
+  val scanResult = new ClassGraph().enableNonSystemModules().enableClasspath().scan()
   try {
       // Use scanResult here
   } finally {

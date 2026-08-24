@@ -12,6 +12,7 @@ import io.github.classgraph.viz.*;
 ## Contents
 
 * [Setting up a scan](#setting-up-a-scan)
+  * [Say what to scan](#say-what-to-scan)
   * [Scan, and always close the ScanResult](#scan-and-always-close-the-scanresult)
   * [Only scan your own packages](#only-scan-your-own-packages)
   * [Scan a jarfile that is not on the classpath](#scan-a-jarfile-that-is-not-on-the-classpath)
@@ -65,7 +66,7 @@ import io.github.classgraph.viz.*;
   * [Get the classpath without scanning anything](#get-the-classpath-without-scanning-anything)
   * [List the classpath entries and where they came from](#list-the-classpath-entries-and-where-they-came-from)
   * [Read the module path arguments the JVM was launched with](#read-the-module-path-arguments-the-jvm-was-launched-with)
-  * [Scan modules only, or skip modules entirely](#scan-modules-only-or-skip-modules-entirely)
+  * [Scan modules only, or the classpath only](#scan-modules-only-or-the-classpath-only)
   * [Find which jarfile or module a class came from](#find-which-jarfile-or-module-a-class-came-from)
   * [Check whether the classpath has changed since the scan](#check-whether-the-classpath-has-changed-since-the-scan)
   * [Scan the classpath of a classloader you built yourself](#scan-the-classpath-of-a-classloader-you-built-yourself)
@@ -84,12 +85,37 @@ import io.github.classgraph.viz.*;
 
 ## Setting up a scan
 
+### Say what to scan
+
+**Nothing is scanned unless it is enabled**, so a `ClassGraph` with no `enable` method called finds nothing:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableNonSystemModules()   // scan the modules of the visible module layers
+        .enableClasspath()          // scan the classpath of every classloader that can be found
+        .enableClassInfo().acceptPackages("com.xyz").scan()) {
+    // ...
+}
+```
+
+The methods that say *where* to scan come in pairs: the method with **no arguments** enables the sources found in the current runtime environment, and the method that takes **varargs** enables exactly the sources it is given.
+
+| No arguments: scan what is in the environment | Varargs: scan exactly what is named |
+| --- | --- |
+| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
+| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+
+Calling only the varargs method scans just what you name and nothing from the environment; calling both scans the environment as well. Each call adds to the end of the list, so classpath sources are scanned in the order the calls were made, and modules are always scanned first, since that is the order in which the JVM resolves a class.
+
+The samples below enable both modules and the classpath, which is the usual thing to want. Drop whichever one you do not need -- see [Scan modules only, or the classpath only](#scan-modules-only-or-the-classpath-only).
+
 ### Scan, and always close the ScanResult
 
 A `ScanResult` holds open jarfiles and memory-mapped buffers, so close it when you are done with it. Everything obtained from it -- `ClassInfo`, `Resource`, and the lists of them -- is only usable until it is closed.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableClassInfo().scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableClassInfo().scan()) {
     System.out.println(scanResult.getAllClasses().size() + " classes");
 }
 ```
@@ -101,7 +127,7 @@ Nothing about classes is recorded unless you ask for it: `enableClassInfo()` rec
 Scanning everything on the classpath of a large application takes far longer than scanning the handful of packages you care about. Accept criteria are recursive; `acceptPackagesNonRecursive()` and `acceptPathsNonRecursive()` are not.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableAllInfo()
         .acceptPackages("com.xyz.model", "com.xyz.controller")
         .rejectPackages("com.xyz.model.generated")
@@ -114,25 +140,27 @@ try (ScanResult scanResult = new ClassGraph()
 
 ### Scan a jarfile that is not on the classpath
 
-`overrideClasspath()` replaces the classpath entirely, so nothing is read from the running JVM's own classloaders. Entries can be directories or jarfiles, and are separated by the platform path separator, or given as separate arguments.
+`enableClasspathEntries()` names the classpath entries to scan. No classloader is asked for them, so if it is the only `enable` method you call, nothing is read from the running JVM's own classloaders. Entries can be directories or jarfiles, and are given either as separate arguments or as one string separated by the platform path separator.
 
 ```java
 try (ScanResult scanResult = new ClassGraph()
         .enableAllInfo()
-        .overrideClasspath("/path/to/library.jar", "/path/to/classes")
+        .enableClasspathEntries("/path/to/library.jar", "/path/to/classes")
         .scan()) {
     // ...
 }
 ```
 
-To scan a jarfile nested inside another jarfile, name it with `!/`, to any depth: `overrideClasspath("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")`.
+To scan a jarfile nested inside another jarfile, name it with `!/`, to any depth: `enableClasspathEntries("/path/to/outer.jar!/BOOT-INF/lib/inner.jar")`.
+
+Add `.enableClasspath()` alongside it to scan the running JVM's own classpath as well as the entries you named.
 
 ### Scan only the classpath elements you choose
 
 Rather than replacing the classpath, you can filter the one ClassGraph found:
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo()
         .filterClasspathElements(path -> !path.contains("/.gradle/"))
         .scan()) {
@@ -148,22 +176,23 @@ Each of these removes work from the scan. Turn off what your query does not need
 
 ```java
 ClassGraph classGraph = new ClassGraph()
+        .enableClasspath()          // scan the classpath, but don't enable any module source
         .enableClassInfo()          // ... but not method, field or annotation info
         .acceptPackages("com.xyz")  // don't look outside your own code
         .disableJarScanning()       // only scan directory classpath entries
         .disableNestedJarScanning() // don't open jarfiles inside jarfiles
-        .disableModuleScanning()    // don't scan the module path
         .disableRuntimeInvisibleAnnotations(); // only read runtime-visible annotations
 ```
 
-System jarfiles and system modules (`java.base` and the rest of the JDK) are not scanned unless you call `enableSystemJarsAndModules()`.
+The cheapest thing you can do is not enable a source you do not need: with no module source enabled, no module is scanned, or even looked for. The JRE's own `lib` and `ext` jarfiles are skipped unless you call `enableSystemJars()`, and the system modules are skipped unless you call `enableSystemModules()`.
 
 ### Find out why a scan found nothing
 
 The verbose log says which classpath elements were found, which were rejected and why, and which resources within them were accepted:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().verbose().enableAllInfo().scan()) {
+try (ScanResult scanResult = new ClassGraph().verbose()
+        .enableNonSystemModules().enableClasspath().enableAllInfo().scan()) {
     // The log is written to stderr when the scan finishes
 }
 ```
@@ -176,7 +205,8 @@ By default ClassGraph creates its own worker threads and shuts them down when th
 
 ```java
 ExecutorService executorService = Executors.newFixedThreadPool(4);
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan(executorService, 4)) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableAllInfo().scan(executorService, 4)) {
     // ...
 }
 ```
@@ -189,7 +219,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().scan(executorServi
 
 ```java
 ExecutorService executorService = Executors.newFixedThreadPool(4);
-Future<ScanResult> future = new ClassGraph().enableClassInfo().scanAsync(executorService, 4);
+Future<ScanResult> future = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableClassInfo().scanAsync(executorService, 4);
 // ... do something else ...
 try (ScanResult scanResult = future.get()) {
     // ...
@@ -203,7 +234,8 @@ try (ScanResult scanResult = future.get()) {
 This finds implementations at any depth: classes that implement the interface, classes that implement a sub-interface of it, and subclasses of both.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableClassInfo().acceptPackages("com.xyz").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableClassInfo().acceptPackages("com.xyz").scan()) {
     for (ClassInfo widgetClass : scanResult.getAllClassesImplementing("com.xyz.Widget")) {
         System.out.println(widgetClass.getName());
     }
@@ -236,7 +268,7 @@ List<String> names = boxes.getNames();
 Annotation info has to be enabled before the scan for any of the annotation queries to return anything.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableAnnotationInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList routes = scanResult.getClassesWithAnnotation("com.xyz.Route");
 }
@@ -311,7 +343,7 @@ for (ClassInfo classInfo : scanResult.getAllClassesImplementing("com.xyz.Widget"
 A plugin loader usually wants the concrete implementations that have a public no-argument constructor. Constructor info requires `enableMethodInfo()`.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableMethodInfo().acceptPackages("com.xyz.plugin").scan()) {
     ClassInfoList plugins = scanResult.getAllClassesImplementing("com.xyz.Plugin")
             .filter(ci -> !ci.isAbstract() && !ci.isInterfaceOrAnnotation() && !ci.isInnerClass()
@@ -404,7 +436,7 @@ ClassInfoList metaAnnotations = scanResult.getAllAnnotationsOnClass("com.xyz.Rou
 `getClassesWithMethodAnnotation()` finds the classes; `getMethodInfoWithAnnotation()` finds the methods within one class. Both need `enableMethodInfo()` and `enableAnnotationInfo()`.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableMethodInfo().enableAnnotationInfo()
         .acceptPackages("com.xyz").scan()) {
     for (ClassInfo classInfo : scanResult.getClassesWithMethodAnnotation("com.xyz.Route")) {
@@ -422,7 +454,7 @@ try (ScanResult scanResult = new ClassGraph()
 ### Find the fields annotated with an annotation
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableFieldInfo().enableAnnotationInfo()
         .acceptPackages("com.xyz").scan()) {
     for (ClassInfo classInfo : scanResult.getClassesWithFieldAnnotation("com.xyz.Inject")) {
@@ -477,7 +509,7 @@ for (MethodParameterInfo param : method.getParameterInfo()) {
 The constant initializer value of a `static final` field is stored in the classfile, and can be read without loading the class -- but it is not read unless you ask for it, since most scans do not need it.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableFieldInfo().enableStaticFinalFieldConstantInitializerValues()
         .acceptPackages("com.xyz").scan()) {
     for (FieldInfo field : scanResult.getClassInfo("com.xyz.Config").getDeclaredFieldInfo()) {
@@ -549,7 +581,8 @@ A scan is not the only way to reach these files. The `classgraph-vfs` library re
 ### Find resources by file extension
 
 ```java
-try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/config").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .acceptPaths("META-INF/config").scan()) {
     for (Resource resource : scanResult.getResourcesWithExtension("xml")) {
         System.out.println(resource.getPath() + " in " + resource.getClasspathElementURI());
     }
@@ -605,7 +638,8 @@ scanResult.getResourcesMatchingWildcard("static/**").forEachInputStream((resourc
 A scan with no `enable...Info()` call parses no classfiles at all, and is much faster than one that does. This is the fastest way to ask what files are on the classpath:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .acceptPaths("templates").scan()) {
     List<String> paths = scanResult.getAllResources().getPaths();
 }
 ```
@@ -615,7 +649,8 @@ try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
 ### Read every `META-INF/services` registration
 
 ```java
-try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/services").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .acceptPaths("META-INF/services").scan()) {
     for (Resource resource : scanResult.getAllResources()) {
         String serviceInterface = resource.getPath().substring("META-INF/services/".length());
         System.out.println(serviceInterface + " <- " + resource.loadAsString());
@@ -628,7 +663,8 @@ try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/services").s
 Two jarfiles that both contain the same path is a common cause of "it works on my machine". Only the first is visible to a classloader; `findDuplicatePaths()` lists all of them.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .scan()) {
     for (Map.Entry<String, ResourceList> dup : scanResult.getAllResources().findDuplicatePaths()) {
         System.out.println(dup.getKey());
         for (Resource resource : dup.getValue()) {
@@ -657,7 +693,8 @@ A resource inside a *nested* jarfile gets a doubly-nested URL, `jar:file:/outer.
 `Resource#getVfsEntry()` returns the [`VfsEntry`](https://github.com/classgraph/classgraph/wiki/Vfs-API#vfsentry) that the resource is read from -- the same one the scanner reads it through, so nothing is opened a second time. That gives a scanned file everything in the [`Vfs` API](https://github.com/classgraph/classgraph/wiki/Vfs-API) that `Resource` does not offer itself: reading it as a `ReadableByteChannel`, addressing it as a `java.nio.file.Path`, or asking how much space it takes up compressed.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().acceptPaths("templates").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .acceptPaths("templates").scan()) {
     for (Resource resource : scanResult.getAllResources()) {
         VfsEntry entry = resource.getVfsEntry();
         System.out.println(resource.getPath() + ": " + entry.getLength() + " bytes, "
@@ -677,7 +714,7 @@ The `classgraph-classpath` library finds the classpath and the module path on it
 `ClassGraph` can answer this without a scan, if you already depend on `classgraph`:
 
 ```java
-ClassGraph classGraph = new ClassGraph();
+ClassGraph classGraph = new ClassGraph().enableNonSystemModules().enableClasspath();
 List<URI> uris = classGraph.getClasspathURIs();
 List<File> files = classGraph.getClasspathFiles();
 String classpath = classGraph.getClasspath();  // path-separator-delimited
@@ -688,7 +725,8 @@ String classpath = classGraph.getClasspath();  // path-separator-delimited
 If you do not need the scanner, depend on `classgraph-classpath` alone and use `ClasspathFinder`, which is where this work is actually done:
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     for (String location : classpath.getLocations()) {
         System.out.println(location);
     }
@@ -700,7 +738,8 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 A `ClasspathEntry` gives the location, the classloader that produced it, and the package roots within it (`WEB-INF/classes` for a Tomcat webapp classloader, for instance). Iterating the `Classpath` iterates its entries, in classpath order.
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation()
                 + "  [" + entry.getClassLoaderName() + "]"
@@ -712,7 +751,8 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 ### Read the module path arguments the JVM was launched with
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     ModulePathInfo info = classpath.getModulePathInfo();
     System.out.println(info.getModulePath());   // --module-path
     System.out.println(info.getAddModules());   // --add-modules
@@ -725,16 +765,18 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 
 `getModules()` returns every module, `getSystemModules()` only the JDK's own.
 
-### Scan modules only, or skip modules entirely
+### Scan modules only, or the classpath only
+
+Enable the source you want, and leave the other one out:
 
 ```java
 ClassGraph modulesOnly = new ClassGraph().enableClassInfo()
-        .disableJarScanning().disableDirScanning();
+        .enableNonSystemModules();
 ClassGraph classpathOnly = new ClassGraph().enableClassInfo()
-        .disableModuleScanning();
+        .enableClasspath();
 ```
 
-`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath.
+`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath. Note that accepting a module by name does not enable a module source: a module is only scanned if `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` or `enableModuleLayers()` was called too.
 
 ### Find which jarfile or module a class came from
 
@@ -766,14 +808,14 @@ URL[] urls = { URI.create("file:/path/to/library.jar").toURL() };
 URLClassLoader classLoader = new URLClassLoader(urls);
 try (ScanResult scanResult = new ClassGraph()
         .enableClassInfo()
-        .overrideClassLoaders(classLoader)
+        .enableClassLoaders(classLoader)
         .ignoreParentClassLoaders()
         .scan()) {
     // ...
 }
 ```
 
-`overrideClassLoaders()` replaces the classloaders that would have been searched; `addClassLoader()` adds one to them. `ignoreParentClassLoaders()` stops the search from walking up the classloader chain.
+`enableClassLoaders()` scans exactly the classloaders you name, and nothing from the surrounding application; add `.enableClasspath()` alongside it to scan both. `ignoreParentClassLoaders()` stops the search from walking up the classloader chain.
 
 ## Reading files without scanning
 
@@ -868,7 +910,8 @@ The JDK's own zip filesystem provider cannot do any of those three: given `jar:f
 `ClasspathFinder` finds the classpath entries and the module path, and the virtual filesystem reads whatever they turn out to be, so the two libraries together list and read the whole classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph:
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath) {
         for (VfsEntry resource : entry.open(vfs)) {
@@ -883,7 +926,7 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 }
 ```
 
-There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a network scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
+There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
 
 `entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.getLocation()` and parsing that back. That is what lets it reach an element its location does not reliably name, such as a `Path` in a filesystem other than the default one, which is read through that filesystem whether or not its `toUri()` form resolves back to it. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 
@@ -926,7 +969,8 @@ Every task shares the one `Vfs`, and should: two threads that open the same path
 To read a whole classpath, put one task per classpath entry instead, and let each one open its own root:
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     Vfs vfs = classpath.getVfs();
     ExecutorService executor = Executors.newFixedThreadPool(
             Runtime.getRuntime().availableProcessors());
@@ -955,7 +999,7 @@ That is the shape of ClassGraph's own scan: one work unit per classpath element,
 Inter-class dependencies are the classes named anywhere in a class's constant pool, signatures and annotations. They have to be enabled before the scan.
 
 ```java
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableInterClassDependencies().acceptPackages("com.xyz").scan()) {
     ClassInfoList dependencies = scanResult.getClassInfo("com.xyz.Widget").getClassDependencies();
     Map<ClassInfo, ClassInfoList> allDependencies = scanResult.getClassDependencyMap();
@@ -976,7 +1020,8 @@ ClassInfoList dependents = reverse.get(scanResult.getClassInfo("com.xyz.Widget")
 `classgraph-viz` writes a GraphViz `.dot` file, which `dot -Tsvg` turns into a diagram. See the [GraphViz API](https://github.com/classgraph/classgraph/wiki/GraphViz-API).
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableAllInfo().acceptPackages("com.xyz").scan()) {
     // The class hierarchy, with fields, methods and annotations
     GraphVizDotFile.write(scanResult, scanResult.getAllClasses(), Path.of("classgraph.dot"));
 

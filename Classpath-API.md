@@ -13,7 +13,8 @@ If you already depend on `classgraph`, you have this library too: `classgraph` d
 ## Contents
 
 * [Finding the classpath](#finding-the-classpath)
-* [What is searched, by default](#what-is-searched-by-default)
+* [Saying what to search](#saying-what-to-search)
+* [What is searched](#what-is-searched)
 * [ClasspathFinder](#classpathfinder)
 * [Classpath](#classpath)
 * [ClasspathEntry](#classpathentry)
@@ -24,7 +25,7 @@ If you already depend on `classgraph`, you have this library too: `classgraph` d
 ```java
 import io.github.classgraph.classpath.*;
 
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation() + " (from " + entry.getClassLoaderName() + ")");
     }
@@ -38,14 +39,27 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 
 ```java
 List<String> locations;
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
     locations = classpath.getLocations();
 }
 ```
 
-## What is searched, by default
+## Saying what to search
 
-By default, the classloaders found in the environment are searched: the context classloader of the calling thread, the classloader of the caller's own class, the system classloader, and their parents, in the order in which they would be asked to load a class. The `java.class.path` system property and the module system are consulted too.
+**Nothing is searched unless it is enabled**, so a `ClasspathFinder` with no `enable` method called returns an empty `Classpath`. The methods that say *where* to search come in pairs. **The method with no arguments enables the sources that are found in the current runtime environment; the method that takes varargs enables exactly the sources it is given:**
+
+| No arguments: search what is in the environment | Varargs: search exactly what is named |
+| --- | --- |
+| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
+| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers that are visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+
+Calling **only** the varargs method searches only what it names, and nothing from the environment. Calling **both** searches the environment as well as what you named. There is never a second overload of the same method name that changes the meaning of the call.
+
+Each call adds to the end of the list of things to search, so classpath sources are reported in the order the calls were made. Modules always come first, whatever order they were enabled in, since that is the order in which the JVM resolves a class.
+
+## What is searched
+
+`enableClasspath()` searches the classloaders found in the environment: the context classloader of the calling thread, the classloader of the caller's own class, the system classloader, the classloaders of the classes on the call stack, and their parents, in the order in which they would be asked to load a class. The application classloader is normally one of them, so the entries that the `java.class.path` system property lists are searched too, at the position the application classloader takes in that order.
 
 The classpath elements that a classpath element *declares* are found as well, and added at the position they are reached from: the jarfiles in its automatic lib dirs, and the entries of its manifest's `Class-Path` and `Bundle-ClassPath` attributes. Each of those may declare more, so this is recursive. A jarfile, a jarfile nested inside another jarfile, and an exploded jarfile in a directory all declare their child classpath elements the same way, so a manifest is honoured wherever it is found. A child is resolved against the classpath element that declared it, so a relative `Class-Path` entry of a jarfile that lives in a non-default `FileSystem` names a sibling within that same filesystem.
 
@@ -64,20 +78,21 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `ClasspathFinder enableURLScheme(String scheme)` | Allow classpath elements to be named by a URL with the given scheme, e.g. `"http"`. Every scheme the JVM has a handler for is allowed already, except `http`, `https`, `ftp` and `mailto`, which are denied to begin with because a classpath is not always something the caller wrote -- see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes). An element whose scheme is denied is still reported, but is not opened, so the elements it declares are not found. Enabling a scheme also keeps a `':'`-separated classpath string from being split at that scheme's own colon. |
 | `ClasspathFinder disableURLScheme(String scheme)` | Deny a further URL scheme, so that a classpath element named by a URL with that scheme is reported but not opened. |
 
-### Narrowing or widening what is searched
+### Choosing what is searched
 
 | Method | Effect |
 | --- | --- |
-| `overrideClasspath(String classpath)` | Search this classpath instead of the one the environment declares, with elements separated by `File.pathSeparatorChar`. The classloaders, `java.class.path` and the modules are all ignored. |
-| `overrideClasspath(Object... elements)` | The same, but each argument is one classpath entry and is *not* split on `File.pathSeparatorChar`. A `String`, `File`, `Path`, `URL` or `URI` is kept in that form, and is what the entry is later opened with; an element of any other type is read by its `toString()`. |
-| `overrideClasspath(Iterable<?> elements)` | The same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements. |
-| `overrideClassLoaders(ClassLoader... classLoaders)` | Search these classloaders instead of the ones found in the environment. This also causes `java.class.path` to be ignored. |
-| `addClassLoader(ClassLoader classLoader)` | Search this classloader as well as the ones found in the environment. Can only widen the search, never narrow it, and has no effect if the classpath is overridden. |
+| `enableClasspath()` | Search the classpath elements declared by the classloaders found in the environment, including the `java.class.path` entries of the application classloader. |
+| `enableClasspathEntries(String classpath)` | Search this classpath, with elements separated by `File.pathSeparatorChar`. No classloader is asked for it, so nothing else is searched unless it is enabled as well. |
+| `enableClasspathEntries(Object... elements)` | The same, but each argument is one classpath entry and is *not* split on `File.pathSeparatorChar`. A `String`, `File`, `Path`, `URL` or `URI` is kept in that form, and is what the entry is later opened with; an element of any other type is read by its `toString()`. Throws `IllegalArgumentException` if any element is a `ClassLoader` -- pass those to `enableClassLoaders()` instead. |
+| `enableClasspathEntries(Iterable<?> elements)` | The same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements. |
+| `enableClassLoaders(ClassLoader... classLoaders)` | Search these classloaders, and their parents, rather than the ones found in the environment. Call `enableClasspath()` as well to search both. |
 | `ignoreParentClassLoaders()` | Do not search the parents of the classloaders that are searched. Elements that only a parent declares are left out. |
 | `registerClassLoaderHandler(ClassLoaderHandler handler)` | Teach this library how to read the classpath out of a classloader that it does not already know about. Registered handlers are offered each classloader before the built-in handlers are, so a registered handler can also override a built-in one. When more than one handler can handle the same classloader, only the handlers that name the most specific classloader class are used, except that a handler you registered is never dropped this way. See [writing a `ClassLoaderHandler`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance) for an example. |
-| `overrideModuleLayers(ModuleLayer... layers)` | Search these module layers instead of the ones visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. |
-| `addModuleLayer(ModuleLayer layer)` | Search this module layer as well as the ones visible from the caller. |
-| `disableModuleScanning()` | Do not look for modules at all, so `Classpath#getModules()` is empty and only classpath elements are reported. |
+| `enableSystemModules()` | Search the system modules (`java.*`, `jdk.*`, `javafx.*`, `oracle.*`) of the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
+| `enableNonSystemModules()` | Search the non-system modules of those same layers. |
+| `enableModules()` | Both of the above. |
+| `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. |
 
 ## Classpath
 
@@ -85,7 +100,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | --- | --- |
 | `List<ClasspathEntry> getEntries()` | The classpath elements, in the order the classloaders would search them, including the elements declared by jarfiles on the classpath. Unmodifiable. |
 | `List<String> getLocations()` | The `getLocation()` of each entry, in the same order. Unmodifiable. |
-| `List<ModuleReference> getModules()` | The modules this JVM can see, system modules first, each group in name order. Includes the automatic modules created for jars on the classpath. Empty if `disableModuleScanning()` was called, or if the classpath was overridden. |
+| `List<ModuleReference> getModules()` | The modules that were searched, system modules first, each group in name order. Includes the automatic modules created for jars on the classpath. Empty unless a module source was enabled. |
 | `List<ModuleReference> getSystemModules()` | The modules whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`, in name order -- the ones that ship with the JDK. |
 | `List<ModuleReference> getNonSystemModules()` | The modules other than those, in name order. |
 | `ModulePathInfo getModulePathInfo()` | The module path switches this JVM was launched with. |
@@ -105,7 +120,7 @@ One element of the classpath: a directory or a jarfile that classes and resource
 | Method | Returns |
 | --- | --- |
 | `String getLocation()` | Where the element is. An absolute path for a local directory or jarfile, with `/` as the separator on every platform. A jarfile nested inside another jarfile is written in the Java `outer.jar!/inner.jar` form. Anything that is not a local file, e.g. an element served over HTTP by a container, is the URL or URI it was found as. A path is canonical, spelled the way the file is stored: symbolic links are resolved, and on a filesystem that ignores case, so is the case of each name. Two elements are the same element if their locations are equal, so a file that two classloaders reach by different paths is listed once, at the first position it is reached at. |
-| `String getClassLoaderName()` | The `toString()` of the classloader this element was obtained from, or null if it did not come from a classloader -- for example an entry from `java.class.path`, or from an overridden classpath. Only the string is kept, so that finding the classpath does not keep a classloader alive. |
+| `String getClassLoaderName()` | The `toString()` of the classloader this element was obtained from, or null if it did not come from a classloader -- for example an entry from `java.class.path`, or one named with `enableClasspathEntries()`. Only the string is kept, so that finding the classpath does not keep a classloader alive. |
 | `List<String> getPackageRootPrefixes()` | The directory prefixes to look for within this element and strip if present, because a classloader of this type goes looking for the root of the package hierarchy below them, e.g. `"WEB-INF/classes/"` for a Tomcat webapp classloader. These are the layouts the classloader *could* have used, not the ones this element actually uses, so a prefix is listed whether or not a directory with that name is there. Empty for a classloader that loads classes only from the classpath elements it was given, which is almost all of them; never contains the empty string. |
 | `List<String> getLibDirPrefixes()` | The lib dirs whose jarfiles are added to the classpath if they are present within this element, because a classloader of this type loads from them without listing them as classpath elements, e.g. `"WEB-INF/lib/"` for a Tomcat webapp classloader. As with `getPackageRootPrefixes()`, these are the lib dirs the classloader *could* load from, not the ones this element actually has. Empty for a classloader that lists every jarfile it loads from; never contains the empty string. |
 | `VfsRoot open(Vfs vfs)` | Open the element for reading, and return a [`VfsRoot`](https://github.com/classgraph/classgraph/wiki/Vfs-API) over its contents. Pass `classpath.getVfs()`, so that a jarfile that was already opened to read its manifest is not read a second time. Throws `IOException` if the element could not be opened or read. |
@@ -115,7 +130,7 @@ One element of the classpath: a directory or a jarfile that classes and resource
 ### Reading a classpath element
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath) {
         for (VfsEntry resource : entry.open(vfs)) {
@@ -125,7 +140,7 @@ try (Classpath classpath = new ClasspathFinder().find()) {
 }
 ```
 
-`open(Vfs)` opens the element in whichever form the classloader named it in, rather than flattening it to `getLocation()` and parsing that back into an object. That matters for the forms a location does not reliably round-trip: a `Path` in a filesystem other than the default one is read through that filesystem, whether or not its `toUri()` form resolves back to it and whatever URL schemes are denied, and a `URL` keeps the scheme it was found with. A network scheme still has to be allowed with `new ClasspathFinder().enableURLScheme("https")` before `find()`, or `open` throws `IOException`.
+`open(Vfs)` opens the element in whichever form the classloader named it in, rather than flattening it to `getLocation()` and parsing that back into an object. That matters for the forms a location does not reliably round-trip: a `Path` in a filesystem other than the default one is read through that filesystem, whether or not its `toUri()` form resolves back to it and whatever URL schemes are denied, and a `URL` keeps the scheme it was found with. A network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().enableURLScheme("https")` before `find()`, or `open` throws `IOException`.
 
 ### The forms a classpath element can be found in
 

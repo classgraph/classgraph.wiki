@@ -42,7 +42,8 @@ The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrT
 For example, to check the result type of a method:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .enableAllInfo()
         .acceptPackages(packageName).scan()) {
     ClassInfo classInfo = scanResult.getClassInfo(className);
     MethodInfoList methodInfoList = classInfo.getMethodInfo(methodName);
@@ -82,7 +83,7 @@ public class TestReadingTypeArgs {
     }
 
     public static void main(String[] args) {
-        try (ScanResult scanResult = new ClassGraph()
+        try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
                 .acceptPackages(TestReadingTypeArgs.class.getPackage().getName())
                 .enableAllInfo().scan()) {
             ClassInfo bClass = scanResult.getClassInfo(B.class.getName());

@@ -9,6 +9,8 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 Holds information about a module encountered during scanning. Obtained by calling `ScanResult#getModuleInfo(moduleName)` or `ScanResult#getModuleInfo()`.
 
+> 🛑 A module is only scanned if a module source was enabled before the scan: `ClassGraph#enableNonSystemModules()`, `#enableSystemModules()`, `#enableModules()` or `#enableModuleLayers(ModuleLayer...)`. Nothing is scanned by default, so with none of those called there is no `ModuleInfo` to obtain. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
+
 * **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `ModuleInfo`, and call `.ignoreClassVisibility()` if you want to get modules for non-public classes.)
   * **`.getName()`** returns the name of the module as a `String`, or `""` for the unnamed module.
   * **`.getLocationURI()`** returns the location of the module as a `URI`, or null for modules whose location is unknown.

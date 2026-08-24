@@ -8,6 +8,7 @@ a small number of changes leave your code compiling, but make it behave differen
 ## Contents
 
 * [Porting with Claude Code](#porting-with-claude-code)
+* [The biggest change: nothing is scanned unless it is enabled](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled)
 * [Step 1: Update the dependency](#step-1-update-the-dependency)
 * [Step 2: Update `module-info.java`](#step-2-update-module-infojava)
 * [Step 3: Rename the deprecated methods](#step-3-rename-the-deprecated-methods)
@@ -29,7 +30,8 @@ give it this prompt:
 
 > Port this repository from the ClassGraph 4.x API to the ClassGraph 5.x API, by following
 > https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x
-> exactly. Work through the steps in order. Do not skip Step 8 — those are the changes that still
+> exactly. Start with "The biggest change: nothing is scanned unless it is enabled", then work
+> through the steps in order. Do not skip Step 8 — those are the changes that still
 > compile but behave differently, so the compiler will not find them for you. When you are done,
 > build the project and run its tests, and tell me every place where you had to make a judgment call.
 
@@ -38,6 +40,73 @@ Commit your work first, so that you can read the diff afterwards and revert if y
 Two things to tell it if they apply to your project: that you are porting a **library** whose own API
 exposes ClassGraph types (so the renames propagate to your users), and any place where you rely on
 ClassGraph's behavior in a way the guide should not silently change.
+
+## The biggest change: nothing is scanned unless it is enabled
+
+In 4.x, `new ClassGraph().scan()` scanned the classpath and the visible module layers, and the
+`override*` methods took that away again. **In 5.x nothing is scanned at all until you say what to
+scan**, so a `ClassGraph` with no source-enabling method called finds nothing:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableNonSystemModules()   // scan the modules of the visible module layers
+        .enableClasspath()          // scan the classpath of every classloader that can be found
+        .enableClassInfo().acceptPackages("com.xyz").scan()) {
+    // ...
+}
+```
+
+Those two lines are the 4.x default, written out. If your 4.x code called none of the `override*` or
+`add*` methods, adding them to every `ClassGraph` you construct is the whole of this change.
+
+The methods that say *where* to scan now come in pairs. **The method with no arguments enables the
+sources found in the current runtime environment; the method that takes varargs enables exactly the
+sources it is given:**
+
+| No arguments: scan what is in the environment | Varargs: scan exactly what is named |
+| --- | --- |
+| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(String \| Iterable<?> \| Object...)` |
+| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+
+Calling **only** the varargs method scans only what it names and nothing from the environment, which
+is what 4.x's `override*` methods did. Calling **both** scans the environment as well as what you
+named, which is what 4.x's `add*` methods did. There is never a second overload of the same method
+name that changes the meaning of the call, which is the reason for the rename: in 4.x the difference
+between "instead of" and "as well as" was carried by the method name, and was easy to get wrong.
+
+The 4.x methods map across as follows:
+
+| ClassGraph 4.x | ClassGraph 5.x |
+| --- | --- |
+| `new ClassGraph()` with no `override*` call | `.enableClasspath().enableNonSystemModules()` |
+| `overrideClasspath(cp)` | `.enableClasspathEntries(cp)` -- and do not call `.enableClasspath()` |
+| `overrideClassLoaders(cl...)` | `.enableClassLoaders(cl...)` -- and do not call `.enableClasspath()` |
+| `addClassLoader(cl)` | `.enableClassLoaders(cl).enableClasspath()` |
+| `overrideModuleLayers(layer...)` | `.enableModuleLayers(layer...)` -- and do not call `.enableNonSystemModules()` |
+| `addModuleLayer(layer)` | `.enableModuleLayers(layer).enableNonSystemModules()` |
+| `disableModuleScanning()` | enable no module source: leave out `.enableModules()` / `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` |
+| `enableSystemJarsAndModules()` | `.enableSystemJars()` for the JRE's own `lib`/`ext` jars, `.enableSystemModules()` for system modules -- see [`acceptLibOrExtJars()` and `rejectLibOrExtJars()`](#acceptliborextjars-and-rejectliborextjars) |
+| `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source |
+
+There is no `enableJavaClassPath()`: the `java.class.path` system property stands in for the
+inaccessible classpath of the application classloader, and `enableClasspath()` contributes it at that
+classloader's own position in the classloader order.
+
+Each call adds to the end of the list of things to scan, so classpath sources are scanned in the
+order the calls were made. **Modules are always scanned before all of them**, whatever order they
+were enabled in, since that is the order in which the JVM resolves a class: a module is searched
+before the classpath, and even before a classloader delegates to its parent.
+
+> 💡 A class in a module that was not scanned can still have its classfile *read*, if it is needed to
+> complete the class graph above an accepted class -- this is what puts `java.lang.Object` at the top
+> of every superclass chain, even when no module was enabled. Such a class is never added to the scan
+> results unless `.enableExternalClasses()` is called. Rejecting a module with `.rejectModules()`
+> prevents even this. Note that accepting a module by name with `.acceptModules()` does **not** enable
+> a module source: `acceptModules()` narrows what is scanned, it does not add anything to scan.
+
+See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan)
+for the full rule. The same rule and the same method names apply to `ClasspathFinder` in the
+`classgraph-classpath` library -- see [Saying what to search](https://github.com/classgraph/classgraph/wiki/Classpath-API#saying-what-to-search).
 
 ## Step 1: Update the dependency
 
@@ -269,7 +338,7 @@ them in no particular order. Sort them yourself if the order matters.
 
 Four `ModuleRef` members have no equivalent:
 
-* `getLayer()` — you supplied the layer to `addModuleLayer()`, or it is `ModuleLayer.boot()`.
+* `getLayer()` — you supplied the layer to `enableModuleLayers()`, or it is `ModuleLayer.boot()`.
   ClassGraph no longer holds it, because holding it kept that layer's classloaders alive.
 * `getClassLoader()` — loading classes is now your job; see [Step 6](#classloading).
 * `isSystemModule()` — this was a scanning-time classification, not a property of a module, and is
@@ -280,10 +349,13 @@ Four `ModuleRef` members have no equivalent:
 
 | ClassGraph 4.x | ClassGraph 5.x |
 | --- | --- |
-| `ClassGraph#addModuleLayer(Object)` | `ClassGraph#addModuleLayer(ModuleLayer)` |
-| `ClassGraph#overrideModuleLayers(Object...)` | `ClassGraph#overrideModuleLayers(ModuleLayer...)` |
+| `ClassGraph#addModuleLayer(Object)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, with `#enableNonSystemModules()` |
+| `ClassGraph#overrideModuleLayers(Object...)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, alone |
 
-If you already passed a `ModuleLayer`, no source change is needed — but the call must be recompiled.
+The parameter type is now `ModuleLayer` rather than `Object`, so a layer that was passed as an
+`Object` needs its declared type tightened. See
+[the biggest change](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled) for why the two
+4.x methods have become one method that is called with or without `enableNonSystemModules()`.
 
 ### `ModuleReaderProxy` has been removed
 
@@ -379,7 +451,7 @@ The natural classloader to hold is the one you scanned with:
 
 ```java
 try (URLClassLoader classLoader = new URLClassLoader(urls);
-        ScanResult scanResult = new ClassGraph().overrideClassLoaders(classLoader)
+        ScanResult scanResult = new ClassGraph().enableClassLoaders(classLoader)
                 .enableAllInfo().scan()) {
     ClassInfo classInfo = scanResult.getClassInfo("com.xyz.Widget");
     Class<?> cls = Class.forName(classInfo.getName(), false, classLoader);
@@ -407,8 +479,8 @@ a class came from, not a classloader you can load with. It is null if the class 
 or was found in a module loaded by the bootstrap classloader.
 
 More generally: **no object a 5.x scan produces holds a classloader.** Not `ScanResult`, not
-`ClassInfo`, not `Resource`. The classloaders and module layers you pass to `addClassLoader()`,
-`overrideClassLoaders()`, `addModuleLayer()` and `overrideModuleLayers()` are held by the `ClassGraph`
+`ClassInfo`, not `Resource`. The classloaders and module layers you pass to `enableClassLoaders()`
+and `enableModuleLayers()` are held by the `ClassGraph`
 instance itself, so the same instance can still be scanned with more than once, but they are not
 reachable from the `ScanResult`. If your code was relying on a `ScanResult` keeping a classloader
 alive, hold your own reference to it.
@@ -554,7 +626,7 @@ methods will be refused outright in a later release.
 Adding Narcissus can change what a scan finds, which is the reason to add it: without it, ClassGraph
 cannot read the JDK classloaders' private `ucp` field on JDK 16+, and falls back to the
 `java.class.path` system property, which does not cover classpath entries added by a Java agent, boot
-classpath appends, the parents of a classloader passed to `overrideClassLoaders()`, or entries a
+classpath appends, the parents of a classloader passed to `enableClassLoaders()`, or entries a
 search path holds only in internal bookkeeping.
 
 ### `enableMemoryMapping()`
@@ -604,8 +676,10 @@ page.
 
 Removed; delete the calls. The JRE/JDK extension mechanism they searched was removed from the JDK in
 JDK 9 (JEP 220), so on every JDK that ClassGraph 5.x supports there are no such jars to match.
-Relatedly, `ClassGraph#enableSystemJarsAndModules()` now only affects system modules and packages; it
-no longer adds any jars to the classpath.
+Relatedly, `ClassGraph#enableSystemJarsAndModules()` did two unrelated things, and is now two
+methods: `#enableSystemJars()` enables the scanning of the JRE's own `lib` and `ext` jars when they
+are found on the classpath (which on a modular JDK is nowhere), and `#enableSystemModules()` enables
+the system modules as a scan source. Call whichever one you actually meant, or both.
 
 ### `ResourceList#forEach*ThrowingIOException`
 
@@ -888,10 +962,13 @@ called. `java.lang.Object` is still never read, so its methods and fields are ne
 
 Only **reject** criteria stop a classfile being read this way: a module excluded with
 `rejectModules()` is never read from, but a module that simply was not accepted can still have
-individual classfiles read out of it. This is the rule that already applied to classes. And nothing
-changes at all where ClassGraph does not enumerate modules — after `disableModuleScanning()`, or
-after `overrideClasspath()` or `overrideClassLoaders()` without the application classloader — unless
-a module is asked for by name, or `enableSystemJarsAndModules()` is called.
+individual classfiles read out of it. This is the rule that already applied to classes.
+
+This happens even when no module source was enabled at all — a scan that only calls
+`enableClasspath()`, `enableClassLoaders(...)` or `enableClasspathEntries(...)` still reads the
+classfiles of the boot layer's modules when it needs them to complete the class graph above an
+accepted class. Nothing from those modules is scanned, and nothing from them enters the results
+unless `enableExternalClasses()` is called; only `rejectModules()` stops the classfile being read.
 
 ### Collections returned by the API are now unmodifiable
 
@@ -930,7 +1007,8 @@ argument or returned a "not found" answer for it:
   `#acceptModules` and the rest of the accept/reject family **dropped a null varargs element and
   scanned with the remaining criteria** — so a null in a list of package names quietly widened the
   scan. This is the one most likely to be hiding in a program that builds its criteria at runtime.
-* `ClassGraph#addClassLoader(null)` and `#addModuleLayer(null)` were ignored.
+* `ClassGraph#addClassLoader(null)` and `#addModuleLayer(null)` were ignored; their 5.x replacements
+  `#enableClassLoaders(...)` and `#enableModuleLayers(...)` throw for a null element.
 * `ScanResult#getClassInfo`, `#getPackageInfo`, `#getModuleInfo`, `#getResourcesWithLeafName`,
   `ClassInfo#getFieldInfo(String)`, `#getMethodInfo(String)`, `ClassInfoList#get(String)`,
   `MethodInfoList#get(String)`, `ResourceList#get(String)`, `PackageInfo#getClassInfo(String)` and
@@ -1043,7 +1121,7 @@ that package root:
 * `Resource#getPathRelativeToClasspathElement()` therefore no longer carries the
   `BOOT-INF/classes/` prefix, and is the same as `Resource#getPath()`.
 * The sibling jarfiles in `BOOT-INF/lib/` are no longer pulled in. Name them too if they should be
-  scanned: `overrideClasspath("app.jar!/BOOT-INF/classes", "app.jar!/BOOT-INF/lib/dep.jar")`.
+  scanned: `enableClasspathEntries("app.jar!/BOOT-INF/classes", "app.jar!/BOOT-INF/lib/dep.jar")`.
 
 Likewise, scanning `app.jar` itself finds only what is at its root, so an Ant project directory whose
 classes live under `classes/` has to be named as `project/classes` rather than `project`.
@@ -1076,19 +1154,22 @@ calls return** — copy it first if you need to modify it.
   [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) for
   why. `disableURLScheme(String)` is new, and denies a further scheme.
 
-  One case still needs the scheme named: `overrideClasspath(String)` takes a classpath as a single
+  One case still needs the scheme named: `enableClasspathEntries(String)` takes a classpath as a single
   `':'`-separated string, and knowing the scheme is what keeps that string from being split at the
   scheme's own colon. Keep the `enableURLScheme()` call if you pass a classpath string; drop it if you
   pass `URL`s, `URI`s, `Path`s or a classloader.
-* **A system module accepted by name is now scanned without `enableSystemJarsAndModules()`.** In 4.x,
-  `acceptModules("jdk.compiler")` found nothing unless `enableSystemJarsAndModules()` was also called.
-  If your code calls both, you can drop the second one — it now means "scan *all* system modules",
-  which is more than you asked for.
-* **The JDK's application and platform classloaders are now mapped to the scanning mechanism that can
-  reach their classes**, for `addClassLoader()` as well as `overrideClassLoaders()`. Passing the
-  application classloader now also scans the application's own modules (in 4.x it found nothing at all
-  in an application launched on the module path); passing the platform classloader now scans the
-  system modules rather than the application classpath.
+* **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
+  `acceptModules("jdk.compiler")` on its own still finds nothing — pair it with `enableSystemModules()`
+  here, or with whichever of `enableModules()`, `enableNonSystemModules()` or
+  `enableModuleLayers(...)` names the source the module comes from. This is the same rule as
+  `acceptPackages()`, which has never enabled a classpath source either.
+* **The JDK's application and platform classloaders are no longer given special treatment when passed
+  to `enableClassLoaders()`.** Neither exposes the locations it loads from, so neither can be scanned
+  as a classloader. The application classloader's own classpath entries are still found, because its
+  handler falls back to the `java.class.path` system property; the platform classloader loads only
+  from the system modules, so `enableSystemModules()` is what reaches its classes. Add
+  `enableNonSystemModules()` or `enableSystemModules()` alongside the classloader if you want the
+  modules as well as the classpath.
 * **Classloader delegation order is now respected.** In 4.x every classloader was placed in the
   classpath ahead of the classloaders it delegates to, whatever its real delegation order, so for a
   parent-first classloader the classpath came back in the reverse of the order the JVM resolves
@@ -1170,16 +1251,19 @@ classpath elements in the order the classloaders would search them, the modules 
 non-system, and the module path switches the JVM was launched with:
 
 ```java
-try (Classpath classpath = new ClasspathFinder().find()) {
+try (Classpath classpath = new ClasspathFinder()
+        .enableModules().enableClasspath().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation());
     }
 }
 ```
 
-`ClasspathFinder` has the same classloader, module layer and classpath override methods as
-`ClassGraph` (`overrideClasspath`, `overrideClassLoaders`, `addClassLoader`,
-`ignoreParentClassLoaders`, `overrideModuleLayers`, `addModuleLayer`, `disableModuleScanning`,
+`ClasspathFinder` obeys the same
+[nothing is searched unless it is enabled](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled)
+rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath`,
+`enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`, `enableModules`,
+`enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `registerClassLoaderHandler`,
 `verbose`), and finds classpath elements from the same custom container classloaders — Spring Boot,
 Tomcat, JBoss, WebLogic, Quarkus and the rest.
 
@@ -1247,11 +1331,12 @@ See the [Vfs API](https://github.com/classgraph/classgraph/wiki/Vfs-API) for the
 
 `ClassLoaderHandler` is now public API, and you can register your own. In 4.x the set of handlers was
 a fixed internal registry that a project could not add to, so a container ClassGraph had never seen
-had to be worked around with `overrideClasspath`:
+had to be worked around by naming its classpath entries by hand:
 
 ```java
 try (ScanResult scanResult = new ClassGraph()
         .registerClassLoaderHandler(new MyClassLoaderHandler())
+        .enableClasspath()
         .enableAllInfo()
         .scan()) {
     // ...
@@ -1352,7 +1437,7 @@ from the public API.
 
 Note also that `Classpath` is spelled with a lowercase `p` throughout the new classpath API —
 `Classpath`, `ClasspathEntry`, `ClasspathFinder` — matching `ClassGraph#getClasspath()`,
-`#overrideClasspath()` and the other long-standing method names.
+`#enableClasspath()` and the other long-standing method names.
 
 ## Appendix B: the ClassGraph 4.x documentation
 

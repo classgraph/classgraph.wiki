@@ -9,7 +9,11 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ### Configuring and starting the scan
 
-After instantiating a `ClassGraph` instance, you configure the instance for scanning. Two of the main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.acceptPackages(String... packageName)` to accept the packages you want to scan (without accepting packages, all packages are scanned). You can also call `.verbose()` to log to stderr for debugging purposes.
+After instantiating a `ClassGraph` instance, you configure the instance for scanning.
+
+**Nothing is scanned unless it is enabled**, so the first configuration step is always to say *where* to scan: `.enableClasspath()` for the classpath of every classloader that can be found, and `.enableNonSystemModules()` for the modules of the visible module layers. (See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan) for the varargs forms, which scan exactly the classloaders, classpath entries or module layers you name, and nothing from the environment.)
+
+Two further main configuration steps are to call `.enableAllInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.acceptPackages(String... packageName)` to accept the packages you want to scan (without accepting packages, all packages within the enabled sources are scanned). You can also call `.verbose()` to log to stderr for debugging purposes.
 
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects.
 
@@ -19,6 +23,8 @@ You then call `.scan()` to start the scan. This returns a [`ScanResult`](https:/
 try (ScanResult scanResult =                // Assign scanResult in try-with-resources
         new ClassGraph()                    // Create a new ClassGraph instance
             .verbose()                      // If you want to enable logging to stderr
+            .enableNonSystemModules()       // Scan the modules of the visible module layers
+            .enableClasspath()              // Scan the classpath of every classloader found
             .enableAllInfo()                // Scan classes, methods, fields, annotations
             .acceptPackages("com.xyz")      // Scan com.xyz and subpackages
             .scan()) {                      // Perform the scan and return a ScanResult
@@ -33,8 +39,8 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
 From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for the annotated classes. Notably this is accomplished by reading the class bytecode directly, *without the classloader loading or initializing the class*. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist):
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList routeClassInfoList = scanResult.getClassesWithAnnotation("com.xyz.Route");
     for (ClassInfo routeClassInfo : routeClassInfoList) {
         // Get the Route annotation on the class
@@ -54,8 +60,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 For convenience, you can get a list of class names from a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) by calling the `.getNames()` method:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList widgetClasses = scanResult.getAllClassesImplementing("com.xyz.Widget");
     List<String> widgetClassNames = widgetClasses.getNames();
     // ...
@@ -67,8 +73,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class. Again this is accomplished *without loading or initializing the class*.
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfo form = scanResult.getClassInfo("com.xyz.Form");
     if (form != null) {
         MethodInfoList formMethods = form.getMethodInfo();
@@ -106,8 +112,8 @@ This is a compound query that requires a Boolean "**and**" operator. There is mo
 [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) provides intersection ("**and**"), union ("**or**"), and set difference / exclusion ("**and-not**") operators:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList boxes = scanResult.getAllSubclasses("com.xyz.Box");
     ClassInfoList checked = scanResult.getClassesWithAnnotation("com.xyz.Checked");
     ClassInfoList checkedBoxes = boxes.intersect(checked);
@@ -120,8 +126,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) containing a selected subset of elements:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList checkedBoxes = scanResult.getAllSubclasses("com.xyz.Box")
             .filter(classInfo -> classInfo.hasAnnotation("com.xyz.Checked"));
     // ...
@@ -133,8 +139,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 Filter criteria can be arbitrarily complex, for example:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList filtered = scanResult.getAllClasses()
             .filter(classInfo ->
                 (classInfo.isInterface() || classInfo.isAbstract())
@@ -155,8 +161,8 @@ ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
 Every relationship query comes in an `All` form, which returns the whole transitive closure of the relationship, and a `Direct` form, which returns only what is one step away. For example, to get just the direct subclasses of `com.xyz.Box`, and not the subclasses of those subclasses:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList directBoxes = scanResult.getDirectSubclasses("com.xyz.Box");
     // ...
 }
@@ -167,8 +173,8 @@ try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("co
 A meta-annotation annotates an annotation. For the `ClassInfo` of an annotation class, `ci`, the classes it annotates can be found by calling `ci.getClassesWithAnnotation()`, returning a `ClassInfoList`. That list can be filtered for only annotation classes by then calling `.getAnnotations()`, returning the list of classes annotated by `ci` that are themselves annotations. Checking if that list is empty tests whether or not `ci` is a meta-annotation:
 
 ```java
-try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-            .scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableAllInfo().acceptPackages("com.xyz").scan()) {
     ClassInfoList metaAnnotations = scanResult.getAllAnnotations()
             .filter(ci -> !ci.getClassesWithAnnotation().getAnnotations().isEmpty());
     // ...
@@ -192,7 +198,7 @@ public class TypeAnnotation {
     }
 
     public static void main(String[] args) {
-        try (ScanResult scanResult = new ClassGraph()
+        try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
                 .acceptPackages(TypeAnnotation.class.getPackage().getName())
                 .enableAllInfo()
                 .scan()) {
@@ -215,12 +221,12 @@ public class TypeAnnotation {
 
 ### Scanning specific URLs
 
-Rather than scanning all detected classloaders and modules, you can scan specific URLs by calling either `.overrideClassLoaders(new URLClassLoader(urls))` or simply `.overrideClasspath(urls)` before `.scan()`:
+To scan specific URLs, and nothing from the surrounding application, enable just those sources: either `.enableClassLoaders(new URLClassLoader(urls))`, or simply `.enableClasspathEntries(urls)`. Since neither `.enableClasspath()` nor any module source is called here, nothing detected in the environment is scanned:
 
 ```java
 public void scan(URL[] urls) {
     try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-                .overrideClassLoaders(new URLClassLoader(urls))
+                .enableClassLoaders(new URLClassLoader(urls))
                 .scan()) {
         // ...
     }
@@ -232,12 +238,14 @@ or
 ```java
 public void scan(String pathToScan) {
     try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("com.xyz")
-                .overrideClasspath(pathToScan)
+                .enableClasspathEntries(pathToScan)
                 .scan()) {
         // ...
     }
 }
 ```
+
+Add `.enableClasspath()` or `.enableNonSystemModules()` alongside either of these to scan the environment's own sources as well as the ones you named.
 
 
 ## Finding and reading resource files
@@ -257,7 +265,8 @@ If you only need to scan resources and not classes, `.enableClassInfo()` or `.en
 // propagates any IOException thrown while reading a resource. Call
 // forEachByteArrayIgnoringIOException instead to silently skip unreadable resources.
 Map<String, String> pathToFileContent = new HashMap<>();
-try (ScanResult scanResult = new ClassGraph().acceptPaths("META-INF/config").scan()) {
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+        .acceptPaths("META-INF/config").scan()) {
     scanResult.getResourcesWithExtension("xml")
             .forEachByteArray((Resource res, byte[] fileContent) -> {
                 pathToFileContent.put(
@@ -288,7 +297,7 @@ Therefore, you can print the classpath / module path URLs for all duplicated cla
 
 ```java
 for (Entry<String, ResourceList> dup :
-        new ClassGraph().scan()
+        new ClassGraph().enableNonSystemModules().enableClasspath().scan()
             .getAllResources()
             .classFilesOnly()                        // Remove this for all resource types
             .findDuplicatePaths()) {

@@ -2,8 +2,37 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ### Contents
 
+* [Saying what to scan](#saying-what-to-scan)
 * [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
 * [Starting the scan](#starting-the-scan)
+
+## Saying what to scan
+
+**Nothing is scanned unless it is enabled**, so a `ClassGraph` with no `enable` method called finds nothing at all:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableNonSystemModules()    // scan the modules of the visible module layers
+        .enableClasspath()           // scan the classpath of every classloader that can be found
+        .enableClassInfo().acceptPackages("com.xyz").scan()) {
+    // ...
+}
+```
+
+The methods that say *where* to scan come in pairs. **The method with no arguments enables the sources that are found in the current runtime environment; the method that takes varargs enables exactly the sources it is given:**
+
+| No arguments: scan what is in the environment | Varargs: scan exactly what is named |
+| --- | --- |
+| `.enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `.enableClassLoaders(ClassLoader...)`, `.enableClasspathEntries(Object...)` |
+| `.enableModules()`, `.enableSystemModules()`, `.enableNonSystemModules()` -- the modules of the module layers that are visible to the caller | `.enableModuleLayers(ModuleLayer...)` |
+
+So calling **only** the varargs method scans only what it names, and nothing from the environment -- this is how 4.x's `overrideClasspath()` and `overrideClassLoaders()` are now written. Calling **both** scans the environment as well as what you named, which is how 4.x's `addClassLoader()` and `addModuleLayer()` are now written. There is never a second overload of the same method name that changes the meaning of the call.
+
+Each call adds to the end of the list of things to scan, so classpath sources are scanned in the order the calls were made. **Modules are always scanned before all of them**, whatever order they were enabled in, since that is the order in which the JVM resolves a class: a module is searched before the classpath, and even before a classloader delegates to its parent.
+
+`.ignoreParentClassLoaders()` and `.ignoreParentModuleLayers()` narrow what is reached from an enabled source, and `.disableJarScanning()` and `.disableDirScanning()` narrow what kind of classpath element is read. After a scan, `ScanResult#getClasspathURIs()` and `ScanResult#getModuleReferences()` report exactly what was scanned.
+
+> 💡 A class in a module that was not scanned can still have its classfile *read*, if it is needed to complete the class graph above an accepted class -- this is what puts `java.lang.Object` at the top of every superclass chain, even when no module was enabled. Such a class is never added to the scan results unless `.enableExternalClasses()` is called. Rejecting a module with `.rejectModules()` prevents even this.
 
 ## Configuring the `ClassGraph` instance
 
@@ -72,36 +101,35 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     * **`.rejectJars(String... jarLeafNames)`** rejects specific jars that should not be scanned. May include a glob wildcard (`*`). The leafname is matched ignoring case.
       > 💡 Only the leafname of the jar should be provided, not the full path.
   * **Modules:**
-    * **`.acceptModules(String... moduleNames)`** accepts specific modules for scanning. If no accept is provided, all non-system modules are scanned by default. May include a glob wildcard (`*`).
-      * System modules (modules whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`) are not scanned by default. You can enable the scanning of specific system modules by calling `.acceptModules(String... moduleNames)` to accept them by name.
-      * You can enable the scanning of all system modules by calling **`.enableSystemJarsAndModules()`**.
-    * **`.rejectModules(String... moduleNames)`** rejects modules that should not be scanned. May include a glob wildcard (`*`).
+    * **`.acceptModules(String... moduleNames)`** accepts specific modules for scanning. If no accept is provided, every module of an enabled kind is scanned. May include a glob wildcard (`*`).
+      > 🛑 Accepting a module by name does not enable a module source: nothing is scanned from any module unless `.enableModules()`, `.enableSystemModules()`, `.enableNonSystemModules()` or `.enableModuleLayers()` is also called. Accepting a system module by name therefore needs `.enableSystemModules()`, which is what makes system modules (those whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`) eligible at all.
+    * **`.rejectModules(String... moduleNames)`** rejects modules that should not be scanned. May include a glob wildcard (`*`). A rejected module is not even read from to complete the class graph.
   * **Classpath elements containing named resources:**
     * **`.acceptClasspathElementsContainingResourcePath(String... paths)`** accepts classpath elements that contain a resource with a specific path. For example, this can be used to scan only classpath elements that contain a specific configuration file.
     * **`.rejectClasspathElementsContainingResourcePath(String... paths)`** rejects classpath elements that contain a resource with a specific path.
-  * **System jars / modules / packages:**
-    * **`.enableSystemJarsAndModules()`** enables the scanning of the system packages (`java.*`, `javax.*`, `javafx.*`, `jdk.*`, `oracle.*`, `sun.*`) and the system modules that contain them. These are not scanned by default, for speed. Automatically calls `.enableClassInfo()`.
-      > 💡 This is only needed in order to scan *all* system modules -- an individual system module can be scanned by accepting it by name with `.acceptModules(String... moduleNames)`.
+  * **System jars:**
+    * **`.enableSystemJars()`** enables the scanning of the JRE's own `lib` and `ext` jarfiles when they are found on the classpath. These are skipped by default for speed, since they hold the system classes of a pre-modular JRE. Automatically calls `.enableClassInfo()`.
+      > 💡 This is about jars, not modules: call `.enableSystemModules()` to scan the system modules. (In 4.x, one method `enableSystemJarsAndModules()` did both.)
   * **Classpath element types:**
     * **`.disableJarScanning()`** stops ClassGraph from scanning jars on the traditional classpath.
       * **`.disableNestedJarScanning()`** causes nested jar classpath entries (jars within jars, specified using paths of the form `/path/to/outer.jar!/path/to/inner.jar`) to not be scanned. Call this method if you care about scanning speed, and you have nested jars in your project, but you are sure you will never need to scan any of the nested jars.
     * **`.disableDirScanning()`** stops ClassGraph from scanning directories on the traditional classpath.
-    * **`.disableModuleScanning()`** stops ClassGraph from scanning modules.
-    * **`.enableURLScheme(String scheme)`** allows classpath elements with the given URL scheme to be fetched and scanned. Every scheme the JVM has a handler for is allowed already -- including one the application registered itself, see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) -- except `http`, `https`, `ftp` and `mailto`, which a `ClassGraph` denies to begin with, so this method is only needed for those four. It also keeps a `':'`-separated classpath string handed to `.overrideClasspath(String)` from being split at that scheme's own colon, which is worth doing for a custom scheme even though it needs no enabling to be fetched from. Throws `IllegalArgumentException` if the argument is not a URL scheme name, or is shorter than two characters, since a one-character scheme cannot be told apart from a Windows drive letter.
+      > 💡 There is no `disableModuleScanning()`: simply do not enable a module source, and no module is scanned, or even looked for.
+    * **`.enableURLScheme(String scheme)`** allows classpath elements with the given URL scheme to be fetched and scanned. Every scheme the JVM has a handler for is allowed already -- including one the application registered itself, see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) -- except `http`, `https`, `ftp` and `mailto`, which a `ClassGraph` denies to begin with, so this method is only needed for those four. It also keeps a `':'`-separated classpath string handed to `.enableClasspathEntries(String)` from being split at that scheme's own colon, which is worth doing for a custom scheme even though it needs no enabling to be fetched from. Throws `IllegalArgumentException` if the argument is not a URL scheme name, or is shorter than two characters, since a one-character scheme cannot be told apart from a Windows drive letter.
     * **`.disableURLScheme(String scheme)`** denies a further URL scheme. A classpath element with a denied scheme is still reported by `ScanResult#getClasspathURIs()` and friends, but is not fetched, so the classes and resources it holds are not found.
     * **`.enableRemoteJarScanning()`** enables classpath elements to be fetched from remote `http:` or `https:` URLs for scanning. Equivalent to calling `.enableURLScheme("http").enableURLScheme("https")`. Fetching over a network is off by default, as this may present a [security vulnerability](https://www.oracle.com/technical-resources/articles/javase/classloaders.html): a classpath is not always something the caller wrote.
-* **Manually overriding the classpath / module path:** If needed, you can scan something other than the classpath or the visible modules.
-  > 💡 If you are overriding the classpath or the scanned classloaders, and you want to scan all packages, remember that simply not calling `.acceptPackages(pkgs)` means "scan everything".
+* **Choosing the classpath / module path to scan:** See [Saying what to scan](#saying-what-to-scan) above for the rule that governs this whole group.
+  > 💡 If you have named the classpath or the classloaders to scan, and you want to scan all packages within them, remember that simply not calling `.acceptPackages(pkgs)` means "scan everything".
   * **Classpath:**
-    * **`.overrideClasspath(String classpath)`** specifies the paths to scan, as a single string with elements separated by `File.pathSeparatorChar`, overriding the classpath and the module path. This causes the classloaders, the `java.class.path` system property and the modules all to be ignored.
-    * **`.overrideClasspath(Object... classpathElements)`** does the same, but each argument is one classpath entry, and is *not* split on `File.pathSeparatorChar`. An element may be of any type whose `toString()` is a classpath element location, e.g. `String`, `File` or `Path`. Throws `IllegalArgumentException` if any element is a `ClassLoader` -- pass those to `.overrideClassLoaders()` instead.
-    * **`.overrideClasspath(Iterable<?> classpathElements)`** does the same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements.
+    * **`.enableClasspath()`** scans the classpath elements declared by the classloaders found in the current runtime environment: the context classloader of the calling thread, the classloader of the caller's own class, the system classloader, the classloaders of the classes on the call stack, and the parents of all of those, in the order in which they would be asked to load a class. The application classloader is normally one of them, so the entries that the `java.class.path` system property lists are scanned too, at the position the application classloader takes in that order.
+    * **`.enableClasspathEntries(String classpath)`** scans the given classpath, with elements separated by `File.pathSeparatorChar`. No classloader is asked for it, so nothing else is scanned unless it is enabled as well.
+    * **`.enableClasspathEntries(Object... classpathElements)`** does the same, but each argument is one classpath entry, and is *not* split on `File.pathSeparatorChar`. An element may be of any type whose `toString()` is a classpath element location, e.g. `String`, `File` or `Path`. Throws `IllegalArgumentException` if any element is a `ClassLoader` -- pass those to `.enableClassLoaders()` instead.
+    * **`.enableClasspathEntries(Iterable<?> classpathElements)`** does the same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements.
     * **`.filterClasspathElements(Predicate<String> filter)`** selectively includes or excludes classpath elements based on their directory or jarfile path. The predicate returns true for elements that should be scanned.
     * **`.filterClasspathElementsByURL(Predicate<URL> filter)`** does the same, based on the classpath element's URL.
   * **ClassLoaders:**
-    * **`.overrideClassLoaders(ClassLoader... classLoaders)`** allows you to choose which classloader(s) to scan, overriding the context classloaders, the classpath, and the module path. Note that you may want to use this together with `.ignoreParentClassLoaders()` to extract classpath URLs from only the classloaders you specified, and not their parent classloaders.
-      > 💡 The JDK's own application and platform classloaders do not expose the locations they load classes from, so they cannot be scanned as classloaders. If one of them is passed in -- e.g. the value returned by `ClassLoader#getSystemClassLoader()` or `Thread#getContextClassLoader()` -- then the scanning mechanism that can reach the classes it loads is used instead: for the application classloader, the `java.class.path` classpath and the non-system modules are scanned; for the platform classloader, the system modules are scanned, as if `.enableSystemJarsAndModules()` had been called.
-    * **`.addClassLoader(ClassLoader classLoader)`** adds a single custom classloader to scan, without overriding the context classloaders. This is needed if you dynamically load classes with a custom classloader, when the scanning code is not itself running inside a class loaded by the custom classloader.
+    * **`.enableClassLoaders(ClassLoader... classLoaders)`** scans the classpath elements declared by the given classloaders, and by their parents, rather than by the classloaders found in the current runtime environment. Call `.enableClasspath()` as well to scan both. Note that you may want to use this together with `.ignoreParentClassLoaders()`, so that classpath entries are obtained only from the classloaders you passed in, and not from their parent classloaders.
+      > 💡 The JDK's own application and platform classloaders do not expose the locations they load classes from, so they cannot be scanned as classloaders. Passing one in -- e.g. the value returned by `ClassLoader#getSystemClassLoader()` or `Thread#getContextClassLoader()` -- is therefore not enough on its own. The application classloader's own classpath entries are still found, since its handler falls back to the `java.class.path` system property; but the platform classloader loads only from the system modules, so `.enableSystemModules()` is what reaches its classes. (In 4.x, passing one of these classloaders silently switched on a different scanning mechanism instead. It no longer does: say what you want scanned.)
     * **`.ignoreParentClassLoaders()`** causes parent classloaders to be ignored (i.e. classpath element paths are only obtained from classloaders that are not the parent of another classloader).
     * **`.registerClassLoaderHandler(ClassLoaderHandler classLoaderHandler)`** teaches ClassGraph how to read the classpath out of a classloader that it does not already know about. ClassGraph ships with handlers for the classloaders of the common application servers, build tools and frameworks (see [Classpath Specification Mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms)), so this is only needed for a classloader that none of those handle. Registered handlers are offered each classloader before the built-in handlers are, in the order they were registered, and are never dropped, so a registered handler can also override a built-in one. Of the built-in handlers, only those that name the most specific classloader class are used, so a handler that names a subclass of `URLClassLoader` takes the place of the built-in `URLClassLoader` handler rather than running alongside it, and has to add the classloader's own URLs itself. The handlers that are kept run in turn, and a classloader or classpath entry that has already been placed keeps the position the first handler to place it gave it.
       > 💡 A `ClassLoaderHandler` has to be stateless, since one instance is shared by every scan. For work that should only happen once per scan, such as reading a container-wide set of classpath entries that every one of its classloaders would yield, call `ClasspathOrder#claimOncePerScan(String)`, which returns true only for the first caller in each scan.
@@ -145,14 +173,16 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       ```java
       try (ScanResult scanResult = new ClassGraph()
               .registerClassLoaderHandler(new MyClassLoaderHandler())
-              .enableAllInfo().scan()) {
+              .enableClasspath().enableAllInfo().scan()) {
           // ...
       }
       ```
   * **Module path / layers:**
     > 💡 (See also `.acceptModules(moduleName)` / `.rejectModules(moduleName)`)
-    * **`.overrideModuleLayers(ModuleLayer... moduleLayers)`** allows you to choose which module layer(s) to scan, overriding the visible module layers.
-    * **`.addModuleLayer(ModuleLayer customModuleLayer)`** adds a single custom module layer to the list of module layers to scan, without overriding the visible module layers. This is needed if you create or dynamically load your own custom module layer, when the scanning code is not itself running inside the custom module layer.
+    * **`.enableSystemModules()`** scans the system modules (`java.*`, `jdk.*`, `javafx.*`, `oracle.*`) of the module layers that are visible from the caller: the layers of the classes on the call stack, and the boot layer.
+    * **`.enableNonSystemModules()`** scans the non-system modules of those same layers. This is what almost every application wants.
+    * **`.enableModules()`** scans the modules of both kinds, i.e. it is `.enableSystemModules().enableNonSystemModules()`.
+    * **`.enableModuleLayers(ModuleLayer... moduleLayers)`** scans the non-system modules of the given module layers, and of their parent layers, rather than of the module layers that are visible from the caller. Use this if you define your own `ModuleLayer` but the scanning code is not running within it. Call `.enableNonSystemModules()` as well to scan the visible layers too, or `.enableSystemModules()` as well to include the system modules of the given layers.
     * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
 * **Finding inter-class dependencies:**
   * **`.enableInterClassDependencies()`** records all dependencies found between classes, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc. You can then call one of the following methods to determine inter-class dependencies. (You can also call `.enableExternalClasses()` if you want non-accepted classes in the results.)
@@ -192,5 +222,5 @@ With a configured `ClassGraph` instance, you can call one of the following metho
   * **`.getClasspathFiles()`**, returns classpath entries as a `List<File>`. Returns only the base file of each classpath entry (i.e. will not include compound URLs with package roots within a jar, or nested jars within jars).
   * **`.getClasspathURIs()`**, returns classpath entries and modules as a `List<URI>`.
   * **`.getClasspathURLs()`**, returns classpath as a `List<URL>`. Will not include `jrt:` URIs for system modules or modules obtained from a jlink'd runtime image, since `URL` does not support the `jrt:` scheme.
-  * **`.getModuleReferences()`**, returns all visible modules as a `List<ModuleReference>`.
+  * **`.getModuleReferences()`**, returns the modules that would be scanned, as a `List<ModuleReference>`. Empty if no module source was enabled.
   * **`.getModulePathInfo()`** returns information about the module path, as specified on the commandline using `--module-path`, `--add-modules`, `--patch-module`, `--add-exports`, `--add-opens`, and `--add-reads`, as a [`ModulePathInfo`](https://github.com/classgraph/classgraph/wiki/Classpath-API#modulepathinfo) object. If you also require the returned `ModulePathInfo` to include values from `Add-Exports` and `Add-Opens` entries in jarfile manifest files encountered while scanning, then call `ScanResult#getModulePathInfo()` instead.

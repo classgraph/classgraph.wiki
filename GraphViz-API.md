@@ -25,7 +25,7 @@ import io.github.classgraph.*;
 import io.github.classgraph.viz.*;
 import java.nio.file.Path;
 
-try (ScanResult scanResult = new ClassGraph()
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .acceptPackages("com.xyz")
         .enableAllInfo()
         .scan()) {

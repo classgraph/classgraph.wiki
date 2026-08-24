@@ -4,12 +4,35 @@ ClassGraph is a fast classpath scanner and module scanner for JVM languages, ena
 
 ## Contents
 
+* [Saying what to scan](#saying-what-to-scan)
 * [ClassGraph API](#classgraph-api)
 * [The five libraries](#the-five-libraries)
 * [Downloading/Building](#downloadingbuilding)
 * [Reading the classpath of a hidden classloader](#reading-the-classpath-of-a-hidden-classloader)
 * [Use with maven-shade-plugin](#use-with-maven-shade-plugin)
 * [Use as a module](#use-as-a-module)
+
+## Saying what to scan
+
+**Nothing is scanned unless it is enabled**, so a `ClassGraph` with no `enable` method called finds nothing at all:
+
+```java
+try (ScanResult scanResult = new ClassGraph()
+        .enableNonSystemModules()   // scan the modules of the visible module layers
+        .enableClasspath()          // scan the classpath of every classloader that can be found
+        .enableClassInfo().acceptPackages("com.xyz").scan()) {
+    // ...
+}
+```
+
+The methods that say *where* to scan come in pairs. The method with **no arguments** enables the sources found in the current runtime environment; the method that takes **varargs** enables exactly the sources it is given:
+
+| No arguments: scan what is in the environment | Varargs: scan exactly what is named |
+| --- | --- |
+| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
+| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+
+Calling only the varargs method scans just what you name, and nothing from the environment. Calling both scans the environment as well. Modules are always scanned before the classpath, since that is the order in which the JVM resolves a class. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan) for the full rule, and the [porting guide](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x) if you are coming from ClassGraph 4.x, where scanning was on by default and these methods were named `overrideClasspath()`, `overrideClassLoaders()`, `addClassLoader()` and `addModuleLayer()`.
 
 ## ClassGraph API
 
