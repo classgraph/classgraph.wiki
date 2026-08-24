@@ -29,7 +29,7 @@ The methods that say *where* to scan come in pairs. The method with **no argumen
 
 | No arguments: scan what is in the environment | Varargs: scan exactly what is named |
 | --- | --- |
-| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
+| `enableClasspath()` -- every classpath element of every classloader that can be found -- the thread context classloader, the system classloader, the classloader of the class in any frame of the call stack, and the ancestors of all of those, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
 | `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
 
 Calling only the varargs method scans just what you name, and nothing from the environment. Calling both scans the environment as well. Modules are always scanned before the classpath, since that is the order in which the JVM resolves a class. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan) for the full rule, and the [porting guide](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x) if you are coming from ClassGraph 4.x, where scanning was on by default and these methods were named `overrideClasspath()`, `overrideClassLoaders()`, `addClassLoader()` and `addModuleLayer()`.

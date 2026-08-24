@@ -23,7 +23,7 @@ The methods that say *where* to scan come in pairs. **The method with no argumen
 
 | No arguments: scan what is in the environment | Varargs: scan exactly what is named |
 | --- | --- |
-| `.enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `.enableClassLoaders(ClassLoader...)`, `.enableClasspathEntries(Object...)` |
+| `.enableClasspath()` -- every classpath element of every classloader that can be found -- the thread context classloader, the system classloader, the classloader of the class in any frame of the call stack, and the ancestors of all of those, including `java.class.path` | `.enableClassLoaders(ClassLoader...)`, `.enableClasspathEntries(Object...)` |
 | `.enableModules()`, `.enableSystemModules()`, `.enableNonSystemModules()` -- the modules of the module layers that are visible to the caller | `.enableModuleLayers(ModuleLayer...)` |
 
 So calling **only** the varargs method scans only what it names, and nothing from the environment -- this is how 4.x's `overrideClasspath()` and `overrideClassLoaders()` are now written. Calling **both** scans the environment as well as what you named, which is how 4.x's `addClassLoader()` and `addModuleLayer()` are now written. There is never a second overload of the same method name that changes the meaning of the call.
@@ -121,7 +121,16 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 * **Choosing the classpath / module path to scan:** See [Saying what to scan](#saying-what-to-scan) above for the rule that governs this whole group.
   > 💡 If you have named the classpath or the classloaders to scan, and you want to scan all packages within them, remember that simply not calling `.acceptPackages(pkgs)` means "scan everything".
   * **Classpath:**
-    * **`.enableClasspath()`** scans the classpath elements declared by the classloaders found in the current runtime environment: the context classloader of the calling thread, the classloader of the caller's own class, the system classloader, the classloaders of the classes on the call stack, and the parents of all of those, in the order in which they would be asked to load a class. The application classloader is normally one of them, so the entries that the `java.class.path` system property lists are scanned too, at the position the application classloader takes in that order.
+    * **`.enableClasspath()`** scans **every classpath element of every classloader that can be found in the current runtime environment.** A classloader is found if it is any of the following:
+      * the context classloader of the calling thread, as returned by `Thread.currentThread().getContextClassLoader()`;
+      * the classloader that loaded ClassGraph itself;
+      * the system classloader, as returned by `ClassLoader.getSystemClassLoader()` -- this is the application classloader, unless the JVM was launched with `-Djava.system.class.loader`;
+      * the classloader of the class in **any frame of the current call stack**, so that the classloader of the code that called ClassGraph is scanned even when it is none of the above; or
+      * an ancestor of any of those, reached through `ClassLoader#getParent()`.
+
+      Every classpath element that every one of those classloaders loads classes from is scanned, whether or not the classloader exposes it publicly -- see [Classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) for how each supported classloader is read. Classpath elements are scanned in the order in which the classloaders that declared them would be asked to load a class, so a class that appears on the classpath more than once is reported from the copy the JVM would actually load, and each classpath element is scanned only once, however many of the classloaders declare it. The application classloader is normally one of the classloaders found, so the entries that the `java.class.path` system property lists are scanned too, at the position the application classloader takes in that order.
+
+      This method takes no arguments, because it scans what is in the environment. To scan specific classloaders or specific classpath elements instead, call `.enableClassLoaders(...)` or `.enableClasspathEntries(...)` and leave this call out; calling both scans the environment as well as what you named. It does not enable the scanning of modules -- that is what the module methods below are for, and modules are always scanned first.
     * **`.enableClasspathEntries(String classpath)`** scans the given classpath, with elements separated by `File.pathSeparatorChar`. No classloader is asked for it, so nothing else is scanned unless it is enabled as well.
     * **`.enableClasspathEntries(Object... classpathElements)`** does the same, but each argument is one classpath entry, and is *not* split on `File.pathSeparatorChar`. An element may be of any type whose `toString()` is a classpath element location, e.g. `String`, `File` or `Path`. Throws `IllegalArgumentException` if any element is a `ClassLoader` -- pass those to `.enableClassLoaders()` instead.
     * **`.enableClasspathEntries(Iterable<?> classpathElements)`** does the same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements.

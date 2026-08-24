@@ -50,7 +50,7 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules
 
 | No arguments: search what is in the environment | Varargs: search exactly what is named |
 | --- | --- |
-| `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
+| `enableClasspath()` -- every classpath element of every classloader that can be found -- the thread context classloader, the system classloader, the classloader of the class in any frame of the call stack, and the ancestors of all of those, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
 | `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers that are visible to the caller | `enableModuleLayers(ModuleLayer...)` |
 
 Calling **only** the varargs method searches only what it names, and nothing from the environment. Calling **both** searches the environment as well as what you named. There is never a second overload of the same method name that changes the meaning of the call.
@@ -59,7 +59,15 @@ Each call adds to the end of the list of things to search, so classpath sources 
 
 ## What is searched
 
-`enableClasspath()` searches the classloaders found in the environment: the context classloader of the calling thread, the classloader of the caller's own class, the system classloader, the classloaders of the classes on the call stack, and their parents, in the order in which they would be asked to load a class. The application classloader is normally one of them, so the entries that the `java.class.path` system property lists are searched too, at the position the application classloader takes in that order.
+`enableClasspath()` finds **every classpath element of every classloader that can be found in the environment.** A classloader is found if it is any of the following:
+
+* the context classloader of the calling thread, as returned by `Thread.currentThread().getContextClassLoader()`;
+* the classloader that loaded ClassGraph itself;
+* the system classloader, as returned by `ClassLoader.getSystemClassLoader()` -- this is the application classloader, unless the JVM was launched with `-Djava.system.class.loader`;
+* the classloader of the class in **any frame of the current call stack**, so that the classloader of the code that called ClassGraph is searched even when it is none of the above; or
+* an ancestor of any of those, reached through `ClassLoader#getParent()`.
+
+Every classpath element that every one of those classloaders loads classes from is found, whether or not the classloader exposes it publicly -- see [Classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) for how each supported classloader is read. Elements are reported in the order in which the classloaders that declared them would be asked to load a class. The application classloader is normally one of the classloaders found, so the entries that the `java.class.path` system property lists are searched too, at the position the application classloader takes in that order.
 
 The classpath elements that a classpath element *declares* are found as well, and added at the position they are reached from: the jarfiles in its automatic lib dirs, and the entries of its manifest's `Class-Path` and `Bundle-ClassPath` attributes. Each of those may declare more, so this is recursive. A jarfile, a jarfile nested inside another jarfile, and an exploded jarfile in a directory all declare their child classpath elements the same way, so a manifest is honoured wherever it is found. A child is resolved against the classpath element that declared it, so a relative `Class-Path` entry of a jarfile that lives in a non-default `FileSystem` names a sibling within that same filesystem.
 
@@ -82,7 +90,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 
 | Method | Effect |
 | --- | --- |
-| `enableClasspath()` | Search the classpath elements declared by the classloaders found in the environment, including the `java.class.path` entries of the application classloader. |
+| `enableClasspath()` | Search every classpath element of every classloader that can be found in the environment -- the thread context classloader, ClassGraph's own classloader, the system classloader, the classloader of the class in any frame of the call stack, and the ancestors of all of those -- including the `java.class.path` entries of the application classloader. See [What is searched](#what-is-searched). |
 | `enableClasspathEntries(String classpath)` | Search this classpath, with elements separated by `File.pathSeparatorChar`. No classloader is asked for it, so nothing else is searched unless it is enabled as well. |
 | `enableClasspathEntries(Object... elements)` | The same, but each argument is one classpath entry and is *not* split on `File.pathSeparatorChar`. A `String`, `File`, `Path`, `URL` or `URI` is kept in that form, and is what the entry is later opened with; an element of any other type is read by its `toString()`. Throws `IllegalArgumentException` if any element is a `ClassLoader` -- pass those to `enableClassLoaders()` instead. |
 | `enableClasspathEntries(Iterable<?> elements)` | The same, for a collection. A single `Path` passed here is treated as one classpath entry, not as a sequence of its name elements. |
