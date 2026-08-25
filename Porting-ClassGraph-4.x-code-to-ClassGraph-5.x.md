@@ -1216,6 +1216,12 @@ calls return** — copy it first if you need to modify it.
   here, or with whichever of `enableModules()`, `enableNonSystemModules()` or
   `enableModuleLayers(...)` names the source the module comes from. This is the same rule as
   `acceptPackages()`, which has never enabled a classpath source either.
+
+  This holds for the whole `accept`/`reject` family: they only narrow what the `enable` methods
+  enabled. `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says
+  "out of what you are scanning, ignore this". Neither ever adds anything to the scan. In 4.x this was
+  easy to miss, because the classpath was always scanned whether you asked for it or not, so an
+  `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
 * **The JDK's application and platform classloaders are no longer given special treatment when passed
   to `enableClassLoaders()`.** Neither exposes the locations it loads from, so neither can be scanned
   as a classloader. The application classloader's own classpath entries are still found, because its

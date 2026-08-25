@@ -60,7 +60,8 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       * **[`.ignoreMethodVisibility()`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#the-effect-of-ignoremethodvisibility)** ignores method visibility modifiers (by default only public methods are scanned).
     * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
 * **Accepting / rejecting:** If no accept criteria are provided, all packages/paths are scanned.
-  > 💡 **If no packages, classes or paths are accepted, then everything is accepted, i.e. all packages or paths are scanned.**
+  > 🛑 **The `accept` and `reject` methods only narrow what the `enable` methods enabled; neither of them adds anything to the scan.** `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says "out of what you are scanning, ignore this". So `new ClassGraph().acceptPackages("com.xyz").scan()` scans nothing at all, because no source of classes was enabled -- see [Saying what to scan](#saying-what-to-scan).
+  > 💡 **If no packages, classes or paths are accepted, then everything is accepted, i.e. all packages or paths that were enabled for scanning are scanned.**
   > 💡 As a corollary, if you accept a specific package or class, then other packages or classes will not be scanned unless they too are accepted. If you accept a specific class, other classes in the same package will not be scanned unless the package itself is also accepted (and if the package is accepted, you don't need to accept the specific class, because it resides in the package).
   > 💡 Note that package and path accepting/rejecting work the same internally, they just accept different separator characters (`'.'` for packages, `'/'` for paths), meaning that if you accept/reject a path, the corresponding package is accepted/rejected, and vice versa.
 
