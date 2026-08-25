@@ -98,10 +98,11 @@ were enabled in, since that is the order in which the JVM resolves a class: a mo
 before the classpath, and even before a classloader delegates to its parent.
 
 > 💡 A class in a module that was not scanned can still have its classfile *read*, if it is needed to
-> complete the class graph above an accepted class -- this is what puts `java.lang.Object` at the top
-> of every superclass chain, even when no module was enabled. Such a class is never added to the scan
-> results unless `.enableExternalClasses()` is called. Rejecting a module with `.rejectModules()`
-> prevents even this. Note that accepting a module by name with `.acceptModules()` does **not** enable
+> complete the class graph above an accepted class -- this is what completes a superclass chain up to
+> `java.lang.Object`, even when no module was enabled. Such a class is an *external class*: the class
+> graph is completed through it, but it is never itself reported in the scan results unless
+> `.enableExternalClasses()` is called. Rejecting a module with `.rejectModules()` prevents even the
+> read. Note that accepting a module by name with `.acceptModules()` does **not** enable
 > a module source: `acceptModules()` narrows what is scanned, it does not add anything to scan.
 
 See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan)
@@ -837,9 +838,10 @@ a transitive dependency of your project, and the JVM ignores annotations whose t
 
 * `ClassInfo#getSuperclass()` now returns `Object` for a standard class that extends no other class,
   instead of null. As with `Class#getSuperclass()`, null is now returned only for `Object` itself and
-  for interfaces.
+  for interfaces -- and for a superclass that is an external class, when `enableExternalClasses()` was
+  not called (see [the section on external classes](#no-query-returns-an-external-class-unless-external-classes-are-enabled)).
 * `ClassInfo#getAllSuperclasses()` and `ScanResult#getAllSuperclasses(...)` now end with `Object`, if
-  the whole superclass chain was scanned. In 4.x `Object` was always excluded.
+  `Object` was scanned or `enableExternalClasses()` was called. In 4.x `Object` was always excluded.
 * If `java.lang.Object` is accepted, it is now scanned like any other class, so it appears in
   `getAllClasses()` and its members can be read. It also appears in `getAllClasses()` and
   `getAllStandardClasses()` whenever `enableExternalClasses()` is called.
@@ -918,27 +920,40 @@ the cause, it now sees the `IOException` itself. Code that catches `IllegalArgum
 `forEach*` call must catch `IOException` instead. Everywhere else, the compiler will point at the
 call, because `IOException` is checked.
 
-### Downward queries no longer return external classes
+### No query returns an external class unless external classes are enabled
 
 An *external class* is one that was reached during a scan without being accepted itself — typically
 the superclass or an interface of an accepted class. 4.x decided whether to report external classes
 based on whether the class the query started from was itself external, so the same query could include
-or exclude them depending on where in the hierarchy it was asked. The rule in 5.x:
+or exclude them depending on where in the hierarchy it was asked. The rule in 5.x is the same rule
+that governs everything else in 5.x: **nothing is reported unless you asked for it.** An external
+class is left out of the result of *every* query, whether it looks upwards or downwards, unless you
+call `ClassGraph#enableExternalClasses()`.
 
-* A query that looks **upwards** — for superclasses, interfaces, annotations, meta-annotations or
-  outer classes — **includes** external classes, as in 4.x. It is reporting what an accepted classfile
-  itself declares.
-* A query that looks **downwards** — `getAllSubclasses()`, `getDirectSubclasses()`,
-  `getAllClassesImplementing()`, `getDirectClassesImplementing()`, `getAllSubinterfaces()`,
-  `getDirectSubinterfaces()`, `getClassesWithAnnotation()`, `getClassesWithMethodAnnotation()`,
-  `getClassesWithFieldAnnotation()` and the rest of that family — returns **only accepted classes**.
+That covers the upward queries — `getSuperclass()`, `getAllSuperclasses()`,
+`getAllSuperinterfaces()`, `getDirectSuperinterfaces()`, `getAllAnnotations()`,
+`getDirectAnnotations()`, `getFieldAnnotations()`, `getMethodAnnotations()`, `getOuterClasses()` and
+`getInnerClasses()` — and the downward queries — `getAllSubclasses()`, `getDirectSubclasses()`,
+`getAllClassesImplementing()`, `getDirectClassesImplementing()`, `getAllSubinterfaces()`,
+`getDirectSubinterfaces()`, `getClassesWithAnnotation()`, `getClassesWithMethodAnnotation()`,
+`getClassesWithFieldAnnotation()` and the rest of that family.
 
-Only the downward queries change. If you were relying on external classes coming back from one, call
-`ClassGraph#enableExternalClasses()`, which returns them along with all the other external classes the
-scan reached.
+In practice this means `getAllSuperclasses()` no longer ends with `java.lang.Object` unless
+`java.lang.Object` was itself accepted or external classes were enabled, and `getSuperclass()`
+returns null rather than an external superclass.
 
-Classes only reachable *through* an external class are still found: if an accepted class extends an
-external class that implements `I`, the accepted class is still returned by
+The methods that answer a question about the class hierarchy *as the JVM sees it*, rather than
+returning a list of classes, are unaffected, and still take the external classes into account:
+`extendsSuperclass()`, `implementsInterface()`, `hasAnnotation()`, `isInnerClass()` and
+`isOuterClass()`. So is the machinery that resolves type signatures, method override order and
+`@Inherited` annotations — `getTypeSignatureOrTypeDescriptor()` still renders the full `extends` and
+`implements` clauses, and `getMethodInfo()` still reports the methods inherited from an external
+superclass.
+
+Scanning is still extended upwards from an accepted class in every case, so that the part of the
+class graph above an accepted class is complete; what changed is only whether those classes are
+reported. Classes reachable only *through* an external class are therefore still found: if an
+accepted class extends an external class that implements `I`, the accepted class is still returned by
 `getClassesImplementing(I)`. (4.x could drop these, because it filtered partway through the traversal
 rather than at the end.)
 
