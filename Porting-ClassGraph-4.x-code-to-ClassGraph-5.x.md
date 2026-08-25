@@ -156,14 +156,20 @@ requires io.github.classgraph.classpath; // Only if you use ClasspathFinder dire
 requires io.github.classgraph.vfs;      // Only if you use Vfs directly
 ```
 
+Only the `io.github.classgraph.viz` line is ever strictly needed: `io.github.classgraph` requires
+`io.github.classgraph.classpath` transitively, which requires `io.github.classgraph.vfs`, which
+requires `io.github.classgraph.base`, so a module that requires `io.github.classgraph` can already
+read all four. Naming the ones you use directly is still worth doing, and is required if you depend
+on `classgraph-classpath` or `classgraph-vfs` without depending on `classgraph`.
+
 If you use `maven-shade-plugin`, the packages to relocate have changed: there is no longer a `nonapi`
 top-level package, so relocating `io.github.classgraph` now covers all of ClassGraph. See
 [Shading ClassGraph](https://github.com/classgraph/classgraph/wiki/Shading-ClassGraph).
 
 ## Step 3: Rename the deprecated methods
 
-Everything that was deprecated in 4.x has been removed. Each has a direct replacement with the same
-behavior, so these are pure renames:
+Everything that was deprecated in 4.x is gone under its 4.x name. Most of them are pure renames, with
+a direct replacement that behaves the same way:
 
 | ClassGraph 4.x | ClassGraph 5.x |
 | --- | --- |
@@ -183,6 +189,16 @@ behavior, so these are pure renames:
 | `ClassGraph#blacklistClasspathElementsContainingResourcePath` | `ClassGraph#rejectClasspathElementsContainingResourcePath` |
 | `ScanResult#getResourcesWithPathIgnoringWhitelist` | `ScanResult#getResourcesWithPathIgnoringAccept` |
 | `FieldInfo#getModifierStr` | `FieldInfo#getModifiersString` |
+
+The rest of the 4.x deprecations are not renames, and are covered in
+[Step 6](#step-6-replace-the-removed-features): `whitelistLibOrExtJars` and `blacklistLibOrExtJars`
+are [removed outright](#acceptliborextjars-and-rejectliborextjars);
+`generateGraphVizDotFileFromClassDependencies()` is one of
+[the .dot file methods that moved](#graphviz-dot-file-generation); and the deprecated
+[`ResourceList#forEach*` overloads](#resourcelistforeachthrowingioexception) are replaced by a
+smaller set of methods that reuses two of their names, so ⚠️ a `forEachByteArray(consumer)`,
+`forEachInputStream(consumer)` or `forEachByteBuffer(consumer)` call still compiles but
+[behaves differently](#foreach-now-throws-ioexception).
 
 ## Step 4: Rename the hierarchy and annotation queries
 
@@ -339,7 +355,7 @@ Then rewrite the accessor calls on the returned object:
 | `getPackages()` | `descriptor().packages()` |
 | `getRawVersion()` | `descriptor().rawVersion().orElse(null)` |
 | `getLocation()` | `location().orElse(null)` |
-| `getLocationString()` | `location().map(URI::toString).orElse(null)` |
+| `getLocationStr()` | `location().map(URI::toString).orElse(null)` |
 | `open()` | `open()` |
 
 `ModuleRef#getPackages()` returned the package names **sorted**; `descriptor().packages()` returns
@@ -621,11 +637,9 @@ the whole of it — ClassGraph looks for Narcissus when it starts up and uses it
 | Removed in 5.x | Use instead |
 | --- | --- |
 | `ClassGraph.CircumventEncapsulationMethod` (enum) | Nothing — just add the Narcissus dependency |
-| `ClassGraph#getCircumventEncapsulationMethod()` | Nothing |
-| `ClassGraph#setCircumventEncapsulationMethod(...)` | Nothing |
+| `ClassGraph.CIRCUMVENT_ENCAPSULATION` (public static field) | Nothing |
 
-Delete those calls. If your project sets the 4.x field `ClassGraph.CIRCUMVENT_ENCAPSULATION`, delete
-that too.
+**Search for:** `CIRCUMVENT_ENCAPSULATION`, and delete the assignment to it.
 
 One thing to be ready for: on JDK 24+, loading Narcissus's native library draws a warning unless the
 JVM was launched with `--enable-native-access=ALL-UNNAMED` ([JEP 472](https://openjdk.org/jeps/472)).
@@ -756,6 +770,11 @@ try (CloseableByteBuffer buf = resource.read()) {
     // ... use byteBuffer ...
 }
 ```
+
+`CloseableByteBuffer` has also moved from `io.github.classgraph` to `io.github.classgraph.vfs`, since
+it is part of the virtual filesystem — update the import. (A module that requires
+`io.github.classgraph` can already read `io.github.classgraph.vfs`, so `module-info.java` needs no
+change.)
 
 Delete the `readCloseable` in a `readCloseable()` call and it compiles unchanged. A `read()` call
 needs `.getByteBuffer()` adding to reach the buffer, and its result belongs in a try-with-resources.
@@ -901,14 +920,15 @@ Otherwise:
 | a jar or resource glob containing `?` | `getResourcesMatchingPattern(Pattern)`, or escape it | `?` was matched literally by the class/jar/module globs, and now matches one character |
 
 Two 4.x behaviors change in the direction of matching *more*, so a glob that used to match nothing may
-now start matching. Both are bug fixes, and both are also fixed in the final 4.x release:
+now start matching. Both are bug fixes:
 
 * A class, jar or module glob containing a regex metacharacter other than `.` had that character
   copied into the pattern unescaped, so it was interpreted as regex syntax — the `$` in the binary
   name of a nested class acted as an end-of-input anchor, and `acceptClasses("com.Outer$Inner*")`
-  matched nothing.
+  matched nothing. This one is also fixed in 4.x, as of 4.8.190.
 * `getResourcesMatchingWildcard("**/*.txt")` required at least one directory level, because `**` did
   not absorb the separator after it. It now also matches a `.txt` resource at the classpath root.
+  This one is fixed only in 5.x.
 
 ### `forEach*` now throws `IOException`
 
@@ -973,7 +993,7 @@ classfile is read from its module even though that module is not being scanned.
 
 **What this changes for you:** with `enableMethodInfo()`, `enableFieldInfo()` or
 `enableAnnotationInfo()`, the queries that include inherited members — `getMethodInfo()`,
-`getFieldInfo()`, `getAnnotationInfo()` and their variants — now report the members a class inherits
+`getFieldInfo()`, `getAllAnnotationInfo()` and their variants — now report the members a class inherits
 from JDK supertypes. An annotation type, for example, now reports `annotationType()`, `equals()`,
 `hashCode()` and `toString()`, inherited from `java.lang.annotation.Annotation`. **The
 `getDeclared...` queries are unaffected**, so if you want only what the class itself declares, use
@@ -1251,8 +1271,9 @@ calls return** — copy it first if you need to modify it.
   `IOException: Stream closed` rather than `NullPointerException`.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x
   carried a null through into the scan result — producing entries whose name was null or a string
-  containing `"null"` — 5.x throws `ClassfileFormatException`, which the scanner catches per
-  classfile: the classfile is logged as invalid and skipped, and the rest of the scan proceeds. Valid
+  containing `"null"` — 5.x rejects the classfile: it is logged as invalid and skipped, and the rest
+  of the scan proceeds. Nothing is thrown out of the scan, so there is no new exception to catch; what
+  changes is that the malformed classfile no longer contributes a broken entry to the result. Valid
   classfiles are unaffected.
 * **`ClassGraph` no longer runs its reflective calls inside `AccessController#doPrivileged`.** This
   only affects you if you run on JDK 17–23, explicitly opt in with `-Djava.security.manager=allow`,
@@ -1326,7 +1347,8 @@ try (Classpath classpath = new ClasspathFinder()
 rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath`,
 `enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`, `enableModules`,
 `enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `registerClassLoaderHandler`,
-`verbose`), and finds classpath elements from the same custom container classloaders — Spring Boot,
+`enableURLScheme`, `disableURLScheme`, `verbose`), and finds classpath elements from the same custom
+container classloaders — Spring Boot,
 Tomcat, JBoss, WebLogic, Quarkus and the rest.
 
 The classpath it returns is the full, expanded classpath: the jarfiles in a classpath element's
@@ -1488,7 +1510,9 @@ libraries:
   rest of [the new classpath API](#find-the-classpath-without-scanning). `ClasspathOrder` and
   `ClassLoaderOrder` are now interfaces, and their implementations — `ClasspathOrderBuilder` and
   `ClassLoaderOrderBuilder` — stayed internal, in `io.github.classgraph.classpath.internal`, along
-  with `CallStackReader`, `ClassLoaderFinder` and `ModuleFinder`. `SystemJarFinder` is gone: it
+  with `ClassLoaderFinder`, `ModuleFinder`, `CallStackReader` (now `CallStack`) and
+  `ClassLoaderProbe`, which holds the classpath-order building that the 4.x `ClasspathFinder` did.
+  `SystemJarFinder` is gone: it
   looked for the `rt.jar` and `lib/ext` jars of a pre-JDK-9 runtime, which 5.x does not run on.
 
 Nothing in the public API refers to the internal packages, so their moves only affect code that
@@ -1512,10 +1536,9 @@ git checkout v4
 ```
 
 The 4.x source remains on the [`v4` branch](https://github.com/classgraph/classgraph/tree/v4) of the
-main repository. The last 4.x release is
-[4.8.193](https://github.com/classgraph/classgraph/releases/tag/classgraph-4.8.193), and its Javadoc,
-along with that of every earlier version, remains on
-[javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/4.8.193).
+main repository, and every 4.x release is listed on the
+[releases page](https://github.com/classgraph/classgraph/releases). The Javadoc of each 4.x version
+remains on [javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/).
 
 The `v4` branch stays open for backwards-compatibility fixes, so 4.x code that cannot be ported yet
 is not stranded.
