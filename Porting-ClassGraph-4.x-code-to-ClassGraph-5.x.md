@@ -281,9 +281,17 @@ the same string for the same type.
 | `ScanResult#classpathContentsLastModifiedTime()` | `ScanResult#getClasspathContentsLastModifiedMillis()` |
 | `ScanResult#classpathContentsModifiedSinceScan()` | `ScanResult#isClasspathContentsModifiedSinceScan()` |
 | `ModuleInfo#getLocation()` | `ModuleInfo#getLocationURI()` |
+| `ClassGraph#setWorkerTimeout(long, TimeUnit)` | `ClassGraph#setWorkerTimeout(Duration)` |
 
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
+
+`setWorkerTimeout` sets how long the scan waits for a worker thread to finish before throwing
+`ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
+a timeout of zero or less waits indefinitely. Only the argument changed: 4.x has to spell the
+timeout as a `long` and a `TimeUnit`, because the API surface of 4.x is compiled for Java 7 and
+`java.time` is Java 8. 5.x requires Java 17, so it takes a `Duration` directly:
+`setWorkerTimeout(5, TimeUnit.MINUTES)` becomes `setWorkerTimeout(Duration.ofMinutes(5))`.
 
 ### `Resource#getContentAsString()` is now `Resource#loadAsString()`
 
