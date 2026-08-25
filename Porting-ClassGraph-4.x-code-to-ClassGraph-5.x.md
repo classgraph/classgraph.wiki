@@ -1224,8 +1224,11 @@ calls return** — copy it first if you need to modify it.
   `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
 * **The JDK's application and platform classloaders are no longer given special treatment when passed
   to `enableClassLoaders()`.** Neither exposes the locations it loads from, so neither can be scanned
-  as a classloader. The application classloader's own classpath entries are still found, because its
-  handler falls back to the `java.class.path` system property; the platform classloader loads only
+  as a classloader. The application classloader's own classpath entries are still found, from its
+  private `jdk.internal.loader.URLClassPath ucp` field where that can be read, and from the
+  `java.class.path` system property otherwise (see
+  [`.enableClasspath()`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance)
+  for what the fallback misses); the platform classloader loads only
   from the system modules, so `enableSystemModules()` is what reaches its classes. Add
   `enableNonSystemModules()` or `enableSystemModules()` alongside the classloader if you want the
   modules as well as the classpath.
