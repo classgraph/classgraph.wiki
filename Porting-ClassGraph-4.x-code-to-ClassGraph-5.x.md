@@ -971,6 +971,12 @@ returning a list of classes, are unaffected, and still take the external classes
 `implements` clauses, and `getMethodInfo()` still reports the methods inherited from an external
 superclass.
 
+The `toString()` methods are not affected either. They render a declaration as it would be written in
+Java source, so they name every supertype and every annotation the classfile declares, whether or not
+the class it names is external. Filtering them would leave a class that extends `java.util.ArrayList`
+rendered as `class com.xyz.MyList`, reading as though it extended `Object`. Use `getSuperclass()`,
+`getInterfaces()` and `getDirectAnnotations()` when you want the filtered view.
+
 Scanning is still extended upwards from an accepted class in every case, so that the part of the
 class graph above an accepted class is complete; what changed is only whether those classes are
 reported. Classes reachable only *through* an external class are therefore still found: if an
