@@ -880,9 +880,10 @@ for (ClassInfo ci = classInfo; ci != null && !ci.getName().equals("java.lang.Obj
         ci = ci.getSuperclass()) { ... }
 ```
 
-Rendered output is unchanged: `ClassInfo#toString()` and the type signature classes still leave out an
-`extends java.lang.Object` clause, and neither the .dot file nor `getClassDependencies()` includes
-`Object`.
+Neither the .dot file nor `getClassDependencies()` includes `Object`. `ClassInfo#toString()` and the
+type signature classes still leave out an `extends java.lang.Object` clause, and now leave out the
+other supertypes that the compiler adds and that cannot be written in Java source — see
+[`toString()` output has changed](#tostring-output-has-changed) below.
 
 ### There is now one glob syntax, used everywhere
 
@@ -1122,6 +1123,22 @@ had drifted from the corresponding JDK method:
 * **A field's constant initializer value is escaped the same way**, in `FieldInfo#toString()`.
 * **`PackageInfo#toString()` and `ModuleInfo#toString()` name what they are** — `package com.xyz` and
   `module java.base`, rather than the bare name. Call `getName()` for the name alone.
+* **A supertype that the compiler adds, and that cannot be written in Java source, is left out of
+  `ClassInfo#toString()`**, in the same way that `extends java.lang.Object` always was: a record no
+  longer renders `extends java.lang.Record`, an enum no longer renders `extends java.lang.Enum<En>`,
+  and an annotation no longer renders `implements java.lang.annotation.Annotation`. A supertype that
+  carries a `TYPE_USE` annotation is still rendered, since the annotation *is* written in the source.
+  `getSuperclass()`, `getInterfaces()` and the type signature accessors are unaffected — this is only
+  about the rendered form.
+* **A generic record renders as a record.** `record Range<T>(T lo, T hi)` used to render as
+  `class Range<T> extends java.lang.Record`, because the branch that renders a class with a generic
+  signature did not know about records; it now renders as `record Range<T>(T lo, T hi)`, matching
+  what a record without type parameters always rendered as.
+* **A static field of a record is not listed as a record component.** Only the instance fields are
+  components.
+* **`ClassInfo#toString()` no longer throws for a record when `enableFieldInfo()` was not called.**
+  The record components are read from the field info, so if there is none, the component list is left
+  out and the record renders as `record com.xyz.Range`.
 
 ### An annotation reachable more than one way is reported from the most direct way
 
