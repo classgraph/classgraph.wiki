@@ -975,7 +975,7 @@ The `toString()` methods are not affected either. They render a declaration as i
 Java source, so they name every supertype and every annotation the classfile declares, whether or not
 the class it names is external. Filtering them would leave a class that extends `java.util.ArrayList`
 rendered as `class com.xyz.MyList`, reading as though it extended `Object`. Use `getSuperclass()`,
-`getInterfaces()` and `getDirectAnnotations()` when you want the filtered view.
+`getDirectSuperinterfaces()` and `getDirectAnnotations()` when you want the filtered view.
 
 Scanning is still extended upwards from an accepted class in every case, so that the part of the
 class graph above an accepted class is complete; what changed is only whether those classes are
@@ -1134,17 +1134,21 @@ had drifted from the corresponding JDK method:
   longer renders `extends java.lang.Record`, an enum no longer renders `extends java.lang.Enum<En>`,
   and an annotation no longer renders `implements java.lang.annotation.Annotation`. A supertype that
   carries a `TYPE_USE` annotation is still rendered, since the annotation *is* written in the source.
-  `getSuperclass()`, `getInterfaces()` and the type signature accessors are unaffected — this is only
-  about the rendered form.
+  `getSuperclass()`, `getDirectSuperinterfaces()` and the type signature accessors are unaffected —
+  this is only about the rendered form.
 * **A generic record renders as a record.** `record Range<T>(T lo, T hi)` used to render as
   `class Range<T> extends java.lang.Record`, because the branch that renders a class with a generic
   signature did not know about records; it now renders as `record Range<T>(T lo, T hi)`, matching
   what a record without type parameters always rendered as.
 * **A static field of a record is not listed as a record component.** Only the instance fields are
-  components.
+  components. A static field used to be rendered as a trailing component, complete with its constant
+  initializer: `record Config(String name, int port, int DEFAULT_PORT = 8080)`.
 * **`ClassInfo#toString()` no longer throws for a record when `enableFieldInfo()` was not called.**
   The record components are read from the field info, so if there is none, the component list is left
   out and the record renders as `record com.xyz.Range`.
+
+  Those last two are fixed in 4.x as well, from the release after 4.8.194, so they are only a
+  difference if you are coming from an older 4.x. The generic-record change above is 5.x only.
 
 ### An annotation reachable more than one way is reported from the most direct way
 
