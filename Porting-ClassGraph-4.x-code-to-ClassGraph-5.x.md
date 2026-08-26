@@ -1328,6 +1328,14 @@ calls return** — copy it first if you need to modify it.
   for the same tree packaged as a jarfile. 5.x matches the case of every character everywhere, so a
   path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an exact
   match and is unchanged.
+* **Scanning inside TomEE, CXF or JBoss no longer initializes the container classes it looks for.**
+  To work out how one of those classloaders delegates, ClassGraph has to find out whether a given
+  container class is present. In 4.x it looked the class up in ClassGraph's own classloader, which
+  the container's classes are not necessarily visible to, and the lookup ran the class's static
+  initializer as a side effect — so merely asking what was on the classpath could start part of the
+  container. The lookup now runs in the classloader being examined, and does not initialize the class
+  it finds. Any code of yours that was relying on a scan to trigger that initialization has to
+  initialize the class itself.
 * **`getURL()` now works for system modules and jlink'd runtime images.** `Resource#getURL()`,
   `Resource#getClasspathElementURL()`, `ClassInfo#getClasspathElementURL()` and
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.
