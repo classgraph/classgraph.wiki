@@ -97,7 +97,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `enableClassLoaders(ClassLoader... classLoaders)` | Search these classloaders, and their parents, rather than the ones found in the environment. Call `enableClasspath()` as well to search both. |
 | `ignoreParentClassLoaders()` | Do not search the parents of the classloaders that are searched. Elements that only a parent declares are left out. |
 | `registerClassLoaderHandler(ClassLoaderHandler handler)` | Teach this library how to read the classpath out of a classloader that it does not already know about. Registered handlers are offered each classloader before the built-in handlers are, so a registered handler can also override a built-in one. When more than one handler can handle the same classloader, only the handlers that name the most specific classloader class are used, except that a handler you registered is never dropped this way. See [writing a `ClassLoaderHandler`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance) for an example. |
-| `enableSystemModules()` | Search the system modules (`java.*`, `jdk.*`, `javafx.*`, `oracle.*`) of the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
+| `enableSystemModules()` | Search the modules supplied by the running JVM, as identified by `ModuleFinder.ofSystem()`, in the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
 | `enableNonSystemModules()` | Search the non-system modules of those same layers. |
 | `enableModules()` | Both of the above. |
 | `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. |
@@ -108,9 +108,9 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | --- | --- |
 | `List<ClasspathEntry> getEntries()` | The classpath elements, in the order the classloaders would search them, including the elements declared by jarfiles on the classpath. Unmodifiable. |
 | `List<String> getLocations()` | The `getLocation()` of each entry, in the same order. Unmodifiable. |
-| `List<ModuleReference> getModules()` | The modules that were searched, system modules first, each group in name order. Includes the automatic modules created for jars on the classpath. Empty unless a module source was enabled. |
-| `List<ModuleReference> getSystemModules()` | The modules whose name starts with `java.`, `jdk.`, `javafx.` or `oracle.`, in name order -- the ones that ship with the JDK. |
-| `List<ModuleReference> getNonSystemModules()` | The modules other than those, in name order. |
+| `List<ModuleReference> getModules()` | The module references discovered from enabled module layers, system modules first and each group in discovery order. System modules retained to complete the class graph may be present even when they were not selected for scanning. Traditional classpath jars are not included, including jars that would receive an automatic name if placed on a module path. Empty unless a module source was enabled. |
+| `List<ModuleReference> getSystemModules()` | The modules supplied by the running JVM, identified against `ModuleFinder.ofSystem()` rather than guessed from name prefixes, in discovery order. The list may include references retained to complete the class graph. |
+| `List<ModuleReference> getNonSystemModules()` | The other modules discovered from the enabled layers, in name order. |
 | `ModulePathInfo getModulePathInfo()` | The module path switches this JVM was launched with. |
 | `Vfs getVfs()` | The [virtual filesystem](https://github.com/classgraph/classgraph/wiki/Vfs-API) that the jarfiles' manifests were read through, so that a classpath element can be read without opening it a second time. Pass it to `ClasspathEntry#open(Vfs)` to read a classpath element, or to `Vfs#open(ModuleReference)` to read a module. Closed by `close()`, so do not close it yourself, and do not let anything it hands out escape the block. |
 | `void close()` | Close the jarfiles that were opened to read their manifests, and delete any temporary files. Calling it more than once has no further effect. |
@@ -187,4 +187,4 @@ Each getter returns an unmodifiable, insertion-ordered `Set` of the switch's val
 | `Set<String> getAddOpens()` | `--add-opens` | `<source-module>/<package>=<target-module>(,<target-module>)*` |
 | `Set<String> getAddReads()` | `--add-reads` | `<source-module>=<target-module>` |
 
-`getAddExports()` and `getAddOpens()` also include any `Add-Exports` and `Add-Opens` entries found in the manifests of jarfiles that were scanned, in the form `<source-module>/<package>=ALL-UNNAMED`.
+The object is a snapshot of JVM command-line arguments only. Manifest attributes in jars encountered later do not mutate it.

@@ -7,14 +7,14 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 ## `ModuleInfo`
 
-Holds information about a module encountered during scanning. Obtained by calling `ScanResult#getModuleInfo(moduleName)` or `ScanResult#getModuleInfo()`.
+Holds information about a named module encountered during scanning. A jar on the traditional classpath has a `ModuleInfo` only when it explicitly declares a name through `module-info.class` or the `Automatic-Module-Name` manifest attribute. A name derived from a jar filename applies only when that jar was actually resolved as a module. Obtain these objects by calling `ScanResult#getModuleInfo(moduleName)` or `ScanResult#getModuleInfo()`.
 
-> 🛑 A module is only scanned if a module source was enabled before the scan: `ClassGraph#enableNonSystemModules()`, `#enableSystemModules()`, `#enableModules()` or `#enableModuleLayers(ModuleLayer...)`. Nothing is scanned by default, so with none of those called there is no `ModuleInfo` to obtain. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
+> 🛑 A module resolved in a module layer is only scanned if a module source was enabled before the scan: `ClassGraph#enableNonSystemModules()`, `#enableSystemModules()`, `#enableModules()` or `#enableModuleLayers(ModuleLayer...)`. An explicitly named traditional classpath jar can also produce a `ModuleInfo` when classpath scanning is enabled. Nothing is scanned by default. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
 
 * **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `ModuleInfo`, and call `.ignoreClassVisibility()` if you want to get modules for non-public classes.)
-  * **`.getName()`** returns the name of the module as a `String`, or `""` for the unnamed module.
+  * **`.getName()`** returns the non-empty name of the module as a `String`. ClassGraph does not create a `ModuleInfo` for the unnamed module.
   * **`.getLocationURI()`** returns the location of the module as a `URI`, or null for modules whose location is unknown.
-  * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module, or null if this module was obtained from a classpath element on the traditional classpath that contained a `module-info.class` file.
+  * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module, or null if the name came from `module-info.class` or `Automatic-Module-Name` in a jar on the traditional classpath rather than from a module resolved in a `ModuleLayer`.
 * **Classes:**
   * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for all classes found in this module.
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the named class in this module, or null if the class was not found in this module.
@@ -29,7 +29,7 @@ Holds information about a module encountered during scanning. Obtained by callin
 
 ## `ModuleInfoList`
 
-Extends `ArrayList<ModuleInfo>` -- [unmodifiable when it came from a scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
+Extends `ArrayList<ModuleInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
 * **`.asMap()`** returns the `ModuleInfoList` as a `Map<String, ModuleInfo>` mapping the module name to the corresponding [`ModuleInfo`](#moduleinfo) object.
 * **`.getNames()`** returns a list of the names of the modules in this list as a `List<String>`.

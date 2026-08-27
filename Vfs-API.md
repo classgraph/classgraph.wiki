@@ -159,7 +159,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(String path)` | Open a directory or jarfile named by a path, which may contain `!/` sections and may be a URL. Throws `IOException` if it could not be opened or read. |
 | `VfsRoot open(File file)` | Open a directory or jarfile named by a `File`. |
 | `VfsRoot open(Path path)` | Open a directory or jarfile named by a `Path`, in any filesystem provider, not only the default one. |
-| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`disableURLScheme()`](#vfsspec). |
+| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`disableURLScheme()`](#options). |
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |

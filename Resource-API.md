@@ -68,9 +68,9 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
     > 💡 The ZIP format has no notion of timezone, so ClassGraph assumes that zipfile timestamps are UTC. If you know the timezone the zipfile was created in, and it was not UTC, you will need to apply the corresponding correction yourself.
   * **`.getPosixFilePermissions()`** returns the POSIX file permissions of the resource as a `Set<PosixFilePermission>`, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns null if unknown (e.g. for system module resources or jlink'd resources, or on filesystems or operating systems that are not POSIX-compliant).
   * **`.getURI()`** returns a `URI` for the resource.
-  * **`.getURL()`** returns a `URL` for the resource. Note that this throws `IllegalStateException` if the resource was obtained from a system module or a jlink'd runtime image, since the `jrt:` URI scheme is only supported by `URI`, not by `URL`.
+  * **`.getURL()`** returns a `URL` for the resource, including a `jrt:` URL for a system module or jlink'd runtime image on JDK 9+.
   * **`.getClasspathElementURI()`** returns a `URI` for the classpath element or module containing the resource.
-  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element or module containing the resource. This throws `IllegalStateException` for `jrt:` URIs, for the same reason as `.getURL()`.
+  * **`.getClasspathElementURL()`** returns a `URL` for the classpath element or module containing the resource, including a `jrt:` URL on JDK 9+.
   * **`.getClasspathElementFile()`** returns a `File` for the package root directory or jarfile containing the resource, or null if there is no such file -- which is the case for resources in system modules or jlink'd runtime images (whose location is a `jrt:` URI), for modules with an unknown location, and for jars downloaded from an `http://` or `https://` classpath entry straight into RAM rather than to a temporary file.
   * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module containing the resource, or null if the resource was found in a directory or jarfile on the traditional classpath.
 * **Reaching the virtual filesystem:**
@@ -107,7 +107,7 @@ Extends `ArrayList<Resource>`, and implements `AutoCloseable`, with the followin
   * **`.getPaths()`** returns the paths of the resources in this list relative to the package root, by calling `.getPath()` on each [`Resource`](#resource) in the list. Returns a `List<String>`.
   * **`.getPathsRelativeToClasspathElement()`** returns the paths of the resources in this list relative to the classpath element, by calling `.getPathRelativeToClasspathElement()` on each [`Resource`](#resource) in the list. Returns a `List<String>`.
   * **`.getURIs()`** returns the URIs of the resources in this list, as a `List<URI>`.
-  * **`.getURLs()`** returns the URLs of the resources in this list, as a `List<URL>`. You should probably use `.getURIs()` instead, since a resource in a jlink'd image or a system module has a `jrt:` URI, and `URL` does not support that scheme.
+  * **`.getURLs()`** returns the URLs of the resources in this list, as a `List<URL>`, including `jrt:` URLs on JDK 9+.
 * **Selecting [`Resource`](#resource) elements:**
   * **`.get(String resourcePath)`** returns a `ResourceList` of the resources in this list with the given path, or the empty list if there are none. (This returns a list rather than a single [`Resource`](#resource), because the same path may occur in more than one classpath element or module.)
   * **`.filter(Predicate<Resource> filter)`** returns a `ResourceList` that is the subset of the original list for which the given predicate returns true.

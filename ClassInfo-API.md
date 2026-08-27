@@ -108,7 +108,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class, from innermost to outermost.
   * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
 * **Location:**
-  * **`.getClasspathElementURI()`** returns the `URI` of the classpath element or module that the classfile was found within (preferred over `.getClasspathElementURL()`, since `URL` throws an exception for `jrt:` URI types).
+  * **`.getClasspathElementURI()`** returns the `URI` of the classpath element or module that the classfile was found within.
   * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.
   * **`.getClasspathElementFile()`** returns the `File` (directory or jarfile) of the classpath element that the classfile was found within, or null if the classfile was found in a module.
   * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module that the classfile was found within, or null if the classfile was found in a directory or jarfile.
@@ -144,9 +144,9 @@ However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following a
 
 ## `ClassInfoList`
 
-A list of [`ClassInfo`](#classinfo) objects. The list is deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are sorted in order of class name, with three exceptions: `ClassInfo#getAllSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost, and `ClassInfo#getAllSuperinterfaces()` preserves declaration order, since the order in which interfaces are declared is significant for inheritance.
+A list of [`ClassInfo`](#classinfo) objects. The list is normally deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are sorted in order of class name, with three ordering exceptions: `ClassInfo#getAllSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost, and `ClassInfo#getAllSuperinterfaces()` preserves declaration order, since the order in which interfaces are declared is significant for inheritance. `MethodInfo#getThrownExceptions()` also preserves declaration order and can contain the same `ClassInfo` more than once when distinct declared type variables resolve to the same class bound.
 
-`ClassInfoList` extends `ArrayList<ClassInfo>` with the following convenience methods:
+`ClassInfoList` extends `ArrayList<ClassInfo>` and is [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common). It has the following convenience methods:
 
 * **Converting to `Map`:**
   * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object.

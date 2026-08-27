@@ -154,7 +154,7 @@ ClassGraph after `.ignoreMethodVisibility()` | `subClassInfo.getDeclaredMethodIn
 
 ## `MethodInfoList`
 
-Extends `ArrayList<MethodInfo>` -- [unmodifiable when it came from a scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
+Extends `ArrayList<MethodInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
 * **`.asMap()`** returns the `MethodInfoList` as a `Map<String, MethodInfoList>` mapping the method name to a `MethodInfoList` of methods with that name. (There may be multiple methods in the list with a given name, due to overloading.)
 * **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.

@@ -116,7 +116,7 @@ only on the part of ClassGraph it uses. Each artifact depends on the one above i
 
 | Artifact | Java module | Contents |
 | --- | --- | --- |
-| `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared internals; no API of its own |
+| `io.github.classgraph:classgraph-base` | `io.github.classgraph.base` | Shared support, including the public `ClassGraphLog` and `LogNode` logging API |
 | `io.github.classgraph:classgraph-vfs` | `io.github.classgraph.vfs` | A read-only virtual filesystem over directories, jarfiles and modules |
 | `io.github.classgraph:classgraph-classpath` | `io.github.classgraph.classpath` | Finding the classpath and the module path |
 | `io.github.classgraph:classgraph` | `io.github.classgraph` | Scanning, and the class graph API |
@@ -1033,9 +1033,14 @@ plain `List` returns such as `InfoList#getNames()` and `ResourceList#getPaths()`
 inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`.
 
 **Search for:** any call to a mutating method on a value that came from ClassGraph, and any
-`Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`. Lists you
-construct yourself, through a public constructor such as `new ClassInfoList(collection)`, are still
-modifiable.
+`Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`.
+
+The public no-argument and size-hint constructors of `ClassInfoList`, `MethodInfoList`,
+`FieldInfoList`, `AnnotationInfoList`, `PackageInfoList` and `ModuleInfoList` are gone. Their public
+`Collection` constructors now copy the supplied collection into an unmodifiable snapshot. Assemble
+elements in an `ArrayList` and pass the completed collection to the result-list constructor if you
+need one of these concrete types. `ResourceList` and `AnnotationParameterValueList` retain public
+mutable constructors.
 
 Note that a mutation which would not have changed the list — `clear()` on an empty one,
 `addAll(List.of())`, `retainAll()` with a collection that already holds everything — threw in some 4.x

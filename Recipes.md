@@ -211,11 +211,11 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 }
 ```
 
-`scan(int numThreads)` keeps ClassGraph's own thread pool but sets the number of threads.
+`scan(int numParallelTasks)` keeps ClassGraph's own thread pool but sets the number of parallel tasks. The value must be at least 1. The calling thread also participates, so the value is not necessarily the number of worker threads created.
 
 ### Scan in the background
 
-`scanAsync()` returns immediately. The `Future` form gives you a `ScanResult` when you ask for it; the callback form hands it to you when the scan finishes.
+`scanAsync()` returns immediately. The `Future` form gives you a `ScanResult` when you ask for it; you own that result and must close it. The callback form lends the result to the callback only until the callback returns, then ClassGraph closes it automatically. Do not close or retain a callback result. Both forms require `numParallelTasks >= 1`.
 
 ```java
 ExecutorService executorService = Executors.newFixedThreadPool(4);
