@@ -423,6 +423,14 @@ Its six `public final Set<String>` fields are now private, behind getters that r
 | `modulePathInfo.addOpens` | `modulePathInfo.getAddOpens()` |
 | `modulePathInfo.addReads` | `modulePathInfo.getAddReads()` |
 
+There is one behavior change behind those accessors. In 4.x,
+`ScanResult#getModulePathInfo()` appended every `Add-Exports` and `Add-Opens` manifest attribute it
+encountered while scanning jars. In 5.x, both `ClassGraph#getModulePathInfo()` and
+`ScanResult#getModulePathInfo()` report only the JVM's module-related command-line arguments. The
+result is an immutable snapshot and does not change as a scan opens manifests. If your application
+was deliberately using `ModulePathInfo` to collect those manifest attributes as metadata, read the
+manifest attributes directly instead.
+
 The class is also now `final`, as are the other classes of the new API that are not designed for
 extension, so a subclass of `ModulePathInfo` no longer compiles.
 
@@ -625,6 +633,12 @@ that implements one), and the method name inside it:
 
 In exchange you get the JDK's combinators: `filter(p.negate())`, `filter(p1.and(p2))`,
 `filter(p1.or(p2))`.
+
+The ownership rule for an asynchronous result is unchanged, but is worth making explicit while
+touching this code: the `ScanResult` passed to the `Consumer<ScanResult>` overload is borrowed and is
+closed automatically as soon as the callback returns, even if the callback throws. Process it inside
+the callback; do not save it for another thread or close it yourself. The `Future<ScanResult>`
+overload is the owning form: the caller must close the result obtained from the future.
 
 `ResourceList`'s `ByteArrayConsumer`, `InputStreamConsumer` and `ByteBufferConsumer` are **kept**,
 because their methods throw `IOException` and no JDK functional interface does.
@@ -1274,6 +1288,20 @@ calls return** — copy it first if you need to modify it.
   "out of what you are scanning, ignore this". Neither ever adds anything to the scan. In 4.x this was
   easy to miss, because the classpath was always scanned whether you asked for it or not, so an
   `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
+* **A jar on the traditional classpath is no longer turned into an automatic module merely from its
+  filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
+  4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
+  `ClassInfo#getModuleInfo()` and `ScanResult#getModuleInfo()` describe a module that the JVM had
+  never created. In 5.x, a classpath jar has a `ModuleInfo` only if it contains `module-info.class` or
+  declares `Automatic-Module-Name` in its manifest; otherwise its classes are in the unnamed module
+  and `ClassInfo#getModuleInfo()` returns null. A jar that the JVM actually resolved as an automatic
+  module is still reported with the name in its `ModuleReference`.
+* **System modules are identified by the running JVM, not by their names.** 4.x classified every
+  module whose name began with `java.`, `jdk.`, `javafx.` or `oracle.` as a system module. 5.x
+  compares the module reference with the modules returned by `ModuleFinder.ofSystem()`. An
+  application module named, for example, `oracle.application` is therefore enabled by
+  `enableNonSystemModules()`, not `enableSystemModules()`. Review source selection if your own module
+  names use one of the old prefixes.
 * **The JDK's application and platform classloaders are no longer given special treatment when passed
   to `enableClassLoaders()`.** Neither exposes the locations it loads from, so neither can be scanned
   as a classloader. The application classloader's own classpath entries are still found, from its
@@ -1301,6 +1329,11 @@ calls return** — copy it first if you need to modify it.
   on a case-sensitive filesystem — that jar is now rejected too.
 * **Reading from a `Resource`'s `InputStream` after closing it** now fails with
   `IOException: Stream closed` rather than `NullPointerException`.
+* **A scan parallelism value must be at least one.** The overloads of `scan(...)` and `scanAsync(...)`
+  that take an `ExecutorService` and `numParallelTasks` now reject zero or a negative value with
+  `IllegalArgumentException` before scheduling anything. The value counts parallel scan tasks, not
+  newly created worker threads; for a synchronous scan, the calling thread performs one of those
+  tasks.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x
   carried a null through into the scan result — producing entries whose name was null or a string
   containing `"null"` — 5.x rejects the classfile: it is logged as invalid and skipped, and the rest
@@ -1532,8 +1565,10 @@ libraries:
   `io.github.classgraph.base`. `JarUtils` was three unrelated things under one name, so
   it is gone: splitting and joining path strings is `PathList` and reading their syntax is
   `PathSyntax`, both in `io.github.classgraph.base.internal.path`, converting between a classfile
-  path and a class name is `ClassNames`, and deriving an automatic module name from a jar's filename
-  is `AutomaticModuleName`, both package-private in `io.github.classgraph`.
+  path and a class name is the package-private `ClassNames` in `io.github.classgraph`. The automatic
+  module-name helper was deleted: a filename-derived name is a property of a jar that the JVM has
+  resolved on a module path, and is obtained from its `ModuleReference`; an ordinary classpath jar
+  must not be assigned one.
 * **`nonapi.io.github.classgraph.concurrency`** held both shared machinery and the scanner's thread
   pool. `InterruptionChecker` and `SingletonMap` are used by every library, so they are in
   `io.github.classgraph.base.internal.concurrency`; `WorkQueue`, `SimpleThreadFactory` and
