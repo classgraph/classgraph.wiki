@@ -831,7 +831,7 @@ try (Vfs vfs = new Vfs()) {
     for (VfsRoot root : List.of(dir, jar, module)) {
         System.out.println(root + " (" + root.getKind() + ")");
         for (VfsEntry entry : root) {
-            System.out.println("  " + entry.getName() + " (" + entry.getLength() + " bytes)");
+            System.out.println("  " + entry.getPathFromRoot() + " (" + entry.getLength() + " bytes)");
         }
     }
 }
@@ -949,7 +949,7 @@ try (Vfs vfs = new Vfs()) {
                 try (CloseableByteBuffer content = entry.read()) {
                     digest.update(content.getByteBuffer());
                 }
-                return entry.getName() + "  " + HexFormat.of().formatHex(digest.digest());
+                return entry.getPathFromRoot() + "  " + HexFormat.of().formatHex(digest.digest());
             }));
         }
         // Join here, inside the block, while the Vfs is still open

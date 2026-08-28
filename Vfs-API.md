@@ -18,7 +18,7 @@ import io.github.classgraph.vfs.*;
 try (Vfs vfs = new Vfs()) {
     VfsRoot root = vfs.open("outer.jar!/lib/inner.jar");
     for (VfsEntry entry : root) {
-        System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
+        System.out.println(entry.getPathFromRoot() + " (" + entry.getLength() + " bytes)");
     }
 }
 ```
@@ -250,6 +250,7 @@ One opened directory, jarfile or module. Not `AutoCloseable` -- the `Vfs` owns e
 | --- | --- |
 | `Kind getKind()` | `DIRECTORY`, `ARCHIVE` or `MODULE`. |
 | `String getPath()` | The directory path, or the path of the jarfile with `!/` separating each nested jarfile from the one enclosing it, or the module name. Does not include the package root. A directory or jarfile is named by its canonical path, so this is not always the path the root was opened by. |
+| `String getLastSegment()` | The last segment of `getPath()`: the jarfile's filename, the directory's name, or the module name. This is the shortest name that identifies the root to a person, and it is not unique. For a jarfile nested within another jarfile it is the *innermost* jarfile, so the last segment of `/a/outer.jar!/BOOT-INF/lib/inner.jar` is `inner.jar`, not `outer.jar` — deliberately not the rule that accept and reject criteria are matched under, which name a path inside a jarfile by the jarfile itself. For a root opened at a package root it names the jarfile or directory that contains the package root, since the package root is not part of `getPath()`. |
 | `URI getURI()`<br>`URL getURL()` | The location of the root. Throws `IllegalStateException` if one cannot be formed, which includes a module that does not know its own location. |
 | `File getFile()`<br>`Path getNioPath()` | The directory or jarfile in the filesystem, or null if this root is a module, or a jarfile that was read from a stream or downloaded into RAM rather than to a temporary file. |
 | `ModuleReference getModuleReference()` | The module, or null if this root is not a module. |
@@ -273,9 +274,10 @@ One file within a root.
 
 | Method | Returns |
 | --- | --- |
-| `String getName()` | The name of the entry relative to the package root, with `/` as the separator and no leading `/`, e.g. `"com/xyz/Widget.class"`. For a multi-release entry the `META-INF/versions/<version>/` prefix is stripped, so the same entry has the same name whichever version was selected. |
-| `String getStoredName()` | The name the entry is stored under within its root, before the package root prefix was stripped and before any multi-release version prefix was resolved. Use `getName()` to look an entry up or to match it against a path, and this to report where the entry physically lies within its root. The two differ only for a jarfile entry: in a root opened at a package root this name still carries the package root prefix, and for an entry that a multi-release jarfile only holds for some JDK versions, this is the versioned name. |
-| `String getPath()` | The full path, which locates the entry on the machine rather than within its root: a filesystem path for a file in a directory, the jarfile path then `!/` then the entry's name for a jarfile entry, and the module name then `:` then the entry's name for a module resource. |
+| `String getPathFromRoot()` | The path of the entry relative to the package root, with `/` as the separator and no leading `/`, e.g. `"com/xyz/Widget.class"`. For a multi-release entry the `META-INF/versions/<version>/` prefix is stripped, so the same entry has the same path whichever version was selected. This is a whole path rather than a leafname, which is why it is not called `getName()` — `File#getName()` returns only the last segment, and `getLastSegment()` is the method that corresponds to that. |
+| `String getLastSegment()` | The part of `getPathFromRoot()` after the last `/`, e.g. `"Widget.class"` for `"com/xyz/Widget.class"`. What `File#getName()` would return for the same path. Empty for a path that ends in `/`. |
+| `String getStoredPathFromRoot()` | The path the entry is stored under within its root, before the package root prefix was stripped and before any multi-release version prefix was resolved. Use `getPathFromRoot()` to look an entry up or to match it against a path, and this to report where the entry physically lies within its root. The two differ only for a jarfile entry: in a root opened at a package root this path still carries the package root prefix, and for an entry that a multi-release jarfile only holds for some JDK versions, this is the versioned path. |
+| `String getPath()` | The full path, which locates the entry on the machine rather than within its root: a filesystem path for a file in a directory, the jarfile path then `!/` then the entry's path from the root for a jarfile entry, and the module name then `:` then the entry's path from the root for a module resource. |
 | `URI getURI()`<br>`URL getURL()` | The location of the entry: a `file:` URI in a directory, a `jar:` URI in a jarfile, and whatever the module names it as for a module resource, which is a `jrt:` URI for a module of the running JDK. |
 | `VfsRoot getRoot()` | The root this entry is in. |
 | `long getLength()` | The size of the content once decompressed, or -1 if that is not known without reading the entry, which is the case for a module resource. |
@@ -319,7 +321,7 @@ try (Vfs vfs = new Vfs()) {
 
         @Override
         public boolean visitEntry(VfsEntry entry) {
-            System.out.println(entry.getName());
+            System.out.println(entry.getPathFromRoot());
             // Return false to stop the walk early
             return true;
         }

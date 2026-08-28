@@ -1479,7 +1479,7 @@ other executable-jar formats — without extracting it to a temporary directory 
 try (Vfs vfs = new Vfs()) {
     VfsRoot root = vfs.open("outer.jar!/lib/inner.jar");
     for (VfsEntry entry : root) {
-        System.out.println(entry.getName() + " (" + entry.getLength() + " bytes)");
+        System.out.println(entry.getPathFromRoot() + " (" + entry.getLength() + " bytes)");
     }
 }
 ```
