@@ -28,7 +28,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
   * **Querying for all classes of a given type:** Except where indicated, these methods return a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects representing the classes.
     > 💡 A [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) can be further filtered by calling `.filter(Predicate<ClassInfo>)`.
     * **`.getAllClasses()`** returns a list of all classes, interfaces and annotations found during the scan.
-    * **`.getAllClassesAsMap()`** returns a `Map<String, ClassInfo>` from class name to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) for all classes, interfaces and annotations found during the scan.
+    * **`.getAllClassesAsMap()`** returns a `Map<String, ClassInfo>` from class name to [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) for all classes, interfaces and annotations found during the scan, sorted by class name.
     * **`.getAllStandardClasses()`** returns a list of all standard classes (non-annotation, non-interface classes).
     * **`.getAllAnnotations()`** returns a list of all annotations.
     * **`.getAllInterfaces()`** returns a list of all non-annotation interfaces. (Annotations are interfaces, and can be implemented.)
@@ -54,8 +54,8 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
   > 💡 Call `ClassGraph#enableInterClassDependencies()` before `#scan()` to enable the following methods; you can also call `ClassGraph#enableExternalClasses()` if you want non-accepted classes in the results.
 
   > 💡 See also `ClassInfo#getClassDependencies()`, and [`GraphVizDotFile#writeFromInterClassDependencies()`](https://github.com/classgraph/classgraph/wiki/GraphViz-API) in the `classgraph-viz` library.
-  * **`.getClassDependencyMap()`** returns a `Map<ClassInfo, ClassInfoList>` mapping a class to the classes it depends upon.
-  * **`.getReverseClassDependencyMap()`** returns a `Map<ClassInfo, ClassInfoList>` mapping a class to the classes that depend upon it.
+  * **`.getClassDependencyMap()`** returns a `Map<ClassInfo, ClassInfoList>` mapping a class to the classes it depends upon, sorted by class name.
+  * **`.getReverseClassDependencyMap()`** returns a `Map<ClassInfo, ClassInfoList>` mapping a class to the classes that depend upon it, sorted by class name.
 * **Packages:**
   * **`.getPackageInfo()`** returns a [`PackageInfoList`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfolist) of [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) objects for all packages found while scanning.
   * **`.getPackageInfo(String packageName)`** returns the [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) object for the named package, or null if the package was not found.
@@ -65,7 +65,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 * **Resources:** Except where indicated, these methods return a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) consisting of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects for all the relevant file resources found in accepted paths or packages during the scan.
   > 💡 A [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) can be further filtered by calling `.filter(Predicate<Resource>)`.
   * **`.getAllResources()`** returns a list of all [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects (including both classfiles and non-classfiles) found in accepted packages during the scan.
-  * **`.getAllResourcesAsMap()`** returns a `Map<String, ResourceList>` mapping from a resource path to [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) for all resources (classfiles and non-classfiles) found in accepted packages during the scan. There can be more than one resource with a given path, if multiple classpath or module path elements contain resources with the same path.
+  * **`.getAllResourcesAsMap()`** returns a `Map<String, ResourceList>` mapping from a resource path to [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) for all resources (classfiles and non-classfiles) found in accepted packages during the scan, sorted by resource path. There can be more than one resource with a given path, if multiple classpath or module path elements contain resources with the same path.
   * **`.getResourcesWithPath(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in accepted paths or packages.
   * **`.getResourcesWithPathIgnoringAccept(String resourcePath)`** returns a list of all resources with the given path (e.g. `"META-INF/config/config.xml"`) in any classpath element, ignoring path or package accept criteria (i.e. will return resources whether or not they are accepted, as long as they are not rejected).
     > 💡 Both of these methods match the resource path exactly, including the case of every character, on every operating system -- so a path they find is a path a classloader will also find, and the same classpath element answers the same question the same way wherever it is read.

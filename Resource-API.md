@@ -66,7 +66,7 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. This only reliably returns a valid value after calling `.read()` or `.load()` -- and after `.open()`, only if the underlying jarfile records the length in the zip entry, which not all jarfiles do.
   * **`.getLastModifiedMillis()`** returns the last modified time of the resource, in milliseconds since the epoch, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns `0L` if unknown (e.g. for system module resources or jlink'd resources).
     > 💡 The ZIP format has no notion of timezone, so ClassGraph assumes that zipfile timestamps are UTC. If you know the timezone the zipfile was created in, and it was not UTC, you will need to apply the corresponding correction yourself.
-  * **`.getPosixFilePermissions()`** returns the POSIX file permissions of the resource as a `Set<PosixFilePermission>`, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns null if unknown (e.g. for system module resources or jlink'd resources, or on filesystems or operating systems that are not POSIX-compliant).
+  * **`.getPosixFilePermissions()`** returns the POSIX file permissions of the resource as an unmodifiable `Set<PosixFilePermission>` that iterates in `PosixFilePermission` declaration order (owner, then group, then others; read, then write, then execute within each), taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns null if unknown (e.g. for system module resources or jlink'd resources, or on filesystems or operating systems that are not POSIX-compliant).
   * **`.getURI()`** returns a `URI` for the resource.
   * **`.getURL()`** returns a `URL` for the resource, including a `jrt:` URL for a system module or jlink'd runtime image on JDK 9+.
   * **`.getClasspathElementURI()`** returns a `URI` for the classpath element or module containing the resource.
@@ -100,7 +100,7 @@ Extends `ArrayList<Resource>`, and implements `AutoCloseable`, with the followin
 * **Closing:**
   * **`.close()`** closes every [`Resource`](#resource) in the list, releasing any open file handles or memory mappings. This makes a `ResourceList` usable as the resource of a try-with-resources block.
 * **Converting to `Map`:**
-  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` that maps each path to a `ResourceList` of the resources with that path.
+  * **`.asMap()`** returns the `ResourceList` as a `Map<String, ResourceList>` that maps each path to a `ResourceList` of the resources with that path, sorted by path. Each map value lists the resources with that path in the order they appear in the `ResourceList`.
     > 💡 If a resource path is duplicated across different classpath elements, the `ResourceList` in the map value will contain more than one element. See also `.findDuplicatePaths()`.
   * **`.findDuplicatePaths()`** returns the [`Resource`](#resource) elements in this list that have a non-unique path, as a `List<Entry<String, ResourceList>>`, with the path as the key and a `ResourceList` of two or more [`Resource`](#resource) objects with that path as the value. The list is sorted in lexicographic order of path.
 * **Reading resource metadata for each [`Resource`](#resource) in the list:**

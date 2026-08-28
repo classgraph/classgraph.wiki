@@ -149,7 +149,7 @@ A list of [`ClassInfo`](#classinfo) objects. The list is normally deduplicated (
 `ClassInfoList` extends `ArrayList<ClassInfo>` and is [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common). It has the following convenience methods:
 
 * **Converting to `Map`:**
-  * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object.
+  * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object, sorted by class name.
 * **Working with class names:**
   * **`.getNames()`** returns a list of the names of the classes in this list, as a `List<String>`.
   * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ClassInfo`](#classinfo) object in this list, as a `List<String>` of `String` representations of each class, including annotations, modifiers, generic type params, class name, etc.

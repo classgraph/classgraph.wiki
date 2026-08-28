@@ -156,7 +156,7 @@ ClassGraph after `.ignoreMethodVisibility()` | `subClassInfo.getDeclaredMethodIn
 
 Extends `ArrayList<MethodInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
-* **`.asMap()`** returns the `MethodInfoList` as a `Map<String, MethodInfoList>` mapping the method name to a `MethodInfoList` of methods with that name. (There may be multiple methods in the list with a given name, due to overloading.)
+* **`.asMap()`** returns the `MethodInfoList` as a `Map<String, MethodInfoList>` mapping the method name to a `MethodInfoList` of methods with that name, sorted by method name. (There may be multiple methods in the list with a given name, due to overloading.)
 * **`.getNames()`** returns a list of the names of the methods in this list, as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`MethodInfo`](#methodinfo) object in this list, producing a `List<String>` of `String` representations of each method, including annotations, modifiers, generic type params, method name, method parameters, etc.
   * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.

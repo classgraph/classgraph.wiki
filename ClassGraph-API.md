@@ -49,10 +49,7 @@ Every list of scan results -- [`ClassInfoList`](https://github.com/classgraph/cl
     elements in an `ArrayList` (or another mutable collection), then pass the completed collection to the
     `*InfoList` constructor. Later changes to the source collection do not change the `*InfoList`.
 
-    `ResourceList` and `AnnotationParameterValueList` retain public mutable constructors for code that assembles
-    those two kinds of value explicitly; lists of either type returned by ClassGraph are still unmodifiable.
-
-* **Lookup by name:** `.get(String name)` returns the entry with that name, or null if there is none, and `.containsName(String name)` tests for it without fetching it. `.asMap()` returns the whole list as a `Map<String, ...>` if you need to look up many names.
+* **Lookup by name:** `.get(String name)` returns the entry with that name, or null if there is none, and `.containsName(String name)` tests for it without fetching it. `.asMap()` returns the whole list as a `Map<String, ...>`, sorted by name, if you need to look up many names.
   * [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) is the exception, because a method name can be overloaded: there, `.get(String name)` returns a `MethodInfoList` of *all* methods with that name, and `.getSingleMethod(String name)` returns the single method with that name, or throws `IllegalArgumentException` if the name is overloaded.
   * [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) is keyed by resource path rather than by name, and has `.getPaths()`, `.getURIs()` and `.getURLs()` in place of the name methods below.
 

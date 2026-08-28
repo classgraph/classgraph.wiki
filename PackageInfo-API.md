@@ -28,7 +28,7 @@ Holds information about a package encountered during scanning. Obtained by calli
 
 Extends `ArrayList<PackageInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
-* **`.asMap()`** returns the `PackageInfoList` as a `Map<String, PackageInfo>` mapping the package name to the corresponding [`PackageInfo`](#packageinfo) object.
+* **`.asMap()`** returns the `PackageInfoList` as a `Map<String, PackageInfo>` mapping the package name to the corresponding [`PackageInfo`](#packageinfo) object, sorted by package name.
 * **`.getNames()`** returns a list of the names of the packages in this list as a `List<String>`.
 * **`.containsName(String packageName)`** returns `true` if a package of the given name is contained in this list.
 * **`.get(String packageName)`** returns the [`PackageInfo`](#packageinfo) object in this list with the requested name, if present, otherwise returns null.

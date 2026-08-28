@@ -434,6 +434,15 @@ manifest attributes directly instead.
 The class is also now `final`, as are the other classes of the new API that are not designed for
 extension, so a subclass of `ModulePathInfo` no longer compiles.
 
+A `ModulePathInfo` now describes the switches the JVM was launched with, and nothing else. In 4.x,
+`getAddExports()` and `getAddOpens()` also listed the `Add-Exports` and `Add-Opens` entries found in
+the manifests of the jarfiles that were scanned, in the form `<source-module>/<package>=ALL-UNNAMED`,
+so the object handed back by `ScanResult` differed from the one handed back before a scan. Those two
+manifest attributes are read by the launcher when a jar is run with `java -jar`, and have no effect on
+a jar that is merely on the classpath of some other program, so listing them alongside the commandline
+switches said the JVM had been given access it had not been given. If you need them, read them
+yourself from the `META-INF/MANIFEST.MF` resource, with `Resource#loadAsString()`.
+
 ## Step 6: Replace the removed features
 
 ### Classloading
@@ -1049,12 +1058,11 @@ inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`
 **Search for:** any call to a mutating method on a value that came from ClassGraph, and any
 `Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`.
 
-The public no-argument and size-hint constructors of `ClassInfoList`, `MethodInfoList`,
-`FieldInfoList`, `AnnotationInfoList`, `PackageInfoList` and `ModuleInfoList` are gone. Their public
-`Collection` constructors now copy the supplied collection into an unmodifiable snapshot. Assemble
-elements in an `ArrayList` and pass the completed collection to the result-list constructor if you
-need one of these concrete types. `ResourceList` and `AnnotationParameterValueList` retain public
-mutable constructors.
+The public no-argument and size-hint constructors of the result lists are gone. Each list's public
+`Collection` constructor is the only one left, and it copies the supplied collection into an
+unmodifiable snapshot, so neither the list nor the collection can be used to change the other
+afterwards. Assemble elements in an `ArrayList` and pass the completed collection to the result-list
+constructor if you need one of these concrete types.
 
 Note that a mutation which would not have changed the list — `clear()` on an empty one,
 `addAll(List.of())`, `retainAll()` with a collection that already holds everything — threw in some 4.x
@@ -1378,6 +1386,23 @@ calls return** — copy it first if you need to modify it.
   container. The lookup now runs in the classloader being examined, and does not initialize the class
   it finds. Any code of yours that was relying on a scan to trigger that initialization has to
   initialize the class itself.
+* **Every map the API returns now has a defined iteration order.** In 4.x, `asMap()` on
+  `ResourceList`, `MethodInfoList` and the other mappable lists returned a `HashMap`, and
+  `ScanResult#getAllClassesAsMap()`, `#getAllResourcesAsMap()`, `#getClassDependencyMap()` and
+  `#getReverseClassDependencyMap()` did the same, so iterating one of them gave an order that depended
+  on the hash codes of the keys and, for the maps built by the scanning threads, on how the scan
+  happened to be scheduled. Two runs over the same classpath could write their output in two different
+  orders. All of these are now sorted by key: by resource path, by class name, or by method or field
+  name, and the lists nested inside them keep the order of the list they came from. If you were sorting
+  the key set after the fact, you can drop that.
+* **A module is now classified as a system module by where it came from, not by its name.** 4.x called
+  a module a system module if its name started with `java.`, `jdk.`, `javafx.` or `oracle.`
+  (`ModuleRef#isSystemModule()`). 5.x looks the name up in `java.lang.module.ModuleFinder#ofSystem()`
+  and compares the location as well, so an application module named `java.something` is no longer
+  mistaken for one of the JDK's, a module in a child layer cannot shadow a system module by taking its
+  name, and a JDK module that does not use one of those four prefixes is no longer mistaken for one of
+  yours. This decides what `enableSystemModules()` and `enableNonSystemModules()` reach, and what
+  `Classpath#getSystemModules()` and `#getNonSystemModules()` return.
 * **`getURL()` now works for system modules and jlink'd runtime images.** `Resource#getURL()`,
   `Resource#getClasspathElementURL()`, `ClassInfo#getClasspathElementURL()` and
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.

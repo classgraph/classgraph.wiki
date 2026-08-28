@@ -119,7 +119,7 @@ ClassGraph after `.ignoreFieldVisibility()` | `subClassInfo.getDeclaredFieldInfo
 
 Extends `ArrayList<FieldInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
 
-* **`.asMap()`** returns the `FieldInfoList` as a `Map<String, FieldInfo>` mapping the field name to the corresponding [`FieldInfo`](#fieldinfo) object.
+* **`.asMap()`** returns the `FieldInfoList` as a `Map<String, FieldInfo>` mapping the field name to the corresponding [`FieldInfo`](#fieldinfo) object, sorted by field name.
 * **`.getNames()`** returns a list of the names of the fields in this list as a `List<String>`.
 * **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`FieldInfo`](#fieldinfo) object in this list, producing a `List<String>` of `String` representations of each field, including annotations, modifiers, generic type params, and field name.
   * **`.getAsStringsWithSimpleNames()`** works like `.getAsStrings()`, but uses only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes, by calling `.toStringWithSimpleNames()` on each list element rather than `.toString()`.
