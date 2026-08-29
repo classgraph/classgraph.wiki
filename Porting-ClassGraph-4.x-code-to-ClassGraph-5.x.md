@@ -1265,7 +1265,7 @@ annotations), 4.x rebuilt a fresh array on every call; arrays of primitive types
 reference. Both are now returned by reference. **Writing to the returned array now changes what later
 calls return** — copy it first if you need to modify it.
 
-### Other behavior changes worth a look
+### Other behavior changes
 
 * **`enableURLScheme()` now rejects anything that is not a URL scheme.** 4.x only checked that the
   argument was at least two characters, so `enableURLScheme("s3:")` — written with its colon, an easy
