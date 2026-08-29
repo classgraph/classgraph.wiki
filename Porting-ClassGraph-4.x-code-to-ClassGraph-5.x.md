@@ -1601,11 +1601,10 @@ implementations are public API. Two things changed in the contract of the two bu
   the content had ended when it had not, and silently truncate. Only the end of the content is now
   reported as the end of the content.
 
-  **A caller has to handle that 0.** It is the same obligation as for
-  `InputStream.read(byte[], int, int)`, which also returns 0 for a read with no room: only -1 means
-  the content ended, and calling again with the same arguments after a 0 returns 0 again, every
-  time. A loop that treats 0 as "try again" never terminates. Make room in the destination before
-  reading again, or stop.
+  **A caller has to handle that 0**, as it does for `InputStream.read(byte[], int, int)`, which also
+  returns 0 for a read with no room: -1 means the end of the content was reached, 0 means the end of
+  the destination was reached, so a read-copy loop must break on 0. Continuing until -1 loops
+  forever, reading 0 bytes each time.
 * **A start offset outside the destination now throws an `IOException`, from every reader.** In 4.x
   a start past the end of the destination returned -1, and a negative one threw — but what it threw
   depended on which reader you had: an `IOException` from the array-backed reader, an unchecked
