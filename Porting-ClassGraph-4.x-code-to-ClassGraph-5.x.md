@@ -1417,6 +1417,19 @@ calls return** — copy it first if you need to modify it.
   The default is unchanged on machines with fewer than 10 processors. `scan(int)` and the
   `ExecutorService` overloads still take whatever thread count you give them, so pass your own if you
   want the old number.
+* **A type annotation can now reach its own annotation class.** In 4.x a type annotation was attached
+  to its type signature after the signature had been given the `ScanResult`, so the annotation was left
+  without one. It still knew its own name, so nothing threw, but everything that needs the annotation
+  class was quietly wrong: `AnnotationInfo#getClassInfo()` returned null,
+  `AnnotationInfo#getDefaultParameterValues()` returned an empty list,
+  `AnnotationInfo#getParameterValues()` omitted every parameter left at its default value and did not
+  convert a boxed array to a primitive array, and `AnnotationInfo#isInherited()` returned false. This
+  affected every type annotation reached through `HierarchicalTypeSignature#getTypeAnnotationInfo()`
+  and `MethodTypeSignature#getReceiverTypeAnnotationInfo()`. All of these now report the same values
+  they report for a declaration annotation. As part of this, a `BaseTypeSignature` now holds a
+  reference to the `ScanResult` like every other type signature, so that a type annotation on a
+  primitive type works too; if you keep a `BaseTypeSignature` after closing the `ScanResult`, it now
+  keeps that `ScanResult` reachable.
 
 ## Step 9: Rebuild and test
 
