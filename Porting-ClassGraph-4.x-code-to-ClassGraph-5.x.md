@@ -1408,6 +1408,15 @@ calls return** — copy it first if you need to modify it.
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.
   That has not been true since JDK 9, and the documented exception is gone. If you wrote a fallback
   path for it, you can delete it.
+* **The default number of worker threads is now capped at 16.** 4.x scaled the default with the
+  number of available processors and never stopped, so a 32-processor machine scanned with 44 worker
+  threads and a 128-processor machine with 164. Reading a zipfile stops getting faster well below
+  that, and past it the extra threads only contend for memory bandwidth and for the cores the JVM's
+  own GC and JIT threads need (see the
+  [benchmarks](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#benchmarks)).
+  The default is unchanged on machines with fewer than 10 processors. `scan(int)` and the
+  `ExecutorService` overloads still take whatever thread count you give them, so pass your own if you
+  want the old number.
 
 ## Step 9: Rebuild and test
 
