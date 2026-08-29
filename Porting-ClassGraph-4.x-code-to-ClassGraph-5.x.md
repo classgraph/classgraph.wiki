@@ -1583,13 +1583,41 @@ These packages moved as a whole:
 | `nonapi.io.github.classgraph.recycler` | `io.github.classgraph.vfs.internal` |
 | `nonapi.io.github.classgraph.fastzipfilereader` | `io.github.classgraph.vfs.internal.zip` |
 | `nonapi.io.github.classgraph.fileslice` | `io.github.classgraph.vfs.internal.slice` |
-| `nonapi.io.github.classgraph.fileslice.reader` | `io.github.classgraph.vfs.internal.slice.reader` |
+| `nonapi.io.github.classgraph.fileslice.reader` | `io.github.classgraph.vfs.reader` — now public API |
 | `nonapi.io.github.classgraph.classloaderhandler` | `io.github.classgraph.classpath.internal.classloaderhandler` |
 | `nonapi.io.github.classgraph.types` | `io.github.classgraph`, package-private |
 | `nonapi.io.github.classgraph.json` | *(deleted — see [JSON serialization](#json-serialization))* |
 
 `Parser` and `ParseException` were renamed `TypeSignatureParser` and `TypeSignatureParseException`
 when they moved, since parsing type signatures is all they do.
+
+The readers are the one exception to "internals moved to an `internal` package": they are useful on
+their own, so `io.github.classgraph.vfs.reader` is exported, and `RandomAccessReader` and its four
+implementations are public API. Two things changed in the contract of the two bulk `read` methods,
+`read(long srcOffset, byte[] dstArr, int dstArrStart, int numBytes)` and its `ByteBuffer` twin:
+
+* **A destination with no room left now returns 0, where 4.x returned -1.** In 4.x, -1 meant both
+  "the content ended" and "there is nowhere to put it", so a caller copying in blocks could be told
+  the content had ended when it had not, and silently truncate. Only the end of the content is now
+  reported as the end of the content.
+
+  **A caller has to handle that 0.** It is the same obligation as for
+  `InputStream.read(byte[], int, int)`, which also returns 0 for a read with no room: only -1 means
+  the content ended, and calling again with the same arguments after a 0 returns 0 again, every
+  time. A loop that treats 0 as "try again" never terminates. Make room in the destination before
+  reading again, or stop.
+* **A start offset outside the destination now throws an `IOException`, from every reader.** In 4.x
+  a start past the end of the destination returned -1, and a negative one threw — but what it threw
+  depended on which reader you had: an `IOException` from the array-backed reader, an unchecked
+  `IllegalArgumentException` from the two buffer-backed ones. Returning 0 for these instead would be
+  worse than either, since there is no amount of room the caller could make that would let the call
+  succeed, so the loop above would spin forever; the caller has a bug, and is told so.
+
+`ClassfileReader` moved here too, renamed `RandomAccessOrSequentialReader`: it reads content that
+may or may not be seekable, buffering as much of a stream as has been read, and reading classfiles
+is only its most common use. It is the one reader with a 2GB limit, since it buffers into a
+`byte[]`; the others read straight from their backing array, buffer or file, and are limited only by
+what that holds.
 
 The other four packages were split up, because each had collected classes belonging to different
 libraries:
