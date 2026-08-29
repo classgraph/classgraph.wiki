@@ -1612,6 +1612,29 @@ implementations are public API. Two things changed in the contract of the two bu
   worse than either, since there is no amount of room the caller could make that would let the call
   succeed, so the loop above would spin forever; the caller has a bug, and is told so.
 
+Two more things changed in the `ByteBuffer` overload alone:
+
+* **It no longer moves the destination's position or limit.** In 4.x it positioned the destination
+  and narrowed its limit to the end of what it wrote, and left them there, so the buffer came back
+  with a position and a limit the caller never set — and the next read had to open the limit back up
+  before it could position past it. It is now an absolute transfer, like
+  `ByteBuffer.put(int, byte[], int, int)`: it writes at the index it is given and touches neither the
+  position nor the limit. A caller that wants the position advanced over what was read, the way a
+  `SeekableByteChannel` advances it, has to do that itself:
+
+  ```java
+  int dstStart = dstBuf.position();
+  int numBytesRead = Math.max(reader.read(srcOffset, dstBuf, dstStart, dstBuf.remaining()), 0);
+  dstBuf.position(dstStart + numBytesRead);
+  ```
+
+* **The destination's room is now measured by its limit, not its capacity.** An absolute transfer is
+  bounded by the limit, and a caller that lowered the limit did so to say that the bytes past it are
+  not to be written. So a read fills only up to the limit, a read starting exactly at the limit
+  returns 0 (the destination is full), and a start index between the limit and the capacity is
+  outside the destination and throws an `IOException`, as any other out-of-bounds start does. 4.x
+  measured against the capacity and would write past the limit.
+
 `ClassfileReader` moved here too, renamed `RandomAccessOrSequentialReader`: it reads content that
 may or may not be seekable, buffering as much of a stream as has been read, and reading classfiles
 is only its most common use. It is the one reader with a 2GB limit, since it buffers into a
