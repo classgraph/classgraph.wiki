@@ -1068,6 +1068,14 @@ Note that a mutation which would not have changed the list — `clear()` on an e
 `addAll(List.of())`, `retainAll()` with a collection that already holds everything — threw in some 4.x
 cases and silently did nothing in others. All of them now throw.
 
+The result lists are also no longer `ArrayList` subclasses. In 4.x `ClassInfoList`, `ResourceList` and
+the rest extended `ArrayList`, so they inherited its storage along with `Serializable`, `Cloneable`,
+`ensureCapacity()` and `trimToSize()`. They are now unmodifiable `List` implementations in their own
+right, so a cast to `ArrayList` throws `ClassCastException`, serializing one throws
+`NotSerializableException`, and those four inherited members are gone. `List` and `RandomAccess` are
+still implemented, so anything written against the `List` interface is unaffected. Copy the list —
+`new ArrayList<>(list)` — if you need an `ArrayList`.
+
 Empty collections are now `List.of()` / `Set.of()` rather than `Collections.emptyList()`. Both are
 immutable and empty, but `List.of()` rejects a null argument to `contains()`, `indexOf()` and
 `lastIndexOf()` with `NullPointerException`, where `Collections.emptyList()` answered `false` / `-1`.
@@ -1386,6 +1394,23 @@ calls return** — copy it first if you need to modify it.
   container. The lookup now runs in the classloader being examined, and does not initialize the class
   it finds. Any code of yours that was relying on a scan to trigger that initialization has to
   initialize the class itself.
+* **Fields, methods and annotation parameters are now listed in name order, not classfile order.**
+  4.x returned them in whatever order the compiler happened to write them into the classfile, which
+  the JVM specification does not constrain, so the same source compiled by two compilers could produce
+  two different orders. `ClassInfo#getDeclaredFieldInfo()`, `#getDeclaredMethodInfo()`,
+  `#getDeclaredConstructorInfo()` and their filtered variants are now sorted by name, and methods that
+  share a name are then sorted by type descriptor. `#getFieldInfo()`, `#getMethodInfo()` and
+  `#getConstructorInfo()` still list a class' own members before the ones it inherits, since override
+  order is meaningful, but the members contributed by each class in that chain are name-sorted.
+  `AnnotationInfo#getParameterValues()` and `#getDefaultParameterValues()` are sorted by parameter
+  name for the same reason, which also changes the order of the parameters in the `toString()` of an
+  annotation.
+
+  The one order that is meaningful is preserved: `ClassInfo#getEnumConstants()` still lists an enum's
+  constants in declaration order, which is their ordinal order, since nothing else in the API records
+  it. The components of a `record` are a similar case, but they are recoverable without relying on
+  field order: read the parameters of the canonical constructor, from
+  `ClassInfo#getDeclaredConstructorInfo()`, which are in component order.
 * **Every map the API returns now has a defined iteration order.** In 4.x, `asMap()` on
   `ResourceList`, `MethodInfoList` and the other mappable lists returned a `HashMap`, and
   `ScanResult#getAllClassesAsMap()`, `#getAllResourcesAsMap()`, `#getClassDependencyMap()` and

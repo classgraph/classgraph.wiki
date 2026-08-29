@@ -20,7 +20,7 @@ This is the information about a *concrete* annotation in the sense that it conta
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the annotation class.
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
   * **`.toStringWithSimpleNames()`** returns a simpler rendering of the annotation than `AnnotationInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes.
-* **Parameters:**
+* **Parameters:** (the parameter values returned by all three of the following methods are sorted by parameter name, which is also the order they are listed in by `AnnotationInfo#toString()`)
   * **`.getParameterValues()`** returns the parameter values of this annotation, including any parameter values that were not given explicitly at the annotation use site but that have a default value declared by the annotation type, as an [`AnnotationParameterValueList`](#annotationparametervaluelist) of [`AnnotationParameterValue`](#annotationparametervalue) objects. This is usually the method you want.
   * **`.getDeclaredParameterValues()`** returns only the parameter values that were given explicitly at the annotation use site, without filling in any defaults.
   * **`.getDefaultParameterValues()`** returns only the default parameter values declared by the annotation class returned by `.getClassInfo()`. Default parameter values are declared by the annotation class, so if the annotation class was not scanned, the empty list is returned.
