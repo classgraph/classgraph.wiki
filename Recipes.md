@@ -905,6 +905,17 @@ try (Vfs vfs = new Vfs()) {
 
 The JDK's own zip filesystem provider cannot do any of those three: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/` and silently opens `outer.jar` instead.
 
+Code that names a filesystem by URI rather than by object can use the `cgvfs:` URL scheme, which `classgraph-vfs` registers through `ServiceLoader`, so nothing has to be installed:
+
+```java
+try (FileSystem fs = FileSystems.newFileSystem(
+        URI.create("cgvfs:/path/to/outer.jar!/BOOT-INF/lib/inner.jar"), Map.of())) {
+    byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
+}
+```
+
+Everything after `cgvfs:` is a path in the syntax `Vfs.open(String)` takes, including `cgvfs:jrt:/java.logging` for a module and `cgvfs:https://example.com/app.jar` for a jarfile at a URL. A filesystem opened this way owns the `Vfs` behind it, so closing it releases everything that `Vfs` took. See [the cgvfs: URL scheme](https://github.com/classgraph/classgraph/wiki/Vfs-API#the-cgvfs-url-scheme).
+
 ### List every resource on the classpath, without the scanner
 
 `ClasspathFinder` finds the classpath entries and the module path, and the virtual filesystem reads whatever they turn out to be, so the two libraries together list and read the whole classpath with no classfile parsing at all -- and with a dependency on `classgraph-classpath` rather than on all of ClassGraph:

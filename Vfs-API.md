@@ -27,6 +27,7 @@ try (Vfs vfs = new Vfs()) {
 
 * [One interface over every kind of storage](#one-interface-over-every-kind-of-storage)
 * [Reading through java.nio.file](#reading-through-javaniofile)
+* [The cgvfs: URL scheme](#the-cgvfs-url-scheme)
 * [Nested jarfiles, package roots and multi-release jarfiles](#nested-jarfiles-package-roots-and-multi-release-jarfiles)
 * [Matching entry names](#matching-entry-names)
 * [Vfs](#vfs)
@@ -52,6 +53,7 @@ The point of the library is that the same three lines of code read all of these,
 | A jarfile inside another jarfile, to any depth | `vfs.open("outer.jar!/lib/inner.jar")` |
 | A package root inside a jarfile | `vfs.open("app.jar!/BOOT-INF/classes")` |
 | A module | `vfs.open(moduleReference)` |
+| A module, by name | `vfs.openModule("java.logging")` |
 | A jarfile arriving on a stream | `vfs.open(inputStream, "name.jar")` |
 | A jarfile already in memory | `vfs.open(bytes, "name.jar")` |
 
@@ -96,11 +98,42 @@ try (Vfs vfs = new Vfs()) {
 }
 ```
 
-The separator is `/` and the root directory is `/`, whichever kind of root it is a view of. Files are read with `Files.newInputStream`, `Files.newByteChannel`, `Files.readAllBytes` and `Files.readString`; directories are listed with `Files.newDirectoryStream`, `Files.list` and `Files.walk`, and are synthesized from the names of the entries below them, since a jarfile need not contain an entry for every directory whose contents it holds. `getPathMatcher` supports both `glob:` and `regex:`. `basic` is the only attribute view.
+The separator is `/` and the root directory is `/`, whichever kind of root it is a view of. Files are read with `Files.newInputStream`, `Files.newByteChannel`, `FileChannel.open`, `Files.readAllBytes` and `Files.readString`; directories are listed with `Files.newDirectoryStream`, `Files.list` and `Files.walk`, and are synthesized from the names of the entries below them, since a jarfile need not contain an entry for every directory whose contents it holds. `getPathMatcher` supports both `glob:` and `regex:`. `basic` is the only attribute view.
 
-Everything that would write -- `Files.delete`, `Files.write`, `Files.copy`, `Files.move`, `Files.createDirectory`, `Files.newOutputStream`, `setTimes`, and `newByteChannel` with a write option -- throws `ReadOnlyFileSystemException`. `READ` is the only open option the filesystem accepts; any other, including `LinkOption.NOFOLLOW_LINKS`, throws `UnsupportedOperationException`, as does passing a `FileAttribute` to `newByteChannel`. `NOFOLLOW_LINKS` is rejected rather than ignored because a directory root resolves symlinks as it walks, so the option cannot be honored, and silently accepting it would follow a link the caller asked not to follow. The JDK's own zipfs rejects it the same way. `root.asFileSystem()` returns the same view every time, until that view is closed: `FileSystem#close()` closes only that view, after which `isOpen()` returns false and every read of it throws `ClosedFileSystemException`, as `java.nio.file.FileSystem` specifies. The root goes on working, and the next `asFileSystem()` builds a new view rather than handing out the closed one, so the view can go in a try-with-resources without taking anything away from whatever else holds the root. It releases no storage either way: the file handles, memory mappings and temporary files belong to the `Vfs`, and are released when the `Vfs` is closed -- which makes every filesystem view it handed out report itself closed, and makes `asFileSystem()` itself throw `ClosedFileSystemException`, since there is nothing left to hand out a view of.
+Everything that would write -- `Files.delete`, `Files.write`, `Files.copy`, `Files.move`, `Files.createDirectory`, `Files.newOutputStream`, `setTimes`, and `newByteChannel` with a write option -- throws `ReadOnlyFileSystemException`. `READ` is the only open option the filesystem accepts; any other, including `LinkOption.NOFOLLOW_LINKS`, throws `UnsupportedOperationException`, as does passing a `FileAttribute` to `newByteChannel`. `NOFOLLOW_LINKS` is rejected rather than ignored because a directory root resolves symlinks as it walks, so the option cannot be honored, and silently accepting it would follow a link the caller asked not to follow. The JDK's own zipfs rejects it the same way. A `FileChannel` from `FileChannel.open` is read-only in the same sense, and its `map()` and file locking methods throw `UnsupportedOperationException`, since an entry of an archive has no region of a file of its own that could be mapped or locked.
 
-The JDK ships a zip filesystem provider, and it is the right tool when you have a jarfile you can name as a `Path`. It cannot open a module, and it cannot open a jarfile that was never written to disk. It also cannot name a nested jarfile: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/`, and silently opens `outer.jar` instead, so the entries of `inner.jar` are not there.
+`root.asFileSystem()` returns the same view every time. A filesystem is a view of the `Vfs` behind it and shares its lifetime, the way a wrapping stream shares the lifetime of the stream it wraps: closing the filesystem closes the `Vfs`, releasing every file handle, memory mapping and temporary file it took, and with them every other root that `Vfs` had opened. Closing is idempotent, and nothing is usable afterwards -- `isOpen()` returns false, every read through the filesystem throws `ClosedFileSystemException` as `java.nio.file.FileSystem` specifies, reading a root or an entry throws `IOException`, and `asFileSystem()` and `entry.asPath()` throw `ClosedFileSystemException`, since there is nothing left to hand out a view of. Closing the `Vfs` first has the same effect from the other direction. So put either the `Vfs` or the filesystem in a try-with-resources, not both, and give a `Vfs` whose roots are read independently one filesystem view at a time, or open each root from its own `Vfs`.
+
+The JDK ships a zip filesystem provider, and it is the right tool when you have a jarfile you can name as a `Path`. It cannot open a module, and it cannot open a jarfile that was never written to disk. It also cannot name a nested jarfile: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/`, and silently opens `outer.jar` instead, so the entries of `inner.jar` are not there. There is a [benchmark against zipfs](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#benchmark-against-zipfs) in the README, over two 256-file archives, one stored and one deflated.
+
+## The cgvfs: URL scheme
+
+`classgraph-vfs` registers a `java.nio.file.spi.FileSystemProvider` for the `cgvfs:` scheme, so anything that can name a filesystem by URI can name one of these. Registration happens through `ServiceLoader`, so putting the jar on the classpath or the module path is all that is needed:
+
+```java
+try (FileSystem fs = FileSystems.newFileSystem(
+        URI.create("cgvfs:/path/to/outer.jar!/BOOT-INF/lib/inner.jar"), Map.of())) {
+    byte[] classfile = Files.readAllBytes(fs.getPath("/com/xyz/Widget.class"));
+}
+```
+
+Everything after `cgvfs:` is a path in the syntax `Vfs.open(String)` takes, so all of these work:
+
+| URI | Names |
+| --- | --- |
+| `cgvfs:/path/to/app.jar` | a jarfile |
+| `cgvfs:file:/path/to/app.jar` | the same jarfile -- the inner scheme is optional |
+| `cgvfs:/path/to/classes` | a directory |
+| `cgvfs:/path/to/outer.jar!/lib/inner.jar` | a jarfile nested inside another jarfile |
+| `cgvfs:/path/to/app.jar!/BOOT-INF/classes` | a package root within a jarfile |
+| `cgvfs:jrt:/java.logging` | a module of the boot layer |
+| `cgvfs:https://example.com/app.jar` | a jarfile at a URL |
+
+Which of `newFileSystem` and `getPath` you call decides whether the last `!/` section is opened as a filesystem of its own or read as a path within the enclosing one, the same way a `jar:` URI works for zipfs. `FileSystems.newFileSystem(uri, env)` opens the whole path as a filesystem; `Paths.get(uri)` reads the last `!/` section against the longest prefix that already has a filesystem open, so with the filesystem above open, `cgvfs:/path/to/outer.jar!/lib/inner.jar!/com/xyz/Widget.class` is a path *inside* `inner.jar`, not inside `outer.jar`.
+
+One filesystem is open at a path at a time: a second `newFileSystem` at the same path throws `FileSystemAlreadyExistsException` until the first is closed, and `FileSystems.getFileSystem(uri)` finds the open one or throws `FileSystemNotFoundException`. A filesystem created this way owns the `Vfs` behind it, so closing it releases everything that `Vfs` took. Two options can be passed in the `env` map: `"vfsSpec"`, a `VfsSpec` configuring the `Vfs` that will be created, and `"layer"`, a `ModuleLayer` to resolve a `cgvfs:jrt:/...` module name against instead of the boot layer.
+
+`VfsPath.toCgvfsUri()` writes a path back out as a `cgvfs:` URI, and throws `FileSystemNotFoundException` if the scheme is not installed in this JVM, rather than handing back a URI that nothing could resolve. `ServiceLoader` only finds the provider if `classgraph-vfs` is loaded by the system class loader, so the scheme is silently absent inside a servlet container, a Spring Boot fat jar or an OSGi bundle, which load it in a child loader. `Path.toUri()` is unchanged, and still returns the `file:`, `jar:` or `jrt:` URI of the underlying storage, which names the same bytes to code that has never heard of ClassGraph.
 
 ## Nested jarfiles, package roots and multi-release jarfiles
 
@@ -161,6 +194,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(Path path)` | Open a directory or jarfile named by a `Path`, in any filesystem provider, not only the default one. |
 | `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`disableURLScheme()`](#options). |
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
+| `VfsRoot openModule(String name)`<br>`VfsRoot openModule(String name, ModuleLayer layer)` | Open a module by name, in the boot layer or in a given `ModuleLayer`. The layer's own modules are searched first, then the modules of its parent layers, breadth-first, since a layer can see the modules of the layers it was built on top of, so the module found is the one a class loaded from that layer would resolve to. Throws `FileSystemNotFoundException` if no reachable layer has a module with that name. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
 | `Iterator<VfsRoot> iterator()` | The roots this `Vfs` has cached, sorted by path. A snapshot, so a root opened or evicted by another thread afterwards does not change what it reports. |
@@ -265,7 +299,7 @@ One opened directory, jarfile or module. Not `AutoCloseable` -- the `Vfs` owns e
 | `VfsEntry getEntryCaseInsensitive(String name)` | The first entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them, or null for the same reasons `getEntry()` returns null. Ignores the case on every operating system and for every kind of root. |
 | `List<VfsEntry> getEntriesCaseInsensitive(String name)` | Every entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them. Unmodifiable. A root can hold several: a zipfile is free to store both `META-INF/MANIFEST.MF` and `meta-inf/manifest.mf`, and a case-sensitive filesystem is free to hold both as files. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
-| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, until that view is closed; closing it leaves the root working, and the next call builds a new view. Throws `ClosedFileSystemException` once the `Vfs` that opened the root has been closed. |
+| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time. The filesystem is a view of the `Vfs` and shares its lifetime, so closing it closes the `Vfs`, and with it every other root that `Vfs` had opened. Throws `ClosedFileSystemException` once the `Vfs` that opened the root has been closed. See [Reading through java.nio.file](#reading-through-javaniofile). |
 | `Vfs getVfs()` | The `Vfs` this root was opened by. |
 
 ## VfsEntry
@@ -334,6 +368,8 @@ How much a skipped directory skips differs by root, and the difference matters: 
 ## Lifetime and closing
 
 A `Vfs` owns storage: the open file handles, the memory mappings, and the temporary files that a nested jarfile has to be spilled to when it cannot be read in place. Closing the `Vfs` releases all of them and closes every root it handed out, so a `Vfs` belongs in a try-with-resources block, and no `VfsRoot`, `VfsEntry`, `InputStream` or `ByteBuffer` obtained from it should be allowed to escape that block. The one exception is `entry.load()`, which returns your own copy of the content and stays valid afterwards.
+
+A `java.nio.file.FileSystem` view of a root *is* `AutoCloseable`, and shares the `Vfs`'s lifetime rather than having one of its own: closing the filesystem closes the `Vfs`, and closing the `Vfs` closes the filesystem. Put one or the other in a try-with-resources, not both.
 
 A `VfsRoot` is not `AutoCloseable`, and owns nothing that has to be released. It also cannot be taken away from you: a `Vfs` hands out the same root to everything that opens the same path, so two parts of a program that open the same jarfile share one root, and neither can break it for the other. The `Vfs` is the only thing that needs closing.
 

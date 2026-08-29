@@ -1491,7 +1491,10 @@ a trailing `"!/"` section naming a directory rather than a jarfile is used as th
 (`"spring-boot-app.jar!/BOOT-INF/classes"`), so entry names are reported relative to it. An entry's
 content is read with `VfsEntry#open()`, `#openChannel()`, `#read()`, `#load()` or `#loadAsString()`,
 and `VfsRoot#asFileSystem()` presents any root as a read-only `java.nio.file.FileSystem`, so a library
-that takes a `Path` can read a nested jarfile or a module without knowing that is what it has.
+that takes a `Path` can read a nested jarfile or a module without knowing that is what it has. The
+library also registers a `cgvfs:` URL scheme, so `FileSystems#newFileSystem(URI, Map)` opens any of
+the same things by URI, and `Vfs#openModule(String)` opens a module by name rather than by
+`ModuleReference`.
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
