@@ -1250,6 +1250,38 @@ It is now `jar:file:/path/app.war!/WEB-INF/classes`, which is the form every oth
 jarfile is named by, and the package root is encoded like any other path. If you match on these URIs
 as strings, match the `jar:` form.
 
+### A package root inside a jarfile is now a classpath element of its own
+
+When a `ClassLoaderHandler` declares a package root such as `BOOT-INF/classes/` or `WEB-INF/classes/`,
+and ClassGraph finds one inside a jarfile, the package root is now scanned as a classpath element in
+its own right. In 4.x the jarfile was scanned as a single classpath element and the package root
+prefix was stripped from the name of each entry as the scan passed it, so the jarfile as a whole was
+reported as the classpath element that a class beneath the package root came from. A package root
+inside a *directory* has always been scanned as an element of its own, so the two cases now agree.
+
+This is what the classloaders that serve such an archive do. Tomcat's `ParallelWebappClassLoader`
+lists an exploded war's `WEB-INF/classes/` directory as one of the URLs of its classpath, and does not
+list the root of the war at all; for a packed war it serves a class from the package root under a URL
+that names the package root.
+
+Three things change for a resource beneath an automatically detected package root:
+
+- `Resource#getClasspathElementURI()` returns the URI of the package root, e.g.
+  `jar:file:/path/app.jar!/BOOT-INF/classes`, rather than the URI of the archive.
+- `Resource#getPathRelativeToClasspathElement()` returns the path relative to the package root, e.g.
+  `com/xyz/Widget.class`, rather than `BOOT-INF/classes/com/xyz/Widget.class`. This also changes for a
+  package root inside a directory, which used to return the prefixed form even while naming the
+  package root as the classpath element — so the path it returned was not relative to the element it
+  named.
+- `ScanResult#getClasspathURIs()` and `ScanResult#getClasspathFiles()` list the archive and the
+  package root as separate entries. They already listed both URIs in 4.x, but only as two names for
+  one element; they are now two elements, so the classpath element count grows by one per package
+  root found.
+
+The archive that holds the package root stays on the classpath, since a classloader that looks in a
+package root also loads the classes stored outside it. Nothing is scanned twice: the archive skips the
+subtree that the package root element covers.
+
 ### A directory reports the module name that its manifest declares
 
 A jarfile whose manifest carries an `Automatic-Module-Name` attribute reports that name from
