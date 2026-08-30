@@ -1236,6 +1236,38 @@ it by overriding `getPackageRootPrefixes()` or `getLibDirPrefixes()` on a `Class
 registering it — see
 [Teach ClassGraph about a classloader it does not know](#teach-classgraph-about-a-classloader-it-does-not-know).
 
+### A package root inside a jarfile is now named by a `jar:` URI
+
+When a `ClassLoaderHandler` declares a package root and ClassGraph finds one inside a jarfile, the
+classpath element URI that `ScanResult#getClasspathURIs()` and
+`Resource#getClasspathElementURI()` report for it used to be built by appending the package root to
+the URI of the jarfile, giving `file:/path/app.war!/WEB-INF/classes`. That names nothing: the `!/`
+notation is only meaningful in a `jar:` URI, so the URI could not be opened, and the package root was
+spliced on raw rather than percent-encoded, so a package root whose name is not pure ASCII named a
+different directory again.
+
+It is now `jar:file:/path/app.war!/WEB-INF/classes`, which is the form every other entry inside a
+jarfile is named by, and the package root is encoded like any other path. If you match on these URIs
+as strings, match the `jar:` form.
+
+### A directory reports the module name that its manifest declares
+
+A jarfile whose manifest carries an `Automatic-Module-Name` attribute reports that name from
+`ModuleInfo#getName()`. A directory now does the same, so a jarfile exploded into a directory — as a
+build tool, a container image, or an application server serving an unpacked archive produces —
+declares the module name that the jarfile it was exploded from declares. In 4.x an exploded copy
+reported no module name at all.
+
+A package root within a directory is described by the manifest of the directory that contains it,
+matching a package root within a jarfile, which is described by the manifest at the root of the
+jarfile: a Spring Boot jar declares its `Automatic-Module-Name` in the jarfile's manifest, not in
+anything under `BOOT-INF/classes/`.
+
+No module name is derived from the *name* of a directory. The module system derives an automatic
+module name from the filename of a jarfile, but a directory placed on the module path without a
+`module-info.class` is not a module at all, so there is no name a directory would be given if it were
+placed there.
+
 ### A classloader is now ordered ahead of its own ancestors
 
 `enableClasspath()` finds several classloaders in the environment — the thread context classloader,
