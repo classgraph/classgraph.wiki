@@ -1223,8 +1223,9 @@ that package root:
 
 * The `!/BOOT-INF/classes` suffix is no longer stripped back to the jarfile, so the classpath element
   is the package root, not `app.jar`.
-* `Resource#getPathRelativeToClasspathElement()` therefore no longer carries the
-  `BOOT-INF/classes/` prefix, and is the same as `Resource#getPath()`.
+* A resource beneath it is therefore reported relative to the package root:
+  `Resource#getPath()` returns `com/xyz/Widget.class`, and `Resource#getPackageRootPrefix()` returns
+  `BOOT-INF/classes/`.
 * The sibling jarfiles in `BOOT-INF/lib/` are no longer pulled in. Name them too if they should be
   scanned: `enableClasspathEntries("app.jar!/BOOT-INF/classes", "app.jar!/BOOT-INF/lib/dep.jar")`.
 
@@ -1264,15 +1265,10 @@ lists an exploded war's `WEB-INF/classes/` directory as one of the URLs of its c
 list the root of the war at all; for a packed war it serves a class from the package root under a URL
 that names the package root.
 
-Three things change for a resource beneath an automatically detected package root:
+Two things change for a resource beneath an automatically detected package root:
 
 - `Resource#getClasspathElementURI()` returns the URI of the package root, e.g.
   `jar:file:/path/app.jar!/BOOT-INF/classes`, rather than the URI of the archive.
-- `Resource#getPathRelativeToClasspathElement()` returns the path relative to the package root, e.g.
-  `com/xyz/Widget.class`, rather than `BOOT-INF/classes/com/xyz/Widget.class`. This also changes for a
-  package root inside a directory, which used to return the prefixed form even while naming the
-  package root as the classpath element — so the path it returned was not relative to the element it
-  named.
 - `ScanResult#getClasspathURIs()` and `ScanResult#getClasspathFiles()` list the archive and the
   package root as separate entries. They already listed both URIs in 4.x, but only as two names for
   one element; they are now two elements, so the classpath element count grows by one per package
@@ -1299,39 +1295,39 @@ is what lets an application override a class of a library it bundles, and it is 
 This matters only when two classpath elements of the same archive hold a resource of the same name.
 `ScanResult#getClasspathURIs()` lists the same URIs it listed before, in a different order.
 
-### A `Resource` reports all three of the paths it has
+### A `Resource` has two paths, not three
 
-A resource has a path relative to each of three things, and 5.x can report all three. 4.x had the
-first two only, and the second was wrong for a resource that lay beneath both a package root and a
-multi-release version prefix: it returned the whole stored path, package root prefix included.
+A resource is stored somewhere, and is addressed by a name, and 5.x reports each of those:
 
-`getPath()` is the logical path — the name the resource is addressed by, which corresponds to its
-package, and the one to pass to `ClassLoader#getResource(String)`. The other two are physical paths:
-where the resource is stored, within the classpath element and within the jarfile or directory that
-contains the classpath element. `getPathRelativeToContainer()` is new, as is
-`getPackageRootPrefix()`, which names the directory the classpath element starts at within its
-container — `"BOOT-INF/classes/"` for a Spring Boot jar, and the empty string when the classpath
-element is not a package root.
+- `getPath()` is the logical path — the name the resource is addressed by, which corresponds to its
+  package, and the one to pass to `ClassLoader#getResource(String)`. It is relative to the package
+  root, with any multi-release version prefix resolved away.
+- `getPathRelativeToContainer()` is the physical path: exactly the name the entry is stored under,
+  within the jarfile or directory that contains the classpath element. This method is new.
+- `getPackageRootPrefix()`, also new, names the directory the classpath element starts at within its
+  container — `"BOOT-INF/classes/"` for a Spring Boot jar, and the empty string when the classpath
+  element is not a package root.
 
-Each of the three names a real entry of the thing it is relative to.
-`getPathRelativeToContainer()` is the name the entry is stored under, and the other two are that name
-with one or both prefixes taken off the front. These four rows cover every combination of the two
-prefixes, for a jarfile scanned on JDK 11 or above:
+`Resource#getPathRelativeToClasspathElement()` has been **removed**, and so has
+`ResourceList#getPathsRelativeToClasspathElement()`; use `getPathRelativeToContainer()` and
+`getPathsRelativeToContainer()` instead. The removed methods had no path of their own to report. A
+package root is a classpath element of its own in 5.x, so where the classpath element is a package
+root the path relative to it is just `getPath()`; and where it is not, the path relative to it is
+just `getPathRelativeToContainer()`. In 4.x the method was also wrong for a resource beneath both a
+package root and a multi-release version prefix, where it returned the whole stored path, package
+root prefix included.
 
-| Stored under | `getPackageRootPrefix()` | `getPath()` | `getPathRelativeToClasspathElement()` | `getPathRelativeToContainer()` |
-| --- | --- | --- | --- | --- |
-| `com/xyz/Widget.class` | `""` | `com/xyz/Widget.class` | `com/xyz/Widget.class` | `com/xyz/Widget.class` |
-| `META-INF/versions/11/com/xyz/Widget.class` | `""` | `com/xyz/Widget.class` | `META-INF/versions/11/com/xyz/Widget.class` | `META-INF/versions/11/com/xyz/Widget.class` |
-| `BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `com/xyz/Widget.class` | `BOOT-INF/classes/com/xyz/Widget.class` |
-| `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `com/xyz/Widget.class` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` |
+Both remaining paths name a real entry of the thing they are relative to.
+`getPathRelativeToContainer()` is the name the entry is stored under, and `getPath()` is that name
+with both prefixes taken off the front. These four rows cover every combination of the two prefixes,
+for a jarfile scanned on JDK 11 or above:
 
-A version prefix is stored *outside* the package root, because a versioned copy of a package root is
-a whole copy of that subtree of the jarfile. So the version prefix reaches
-`getPathRelativeToClasspathElement()` only when the classpath element is not a package root. Where it
-is one, the version prefix is not within the classpath element at all, and only
-`getPathRelativeToContainer()` reports it — a path such as
-`META-INF/versions/11/com/xyz/Widget.class` for the last row would name nothing, since no entry of
-the jarfile has that name.
+| Stored under | `getPackageRootPrefix()` | `getPath()` | `getPathRelativeToContainer()` |
+| --- | --- | --- | --- |
+| `com/xyz/Widget.class` | `""` | `com/xyz/Widget.class` | `com/xyz/Widget.class` |
+| `META-INF/versions/11/com/xyz/Widget.class` | `""` | `com/xyz/Widget.class` | `META-INF/versions/11/com/xyz/Widget.class` |
+| `BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `BOOT-INF/classes/com/xyz/Widget.class` |
+| `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` |
 
 `Resource` is also no longer abstract. It never had an abstract method: each kind of classpath
 element subclassed it only to supply the resource's path. Nothing could construct one before, since
@@ -1346,29 +1342,35 @@ its literal `META-INF/versions/<N>/` path. That is why `enableClassInfo()` used 
 `disableMultiReleaseVersions()` internally, which read as though class info disabled multi-release
 support when it does the opposite.
 
-The two methods now say what they do:
+There is now one method, `ClassGraph#disableMultiReleaseVersions()`, and it says what it does: it
+asks to see every stored version of an entry under its own `META-INF/versions/<N>/` path, instead of
+the default, which is the JVM's own behavior — each entry served once, under its unversioned path, in
+the highest version that does not exceed the running JVM's major version. This is what 4.x's
+`enableMultiReleaseVersions()` did.
 
-- `enableMultiReleaseVersions()` asks for the JVM's behavior — each entry served in the highest
-  version that does not exceed the running JVM's major version, under its unversioned path — and is
-  the default.
-- `disableMultiReleaseVersions()` asks to see every stored version under its own versioned path. This
-  is what 4.x's `enableMultiReleaseVersions()` did, including implicitly disabling `enableClassInfo()`
-  and everything that depends on it.
+There is no `ClassGraph#enableMultiReleaseVersions()`, since a `ClassGraph` is configured once for a
+scan and the default is already what it would ask for. `VfsSpec` keeps both
+`enableMultiReleaseVersions()` and `disableMultiReleaseVersions()`, since a `VfsSpec` is a
+reconfigurable settings object, and `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` is now `true`.
 
 A scan that never touched the setting behaves exactly as it did. Code that called
-`enableMultiReleaseVersions()` must call `disableMultiReleaseVersions()` instead — the old call now
-asks for the opposite behavior, and compiles, so the compiler will not point this out.
+`ClassGraph#enableMultiReleaseVersions()` must call `disableMultiReleaseVersions()` instead — the old
+name no longer exists on `ClassGraph`, so this one the compiler will point out; but code that calls
+`VfsSpec#enableMultiReleaseVersions()` now asks for the opposite of what it used to, and still
+compiles.
 
 Before you port such a call across, check that you want it. Disabling multi-release versions is only
 right if you really do want to see every stored version of a resource, as a tool that inspects or
-repackages a jarfile does. If what you want is the classes an application would actually run, leave
-it enabled: that is what matches the JVM's own choice of version, and disabling it reports versioned
-classes under paths that do not correspond to their packages, and turns off class scanning
-altogether.
+repackages a jarfile does. If what you want is the classes and resources an application would
+actually run, leave it enabled: that is what matches the JVM's own choice of version.
 
-The same rename applies to `VfsSpec#enableMultiReleaseVersions()` and
-`VfsSpec#disableMultiReleaseVersions()`, and `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` is now
-`true`.
+Disabling it no longer turns off `enableClassInfo()` and everything that depends on it, as 4.x did.
+The two settings are independent in 5.x, in either call order, and classfile scanning under
+`disableMultiReleaseVersions()` reports the same classes that a JVM too old to know about
+multi-release jarfiles would load. The versioned copies are stored beneath `META-INF/versions/<N>/`,
+and neither `META-INF` nor `<N>` can be a package name, so a versioned classfile is not at a path any
+class could be loaded from: it is listed as a resource, but is not scanned as a classfile, and no
+class is reported twice.
 
 ### A directory reports the module name that its manifest declares
 
