@@ -61,16 +61,22 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
   * **`.loadAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
 * **Reading resource metadata:**
-  * A resource has three paths, which differ only when the resource is stored below a package root, below a multi-release version prefix, or both. Take a resource stored in a jarfile at `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml`, scanned with the package root `BOOT-INF/classes/`, on JDK 11 or above:
+  * A resource has three paths, all `String`, which differ only when the resource is stored below a package root such as `BOOT-INF/classes/`, below a multi-release version prefix such as `META-INF/versions/11/`, or both.
+    * **`.getPath()`** is the *logical* path: relative to the package root, with the version prefix resolved away. This is the name the resource is addressed by, it corresponds to the resource's package, and it is the one to pass to `ClassLoader#getResource(String)` or to match against.
+    * **`.getPathRelativeToClasspathElement()`** is where the resource is stored within its classpath element.
+    * **`.getPathRelativeToContainer()`** is where it is stored within the jarfile or directory that contains the classpath element -- exactly the name the entry is stored under.
+    * **`.getPackageRootPrefix()`** names the directory the classpath element starts at within its container, ending in `/`, or the empty string if the classpath element is not a package root, which is the usual case.
 
-    | Method | Result | Meaning |
-    | --- | --- | --- |
-    | `.getPath()` | `com/xyz/resource.xml` | The logical path: relative to the package root, with the version prefix resolved away. This is the path the resource would be loaded under at runtime, and the one to match against. |
-    | `.getPathRelativeToClasspathElement()` | `META-INF/versions/11/com/xyz/resource.xml` | Relative to the classpath element, which is the package root itself -- so the package root prefix is not part of it, but the version prefix is, because that is where the entry is physically stored. |
-    | `.getPathRelativeToContainer()` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml` | The physical path within the containing jarfile or directory: exactly the name the entry is stored under. |
-    | `.getPackageRootPrefix()` | `BOOT-INF/classes/` | The package root the classpath element is rooted at, with a trailing `/`, or the empty string if the classpath element is not a package root (which is the usual case). |
+    Each of the three paths names a real entry of the thing it is relative to: `.getPathRelativeToContainer()` is the stored name, and the other two are that name with one or both prefixes taken off the front. These four rows cover every combination of the two prefixes, for a jarfile scanned on JDK 11 or above:
 
-    All four return a `String`.
+    | Stored under | `.getPackageRootPrefix()` | `.getPath()` | `.getPathRelativeToClasspathElement()` | `.getPathRelativeToContainer()` |
+    | --- | --- | --- | --- | --- |
+    | `com/xyz/resource.xml` | `""` | `com/xyz/resource.xml` | `com/xyz/resource.xml` | `com/xyz/resource.xml` |
+    | `META-INF/versions/11/com/xyz/resource.xml` | `""` | `com/xyz/resource.xml` | `META-INF/versions/11/com/xyz/resource.xml` | `META-INF/versions/11/com/xyz/resource.xml` |
+    | `BOOT-INF/classes/com/xyz/resource.xml` | `BOOT-INF/classes/` | `com/xyz/resource.xml` | `com/xyz/resource.xml` | `BOOT-INF/classes/com/xyz/resource.xml` |
+    | `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml` | `BOOT-INF/classes/` | `com/xyz/resource.xml` | `com/xyz/resource.xml` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml` |
+
+    > 💡 A version prefix is stored *outside* the package root, because a versioned copy of a package root is a whole copy of that subtree of the jarfile. So the version prefix reaches `.getPathRelativeToClasspathElement()` only when the classpath element is not a package root. Where it is one, the version prefix is not within the classpath element at all, and only `.getPathRelativeToContainer()` reports it -- a path such as `META-INF/versions/11/com/xyz/resource.xml` for the last row would name nothing, since no entry of the jarfile has that name.
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. This only reliably returns a valid value after calling `.read()` or `.load()` -- and after `.open()`, only if the underlying jarfile records the length in the zip entry, which not all jarfiles do.
   * **`.getLastModifiedMillis()`** returns the last modified time of the resource, in milliseconds since the epoch, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns `0L` if unknown (e.g. for system module resources or jlink'd resources).
     > 💡 The ZIP format has no notion of timezone, so ClassGraph assumes that zipfile timestamps are UTC. If you know the timezone the zipfile was created in, and it was not UTC, you will need to apply the corresponding correction yourself.
