@@ -61,8 +61,16 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
   * **`.loadAsString()`** is a convenience method that calls `.load()` to get the resource content, then decodes and returns it as a `String`, assuming UTF-8 encoding. (This also calls `.close()` for you.)
   * **`.close()`** closes the underlying `InputStream`, or releases/unmaps the underlying `ByteBuffer`.
 * **Reading resource metadata:**
-  * **`.getPath()`** returns the path of the resource relative to the package root, as a `String`. For example, for a resource path of `BOOT-INF/classes/com/xyz/resource.xml` and a package root of `BOOT-INF/classes/`, returns `com/xyz/resource.xml`. Version prefixes in multi-version jars are also dropped, so for a resource path of `META-INF/versions/11/com/xyz/resource.xml`, this returns `com/xyz/resource.xml`.
-  * **`.getPathRelativeToClasspathElement()`** returns the full path of the resource within the classpath element, as a `String`, i.e. `BOOT-INF/classes/com/xyz/resource.xml` or `META-INF/versions/11/com/xyz/resource.xml` for the two examples above.
+  * A resource has three paths, which differ only when the resource is stored below a package root, below a multi-release version prefix, or both. Take a resource stored in a jarfile at `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml`, scanned with the package root `BOOT-INF/classes/`, on JDK 11 or above:
+
+    | Method | Result | Meaning |
+    | --- | --- | --- |
+    | `.getPath()` | `com/xyz/resource.xml` | The logical path: relative to the package root, with the version prefix resolved away. This is the path the resource would be loaded under at runtime, and the one to match against. |
+    | `.getPathRelativeToClasspathElement()` | `META-INF/versions/11/com/xyz/resource.xml` | Relative to the classpath element, which is the package root itself -- so the package root prefix is not part of it, but the version prefix is, because that is where the entry is physically stored. |
+    | `.getPathRelativeToContainer()` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/resource.xml` | The physical path within the containing jarfile or directory: exactly the name the entry is stored under. |
+    | `.getPackageRootPrefix()` | `BOOT-INF/classes/` | The package root the classpath element is rooted at, with a trailing `/`, or the empty string if the classpath element is not a package root (which is the usual case). |
+
+    All four return a `String`.
   * **`.getLength()`** returns the length of the resource in bytes, or `-1` if unknown. This only reliably returns a valid value after calling `.read()` or `.load()` -- and after `.open()`, only if the underlying jarfile records the length in the zip entry, which not all jarfiles do.
   * **`.getLastModifiedMillis()`** returns the last modified time of the resource, in milliseconds since the epoch, taken from the directory entry for a file on disk, or from the zipfile central directory for a jarfile entry. Returns `0L` if unknown (e.g. for system module resources or jlink'd resources).
     > 💡 The ZIP format has no notion of timezone, so ClassGraph assumes that zipfile timestamps are UTC. If you know the timezone the zipfile was created in, and it was not UTC, you will need to apply the corresponding correction yourself.

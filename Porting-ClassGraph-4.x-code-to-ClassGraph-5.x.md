@@ -1224,7 +1224,9 @@ that package root:
 * The `!/BOOT-INF/classes` suffix is no longer stripped back to the jarfile, so the classpath element
   is the package root, not `app.jar`.
 * `Resource#getPathRelativeToClasspathElement()` therefore no longer carries the
-  `BOOT-INF/classes/` prefix, and is the same as `Resource#getPath()`.
+  `BOOT-INF/classes/` prefix, and is the same as `Resource#getPath()` unless the entry is stored under
+  a multi-release version prefix, which it keeps — see
+  [A `Resource` reports all three of the paths it has](#a-resource-reports-all-three-of-the-paths-it-has).
 * The sibling jarfiles in `BOOT-INF/lib/` are no longer pulled in. Name them too if they should be
   scanned: `enableClasspathEntries("app.jar!/BOOT-INF/classes", "app.jar!/BOOT-INF/lib/dep.jar")`.
 
@@ -1272,7 +1274,8 @@ Three things change for a resource beneath an automatically detected package roo
   `com/xyz/Widget.class`, rather than `BOOT-INF/classes/com/xyz/Widget.class`. This also changes for a
   package root inside a directory, which used to return the prefixed form even while naming the
   package root as the classpath element — so the path it returned was not relative to the element it
-  named.
+  named. A multi-release version prefix is still part of it, since that is where the entry is stored
+  within the package root.
 - `ScanResult#getClasspathURIs()` and `ScanResult#getClasspathFiles()` list the archive and the
   package root as separate entries. They already listed both URIs in 4.x, but only as two names for
   one element; they are now two elements, so the classpath element count grows by one per package
@@ -1298,6 +1301,58 @@ is what lets an application override a class of a library it bundles, and it is 
 
 This matters only when two classpath elements of the same archive hold a resource of the same name.
 `ScanResult#getClasspathURIs()` lists the same URIs it listed before, in a different order.
+
+### A `Resource` reports all three of the paths it has
+
+A resource has a path relative to each of three things, and 5.x can report all three. 4.x had the
+first two only, and the second was wrong for a resource that lay beneath both a package root and a
+multi-release version prefix: it returned the whole stored path, package root prefix included.
+
+For a resource stored at `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` in a jarfile
+whose package root is `BOOT-INF/classes/`:
+
+| Method | Path |
+| --- | --- |
+| `getPath()` | `com/xyz/Widget.class` |
+| `getPathRelativeToClasspathElement()` | `META-INF/versions/11/com/xyz/Widget.class` |
+| `getPathRelativeToContainer()` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` |
+
+`getPath()` is the logical path — the name the resource is addressed by, which corresponds to its
+package, and the one to pass to `ClassLoader#getResource(String)`. The other two are physical paths:
+where the resource is stored, within the classpath element and within the jarfile or directory that
+contains the classpath element. `getPathRelativeToContainer()` is new, as is
+`getPackageRootPrefix()`, which returns the prefix that separates the last two —
+`"BOOT-INF/classes/"` here, and the empty string when the classpath element is not a package root.
+
+`Resource` is also no longer abstract. It never had an abstract method: each kind of classpath
+element subclassed it only to supply the resource's path. Nothing could construct one before, since
+the constructor is not public, and nothing can now.
+
+### Multi-release versions are honored by default, under a name that says so
+
+The setting that controls multi-release jarfiles was named backwards in 4.x. Its default already
+served each entry in the newest version the running JVM can use, exactly as the JVM does, and
+`ClassGraph#enableMultiReleaseVersions()` turned that *off*, so that every version was reported under
+its literal `META-INF/versions/<N>/` path. That is why `enableClassInfo()` used to call
+`disableMultiReleaseVersions()` internally, which read as though class info disabled multi-release
+support when it does the opposite.
+
+The two methods now say what they do:
+
+- `enableMultiReleaseVersions()` asks for the JVM's behavior — each entry served in the highest
+  version that does not exceed the running JVM's major version, under its unversioned path — and is
+  the default.
+- `disableMultiReleaseVersions()` asks to see every stored version under its own versioned path. This
+  is what 4.x's `enableMultiReleaseVersions()` did, including implicitly disabling `enableClassInfo()`
+  and everything that depends on it.
+
+A scan that never touched the setting behaves exactly as it did. Code that called
+`enableMultiReleaseVersions()` must call `disableMultiReleaseVersions()` instead — the old call now
+asks for the opposite behavior, and compiles, so the compiler will not point this out.
+
+The same rename applies to `VfsSpec#enableMultiReleaseVersions()` and
+`VfsSpec#disableMultiReleaseVersions()`, and `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` is now
+`true`.
 
 ### A directory reports the module name that its manifest declares
 
@@ -1632,9 +1687,9 @@ the same things by URI, and `Vfs#openModule(String)` opens a module by name rath
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
-use is reported, unless the `Vfs` was constructed with multi-release versions enabled — settings are
-passed as a `VfsSpec`, whose setters chain, so
-`new Vfs(new VfsSpec().enableMultiReleaseVersions())`. The `Vfs` owns the file handles, memory
+use is reported, unless the `Vfs` was constructed with multi-release versioning disabled — settings
+are passed as a `VfsSpec`, whose setters chain, so
+`new Vfs(new VfsSpec().disableMultiReleaseVersions())`. The `Vfs` owns the file handles, memory
 mappings and temporary files behind everything it opened, so it must be closed, and it must stay open
 for as long as its entries are being read. It is also safe to use from many threads at once, unlike
 `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
