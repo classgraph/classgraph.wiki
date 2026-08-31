@@ -1282,6 +1282,23 @@ The archive that holds the package root stays on the classpath, since a classloa
 package root also loads the classes stored outside it. Nothing is scanned twice: the archive skips the
 subtree that the package root element covers.
 
+### A package root is scanned before the jarfiles of the lib dir
+
+A classpath element that declares a package root, entries in its manifest's `Class-Path` or
+`Bundle-ClassPath` attribute, and jarfiles in a lib dir now contributes them to the classpath in that
+order. 4.x added the lib jars and the manifest entries first, and the package root last.
+
+The new order is the order the classloader searches in. An earlier classpath element masks a later
+one, and a classloader that serves such an archive loads a class from the archive's own classes in
+preference to a copy of it in a bundled dependency: Tomcat looks in `WEB-INF/classes/` before
+`WEB-INF/lib/`, and Spring Boot's launcher looks in `BOOT-INF/classes/` before `BOOT-INF/lib/`. That
+is what lets an application override a class of a library it bundles, and it is the order in which a
+`ScanResult` now reports the two copies, so the first `Resource` in the list that
+`ScanResult#getResourcesWithPath(String)` returns is the one the classloader would load.
+
+This matters only when two classpath elements of the same archive hold a resource of the same name.
+`ScanResult#getClasspathURIs()` lists the same URIs it listed before, in a different order.
+
 ### A directory reports the module name that its manifest declares
 
 A jarfile whose manifest carries an `Automatic-Module-Name` attribute reports that name from
@@ -1339,6 +1356,12 @@ calls return** — copy it first if you need to modify it.
 
 ### Other behavior changes
 
+* **The class graph is traversed through a rejected class.** A rejected class is still left out of
+  every list the API returns, but the classes above it in the hierarchy are not: for `class Accepted
+  extends Rejected`, where `Rejected` is in a rejected package,
+  `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 5.x, where 4.x returned
+  the empty list. Rejecting a package now means "do not report these classes", rather than "stop
+  reading here", so rejecting an intermediate class no longer truncates everything above it.
 * **`enableURLScheme()` now rejects anything that is not a URL scheme.** 4.x only checked that the
   argument was at least two characters, so `enableURLScheme("s3:")` — written with its colon, an easy
   mistake — was accepted and then never matched anything. The argument must now be a scheme name as
