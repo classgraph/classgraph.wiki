@@ -1274,15 +1274,16 @@ Two things change for a resource beneath an automatically detected package root:
   one element; they are now two elements, so the classpath element count grows by one per package
   root found.
 
-The archive that holds the package root stays on the classpath, since a classloader that looks in a
-package root also loads the classes stored outside it. Nothing is scanned twice: the archive skips the
-subtree that the package root element covers.
+The archive that holds the package root stays on the classpath, since a jarfile can be built to be
+usable both ways — run as a Spring Boot application, and put on the classpath as an ordinary library.
+Nothing is scanned twice: the archive skips the subtree that the package root element covers.
 
-### A package root is scanned before the jarfiles of the lib dir
+### A package root, and the jarfiles it names, are scanned before the archive that holds them
 
 A classpath element that declares a package root, entries in its manifest's `Class-Path` or
 `Bundle-ClassPath` attribute, and jarfiles in a lib dir now contributes them to the classpath in that
-order. 4.x added the lib jars and the manifest entries first, and the package root last.
+order, and the root of the archive itself comes after all of them. 4.x scanned the archive first, then
+the lib jars and the manifest entries, and the package root last.
 
 The new order is the order the classloader searches in. An earlier classpath element masks a later
 one, and a classloader that serves such an archive loads a class from the archive's own classes in
@@ -1291,6 +1292,12 @@ preference to a copy of it in a bundled dependency: Tomcat looks in `WEB-INF/cla
 is what lets an application override a class of a library it bundles, and it is the order in which a
 `ScanResult` now reports the two copies, so the first `Resource` in the list that
 `ScanResult#getResourcesWithPath(String)` returns is the one the classloader would load.
+
+The root of the archive comes last because it is the one part of the archive that the classloader
+never looks in: Tomcat does not put the root of a war on its classpath at all. So a class that is
+stored both at the root of the archive and beneath its package root — which happens when the same jar
+is built to be run as an application and to be used as a library — is now reported from the package
+root, which is where the classloader would load it from. 4.x reported it from the root of the archive.
 
 This matters only when two classpath elements of the same archive hold a resource of the same name.
 `ScanResult#getClasspathURIs()` lists the same URIs it listed before, in a different order.
