@@ -4,6 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [Saying what to scan](#saying-what-to-scan)
 * [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
+* [Methods that call other methods for you](#methods-that-call-other-methods-for-you)
 * [Starting the scan](#starting-the-scan)
 
 ## Saying what to scan
@@ -217,6 +218,26 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
   * **`.removeTemporaryFilesAfterScan()`** causes temporary files (most often, nested jars that were extracted to temporary files) to be removed before the [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) is returned. You can use this if you need to scan many times, but don't want to wait until you call `ScanResult#close()` or the JVM shuts down before temporary files are cleaned up.
 * **Version:**
   * **`ClassGraph.getVersion()`** is a static method returning the version number of the ClassGraph library, or `"unknown"` if it could not be determined.
+
+## Methods that call other methods for you
+
+A few methods call another method for you, always for the same reason: without it, the call you made would have no effect at all. Nothing else is implied by any method -- in particular, no method enables a *source*, so a `ClassGraph` still scans nothing until you call `.enableClasspath()`, `.enableModules()` or one of the other methods that says where to scan.
+
+| Method | Also calls |
+| --- | --- |
+| `.enableAllInfo()` | `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.enableStaticFinalFieldConstantInitializerValues()`, `.ignoreClassVisibility()`, `.ignoreFieldVisibility()`, `.ignoreMethodVisibility()` |
+| `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.enableExternalClasses()`, `.ignoreClassVisibility()` | `.enableClassInfo()` |
+| `.ignoreFieldVisibility()`, `.enableStaticFinalFieldConstantInitializerValues()` | `.enableClassInfo()`, `.enableFieldInfo()` |
+| `.ignoreMethodVisibility()` | `.enableClassInfo()`, `.enableMethodInfo()` |
+| `.enableInterClassDependencies()` | `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.ignoreClassVisibility()`, `.ignoreFieldVisibility()`, `.ignoreMethodVisibility()` |
+| `.enableModules()` | `.enableSystemModules()`, `.enableNonSystemModules()` |
+| `.acceptPackages(...)`, `.acceptPackagesNonRecursive(...)`, `.rejectPackages(...)`, `.acceptClasses(...)`, `.rejectClasses(...)` | `.enableClassInfo()` |
+
+  > 💡 The last row is the one to know about: naming *packages* or *classes* turns on class scanning, because a package or class name is a thing only a classfile has. The path, jar and module filters -- `.acceptPaths()`, `.acceptPathsNonRecursive()`, `.rejectPaths()`, `.acceptJars()`, `.rejectJars()`, `.acceptModules()`, `.rejectModules()`, `.acceptClasspathElementsContainingResourcePath()`, `.rejectClasspathElementsContainingResourcePath()` -- call nothing, so use those to narrow a resource-only scan: `.acceptPaths("com/xyz/")` narrows the same directory tree that `.acceptPackages("com.xyz")` does, without turning on class scanning.
+
+Two more methods imply something, for the same "it would otherwise do nothing" reason, though there is no method of their own to call: `.enableModuleLayers(...)` and `.enableDetectedModuleLayers()` also enable the scanning of non-system modules, since naming a place to look for modules while scanning no kind of module would find nothing. (Add `.enableSystemModules()` if you want the system modules of those layers too.)
+
+Everything else changes only the one setting it names. In particular, `.enableSystemJars()`, `.enableSystemModules()` and `.disableRuntimeInvisibleAnnotations()` do **not** enable class info (they did in 4.x -- see the [porting guide](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x#methods-that-no-longer-call-other-methods-for-you)), and `.enableModuleLayers(...)` replaces the module layers that would otherwise be scanned rather than adding to them.
 
 ## Starting the scan
 

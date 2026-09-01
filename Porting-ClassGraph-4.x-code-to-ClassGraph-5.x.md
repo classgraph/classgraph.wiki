@@ -882,6 +882,49 @@ a transitive dependency of your project, and the JVM ignores annotations whose t
 
 **This is the step the compiler cannot do for you.** Each item below names what to search for.
 
+### Methods that no longer call other methods for you
+
+Three 4.x methods turned on more than they said. They now change only what they name, so if you were
+relying on the side effect, add the call yourself:
+
+| Method | What it also called in 4.x | What to add in 5.x |
+| --- | --- | --- |
+| `disableRuntimeInvisibleAnnotations()` | `enableClassInfo()` | `enableAnnotationInfo()` if you want annotations read at all -- this method only narrows *which* annotations are read, and has no effect without it |
+| `enableSystemJarsAndModules()` | `enableClassInfo()` | `enableClassInfo()`, alongside the `enableSystemJars()` / `enableSystemModules()` it has become |
+| `enableSystemModules()`, `enableNonSystemModules()`, `enableModules()` | the module layers visible to the caller were always added as a source, even when `overrideModuleLayers(...)` had named layers | `enableDetectedModuleLayers()`, if you name layers with `enableModuleLayers(...)` and want the visible layers scanned as well |
+
+The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist*` called
+`accept*`/`reject*`, and `enableRealtimeLogging()` called `verbose()` -- see
+[Step 3](#step-3-rename-the-deprecated-methods).
+
+### Methods that do still call other methods for you
+
+Everywhere a method still calls another, it is because the call you made would otherwise have no
+effect at all. This is unchanged from 4.x, and is listed here so that the whole set is in one place:
+
+| Method | Also calls |
+| --- | --- |
+| `enableAllInfo()` | `enableClassInfo()`, `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `enableStaticFinalFieldConstantInitializerValues()`, `ignoreClassVisibility()`, `ignoreFieldVisibility()`, `ignoreMethodVisibility()` |
+| `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `enableExternalClasses()`, `ignoreClassVisibility()` | `enableClassInfo()` |
+| `ignoreFieldVisibility()`, `enableStaticFinalFieldConstantInitializerValues()` | `enableClassInfo()`, `enableFieldInfo()` |
+| `ignoreMethodVisibility()` | `enableClassInfo()`, `enableMethodInfo()` |
+| `enableInterClassDependencies()` | `enableClassInfo()`, `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `ignoreClassVisibility()`, `ignoreFieldVisibility()`, `ignoreMethodVisibility()` |
+| `enableModules()` | `enableSystemModules()`, `enableNonSystemModules()` (new in 5.x, along with the two methods it calls) |
+| `acceptPackages(...)`, `acceptPackagesNonRecursive(...)`, `rejectPackages(...)`, `acceptClasses(...)`, `rejectClasses(...)` | `enableClassInfo()` |
+
+The path, jar and module filters call nothing: `acceptPaths()`, `acceptPathsNonRecursive()`,
+`rejectPaths()`, `acceptJars()`, `rejectJars()`, `acceptModules()`, `rejectModules()`,
+`acceptClasspathElementsContainingResourcePath()` and
+`rejectClasspathElementsContainingResourcePath()` narrow a resource-only scan without turning on class
+scanning, where naming a package or a class turns it on.
+
+Two methods imply something without having a method of their own to call: `enableModuleLayers(...)` and
+`enableDetectedModuleLayers()` also enable the scanning of non-system modules, since naming a place to
+look for modules while scanning no kind of module would find nothing.
+
+`ClasspathFinder` follows the same rules, and has only one such method: `enableModules()` calls
+`enableSystemModules()` and `enableNonSystemModules()`.
+
 ### `getSuperclass()` now returns `Object` rather than null
 
 4.x hid `java.lang.Object` from the class graph. 5.x does not, which changes four things:
@@ -1476,14 +1519,16 @@ calls return** — copy it first if you need to modify it.
 
   This holds for the whole `accept`/`reject` family: they only narrow what the `enable` methods
   enabled. `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says
-  "out of what you are scanning, ignore this". Neither ever adds anything to the scan. In 4.x this was
+  "out of what you are scanning, ignore this". Neither ever enables a source. (Naming a package or a
+  class does call `enableClassInfo()` for you, since a package or class name is a thing only a
+  classfile has — see
+  [methods that do still call other methods for you](#methods-that-do-still-call-other-methods-for-you).)
+  In 4.x this was
   easy to miss, because the classpath was always scanned whether you asked for it or not, so an
   `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
-* **`disableRuntimeInvisibleAnnotations()` no longer enables class info.** It is a narrowing method,
-  like the `accept`/`reject` family: it says which annotations not to read, and in 4.x it also called
-  `enableClassInfo()`, so it could turn a resource-only scan into a class scan. It now changes only
-  what it names, and takes effect only once `enableAnnotationInfo()` has asked for annotations to be
-  read at all.
+* **`disableRuntimeInvisibleAnnotations()` no longer enables class info**, and neither do the methods
+  that `enableSystemJarsAndModules()` has become — see
+  [methods that no longer call other methods for you](#methods-that-no-longer-call-other-methods-for-you).
 * **A jar on the traditional classpath is no longer turned into an automatic module merely from its
   filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
   4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
