@@ -46,7 +46,7 @@ public class BuildTimeScan {
         try (ScanResult scanResult = new ClassGraph()
                     .enableClasspath()
                     .acceptPackages(SCAN_ROOT)
-                    .enableAllInfo()
+                    .enableClassInfo().enableAnnotationInfo()
                     .scan()) {
             try (PrintWriter writer = new PrintWriter(outputFile)) {
                 for (String className :
@@ -192,7 +192,7 @@ afterEvaluate { project ->
                 // [Configure your ClassGraph instance here]
                 .enableClasspathEntries(classPackageRoot)
                 .acceptPackages(packageToScan)
-                .enableAllInfo()
+                .enableClassInfo().enableAnnotationInfo()
                  // .verbose()
                 .scan()
                 .withCloseable { scanResult ->
@@ -298,6 +298,7 @@ public class MyRegistry {
         // builder is not the module graph of your application
         ClassGraph classGraph = new ClassGraph()
                 .acceptPackages("com.xyz")
+                .enableClassInfo()
                 .enableAnnotationInfo()
                 .enableMethodInfo();
         if (classpath != null) {
@@ -425,4 +426,4 @@ So scanning external classfiles at image runtime is useful for reading metadata,
 | Image runtime, `enableClasspath()` only | **No** (image has no classpath) | n/a |
 | Image runtime, `enableClasspathEntries` to classfiles on disk | **Yes** | Only if the class is in the image and in `reflect-config.json` |
 
-Note that no module source (`enableModules()`, `enableNonSystemModules()`, `enableSystemModules()` or `enableModuleLayers(...)`) should be enabled in any of these cases, since the module graph of the image builder is not the module graph of your application. Nothing is scanned unless it is enabled, so simply leave those calls out -- see [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
+Note that no module source (`enableNonSystemModules()` or `enableSystemModules()`) should be enabled in any of these cases, since the module graph of the image builder is not the module graph of your application. Nothing is scanned unless it is enabled, so simply leave those calls out -- see [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).

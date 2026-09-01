@@ -43,7 +43,7 @@ For example, to check the result type of a method:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableAllInfo()
+        .enableClassInfo().enableMethodInfo()
         .acceptPackages(packageName).scan()) {
     ClassInfo classInfo = scanResult.getClassInfo(className);
     MethodInfoList methodInfoList = classInfo.getMethodInfo(methodName);
@@ -85,7 +85,8 @@ public class TestReadingTypeArgs {
     public static void main(String[] args) {
         try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
                 .acceptPackages(TestReadingTypeArgs.class.getPackage().getName())
-                .enableAllInfo().scan()) {
+                .enableClassInfo().enableMethodInfo().ignoreClassVisibility()
+                .ignoreMethodVisibility().scan()) {
             ClassInfo bClass = scanResult.getClassInfo(B.class.getName());
             MethodInfo aMethodInfo = bClass.getMethodInfo("a").get(0);
             MethodTypeSignature aType = aMethodInfo.getTypeSignatureOrTypeDescriptor();

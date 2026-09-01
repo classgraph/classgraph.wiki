@@ -74,11 +74,17 @@ named, which is what 4.x's `add*` methods did. There is never a second overload 
 name that changes the meaning of the call, which is the reason for the rename: in 4.x the difference
 between "instead of" and "as well as" was carried by the method name, and was easy to get wrong.
 
-`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module
-to scan, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the
-common case, they search the module layers visible to the caller if you name no layers of your own;
-name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless you
-call `enableDetectedModuleLayers()` too.
+`enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where
+to look for them. They search the module layers visible to the caller if you name no layers of your
+own; name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless
+you call `enableDetectedModuleLayers()` too. There is no `enableModules()` in 5.x -- it existed only
+to call the other two, which [all configuration is explicit](#all-configuration-is-explicit) no longer
+allows -- so write `.enableSystemModules().enableNonSystemModules()` if you want both kinds.
+
+Because the layer methods say only *where* to look, `enableModuleLayers(...)`,
+`enableDetectedModuleLayers()` and `ignoreParentModuleLayers()` do nothing unless a kind of module is
+enabled as well, and a scan that calls one of them without `enableSystemModules()` or
+`enableNonSystemModules()` is refused.
 
 The 4.x methods map across as follows:
 
@@ -90,7 +96,7 @@ The 4.x methods map across as follows:
 | `addClassLoader(cl)` | `.enableClassLoaders(cl).enableClasspath()` |
 | `overrideModuleLayers(layer...)` | `.enableModuleLayers(layer...)` |
 | `addModuleLayer(layer)` | `.enableModuleLayers(layer).enableDetectedModuleLayers()` |
-| `disableModuleScanning()` | enable no module source and no kind of module: leave out `.enableModules()` / `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` / `.enableDetectedModuleLayers()` |
+| `disableModuleScanning()` | enable no module source and no kind of module: leave out `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` / `.enableDetectedModuleLayers()` |
 | `enableSystemJarsAndModules()` | `.enableSystemJars()` for the JRE's own `lib`/`ext` jars, `.enableSystemModules()` for system modules -- see [`acceptLibOrExtJars()` and `rejectLibOrExtJars()`](#acceptliborextjars-and-rejectliborextjars) |
 | `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source |
 
@@ -500,7 +506,7 @@ The natural classloader to hold is the one you scanned with:
 ```java
 try (URLClassLoader classLoader = new URLClassLoader(urls);
         ScanResult scanResult = new ClassGraph().enableClassLoaders(classLoader)
-                .enableAllInfo().scan()) {
+                .enableClassInfo().scan()) {
     ClassInfo classInfo = scanResult.getClassInfo("com.xyz.Widget");
     Class<?> cls = Class.forName(classInfo.getName(), false, classLoader);
 }
@@ -882,48 +888,67 @@ a transitive dependency of your project, and the JVM ignores annotations whose t
 
 **This is the step the compiler cannot do for you.** Each item below names what to search for.
 
-### Methods that no longer call other methods for you
+### All configuration is explicit
 
-Three 4.x methods turned on more than they said. They now change only what they name, so if you were
-relying on the side effect, add the call yourself:
+**No configuration method in 5.x calls another configuration method.** In 4.x many of them did, so a
+scan often got information it had not asked for, and the cost of collecting it was invisible. In 5.x
+every option changes exactly the one thing it names, which means every option you rely on has to be
+called for by name.
 
-| Method | What it also called in 4.x | What to add in 5.x |
-| --- | --- | --- |
-| `disableRuntimeInvisibleAnnotations()` | `enableClassInfo()` | `enableAnnotationInfo()` if you want annotations read at all -- this method only narrows *which* annotations are read, and has no effect without it |
-| `enableSystemJarsAndModules()` | `enableClassInfo()` | `enableClassInfo()`, alongside the `enableSystemJars()` / `enableSystemModules()` it has become |
-| `enableSystemModules()`, `enableNonSystemModules()`, `enableModules()` | the module layers visible to the caller were always added as a source, even when `overrideModuleLayers(...)` had named layers | `enableDetectedModuleLayers()`, if you name layers with `enableModuleLayers(...)` and want the visible layers scanned as well |
+Two 4.x methods existed only to call other methods, and are gone:
 
-The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist*` called
-`accept*`/`reject*`, and `enableRealtimeLogging()` called `verbose()` -- see
-[Step 3](#step-3-rename-the-deprecated-methods).
-
-### Methods that do still call other methods for you
-
-Everywhere a method still calls another, it is because the call you made would otherwise have no
-effect at all. This is unchanged from 4.x, and is listed here so that the whole set is in one place:
-
-| Method | Also calls |
+| ClassGraph 4.x | ClassGraph 5.x |
 | --- | --- |
-| `enableAllInfo()` | `enableClassInfo()`, `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `enableStaticFinalFieldConstantInitializerValues()`, `ignoreClassVisibility()`, `ignoreFieldVisibility()`, `ignoreMethodVisibility()` |
+| `enableAllInfo()` | `.enableClassInfo().enableFieldInfo().enableMethodInfo().enableAnnotationInfo().enableStaticFinalFieldConstantInitializerValues().ignoreClassVisibility().ignoreFieldVisibility().ignoreMethodVisibility()` -- or, far better, just the ones your queries actually use |
+| `enableModules()` (on `ClassGraph` and on `ClasspathFinder`) | `.enableSystemModules().enableNonSystemModules()` -- or just the kind you want |
+
+Everything else that used to be called for you now has to be written out. Each row of the following
+table lists what a 4.x call quietly turned on, and what to add alongside it in 5.x:
+
+| Method | What it also called in 4.x |
+| --- | --- |
 | `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `enableExternalClasses()`, `ignoreClassVisibility()` | `enableClassInfo()` |
 | `ignoreFieldVisibility()`, `enableStaticFinalFieldConstantInitializerValues()` | `enableClassInfo()`, `enableFieldInfo()` |
 | `ignoreMethodVisibility()` | `enableClassInfo()`, `enableMethodInfo()` |
 | `enableInterClassDependencies()` | `enableClassInfo()`, `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`, `ignoreClassVisibility()`, `ignoreFieldVisibility()`, `ignoreMethodVisibility()` |
-| `enableModules()` | `enableSystemModules()`, `enableNonSystemModules()` (new in 5.x, along with the two methods it calls) |
+| `disableRuntimeInvisibleAnnotations()` | `enableClassInfo()` -- and it needs `enableAnnotationInfo()`, since it only narrows *which* annotations are read |
+| `enableSystemJarsAndModules()` | `enableClassInfo()`, alongside the `enableSystemJars()` / `enableSystemModules()` it has become |
 | `acceptPackages(...)`, `acceptPackagesNonRecursive(...)`, `rejectPackages(...)`, `acceptClasses(...)`, `rejectClasses(...)` | `enableClassInfo()` |
+| `enableModuleLayers(...)`, `enableDetectedModuleLayers()` | the scanning of non-system modules |
+| `enableSystemModules()`, `enableNonSystemModules()` | the module layers visible to the caller were always searched, even when `overrideModuleLayers(...)` had named layers -- add `enableDetectedModuleLayers()` if you name layers and want the visible ones searched too |
+| `enableRealtimeLogging()` | `verbose()` |
 
-The path, jar and module filters call nothing: `acceptPaths()`, `acceptPathsNonRecursive()`,
-`rejectPaths()`, `acceptJars()`, `rejectJars()`, `acceptModules()`, `rejectModules()`,
-`acceptClasspathElementsContainingResourcePath()` and
-`rejectClasspathElementsContainingResourcePath()` narrow a resource-only scan without turning on class
-scanning, where naming a package or a class turns it on.
+`enableInterClassDependencies()` is the row most likely to change what a scan returns. In 4.x it
+turned on the reading of fields, methods and annotations, so the dependency graph included the types
+those members name. In 5.x it reads the constant pool of each class and nothing else unless you ask:
+add `enableFieldInfo()`, `enableMethodInfo()` and `enableAnnotationInfo()` to get the 4.x graph back.
 
-Two methods imply something without having a method of their own to call: `enableModuleLayers(...)` and
-`enableDetectedModuleLayers()` also enable the scanning of non-system modules, since naming a place to
-look for modules while scanning no kind of module would find nothing.
+An option that is only ever read by another option is refused rather than silently ignored: calling it
+without the option that reads it makes `scan()` throw `IllegalArgumentException`, naming both methods.
 
-`ClasspathFinder` follows the same rules, and has only one such method: `enableModules()` calls
-`enableSystemModules()` and `enableNonSystemModules()`.
+```java
+new ClassGraph().enableClasspath().ignoreMethodVisibility().scan();
+// java.lang.IllegalArgumentException: ClassGraph#ignoreMethodVisibility() has no effect
+//     unless ClassGraph#enableMethodInfo() is also called
+```
+
+The options this applies to are `enableFieldInfo()`, `enableMethodInfo()`, `enableAnnotationInfo()`,
+`ignoreClassVisibility()`, `enableInterClassDependencies()` and `enableExternalClasses()` (which need
+`enableClassInfo()`); `ignoreFieldVisibility()` and
+`enableStaticFinalFieldConstantInitializerValues()` (which need `enableFieldInfo()`);
+`ignoreMethodVisibility()` (which needs `enableMethodInfo()`);
+`disableRuntimeInvisibleAnnotations()` (which needs `enableAnnotationInfo()`);
+`enableRealtimeLogging()` (which needs `verbose()`); and `enableModuleLayers(...)`,
+`enableDetectedModuleLayers()` and `ignoreParentModuleLayers()` (which need `enableSystemModules()` or
+`enableNonSystemModules()`). `ClasspathFinder#find()` enforces the module layer rule the same way.
+
+The `accept`/`reject` methods are deliberately not covered by that check: they only narrow a scan, so
+a filter for something that was never enabled is not an error -- it simply matches nothing, exactly as
+`acceptPaths()` always has.
+
+The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist*` called
+`accept*`/`reject*`, and `enableRealtimeLogging()` called `verbose()` -- see
+[Step 3](#step-3-rename-the-deprecated-methods).
 
 ### `getSuperclass()` now returns `Object` rather than null
 
@@ -1181,8 +1206,8 @@ glob, or a type signature string that does not parse.
 ⚠️ **`PackageInfo` and `ModuleInfo` are new to the "Please call `enableAnnotationInfo()`" guard.** In
 4.x, asking a package or module for its annotations without having enabled annotation info returned an
 empty list, so a forgotten call looked like a package with no annotations. It now throws. If your code
-reads package or module annotations, make sure `enableAnnotationInfo()` (or `enableAllInfo()`) is
-called before `scan()`.
+reads package or module annotations, make sure `enableClassInfo()` and `enableAnnotationInfo()` are
+both called before `scan()`.
 
 ### `toString()` output has changed
 
@@ -1513,22 +1538,21 @@ calls return** — copy it first if you need to modify it.
   pass `URL`s, `URI`s, `Path`s or a classloader.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
   `acceptModules("jdk.compiler")` on its own still finds nothing — pair it with `enableSystemModules()`
-  here, or with whichever of `enableModules()`, `enableNonSystemModules()` or
-  `enableModuleLayers(...)` names the source the module comes from. This is the same rule as
+  here, or with whichever of `enableNonSystemModules()` or `enableModuleLayers(...)` names the source
+  the module comes from. This is the same rule as
   `acceptPackages()`, which has never enabled a classpath source either.
 
   This holds for the whole `accept`/`reject` family: they only narrow what the `enable` methods
   enabled. `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says
-  "out of what you are scanning, ignore this". Neither ever enables a source. (Naming a package or a
-  class does call `enableClassInfo()` for you, since a package or class name is a thing only a
-  classfile has — see
-  [methods that do still call other methods for you](#methods-that-do-still-call-other-methods-for-you).)
-  In 4.x this was
+  "out of what you are scanning, ignore this". Neither ever enables a source, and neither enables
+  class scanning: `acceptPackages("com.xyz")` and `acceptClasses("com.xyz.Widget")` called
+  `enableClassInfo()` for you in 4.x, and no longer do — a package is just another way of writing a
+  directory path, and naming one narrows a resource-only scan just as `acceptPaths()` does. In 4.x this was
   easy to miss, because the classpath was always scanned whether you asked for it or not, so an
   `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
-* **`disableRuntimeInvisibleAnnotations()` no longer enables class info**, and neither do the methods
-  that `enableSystemJarsAndModules()` has become — see
-  [methods that no longer call other methods for you](#methods-that-no-longer-call-other-methods-for-you).
+* **No configuration method enables another one.** `disableRuntimeInvisibleAnnotations()` no longer
+  enables class info, and neither do the methods that `enableSystemJarsAndModules()` has become — see
+  [all configuration is explicit](#all-configuration-is-explicit).
 * **A jar on the traditional classpath is no longer turned into an automatic module merely from its
   filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
   4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
@@ -1705,7 +1729,7 @@ non-system, and the module path switches the JVM was launched with:
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation());
     }
@@ -1715,7 +1739,7 @@ try (Classpath classpath = new ClasspathFinder()
 `ClasspathFinder` obeys the same
 [nothing is searched unless it is enabled](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled)
 rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath`,
-`enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`, `enableModules`,
+`enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`,
 `enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `enableDetectedModuleLayers`,
 `registerClassLoaderHandler`,
 `enableURLScheme`, `disableURLScheme`, `verbose`), and finds classpath elements from the same custom
@@ -1795,7 +1819,7 @@ had to be worked around by naming its classpath entries by hand:
 try (ScanResult scanResult = new ClassGraph()
         .registerClassLoaderHandler(new MyClassLoaderHandler())
         .enableClasspath()
-        .enableAllInfo()
+        .enableClassInfo()
         .scan()) {
     // ...
 }

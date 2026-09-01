@@ -25,7 +25,7 @@ If you already depend on `classgraph`, you have this library too: `classgraph` d
 ```java
 import io.github.classgraph.classpath.*;
 
-try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSystemModules().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation() + " (from " + entry.getClassLoaderName() + ")");
     }
@@ -39,7 +39,7 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules
 
 ```java
 List<String> locations;
-try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSystemModules().find()) {
     locations = classpath.getLocations();
 }
 ```
@@ -55,7 +55,7 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules
 
 Calling **only** the varargs method searches only what it names, and nothing from the environment. Calling **both** searches the environment as well as what you named. There is never a second overload of the same method name that changes the meaning of the call.
 
-`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to search for, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the common case, they search the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless you call `enableDetectedModuleLayers()` too.
+`enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to search for, not where to look for them. They search the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless you call `enableDetectedModuleLayers()` too.
 
 Each call adds to the end of the list of things to search, so classpath sources are reported in the order the calls were made. Modules always come first, whatever order they were enabled in, since that is the order in which the JVM resolves a class.
 
@@ -101,9 +101,10 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `registerClassLoaderHandler(ClassLoaderHandler handler)` | Teach this library how to read the classpath out of a classloader that it does not already know about. Registered handlers are offered each classloader before the built-in handlers are, so a registered handler can also override a built-in one. When more than one handler can handle the same classloader, only the handlers that name the most specific classloader class are used, except that a handler you registered is never dropped this way. See [writing a `ClassLoaderHandler`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance) for an example. |
 | `enableSystemModules()` | Search the modules supplied by the running JVM, as identified by `ModuleFinder.ofSystem()`, in the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
 | `enableNonSystemModules()` | Search the non-system modules of those same layers. |
-| `enableModules()` | Both of the above: it calls `enableSystemModules()` and `enableNonSystemModules()` for you. This is the only method that calls another; every other method changes only the setting it names, except that `enableModuleLayers(...)` and `enableDetectedModuleLayers()` also enable the searching of non-system modules, since naming a place to look for modules while searching for no kind of module would find nothing. |
-| `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. The named layers replace the visible ones, so `enableSystemModules()`, `enableNonSystemModules()` and `enableModules()` then apply to the named layers. |
-| `enableDetectedModuleLayers()` | Search the module layers visible from the caller as well as any named by `enableModuleLayers(...)`. Only needed alongside `enableModuleLayers(...)`: the visible layers are searched anyway when a kind of module is enabled and no layer is named. |
+| `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. The named layers replace the visible ones, so `enableSystemModules()` and `enableNonSystemModules()` then apply to the named layers. This says only *where* to look for modules, so it has no effect, and `find()` throws `IllegalArgumentException`, unless `enableSystemModules()` or `enableNonSystemModules()` is also called. |
+| `enableDetectedModuleLayers()` | Search the module layers visible from the caller as well as any named by `enableModuleLayers(...)`. Only needed alongside `enableModuleLayers(...)`: the visible layers are searched anyway when a kind of module is enabled and no layer is named. Like `enableModuleLayers(...)`, it has no effect, and `find()` throws, unless `enableSystemModules()` or `enableNonSystemModules()` is also called. |
+
+**No configuration method calls another configuration method**: every method changes exactly the one setting it names, so each option you rely on has to be called for by name. An option that is only read by another option -- the three module layer methods above, which say where to look for modules but not which kind to look for -- is refused by `find()` with an `IllegalArgumentException` naming both methods, rather than being silently ignored.
 
 ## Classpath
 
@@ -141,7 +142,7 @@ One element of the classpath: a directory or a jarfile that classes and resource
 ### Reading a classpath element
 
 ```java
-try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules().find()) {
+try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSystemModules().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath) {
         for (VfsEntry resource : entry.open(vfs)) {

@@ -4,7 +4,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 * [Saying what to scan](#saying-what-to-scan)
 * [Configuring the `ClassGraph` instance](#configuring-the-classgraph-instance)
-* [Methods that call other methods for you](#methods-that-call-other-methods-for-you)
+* [All configuration is explicit](#all-configuration-is-explicit)
 * [Starting the scan](#starting-the-scan)
 
 ## Saying what to scan
@@ -29,7 +29,7 @@ The methods that say *where* to scan come in pairs. **The method with no argumen
 
 So calling **only** the varargs method scans only what it names, and nothing from the environment -- this is how 4.x's `overrideClasspath()` and `overrideClassLoaders()` are now written. Calling **both** scans the environment as well as what you named, which is how 4.x's `addClassLoader()` and `addModuleLayer()` are now written. There is never a second overload of the same method name that changes the meaning of the call.
 
-`.enableModules()`, `.enableSystemModules()` and `.enableNonSystemModules()` say which *kinds* of module to scan, not where to look for them. To save you calling `.enableDetectedModuleLayers()` as well in the common case, they scan the module layers that are visible to the caller if you name no layers of your own; name a layer with `.enableModuleLayers(...)`, and only the layers you named are scanned, unless you call `.enableDetectedModuleLayers()` too.
+`.enableSystemModules()` and `.enableNonSystemModules()` say which *kinds* of module to scan, not where to look for them. They scan the module layers that are visible to the caller if you name no layers of your own; name a layer with `.enableModuleLayers(...)`, and only the layers you named are scanned, unless you call `.enableDetectedModuleLayers()` too.
 
 Each call adds to the end of the list of things to scan, so classpath sources are scanned in the order the calls were made. **Modules are always scanned before all of them**, whatever order they were enabled in, since that is the order in which the JVM resolves a class: a module is searched before the classpath, and even before a classloader delegates to its parent.
 
@@ -44,24 +44,23 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 * **Logging:**
   * **`.verbose()`** enables verbose logging. ClassGraph builds its own hierarchical log tree while scanning, and writes it out at the end of the scan to a `java.util.logging.Logger` named `io.github.classgraph.ClassGraph`, at level `INFO`. Configure that logger in your logging framework to see the output. The output can be large, and logging significantly increases the time and memory needed to scan, so this is for debugging only.
   * **`.verbose(boolean verbose)`** enables verbose logging only if the parameter is `true`, so that logging can be switched on by a flag without an `if` statement.
-  * **`.enableRealtimeLogging()`** calls `.verbose()`, then causes all future log output to be written out as it is generated, rather than only in the log tree at the end of the scan. This can be useful for debugging issues where scanning is somehow getting stuck or taking much longer than expected.
+  * **`.enableRealtimeLogging()`** causes all future log output to be written out as it is generated, rather than only in the log tree at the end of the scan. It says *when* the log is written rather than turning logging on, so it has no effect, and `.scan()` is refused, unless `.verbose()` is also called. Note that this is a global setting, not a per-instance one, since the log is written by shared code. This can be useful for debugging issues where scanning is somehow getting stuck or taking much longer than expected.
 * **Enabling class scanning:**
-  > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. (Accepting packages or classes also implicitly calls `.enableClassInfo()`, see below.)
+  > 💡 By default, classfiles are not scanned. You must call one or more of the methods below to enable classfile scanning. Accepting packages or classes does not enable it -- a package name is just another way of writing a directory path.
 
-  > 💡 If you only need to scan resources files, and not classes, then for speed, you should not call any of the following methods. You should also use `.acceptPaths()` rather than `.acceptPackages()`, so that classfile scanning is not enabled.
+  > 💡 If you only need to scan resource files, and not classes, then for speed, you should not call any of the following methods.
 
   > 💡 **Important:** to be able to scan classes or resources in a package, the package must [`export` itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#exporting-your-module-to-classgraph-scanning-classes-in-modules).
-  * **`.enableAllInfo()`** calls each of the eight `.enable...()` / `.ignore...()` methods listed immediately below, for convenience, enabling all relevant [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo) and [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects to be created from the classfiles for accepted classes, for both public and non-public classes, fields, methods and annotations.
-    > 💡 If you need to scan classfiles, but don't necessarily know yet what information about classes, methods, fields or annotations you might need, or you don't care too much about speed, always call `.enableAllInfo()`, to save yourself any surprises where classes, fields, methods or annotations end up missing from results. Once you decide to optimize for performance, you can instead call just the individual methods you need from the following list, to increase scanning speed.
-    * **`.enableClassInfo()`** enables the scanning of classes.
-      * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
-        > 💡 As noted above, in modular (JPMS / Project Jigsaw) projects, the classes in a package are not visible to ClassGraph unless the package or module [`export`s itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#exporting-your-module-to-classgraph-scanning-classes-in-modules).
-    * **`.enableFieldInfo()`** enables the scanning of fields within classes.
-      * **[`.ignoreFieldVisibility()`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#the-effect-of-ignorefieldvisibility)** ignores field visibility modifiers (by default only public fields are scanned).
-      * **`.enableStaticFinalFieldConstantInitializerValues()`** enables the scanning of constant initializer values assigned to static final fields in classes. These can be obtained from the [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) object for the field, by calling `FieldInfo#getConstantInitializerValue()`. Note that only primitive-typed or `String`-typed initializer values are stored as initializer constants. Some languages (like Kotlin) may store constant initializer values for non-static / non-final fields (and these can be discovered by these methods), but technically this does not conform to the classfile spec, so you should not rely on this behavior not changing in future versions of the compiler.
-    * **`.enableMethodInfo()`** enables the scanning of methods within classes.
-      * **[`.ignoreMethodVisibility()`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#the-effect-of-ignoremethodvisibility)** ignores method visibility modifiers (by default only public methods are scanned).
-    * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
+  * **Classfile scanning is off until you ask for it, one kind of information at a time.** Each of the methods below enables exactly what it names and nothing else, so a nested method has no effect unless the method it is nested under is called too -- `.ignoreMethodVisibility()` without `.enableMethodInfo()`, for instance, is refused by `.scan()`. See [All configuration is explicit](#all-configuration-is-explicit).
+  * **`.enableClassInfo()`** enables the scanning of classes.
+    * **`.ignoreClassVisibility()`** ignores class visibility modifiers (by default only public classes are scanned).
+      > 💡 As noted above, in modular (JPMS / Project Jigsaw) projects, the classes in a package are not visible to ClassGraph unless the package or module [`export`s itself to the world or to ClassGraph](https://github.com/classgraph/classgraph/wiki#exporting-your-module-to-classgraph-scanning-classes-in-modules).
+  * **`.enableFieldInfo()`** enables the scanning of fields within classes.
+    * **[`.ignoreFieldVisibility()`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#the-effect-of-ignorefieldvisibility)** ignores field visibility modifiers (by default only public fields are scanned).
+    * **`.enableStaticFinalFieldConstantInitializerValues()`** enables the scanning of constant initializer values assigned to static final fields in classes. These can be obtained from the [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) object for the field, by calling `FieldInfo#getConstantInitializerValue()`. Note that only primitive-typed or `String`-typed initializer values are stored as initializer constants. Some languages (like Kotlin) may store constant initializer values for non-static / non-final fields (and these can be discovered by these methods), but technically this does not conform to the classfile spec, so you should not rely on this behavior not changing in future versions of the compiler.
+  * **`.enableMethodInfo()`** enables the scanning of methods within classes.
+    * **[`.ignoreMethodVisibility()`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#the-effect-of-ignoremethodvisibility)** ignores method visibility modifiers (by default only public methods are scanned).
+  * **`.enableAnnotationInfo()`** enables the scanning of annotations (class annotations, method annotations, method parameter annotations, and field annotations).
 * **Accepting / rejecting:** If no accept criteria are provided, all packages/paths are scanned.
   > 🛑 **The `accept` and `reject` methods only narrow what the `enable` methods enabled; neither of them adds anything to the scan.** `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says "out of what you are scanning, ignore this". So `new ClassGraph().acceptPackages("com.xyz").scan()` scans nothing at all, because no source of classes was enabled -- see [Saying what to scan](#saying-what-to-scan).
   > 💡 **If no packages, classes or paths are accepted, then everything is accepted, i.e. all packages or paths that were enabled for scanning are scanned.**
@@ -106,7 +105,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       > 💡 Only the leafname of the jar should be provided, not the full path.
   * **Modules:**
     * **`.acceptModules(String... moduleNames)`** accepts specific modules for scanning. If no accept is provided, every module of an enabled kind is scanned. May include a glob wildcard (`*`).
-      > 🛑 Accepting a module by name does not enable a module source: nothing is scanned from any module unless `.enableModules()`, `.enableSystemModules()`, `.enableNonSystemModules()` or `.enableModuleLayers()` is also called. Accepting a system module by name therefore needs `.enableSystemModules()`, which is what makes modules supplied by the running JVM (as identified by `ModuleFinder.ofSystem()`) eligible at all.
+      > 🛑 Accepting a module by name does not enable a module source: nothing is scanned from any module unless `.enableSystemModules()` or `.enableNonSystemModules()` is also called. Accepting a system module by name therefore needs `.enableSystemModules()`, which is what makes modules supplied by the running JVM (as identified by `ModuleFinder.ofSystem()`) eligible at all.
     * **`.rejectModules(String... moduleNames)`** rejects modules that should not be scanned. May include a glob wildcard (`*`). A rejected module is not even read from to complete the class graph.
   * **Classpath elements containing named resources:**
     * **`.acceptClasspathElementsContainingResourcePath(String... paths)`** accepts classpath elements that contain a resource with a specific path. For example, this can be used to scan only classpath elements that contain a specific configuration file.
@@ -190,7 +189,7 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
       ```java
       try (ScanResult scanResult = new ClassGraph()
               .registerClassLoaderHandler(new MyClassLoaderHandler())
-              .enableClasspath().enableAllInfo().scan()) {
+              .enableClasspath().enableClassInfo().scan()) {
           // ...
       }
       ```
@@ -198,10 +197,9 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
     > 💡 (See also `.acceptModules(moduleName)` / `.rejectModules(moduleName)`)
     * **`.enableSystemModules()`** scans the modules supplied by the running JVM, as identified by `ModuleFinder.ofSystem()`, in the module layers that are visible from the caller: the layers of the classes on the call stack, and the boot layer.
     * **`.enableNonSystemModules()`** scans the non-system modules of those same layers. This is what almost every application wants.
-    * **`.enableModules()`** scans the modules of both kinds, i.e. it is `.enableSystemModules().enableNonSystemModules()`.
-    * **`.enableModuleLayers(ModuleLayer... moduleLayers)`** scans the non-system modules of the given module layers, and of their parent layers, rather than of the module layers that are visible from the caller. Use this if you define your own `ModuleLayer` but the scanning code is not running within it. The given layers replace the visible ones, so `.enableSystemModules()`, `.enableNonSystemModules()` and `.enableModules()` then apply to the given layers -- call `.enableSystemModules()` as well to include the system modules of the given layers.
-    * **`.enableDetectedModuleLayers()`** scans the module layers that are visible from the caller as well as any named by `.enableModuleLayers(...)`. This is only needed alongside `.enableModuleLayers(...)`, since the visible layers are scanned anyway when a kind of module is enabled and no layer is named.
-    * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned).
+    * **`.enableModuleLayers(ModuleLayer... moduleLayers)`** scans the non-system modules of the given module layers, and of their parent layers, rather than of the module layers that are visible from the caller. Use this if you define your own `ModuleLayer` but the scanning code is not running within it. The given layers replace the visible ones, so `.enableSystemModules()` and `.enableNonSystemModules()` then apply to the given layers -- call `.enableSystemModules()` as well to include the system modules of the given layers. This method says only *where* to look for modules, so it has no effect, and `.scan()` is refused, unless `.enableSystemModules()` or `.enableNonSystemModules()` is also called.
+    * **`.enableDetectedModuleLayers()`** scans the module layers that are visible from the caller as well as any named by `.enableModuleLayers(...)`. This is only needed alongside `.enableModuleLayers(...)`, since the visible layers are scanned anyway when a kind of module is enabled and no layer is named. Like `.enableModuleLayers(...)`, it says only where to look, so it has no effect, and `.scan()` is refused, unless `.enableSystemModules()` or `.enableNonSystemModules()` is also called.
+    * **`.ignoreParentModuleLayers()`** causes parent module layers to be ignored (i.e. only module layers that are not the parent of another module layer are scanned). This too has no effect, and `.scan()` is refused, unless `.enableSystemModules()` or `.enableNonSystemModules()` is also called.
 * **Finding inter-class dependencies:**
   * **`.enableInterClassDependencies()`** records all dependencies found between classes, by looking for class references in superclasses, interfaces, methods, fields, annotations, local variables, intermediate values within a method's code, concrete type parameters, etc. You can then call one of the following methods to determine inter-class dependencies. (You can also call `.enableExternalClasses()` if you want non-accepted classes in the results.)
     * `ClassInfo#getClassDependencies()` to find the dependencies for a single class.
@@ -219,25 +217,30 @@ After instantiating a `new ClassGraph()`, you can call the following methods. Me
 * **Version:**
   * **`ClassGraph.getVersion()`** is a static method returning the version number of the ClassGraph library, or `"unknown"` if it could not be determined.
 
-## Methods that call other methods for you
+## All configuration is explicit
 
-A few methods call another method for you, always for the same reason: without it, the call you made would have no effect at all. Nothing else is implied by any method -- in particular, no method enables a *source*, so a `ClassGraph` still scans nothing until you call `.enableClasspath()`, `.enableModules()` or one of the other methods that says where to scan.
+**No configuration method calls another configuration method.** Every method changes exactly the one setting it names, so a scan collects only what it asked for, and every option you rely on has to be called for by name. In particular, no method enables a *source*, so a `ClassGraph` scans nothing until you call `.enableClasspath()`, `.enableNonSystemModules()` or one of the other methods that says where to scan; and no method enables class scanning, so `.enableMethodInfo()` reads nothing unless `.enableClassInfo()` is called alongside it.
 
-| Method | Also calls |
+Some options are only ever read by another option. Calling one of those without the option that reads it would silently do nothing, so `.scan()` refuses it instead, throwing `IllegalArgumentException` naming both methods:
+
+| Option | Has no effect unless you also call |
 | --- | --- |
-| `.enableAllInfo()` | `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.enableStaticFinalFieldConstantInitializerValues()`, `.ignoreClassVisibility()`, `.ignoreFieldVisibility()`, `.ignoreMethodVisibility()` |
-| `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.enableExternalClasses()`, `.ignoreClassVisibility()` | `.enableClassInfo()` |
-| `.ignoreFieldVisibility()`, `.enableStaticFinalFieldConstantInitializerValues()` | `.enableClassInfo()`, `.enableFieldInfo()` |
-| `.ignoreMethodVisibility()` | `.enableClassInfo()`, `.enableMethodInfo()` |
-| `.enableInterClassDependencies()` | `.enableClassInfo()`, `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.ignoreClassVisibility()`, `.ignoreFieldVisibility()`, `.ignoreMethodVisibility()` |
-| `.enableModules()` | `.enableSystemModules()`, `.enableNonSystemModules()` |
-| `.acceptPackages(...)`, `.acceptPackagesNonRecursive(...)`, `.rejectPackages(...)`, `.acceptClasses(...)`, `.rejectClasses(...)` | `.enableClassInfo()` |
+| `.enableFieldInfo()`, `.enableMethodInfo()`, `.enableAnnotationInfo()`, `.ignoreClassVisibility()`, `.enableInterClassDependencies()`, `.enableExternalClasses()` | `.enableClassInfo()` |
+| `.ignoreFieldVisibility()`, `.enableStaticFinalFieldConstantInitializerValues()` | `.enableFieldInfo()` |
+| `.ignoreMethodVisibility()` | `.enableMethodInfo()` |
+| `.disableRuntimeInvisibleAnnotations()` | `.enableAnnotationInfo()` |
+| `.enableRealtimeLogging()` | `.verbose()` |
+| `.enableModuleLayers(...)`, `.enableDetectedModuleLayers()`, `.ignoreParentModuleLayers()` | `.enableSystemModules()` or `.enableNonSystemModules()` |
 
-  > 💡 The last row is the one to know about: naming *packages* or *classes* turns on class scanning, because a package or class name is a thing only a classfile has. The path, jar and module filters -- `.acceptPaths()`, `.acceptPathsNonRecursive()`, `.rejectPaths()`, `.acceptJars()`, `.rejectJars()`, `.acceptModules()`, `.rejectModules()`, `.acceptClasspathElementsContainingResourcePath()`, `.rejectClasspathElementsContainingResourcePath()` -- call nothing, so use those to narrow a resource-only scan: `.acceptPaths("com/xyz/")` narrows the same directory tree that `.acceptPackages("com.xyz")` does, without turning on class scanning.
+```java
+new ClassGraph().enableClasspath().enableClassInfo().ignoreMethodVisibility().scan();
+// java.lang.IllegalArgumentException: ClassGraph#ignoreMethodVisibility() has no effect
+//     unless ClassGraph#enableMethodInfo() is also called
+```
 
-Two more methods imply something, for the same "it would otherwise do nothing" reason, though there is no method of their own to call: `.enableModuleLayers(...)` and `.enableDetectedModuleLayers()` also enable the scanning of non-system modules, since naming a place to look for modules while scanning no kind of module would find nothing. (Add `.enableSystemModules()` if you want the system modules of those layers too.)
+  > 💡 The `accept`/`reject` methods are deliberately not on that list, since they only narrow a scan: a filter for something that was never enabled matches nothing, rather than being an error. None of them enables anything either -- `.acceptPackages("com.xyz")` narrows the same directory tree that `.acceptPaths("com/xyz/")` does, and neither of them turns on class scanning.
 
-Everything else changes only the one setting it names. In particular, `.enableSystemJars()`, `.enableSystemModules()` and `.disableRuntimeInvisibleAnnotations()` do **not** enable class info (they did in 4.x -- see the [porting guide](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x#methods-that-no-longer-call-other-methods-for-you)), and `.enableModuleLayers(...)` replaces the module layers that would otherwise be scanned rather than adding to them.
+`ClasspathFinder` follows the same rules, and `find()` enforces the module layer rule the same way `scan()` does.
 
 ## Starting the scan
 

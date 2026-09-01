@@ -27,7 +27,7 @@ import java.nio.file.Path;
 
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .acceptPackages("com.xyz")
-        .enableAllInfo()
+        .enableClassInfo().enableFieldInfo().enableMethodInfo().enableAnnotationInfo()
         .scan()) {
     GraphVizDotFile.write(scanResult, scanResult.getAllClasses(), Path.of("classgraph.dot"));
 }
@@ -101,7 +101,7 @@ A class box only shows what the scan actually collected, so enable the informati
 
 | To show | Call before scanning |
 | --- | --- |
-| Classes at all (required) | `enableClassInfo()` or `enableAllInfo()` (the package and class `accept`/`reject` methods enable it implicitly) |
+| Classes at all (required) | `enableClassInfo()` |
 | Non-public classes | `ignoreClassVisibility()` |
 | Fields | `enableFieldInfo()` |
 | Non-public fields | `ignoreFieldVisibility()` |
@@ -112,6 +112,6 @@ A class box only shows what the scan actually collected, so enable the informati
 | The inter-class dependency graph | `enableInterClassDependencies()` |
 | External (non-accepted) classes | `enableExternalClasses()` |
 
-`enableAllInfo()` covers everything in that table except the last two rows: it enables class, field, method and annotation info, and ignores class, field and method visibility. Add `enableInterClassDependencies()` and `enableExternalClasses()` yourself if you want them.
+All configuration is explicit, so every row you want has to be called for by name: nothing in that table is turned on by anything else, and the `accept`/`reject` methods do not enable class scanning. The rows that modify another row -- the three `ignore...Visibility()` methods -- are refused by `scan()` unless the row above each of them was enabled too.
 
 > Method parameter *names* only appear in the graph if the code being scanned was compiled with `javac -parameters`. In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.

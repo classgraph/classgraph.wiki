@@ -16,7 +16,7 @@ repository.
 `benchmark/Bench.java` runs paired scans: within each pair it scans the whole corpus once with mapping off and
 once with mapping on, swapping which arm goes first on alternate pairs so that neither arm always pays the
 warm-up cost. The first third of the pairs is discarded as JIT warm-up, and the median of the rest is reported.
-Every scan is a full `enableAllInfo()` scan followed by `getAllClasses()`.
+Every scan reads class, field, method and annotation info, ignoring visibility modifiers, and is followed by `getAllClasses()`.
 
 Three workloads, all built from the same Maven dependency set:
 

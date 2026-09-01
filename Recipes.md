@@ -103,11 +103,11 @@ The methods that say *where* to scan come in pairs: the method with **no argumen
 | No arguments: scan what is in the environment | Varargs: scan exactly what is named |
 | --- | --- |
 | `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
-| `enableDetectedModuleLayers()` -- the module layers that are visible to the caller, and the boot layer | `enableModuleLayers(ModuleLayer...)` |
+| `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers that are visible to the caller, and of the boot layer | `enableModuleLayers(ModuleLayer...)` -- the modules of exactly the layers named |
 
 Calling only the varargs method scans just what you name and nothing from the environment; calling both scans the environment as well. Each call adds to the end of the list, so classpath sources are scanned in the order the calls were made, and modules are always scanned first, since that is the order in which the JVM resolves a class.
 
-`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the common case, they scan the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are scanned, unless you call `enableDetectedModuleLayers()` too.
+`enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where to look for them. They scan the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are scanned, unless you call `enableDetectedModuleLayers()` too. The layer methods say only *where* to look, so `enableModuleLayers(...)`, `enableDetectedModuleLayers()` and `ignoreParentModuleLayers()` do nothing on their own: a scan that calls one of them without also calling `enableSystemModules()` or `enableNonSystemModules()` is refused.
 
 The samples below enable both modules and the classpath, which is the usual thing to want. Drop whichever one you do not need -- see [Scan modules only, or the classpath only](#scan-modules-only-or-the-classpath-only).
 
@@ -122,7 +122,9 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 }
 ```
 
-Nothing about classes is recorded unless you ask for it: `enableClassInfo()` records the class graph, `enableMethodInfo()` and `enableFieldInfo()` record members, `enableAnnotationInfo()` records annotations, and `enableAllInfo()` turns on all of them. With none of them called, a scan still lists every [resource](#resources) it finds, and nothing else.
+Nothing about classes is recorded unless you ask for it: `enableClassInfo()` records the class graph, `enableMethodInfo()` and `enableFieldInfo()` record members, and `enableAnnotationInfo()` records annotations. With none of them called, a scan still lists every [resource](#resources) it finds, and nothing else.
+
+**All configuration is explicit**: no configuration method turns on another one, so each of those has to be called if you want what it records -- `enableMethodInfo()` needs `enableClassInfo()` alongside it, since methods are read out of a classfile that is being parsed anyway. An option that only modifies another option, such as `ignoreMethodVisibility()`, is refused by `scan()` with an `IllegalArgumentException` if the option it modifies was not enabled too, rather than being silently ignored.
 
 ### Only scan your own packages
 
@@ -130,7 +132,7 @@ Scanning everything on the classpath of a large application takes far longer tha
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableAllInfo()
+        .enableClassInfo()
         .acceptPackages("com.xyz.model", "com.xyz.controller")
         .rejectPackages("com.xyz.model.generated")
         .scan()) {
@@ -146,7 +148,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ```java
 try (ScanResult scanResult = new ClassGraph()
-        .enableAllInfo()
+        .enableClassInfo()
         .enableClasspathEntries("/path/to/library.jar", "/path/to/classes")
         .scan()) {
     // ...
@@ -195,12 +197,12 @@ The verbose log says which classpath elements were found, which were rejected an
 
 ```java
 try (ScanResult scanResult = new ClassGraph().verbose()
-        .enableNonSystemModules().enableClasspath().enableAllInfo().scan()) {
+        .enableNonSystemModules().enableClasspath().enableClassInfo().scan()) {
     // The log is written to stderr when the scan finishes
 }
 ```
 
-By default the log is buffered and written in one piece at the end of the scan, so that the lines stay in tree order. If a scan hangs or crashes and you need to see how far it got, add `enableRealtimeLogging()`, which writes each line as it is produced.
+By default the log is buffered and written in one piece at the end of the scan, so that the lines stay in tree order. If a scan hangs or crashes and you need to see how far it got, add `enableRealtimeLogging()`, which writes each line as it is produced. It says *when* the log is written rather than turning logging on, so it has to be called alongside `verbose()`, not instead of it.
 
 ### Scan on a thread pool you control
 
@@ -209,7 +211,7 @@ By default ClassGraph creates its own worker threads and shuts them down when th
 ```java
 ExecutorService executorService = Executors.newFixedThreadPool(4);
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableAllInfo().scan(executorService, 4)) {
+        .enableClassInfo().scan(executorService, 4)) {
     // ...
 }
 ```
@@ -729,7 +731,7 @@ If you do not need the scanner, depend on `classgraph-classpath` alone and use `
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     for (String location : classpath.getLocations()) {
         System.out.println(location);
     }
@@ -742,7 +744,7 @@ A `ClasspathEntry` gives the location, the classloader that produced it, and the
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     for (ClasspathEntry entry : classpath) {
         System.out.println(entry.getLocation()
                 + "  [" + entry.getClassLoaderName() + "]"
@@ -755,7 +757,7 @@ try (Classpath classpath = new ClasspathFinder()
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     ModulePathInfo info = classpath.getModulePathInfo();
     System.out.println(info.getModulePath());   // --module-path
     System.out.println(info.getAddModules());   // --add-modules
@@ -779,7 +781,7 @@ ClassGraph classpathOnly = new ClassGraph().enableClassInfo()
         .enableClasspath();
 ```
 
-`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath. Note that accepting a module by name does not enable a module source: a module is only scanned if `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` or `enableModuleLayers()` was called too.
+`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath. Note that accepting a module by name does not enable a module source: a module is only scanned if `enableSystemModules()` or `enableNonSystemModules()` was called too.
 
 ### Find which jarfile or module a class came from
 
@@ -925,7 +927,7 @@ Everything after `cgvfs:` is a path in the syntax `Vfs.open(String)` takes, incl
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     Vfs vfs = classpath.getVfs();
     for (ClasspathEntry entry : classpath) {
         for (VfsEntry resource : entry.open(vfs)) {
@@ -984,7 +986,7 @@ To read a whole classpath, put one task per classpath entry instead, and let eac
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
-        .enableModules().enableClasspath().find()) {
+        .enableNonSystemModules().enableClasspath().find()) {
     Vfs vfs = classpath.getVfs();
     ExecutorService executor = Executors.newFixedThreadPool(
             Runtime.getRuntime().availableProcessors());
@@ -1035,7 +1037,8 @@ ClassInfoList dependents = reverse.get(scanResult.getClassInfo("com.xyz.Widget")
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableAllInfo().acceptPackages("com.xyz").scan()) {
+        .enableClassInfo().enableFieldInfo().enableMethodInfo().enableAnnotationInfo()
+        .acceptPackages("com.xyz").scan()) {
     // The class hierarchy, with fields, methods and annotations
     GraphVizDotFile.write(scanResult, scanResult.getAllClasses(), Path.of("classgraph.dot"));
 

@@ -14,7 +14,7 @@ The `.scan()` method produces a `ScanResult`, which can be queried for either cl
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableAllInfo().scan()) {
+        .enableClassInfo().scan()) {
     // ...
 }
 ```
