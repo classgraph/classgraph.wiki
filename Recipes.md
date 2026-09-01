@@ -103,9 +103,11 @@ The methods that say *where* to scan come in pairs: the method with **no argumen
 | No arguments: scan what is in the environment | Varargs: scan exactly what is named |
 | --- | --- |
 | `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
-| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+| `enableDetectedModuleLayers()` -- the module layers that are visible to the caller, and the boot layer | `enableModuleLayers(ModuleLayer...)` |
 
 Calling only the varargs method scans just what you name and nothing from the environment; calling both scans the environment as well. Each call adds to the end of the list, so classpath sources are scanned in the order the calls were made, and modules are always scanned first, since that is the order in which the JVM resolves a class.
+
+`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the common case, they scan the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are scanned, unless you call `enableDetectedModuleLayers()` too.
 
 The samples below enable both modules and the classpath, which is the usual thing to want. Drop whichever one you do not need -- see [Scan modules only, or the classpath only](#scan-modules-only-or-the-classpath-only).
 
@@ -181,7 +183,8 @@ ClassGraph classGraph = new ClassGraph()
         .acceptPackages("com.xyz")  // don't look outside your own code
         .disableJarScanning()       // only scan directory classpath entries
         .disableNestedJarScanning() // don't open jarfiles inside jarfiles
-        .disableRuntimeInvisibleAnnotations(); // only read runtime-visible annotations
+        .enableAnnotationInfo()     // read annotations ...
+        .disableRuntimeInvisibleAnnotations(); // ... but only the runtime-visible ones
 ```
 
 The cheapest thing you can do is not enable a source you do not need: with no module source enabled, no module is scanned, or even looked for. The JRE's own `lib` and `ext` jarfiles are skipped unless you call `enableSystemJars()`, and the system modules are skipped unless you call `enableSystemModules()`.

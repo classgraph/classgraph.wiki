@@ -66,13 +66,19 @@ sources it is given:**
 | No arguments: scan what is in the environment | Varargs: scan exactly what is named |
 | --- | --- |
 | `enableClasspath()` -- the classpath of every classloader that can be found, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(String \| Iterable<?> \| Object...)` |
-| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+| `enableDetectedModuleLayers()` -- the module layers visible to the caller, and the boot layer | `enableModuleLayers(ModuleLayer...)` |
 
 Calling **only** the varargs method scans only what it names and nothing from the environment, which
 is what 4.x's `override*` methods did. Calling **both** scans the environment as well as what you
 named, which is what 4.x's `add*` methods did. There is never a second overload of the same method
 name that changes the meaning of the call, which is the reason for the rename: in 4.x the difference
 between "instead of" and "as well as" was carried by the method name, and was easy to get wrong.
+
+`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module
+to scan, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the
+common case, they search the module layers visible to the caller if you name no layers of your own;
+name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless you
+call `enableDetectedModuleLayers()` too.
 
 The 4.x methods map across as follows:
 
@@ -82,9 +88,9 @@ The 4.x methods map across as follows:
 | `overrideClasspath(cp)` | `.enableClasspathEntries(cp)` -- and do not call `.enableClasspath()` |
 | `overrideClassLoaders(cl...)` | `.enableClassLoaders(cl...)` -- and do not call `.enableClasspath()` |
 | `addClassLoader(cl)` | `.enableClassLoaders(cl).enableClasspath()` |
-| `overrideModuleLayers(layer...)` | `.enableModuleLayers(layer...)` -- and do not call `.enableNonSystemModules()` |
-| `addModuleLayer(layer)` | `.enableModuleLayers(layer).enableNonSystemModules()` |
-| `disableModuleScanning()` | enable no module source: leave out `.enableModules()` / `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` |
+| `overrideModuleLayers(layer...)` | `.enableModuleLayers(layer...)` |
+| `addModuleLayer(layer)` | `.enableModuleLayers(layer).enableDetectedModuleLayers()` |
+| `disableModuleScanning()` | enable no module source and no kind of module: leave out `.enableModules()` / `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` / `.enableDetectedModuleLayers()` |
 | `enableSystemJarsAndModules()` | `.enableSystemJars()` for the JRE's own `lib`/`ext` jars, `.enableSystemModules()` for system modules -- see [`acceptLibOrExtJars()` and `rejectLibOrExtJars()`](#acceptliborextjars-and-rejectliborextjars) |
 | `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source |
 
@@ -374,13 +380,13 @@ Four `ModuleRef` members have no equivalent:
 
 | ClassGraph 4.x | ClassGraph 5.x |
 | --- | --- |
-| `ClassGraph#addModuleLayer(Object)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, with `#enableNonSystemModules()` |
+| `ClassGraph#addModuleLayer(Object)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, with `#enableDetectedModuleLayers()` |
 | `ClassGraph#overrideModuleLayers(Object...)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, alone |
 
 The parameter type is now `ModuleLayer` rather than `Object`, so a layer that was passed as an
 `Object` needs its declared type tightened. See
 [the biggest change](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled) for why the two
-4.x methods have become one method that is called with or without `enableNonSystemModules()`.
+4.x methods have become one method that is called with or without `enableDetectedModuleLayers()`.
 
 ### `ModuleReaderProxy` has been removed
 
@@ -725,7 +731,9 @@ JDK 9 (JEP 220), so on every JDK that ClassGraph 5.x supports there are no such 
 Relatedly, `ClassGraph#enableSystemJarsAndModules()` did two unrelated things, and is now two
 methods: `#enableSystemJars()` enables the scanning of the JRE's own `lib` and `ext` jars when they
 are found on the classpath (which on a modular JDK is nowhere), and `#enableSystemModules()` enables
-the system modules as a scan source. Call whichever one you actually meant, or both.
+the system modules as a scan source. Call whichever one you actually meant, or both. Neither of them
+turns on the reading of class information, which 4.x's `#enableSystemJarsAndModules()` did: call
+`#enableClassInfo()` yourself, or the system jars and modules are scanned for resources only.
 
 ### `ResourceList#forEach*ThrowingIOException`
 
@@ -1471,6 +1479,11 @@ calls return** — copy it first if you need to modify it.
   "out of what you are scanning, ignore this". Neither ever adds anything to the scan. In 4.x this was
   easy to miss, because the classpath was always scanned whether you asked for it or not, so an
   `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
+* **`disableRuntimeInvisibleAnnotations()` no longer enables class info.** It is a narrowing method,
+  like the `accept`/`reject` family: it says which annotations not to read, and in 4.x it also called
+  `enableClassInfo()`, so it could turn a resource-only scan into a class scan. It now changes only
+  what it names, and takes effect only once `enableAnnotationInfo()` has asked for annotations to be
+  read at all.
 * **A jar on the traditional classpath is no longer turned into an automatic module merely from its
   filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
   4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
@@ -1658,7 +1671,8 @@ try (Classpath classpath = new ClasspathFinder()
 [nothing is searched unless it is enabled](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled)
 rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath`,
 `enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`, `enableModules`,
-`enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `registerClassLoaderHandler`,
+`enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `enableDetectedModuleLayers`,
+`registerClassLoaderHandler`,
 `enableURLScheme`, `disableURLScheme`, `verbose`), and finds classpath elements from the same custom
 container classloaders — Spring Boot,
 Tomcat, JBoss, WebLogic, Quarkus and the rest.

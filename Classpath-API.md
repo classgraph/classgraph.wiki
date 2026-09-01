@@ -51,9 +51,11 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableModules
 | No arguments: search what is in the environment | Varargs: search exactly what is named |
 | --- | --- |
 | `enableClasspath()` -- every classpath element of every classloader that can be found -- the thread context classloader, the system classloader, the classloader of the class in any frame of the call stack, and the ancestors of all of those, including `java.class.path` | `enableClassLoaders(ClassLoader...)`, `enableClasspathEntries(Object...)` |
-| `enableModules()`, `enableSystemModules()`, `enableNonSystemModules()` -- the modules of the module layers that are visible to the caller | `enableModuleLayers(ModuleLayer...)` |
+| `enableDetectedModuleLayers()` -- the module layers that are visible to the caller, and the boot layer | `enableModuleLayers(ModuleLayer...)` |
 
 Calling **only** the varargs method searches only what it names, and nothing from the environment. Calling **both** searches the environment as well as what you named. There is never a second overload of the same method name that changes the meaning of the call.
+
+`enableModules()`, `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to search for, not where to look for them. To save you calling `enableDetectedModuleLayers()` as well in the common case, they search the module layers that are visible to the caller if you name no layers of your own; name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless you call `enableDetectedModuleLayers()` too.
 
 Each call adds to the end of the list of things to search, so classpath sources are reported in the order the calls were made. Modules always come first, whatever order they were enabled in, since that is the order in which the JVM resolves a class.
 
@@ -100,7 +102,8 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `enableSystemModules()` | Search the modules supplied by the running JVM, as identified by `ModuleFinder.ofSystem()`, in the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
 | `enableNonSystemModules()` | Search the non-system modules of those same layers. |
 | `enableModules()` | Both of the above. |
-| `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. |
+| `enableModuleLayers(ModuleLayer... layers)` | Search the non-system modules of these module layers, and of their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. The named layers replace the visible ones, so `enableSystemModules()`, `enableNonSystemModules()` and `enableModules()` then apply to the named layers. |
+| `enableDetectedModuleLayers()` | Search the module layers visible from the caller as well as any named by `enableModuleLayers(...)`. Only needed alongside `enableModuleLayers(...)`: the visible layers are searched anyway when a kind of module is enabled and no layer is named. |
 
 ## Classpath
 
