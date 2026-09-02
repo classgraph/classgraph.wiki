@@ -66,7 +66,7 @@ Once you have a `VfsEntry`, there are seven ways to read it, so that you can han
 | `InputStream` | `entry.open()` | Decompressed on the fly. You own it, and must close it. |
 | `ReadableByteChannel` | `entry.openChannel()` | Likewise. |
 | `ByteBuffer` | `entry.read()` | Returns a `CloseableByteBuffer`, which you must close. Where the entry is stored uncompressed in a file that is memory-mapped, this *is* a slice of the mapping, with no copy; otherwise the content is read into a buffer of its own. |
-| `byte[]` | `entry.load()` | Your own copy, so it stays valid after the `Vfs` is closed. |
+| `byte[]` | `entry.load()` | Your own copy, so it stays valid after the root and the `Vfs` are closed. |
 | `String` | `entry.loadAsString()` | Decoded as UTF-8. |
 | `Path` | `entry.asPath()` | A path in the read-only filesystem view of the root, for code that reads through `java.nio.file.Files`. |
 | `Path` in the real filesystem | `entry.getNioPath()` | Null unless the entry really is a file this JVM has mounted, i.e. only for a directory root. |
@@ -102,7 +102,7 @@ The separator is `/` and the root directory is `/`, whichever kind of root it is
 
 Everything that would write -- `Files.delete`, `Files.write`, `Files.copy`, `Files.move`, `Files.createDirectory`, `Files.newOutputStream`, `setTimes`, and `newByteChannel` with a write option -- throws `ReadOnlyFileSystemException`. `READ` is the only open option the filesystem accepts; any other, including `LinkOption.NOFOLLOW_LINKS`, throws `UnsupportedOperationException`, as does passing a `FileAttribute` to `newByteChannel`. `NOFOLLOW_LINKS` is rejected rather than ignored because a directory root resolves symlinks as it walks, so the option cannot be honored, and silently accepting it would follow a link the caller asked not to follow. The JDK's own zipfs rejects it the same way. A `FileChannel` from `FileChannel.open` is read-only in the same sense, and its `map()` and file locking methods throw `UnsupportedOperationException`: an entry of an archive has no region of a file of its own that could be mapped or locked, since it is usually stored compressed.
 
-`root.asFileSystem()` returns the same view every time. A filesystem is a view of the `Vfs` behind it and shares its lifetime, the way a wrapping stream shares the lifetime of the stream it wraps: closing the filesystem closes the `Vfs`, releasing every file handle, memory mapping and temporary file it took, and with them every other root that `Vfs` had opened. Closing is idempotent, and nothing is usable afterwards -- `isOpen()` returns false, every read through the filesystem throws `ClosedFileSystemException` as `java.nio.file.FileSystem` specifies, reading a root or an entry throws `IOException`, and `asFileSystem()` and `entry.asPath()` throw `ClosedFileSystemException`, since there is nothing left to hand out a view of. Closing the `Vfs` first has the same effect from the other direction. So put either the `Vfs` or the filesystem in a try-with-resources, not both, and give a `Vfs` whose roots are read independently one filesystem view at a time, or open each root from its own `Vfs`.
+`root.asFileSystem()` returns the same view every time, until that view is closed. A filesystem is a view of its root, and the two do not close each other: `fs.close()` closes only the view, leaving the root and the `Vfs` open and readable, and the next `root.asFileSystem()` hands out a fresh view. Closing the root, or the `Vfs` that opened it, closes every view of it in the same one-way manner -- `isOpen()` returns false, every read through the filesystem throws `ClosedFileSystemException` as `java.nio.file.FileSystem` specifies, and `asFileSystem()` and `entry.asPath()` throw `ClosedFileSystemException`, since there is nothing left to hand out a view of. Release the file handles, memory mappings and temporary files by closing the root or the `Vfs`, not by closing a view. The one exception is a filesystem that `FileSystems.newFileSystem` created for a `cgvfs:` URI: it created the `Vfs` behind it, and is the only reference you have to it, so closing that filesystem closes that `Vfs` too -- see [the cgvfs: URL scheme](#the-cgvfs-url-scheme).
 
 The JDK ships a zip filesystem provider, and it is the right tool when you have a jarfile you can name as a `Path`. It cannot open a module, and it cannot open a jarfile that was never written to disk. It also cannot name a nested jarfile: given `jar:file:/path/to/outer.jar!/BOOT-INF/lib/inner.jar` it keeps only the part before the first `!/`, and silently opens `outer.jar` instead, so the entries of `inner.jar` are not there. There is a [benchmark against zipfs](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#benchmark-against-zipfs) in the README, over two 5120-entry archives, one stored (5.0GB) and one deflated (2.6GB).
 
@@ -147,7 +147,7 @@ A jarfile inside another jarfile is named by separating the two with `!/`, to an
 VfsRoot inner = vfs.open("outer.jar!/lib/inner.jar!/lib/innermost.jar");
 ```
 
-A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds the maximum buffered jar RAM size (64MB by default); any such file is deleted when the `Vfs` is closed. Construct the `Vfs` with nested jars disabled if `!/` should only ever mean a package root.
+A nested jarfile that is stored uncompressed is read in place, with no copy. One that is stored deflated is inflated into RAM, or spilled to a temporary file if it exceeds the maximum buffered jar RAM size (64MB by default); any such file is deleted when the root that extracted it is closed, and no later than when the `Vfs` is closed. Construct the `Vfs` with nested jars disabled if `!/` should only ever mean a package root.
 
 A `jar:` or `jar:file:` prefix is accepted, but is not needed and changes nothing: `/path/outer.jar!/lib/inner.jar`, `file:/path/outer.jar!/lib/inner.jar` and `jar:file:/path/outer.jar!/lib/inner.jar` all open the same nested jarfile. Which `!` separates the levels is not decided by the prefix, because it cannot be: `!` is a legal filename character on every platform, `JarURLConnection` defines the separator as `!/` and offers no way to escape a literal one, so `/dir!/x.jar` is genuinely ambiguous between a jarfile `x.jar` in a directory named `dir!` and an entry `x.jar` inside a jarfile named `dir`. It is decided by looking at the storage instead: each `!` is tried in turn, and the first one whose preceding path names an existing file is the separator, since the outermost jarfile has to exist to be read at all. A jarfile that is not on the local filesystem cannot be checked that way, since the check stats the local filesystem. The storage is therefore asked first, and only if no `!` is preceded by an existing file, and nothing local answers to the whole path either, is a path that still has a URL scheme once `jar:` and `file:` have been stripped -- a network scheme, or a custom one -- read as a URL, with the first `!` taken to be the separator.
 
@@ -187,7 +187,7 @@ A root can hold more than one entry whose names differ only in case -- a zipfile
 
 ## Vfs
 
-A `Vfs` opens things, and owns the file handles, memory mappings and temporary files that back them. It is `AutoCloseable`, and belongs in a try-with-resources block.
+A `Vfs` opens things, and owns every root it opens; each root owns the file handles, memory mappings and temporary files that back it. Closing the `Vfs` closes every root, so it is `AutoCloseable`, and belongs in a try-with-resources block.
 
 A directory or jarfile is opened once however it is named, so the same `VfsRoot` comes back for a plain path, for the `file:` or `jar:` URL of the same thing, for a path that reaches it through a symlink, and, on Windows, for a path written with backslashes rather than forward slashes, or one that names a directory by its 8.3 short name. A root names itself at the canonical path, so `getPath()` is not always the path you opened it by.
 
@@ -203,8 +203,8 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
 | `Iterator<VfsRoot> iterator()` | The roots this `Vfs` has cached, sorted by path. A snapshot, so a root opened or evicted by another thread afterwards does not change what it reports. |
 | `void evict(VfsRoot root)` | Drop a root from this `Vfs`'s cache, so that the memory its entry list occupies can be reclaimed and the next `open()` of the same path builds a new root. The evicted root goes on working for anything still holding it. Evicting a root that is not cached does nothing. |
-| `boolean hasTempFiles()` | Whether anything read through this `Vfs` had to be extracted to a temporary file, i.e. whether closing it will have to delete anything from disk. |
-| `void close()` | Release every file handle and memory mapping, and delete every temporary file. Every root this `Vfs` opened stops working at that moment. |
+| `boolean hasTempFiles()` | Whether anything read through this `Vfs` had to be extracted to a temporary file that has not yet been deleted, i.e. whether closing it, or the roots that were extracted, will still have to delete anything from disk. |
+| `void close()` | Close every root this `Vfs` opened, releasing every file handle and memory mapping and deleting every temporary file. Every root stops working at that moment. |
 
 ### Options
 
@@ -282,7 +282,7 @@ try (FileSystem fs = FileSystems.newFileSystem(URI.create("s3://bucket"), Map.of
 
 ## VfsRoot
 
-One opened directory, jarfile or module. Not `AutoCloseable` -- the `Vfs` owns everything a root reads through, so closing the `Vfs` is what releases it.
+One opened directory, jarfile or module. A root is `AutoCloseable`, but rarely needs closing by hand, since closing the `Vfs` closes every root it opened; close one early when a long-lived `Vfs` is done with that root and wants what it holds released now -- see [Lifetime and closing](#lifetime-and-closing).
 
 | Method | Returns |
 | --- | --- |
@@ -305,8 +305,10 @@ One opened directory, jarfile or module. Not `AutoCloseable` -- the `Vfs` owns e
 | `VfsEntry getEntryCaseInsensitive(String name)` | The first entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them, or null for the same reasons `getEntry()` returns null. Ignores the case on every operating system and for every kind of root. |
 | `List<VfsEntry> getEntriesCaseInsensitive(String name)` | Every entry whose name matches when the case of both is ignored, in the order `getEntries()` reports them. Unmodifiable. A root can hold several: a zipfile is free to store both `META-INF/MANIFEST.MF` and `meta-inf/manifest.mf`, and a case-sensitive filesystem is free to hold both as files. |
 | `void walk(VfsVisitor visitor)` | Offer every directory and entry to the visitor, which can skip what it does not want. See [VfsVisitor](#vfsvisitor). |
-| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time. The filesystem is a view of the `Vfs` and shares its lifetime, so closing it closes the `Vfs`, and with it every other root that `Vfs` had opened. Throws `ClosedFileSystemException` once the `Vfs` that opened the root has been closed. See [Reading through java.nio.file](#reading-through-javaniofile). |
+| `FileSystem asFileSystem()` | A read-only `java.nio.file.FileSystem` view of this root. The same view every time, until it is closed. The view and the root do not close each other: closing the view leaves the root open, and closing the root makes every view of it report itself closed. Throws `ClosedFileSystemException` once this root, or the `Vfs` that opened it, has been closed. See [Reading through java.nio.file](#reading-through-javaniofile). |
 | `Vfs getVfs()` | The `Vfs` this root was opened by. |
+| `void close()` | Close this root: release what it owns -- its file handle, memory mapping and temporary file, if it has them -- and take it out of the `Vfs`'s cache, so that opening the same path again opens a fresh root. Every root opened within this one, i.e. the root of a jarfile nested within its jarfile or a package root view of it, is closed with it, innermost first. The `Vfs` and every other root stay open. Reading through a closed root, or through a `VfsEntry` or `FileSystem` view of it, throws `IOException` or `ClosedFileSystemException`. Closing a closed root does nothing, and this never throws. |
+| `boolean isClosed()` | Whether this root has been closed, by its own `close()` or by the `Vfs`'s. |
 
 ## VfsEntry
 
@@ -326,10 +328,10 @@ One file within a root.
 | `Set<PosixFilePermission> getPosixFilePermissions()` | The permissions, as an unmodifiable set that iterates in `PosixFilePermission` declaration order, or null if the root does not record them -- which is the case for a module resource, a jarfile written without them, and a filesystem that does not support them. |
 | `InputStream open()` | The content, as a stream, decompressed on the fly. You own it and must close it. |
 | `ReadableByteChannel openChannel()` | The content, as a channel. You own it and must close it. |
-| `CloseableByteBuffer read()` | The whole content, as a read-only `ByteBuffer`. You own it and must close it: it may be a memory mapping, or may belong to the module reader that produced it. Where it is a mapping, it must not be read after the `Vfs` is closed, even while the wrapper is still open -- on JDK 22 and later the file has been unmapped by then and the read throws `IllegalStateException`, while below JDK 22 the open wrapper is what holds the file mapped, so the read quietly returns content the `Vfs` no longer owns. Throws `OutOfMemoryError` if the entry is larger than 2GB, which is the largest a `ByteBuffer` can be. |
-| `byte[] load()` | The whole content, as your own copy, which stays valid after the `Vfs` is closed. |
+| `CloseableByteBuffer read()` | The whole content, as a read-only `ByteBuffer`. You own it and must close it: it may be a memory mapping, or may belong to the module reader that produced it. Where it is a mapping, it must not be read after the root it came from, or the `Vfs`, is closed, even while the wrapper is still open -- on JDK 22 and later the file has been unmapped by then and the read throws `IllegalStateException`, while below JDK 22 the open wrapper is what holds the file mapped, so the read quietly returns content the root no longer owns. Throws `OutOfMemoryError` if the entry is larger than 2GB, which is the largest a `ByteBuffer` can be. |
+| `byte[] load()` | The whole content, as your own copy, which stays valid after the root and the `Vfs` are closed. |
 | `String loadAsString()`<br>`String loadAsString(Charset)` | The whole content, decoded as UTF-8, or as the given charset. |
-| `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. Asks the root for that view, so it throws `ClosedFileSystemException` once the `Vfs` has been closed. |
+| `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. Asks the root for that view, so it throws `ClosedFileSystemException` once the root, or the `Vfs`, has been closed. |
 | `Path getNioPath()` | The entry's `Path` in the filesystem, or null if it is not a file this JVM has mounted, which is the case for a jarfile entry and a module resource. |
 
 `CloseableByteBuffer` is `AutoCloseable`, and `getByteBuffer()` returns the buffer:
@@ -373,15 +375,17 @@ How much a skipped directory skips differs by root, and the difference matters: 
 
 ## Lifetime and closing
 
-A `Vfs` owns storage: the open file handles, the memory mappings, and the temporary files that a nested jarfile has to be spilled to when it cannot be read in place. Closing the `Vfs` releases all of them and closes every root it handed out, so a `Vfs` belongs in a try-with-resources block, and no `VfsRoot`, `VfsEntry`, `InputStream` or `ByteBuffer` obtained from it should be allowed to escape that block. The one exception is `entry.load()`, which returns your own copy of the content and stays valid afterwards.
+Ownership is a tree. A `Vfs` owns every root it opens. A root owns the storage behind it: the open file handle, the memory mapping, and the temporary file that a nested jarfile has to be spilled to when it cannot be read in place. A root also owns the roots opened within it -- the roots of jarfiles nested within its jarfile, and package root views of it -- since they read through what it owns. Closing anything closes everything below it, innermost first, and never anything beside or above it.
 
-A `java.nio.file.FileSystem` view of a root *is* `AutoCloseable`, and shares the `Vfs`'s lifetime rather than having one of its own: closing the filesystem closes the `Vfs`, and closing the `Vfs` closes the filesystem. Put one or the other in a try-with-resources, not both.
+Closing the `Vfs` therefore releases all of it, so a `Vfs` belongs in a try-with-resources block, and no `VfsRoot`, `VfsEntry`, `InputStream` or `ByteBuffer` obtained from it should be allowed to escape that block. The one exception is `entry.load()`, which returns your own copy of the content and stays valid afterwards.
 
-A `VfsRoot` is not `AutoCloseable`, and owns nothing that has to be released. It also cannot be taken away from you: a `Vfs` hands out the same root to everything that opens the same path, so two parts of a program that open the same jarfile share one root, and neither can break it for the other. The `Vfs` is the only thing that needs closing.
+A `VfsRoot` is `AutoCloseable` too, but there is rarely a reason to close one by hand, since closing the `Vfs` closes every root it opened. Closing one early is for a long-lived `Vfs` that is done reading one root and wants what it holds released now: `root.close()` releases the root's storage, deletes its temporary file if it has one, closes the roots opened within it, and takes it out of the `Vfs`'s cache, so that the next `vfs.open()` of the same path opens a fresh root. The `Vfs` and every other root stay open. A root is shared: a `Vfs` hands out the same root to everything that opens the same path, so two parts of a program that open the same jarfile share one root, and closing it in one place closes it for the other too. Closing a root that is already closed does nothing, and `close()` never throws.
 
-A `Vfs` holds every root it has opened until it is closed, which matters only for a long-lived `Vfs` that opens a great many of them. `vfs.evict(root)` drops one from the cache, so that the memory its entry list occupies can be reclaimed and the next `vfs.open()` of the same path builds a new root. It does not stop the evicted root working: anything still holding it goes on reading through it, and it becomes garbage only when the last holder lets go. Evicting a root that is not cached -- because it was already evicted, or was opened from a stream or a byte array -- does nothing.
+A `java.nio.file.FileSystem` view of a root is `AutoCloseable` as well, and closing it closes only the view: the root and the `Vfs` stay open, and the next `asFileSystem()` hands out a fresh view. Closing the root, or the `Vfs`, closes every view of it. The one exception is a filesystem that `FileSystems.newFileSystem` created for a `cgvfs:` URI, which owns the `Vfs` it created, and closes it.
 
-Asking a closed `Vfs`, or a root of one, for anything it holds throws `IOException` rather than returning wrong bytes, a closed object, or a stale answer out of a cache that was filled while it was still open.
+A `Vfs` holds every root it has opened until it is closed, which matters only for a long-lived `Vfs` that opens a great many of them. `vfs.evict(root)` drops one from the cache without closing it, so that the memory its entry list occupies can be reclaimed once nothing holds it, and the next `vfs.open()` of the same path builds a new root. It does not stop the evicted root working: anything still holding it goes on reading through it, and what the root owns is released when it is closed, which `vfs.close()` does to evicted roots too. To release a root's resources now rather than then, close it instead of evicting it. Evicting a root that is not cached -- because it was already evicted, or was opened from a stream or a byte array -- does nothing.
+
+Asking a closed root, or a closed `Vfs`, for anything it holds throws `IOException` rather than returning wrong bytes, a closed object, or a stale answer out of a cache that was filled while it was still open. A read that was in flight in another thread when the close happened fails the same way.
 
 ## Thread safety
 

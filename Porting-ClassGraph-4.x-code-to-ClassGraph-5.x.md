@@ -741,6 +741,17 @@ the system modules as a scan source. Call whichever one you actually meant, or b
 turns on the reading of class information, which 4.x's `#enableSystemJarsAndModules()` did: call
 `#enableClassInfo()` yourself, or the system jars and modules are scanned for resources only.
 
+### `removeTemporaryFilesAfterScan()`
+
+Removed, with no replacement; delete the call. A jarfile nested inside another jarfile that is
+stored deflated, or that is too large to buffer in RAM, is extracted to a temporary file. In 4.x this
+flag deleted those files before the `ScanResult` was returned, which left the `ScanResult` unable to
+read resources or load classes from any nested jarfile that had been extracted (#916). In 5.x a
+temporary file belongs to the jarfile that was extracted to it, and is deleted when that jarfile is
+closed, which closing the `ScanResult` does, so nothing stays on disk for longer than the
+`ScanResult` is open. Close the `ScanResult` when you are finished with it, as every example in this
+guide does with a try-with-resources block.
+
 ### `ResourceList#forEach*ThrowingIOException`
 
 Each of the three `forEach*` families had grown three method names and two consumer interfaces. Each
@@ -1797,9 +1808,10 @@ Directory entries, encrypted entries and entries stored with an unsupported comp
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
 use is reported, unless the `Vfs` was constructed with multi-release versioning disabled — settings
 are passed as a `VfsSpec`, whose setters chain, so
-`new Vfs(new VfsSpec().disableMultiReleaseVersions())`. The `Vfs` owns the file handles, memory
-mappings and temporary files behind everything it opened, so it must be closed, and it must stay open
-for as long as its entries are being read. It is also safe to use from many threads at once, unlike
+`new Vfs(new VfsSpec().disableMultiReleaseVersions())`. The `Vfs` owns every root it opened, and
+each root owns the file handles, memory mappings and temporary files behind it, so the `Vfs` must be
+closed, and it must stay open for as long as its entries are being read; a single root can be closed
+early, to release what it holds while the `Vfs` stays open. It is also safe to use from many threads at once, unlike
 `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
 
 The scanner and the virtual filesystem are not separate worlds. `Resource#getVfsEntry()` returns the
