@@ -186,15 +186,18 @@ unconditionally, whatever any other thread is doing with it, and a thread that r
 get an exception -- it takes a `SIGSEGV`, and the whole JVM dies. Reproduced on JDK 17.0.12: closing a `Vfs`
 while another thread was reading a mapped entry killed the JVM with exit code 134.
 
-So below JDK 22 ClassGraph counts what it has handed out that could still be read. Exactly one thing can: the
-`CloseableByteBuffer` returned by `Resource#read()` or `VfsEntry#read()`, which is a slice of the mapping and
-outlives the call that produced it. Everything else -- `load()`, `loadAsString()`, a stream, a channel -- copies
-the bytes out and is done with the mapping before it returns. If one of those buffers is still open when the
-owner closes, the file is left mapped, and closing the last one unmaps it instead. The two sides check each other
-rather than one locking the other out: taking a view increments the count and then reads whether the owner has
-closed, while the close records that it has closed and then reads the count, so of two threads racing at least
-one sees what the other did. What cannot happen is the unsafe outcome, where the file is unmapped while a buffer
-the caller is holding could still read it.
+So below JDK 22 ClassGraph counts what it has handed out that could still be reading the mapping. Two things
+can: the `CloseableByteBuffer` returned by `Resource#read()` or `VfsEntry#read()`, which is a slice of the
+mapping, and a `SeekableByteChannel` opened over an entry through `java.nio.file`, which reads the mapping at
+whatever offset it is asked for. Both outlive the call that produced them; everything else -- `load()`,
+`loadAsString()`, a stream -- copies the bytes out and is done with the mapping before it returns. A root records
+each of those as it hands it out, and closes any that the caller has not closed as the step before it releases
+what it owns, so the count is zero and the file can be unmapped by the time the close returns. The count and the
+close check each other rather than one locking the other out: taking a view increments the count and then reads
+whether the owner has closed, while the close records that it has closed and then reads the count, so of two
+threads racing at least one sees what the other did. What the close cannot revoke is a raw `ByteBuffer` reference
+the caller took out of a `CloseableByteBuffer` beforehand and read through afterwards, which is a use-after-close
+and, below JDK 22, a `SIGSEGV`.
 
 One case sits outside that, on every JDK: a read already in flight on another thread when the close happens.
 Readers check that the file is still mapped before each read, but a close landing between the check and the read

@@ -719,9 +719,9 @@ an `IllegalStateException`, which ClassGraph reports as the `IOException` that a
 interrupted by a close throws. Below JDK 22 the only way to unmap on demand is
 `sun.misc.Unsafe#invokeCleaner`, which frees the address range whatever any other thread is doing
 with it, so a thread that reads one byte afterwards takes a `SIGSEGV` and the JVM dies. ClassGraph
-therefore uses it only once nothing it handed out can still read the mapping: a `CloseableByteBuffer`
-from `Resource#read()` or `VfsEntry#read()` that you have not closed yet keeps the file mapped, and
-closing the last one unmaps it. The details, and the measurements behind them, are under
+therefore uses it only once nothing it handed out is still a view of the mapping: a
+`CloseableByteBuffer` from `Resource#read()` or `VfsEntry#read()`, or a channel opened over an entry,
+that you have not closed is closed by the close itself, before the unmap. The details, and the measurements behind them, are under
 [releasing a mapping](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark#releasing-a-mapping).
 
 Mapping everywhere would regress the cold, resource-heavy Linux case; mapping nowhere would give up
@@ -750,10 +750,9 @@ read resources or load classes from any nested jarfile that had been extracted (
 temporary file belongs to the jarfile that was extracted to it, and is deleted when that jarfile is
 closed, which closing the `ScanResult` does, so nothing stays on disk for longer than the
 `ScanResult` is open. Close the `ScanResult` when you are finished with it, as every example in this
-guide does with a try-with-resources block. The one thing that can outlast it is a
-`CloseableByteBuffer` from `resource.read()` that you have not closed: below JDK 22 that buffer keeps
-the extracted jarfile mapped, and Windows refuses to delete a mapped file, so the file is deleted
-when you close the buffer instead.
+guide does with a try-with-resources block. Nothing you were handed outlasts that close: a
+`CloseableByteBuffer` from `resource.read()` that you have not closed is closed by the `ScanResult`,
+so it cannot keep an extracted jarfile mapped and stop it being deleted.
 
 ### `ResourceList#forEach*ThrowingIOException`
 
