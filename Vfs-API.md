@@ -10,7 +10,7 @@ The `classgraph-vfs` library is a read-only virtual filesystem. It reads directo
 
 If you already depend on `classgraph`, you have this library too: `classgraph` depends on `classgraph-classpath`, which depends on `classgraph-vfs`, which depends on `classgraph-base`.
 
-Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it. Three more turn up as you use them: **`VfsSpec`** holds the settings a `Vfs` is constructed with, **`CloseableByteBuffer`** wraps a buffer you have to close, and **`VfsVisitor`** is the callback that `VfsRoot#walk()` takes. Those six types are the whole public API.
+Three classes carry the API: **`Vfs`** opens things, a **`VfsRoot`** is one opened directory, jarfile or module, and a **`VfsEntry`** is one file within it. Three more turn up as you use them: **`VfsSpec`** holds the settings a `Vfs` is constructed with, **`CloseableByteBuffer`** wraps a buffer you have to close, and **`VfsVisitor`** is the callback that `VfsRoot#walk()` takes. Those six types are the API you call. Two more are public only because `java.nio.file` needs them to be: **`VfsFileSystemProvider`**, which `ServiceLoader` instantiates to serve the [`cgvfs:` URL scheme](#the-cgvfs-url-scheme), and **`VfsPath`**, the `Path` of a filesystem view, whose one addition to `Path` is `toCgvfsUri()`.
 
 ```java
 import io.github.classgraph.vfs.*;
