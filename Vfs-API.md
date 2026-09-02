@@ -57,7 +57,7 @@ The point of the library is that the same three lines of code read all of these,
 | A jarfile arriving on a stream | `vfs.open(inputStream, "name.jar")` |
 | A jarfile already in memory | `vfs.open(bytes, "name.jar")` |
 
-Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects: it is `Iterable<VfsEntry>`, so a for-each loop over the root visits them all, and `getEntries()`, `getEntries(prefix)` and `walk()` are there for the cases a for-each loop does not cover. `root.getKind()` tells you which of `DIRECTORY`, `ARCHIVE` or `MODULE` you got, if you care; most code does not need to.
+Every one of those returns a `VfsRoot`, and every `VfsRoot` lists `VfsEntry` objects: it is `Iterable<VfsEntry>`, so a for-each loop over the root visits them all, and `getEntries()`, `getEntries(prefix)` and `walk()` are there for the cases a for-each loop does not cover. `VfsRoot` is sealed, and the root you get is a `DirRoot`, an `ArchiveRoot` or a `ModuleRoot`, so `instanceof` tells you which one if you care; most code does not need to.
 
 Once you have a `VfsEntry`, there are seven ways to read it, so that you can hand its content to whatever the next piece of code expects without a copy in between:
 
@@ -203,7 +203,6 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(byte[] bytes, String name)` | Read a jarfile you already hold in memory. |
 | `Iterator<VfsRoot> iterator()` | The roots this `Vfs` has cached, sorted by path. A snapshot, so a root opened or evicted by another thread afterwards does not change what it reports. |
 | `void evict(VfsRoot root)` | Drop a root from this `Vfs`'s cache, so that the memory its entry list occupies can be reclaimed and the next `open()` of the same path builds a new root. The evicted root goes on working for anything still holding it. Evicting a root that is not cached does nothing. |
-| `boolean hasTempFiles()` | Whether anything read through this `Vfs` had to be extracted to a temporary file that has not yet been deleted, i.e. whether closing it, or the roots that were extracted, will still have to delete anything from disk. |
 | `void close()` | Close every root this `Vfs` opened, releasing every file handle and memory mapping and deleting every temporary file. Every root stops working at that moment. |
 
 ### Options
@@ -282,11 +281,10 @@ try (FileSystem fs = FileSystems.newFileSystem(URI.create("s3://bucket"), Map.of
 
 ## VfsRoot
 
-One opened directory, jarfile or module. A root is `AutoCloseable`, but rarely needs closing by hand, since closing the `Vfs` closes every root it opened; close one early when a long-lived `Vfs` is done with that root and wants what it holds released now -- see [Lifetime and closing](#lifetime-and-closing).
+One opened directory, jarfile or module: a `DirRoot`, an `ArchiveRoot` or a `ModuleRoot`, which are the only three subclasses `VfsRoot` permits, so `instanceof` is how code that cares tells them apart. A root is `AutoCloseable`, but rarely needs closing by hand, since closing the `Vfs` closes every root it opened; close one early when a long-lived `Vfs` is done with that root and wants what it holds released now -- see [Lifetime and closing](#lifetime-and-closing).
 
 | Method | Returns |
 | --- | --- |
-| `Kind getKind()` | `DIRECTORY`, `ARCHIVE` or `MODULE`. |
 | `String getPath()` | The directory path, or the path of the jarfile with `!/` separating each nested jarfile from the one enclosing it, or the module name. Does not include the package root. A directory or jarfile is named by its canonical path, so this is not always the path the root was opened by. |
 | `String getLastSegment()` | The last segment of `getPath()`: the jarfile's filename, the directory's name, or the module name. This is the shortest name that identifies the root to a person, and it is not unique. For a jarfile nested within another jarfile it is the *innermost* jarfile, so the last segment of `/a/outer.jar!/BOOT-INF/lib/inner.jar` is `inner.jar`, not `outer.jar` — deliberately not the rule that accept and reject criteria are matched under, which name a path inside a jarfile by the jarfile itself. For a root opened at a package root it names the jarfile or directory that contains the package root, since the package root is not part of `getPath()`. |
 | `URI getURI()`<br>`URL getURL()` | The location of the root. Throws `IllegalStateException` if one cannot be formed, which includes a module that does not know its own location. |
