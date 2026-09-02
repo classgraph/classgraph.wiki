@@ -750,7 +750,10 @@ read resources or load classes from any nested jarfile that had been extracted (
 temporary file belongs to the jarfile that was extracted to it, and is deleted when that jarfile is
 closed, which closing the `ScanResult` does, so nothing stays on disk for longer than the
 `ScanResult` is open. Close the `ScanResult` when you are finished with it, as every example in this
-guide does with a try-with-resources block.
+guide does with a try-with-resources block. The one thing that can outlast it is a
+`CloseableByteBuffer` from `resource.read()` that you have not closed: below JDK 22 that buffer keeps
+the extracted jarfile mapped, and Windows refuses to delete a mapped file, so the file is deleted
+when you close the buffer instead.
 
 ### `ResourceList#forEach*ThrowingIOException`
 
