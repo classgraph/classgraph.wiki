@@ -1882,7 +1882,7 @@ These packages moved as a whole:
 | Was | Is now |
 | --- | --- |
 | `nonapi.io.github.classgraph.reflection` | `io.github.classgraph.base.internal.reflection` |
-| `nonapi.io.github.classgraph.recycler` | `io.github.classgraph.vfs.internal` |
+| `nonapi.io.github.classgraph.recycler` | `io.github.classgraph.vfs.internal.recycler` |
 | `nonapi.io.github.classgraph.fastzipfilereader` | `io.github.classgraph.vfs.internal.zip` |
 | `nonapi.io.github.classgraph.fileslice` | `io.github.classgraph.vfs.internal.slice` |
 | `nonapi.io.github.classgraph.fileslice.reader` | `io.github.classgraph.vfs.reader` — now public API |
@@ -1894,9 +1894,10 @@ These packages moved as a whole:
 when they moved, since parsing type signatures is all they do.
 
 The readers are the one exception to "internals moved to an `internal` package": they are useful on
-their own, so `io.github.classgraph.vfs.reader` is exported, and `RandomAccessReader` and its four
-implementations are public API. Two things changed in the contract of the two bulk `read` methods,
-`read(long srcOffset, byte[] dstArr, int dstArrStart, int numBytes)` and its `ByteBuffer` twin:
+their own, so `io.github.classgraph.vfs.reader` is exported, and `RandomAccessReader`,
+`SequentialReader` and the four classes that implement them are public API. Two things changed in
+the contract of the two bulk `read` methods, `read(long srcOffset, byte[] dstArr, int dstArrStart,
+int numBytes)` and its `ByteBuffer` twin:
 
 * **A destination with no room left now returns 0, where 4.x returned -1.** In 4.x, -1 meant both
   "the content ended" and "there is nowhere to put it", so a caller copying in blocks could be told
