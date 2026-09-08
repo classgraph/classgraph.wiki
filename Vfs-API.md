@@ -35,6 +35,7 @@ try (Vfs vfs = new Vfs()) {
 * [VfsRoot](#vfsroot)
 * [VfsEntry](#vfsentry)
 * [VfsVisitor](#vfsvisitor)
+* [Readers](#readers)
 * [Lifetime and closing](#lifetime-and-closing)
 * [Thread safety](#thread-safety)
 * [What is not reported](#what-is-not-reported)
@@ -204,6 +205,8 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `Iterator<VfsRoot> iterator()` | The roots this `Vfs` has cached, sorted by path. A snapshot, so a root opened or evicted by another thread afterwards does not change what it reports. |
 | `void evict(VfsRoot root)` | Drop a root from this `Vfs`'s cache, so that the memory its entry list occupies can be reclaimed and the next `open()` of the same path builds a new root. The evicted root goes on working for anything still holding it. Evicting a root that is not cached does nothing. |
 | `void close()` | Close every root this `Vfs` opened, releasing every file handle and memory mapping and deleting every temporary file. Every root stops working at that moment. |
+| `boolean isClosed()` | Whether this `Vfs` has been closed. |
+| `VfsSpec getVfsSpec()` | The settings this `Vfs` reads storage with: the [`VfsSpec`](#options) it was constructed with, or the default settings if it was constructed without one. The settings are held rather than copied, so this is the same object that was passed in. |
 
 ### Options
 
@@ -326,7 +329,7 @@ One file within a root.
 | `Set<PosixFilePermission> getPosixFilePermissions()` | The permissions, as an unmodifiable set that iterates in `PosixFilePermission` declaration order, or null if the root does not record them -- which is the case for a module resource, a jarfile written without them, and a filesystem that does not support them. |
 | `InputStream open()` | The content, as a stream, decompressed on the fly. You own it and must close it. |
 | `ReadableByteChannel openChannel()` | The content, as a channel. You own it and must close it. |
-| `CloseableByteBuffer read()` | The whole content, as a read-only `ByteBuffer`. You own it and must close it: it may be a memory mapping, or may belong to the module reader that produced it. Closing the root it came from, or the `Vfs`, closes the wrapper too, whether or not you have, so that no mapping is held open past that close; `getByteBuffer()` returns null from then on. A `ByteBuffer` reference you took before that close is not revoked, and reading through one afterwards is undefined -- on JDK 22 and later it throws `IllegalStateException`, and below JDK 22 it takes a SIGSEGV that kills the JVM, which can only happen on Windows, since that is the only platform where a file is mapped. Throws `OutOfMemoryError` if the entry is larger than 2GB, which is the largest a `ByteBuffer` can be. |
+| `CloseableByteBuffer read()` | The whole content, as a read-only `ByteBuffer`. You own it and must close it: it may be a memory mapping, may belong to the module reader that produced it, or, for an entry read from inside a jarfile, may be a view of the jarfile's own mapping, which is held open until the buffer is closed so that the jarfile cannot be unmapped underneath a reader. Closing the root it came from, or the `Vfs`, closes the wrapper too, whether or not you have, so that no mapping is held open past that close; `getByteBuffer()` returns null from then on. A `ByteBuffer` reference you took before that close is not revoked, and reading through one afterwards is undefined -- on JDK 22 and later it throws `IllegalStateException`, and below JDK 22 it takes a SIGSEGV that kills the JVM, which can only happen on Windows, since that is the only platform where a file is mapped. Throws `OutOfMemoryError` if the entry is larger than 2GB, which is the largest a `ByteBuffer` can be. |
 | `byte[] load()` | The whole content, as your own copy, which stays valid after the root and the `Vfs` are closed. |
 | `String loadAsString()`<br>`String loadAsString(Charset)` | The whole content, decoded as UTF-8, or as the given charset. |
 | `Path asPath()` | This entry as a `Path` in the root's `asFileSystem()` view. Never null, whatever kind of storage the entry is held in. Asks the root for that view, so it throws `ClosedFileSystemException` once the root, or the `Vfs`, has been closed. |
@@ -370,6 +373,26 @@ try (Vfs vfs = new Vfs()) {
 ```
 
 How much a skipped directory skips differs by root, and the difference matters: a directory tree skips the whole subtree, because not listing it is the entire saving, whereas a jarfile or a module already has its entry list in hand, so only that directory's own entries are skipped and the directories below it are still offered. That is deliberate -- a caller that strips a package root prefix such as `BOOT-INF/classes/` from the names before judging them would otherwise prune `BOOT-INF/` and lose everything under it.
+
+## Readers
+
+`io.github.classgraph.vfs.reader` holds the readers that the virtual filesystem reads its own content through. They are exported because they are useful on their own: any content that has to be read a value at a time, in a fixed byte order, and either at an offset or from front to back, can be read through them.
+
+* **`RandomAccessReader`** reads a value of a fixed width at any offset of the content: `readByte`, `readUnsignedByte`, `readShort`, `readUnsignedShort`, `readInt`, `readUnsignedInt`, `readLong`, each taking the offset to read at; `readString(offset, numBytes)`, in UTF-8 or a given `Charset`, and `readStringModifiedUtf8(offset, numBytes)` for the modified UTF-8 that a classfile's constant pool holds; `length()`; and two bulk `read` methods that fill a `byte[]` or a `ByteBuffer`.
+* **`SequentialReader`** reads the same values from the current position, advancing it by the width of each, and adds `skip(int)`.
+
+The byte order is a property of the content, not of the machine: the zipfile format is little endian and the classfile format big endian, on every platform. Every reader therefore fixes its byte order when it is constructed and reports it from `byteOrder()`; none of them follows the byte order of the machine unless `ByteOrder.nativeOrder()` is passed in. Each has a default byte order -- the one the content it was written for is defined in -- and a constructor that takes a `ByteOrder` for content in the other order.
+
+| Implementation | Reads from | Default byte order |
+| --- | --- | --- |
+| `RandomAccessArrayReader(byte[] arr, int start, int length)` | a slice of a byte array | little endian |
+| `RandomAccessByteBufferReader(ByteBuffer buf, long start, long length)` | a slice of a `ByteBuffer`, which may be a memory mapping. The reader takes a read-only duplicate, so it has its own position, limit and byte order. A `BooleanSupplier` can be passed to say when the file the buffer is a view of has been released, so that a read after that point throws `IOException` rather than reading freed memory | little endian |
+| `RandomAccessFileChannelReader(FileChannel channel, long start, long length)` | a slice of a `FileChannel`, read with `read(ByteBuffer, long)`, which takes no lock on the channel's position | little endian |
+| `RandomAccessOrSequentialReader(VfsEntry entry)`<br>`RandomAccessOrSequentialReader(InputStream in)` | a stream, buffered up to the point it has been read to, so that it is both a `RandomAccessReader` and a `SequentialReader`: the content can be read front to back and then indexed back into, which is what parsing a classfile's constant pool needs. It is `AutoCloseable`, and closes the stream it opened. `length()` reads the whole of the content, since the end of a stream is where it is found, so do not ask for it unless you need it. The buffer is a `byte[]`, so content past 2GB cannot be reached; a read that would go past that point throws `IOException` rather than truncating silently | big endian |
+
+Two rules the bulk `read` methods follow. They stop at the end of the content and report how far they got, the way `InputStream.read(byte[], int, int)` does, since a caller copying content out does not necessarily know how long it is: **-1 means the end of the content was reached, and 0 means the end of the destination was reached**, so a copy loop has to break on 0 as well as on -1. And the `ByteBuffer` overload writes at the index it is given, without changing the destination's position or limit -- an absolute transfer, like `ByteBuffer.put(int, byte[], int, int)` -- and writes no further than the destination's limit.
+
+No reader ever reports content that is not there: one whose length is overstated, by a zip entry that declares an uncompressed size larger than its deflate stream really holds, stops at the last byte that could be read rather than padding with zeroes.
 
 ## Lifetime and closing
 

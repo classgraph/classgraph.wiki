@@ -90,7 +90,7 @@ Behind the scenes, ClassGraph reads resources through the [virtual filesystem](h
 
 ## `CloseableByteBuffer`
 
-Returned by `Resource#read()` and by `VfsEntry#read()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that whatever storage the buffer holds is handed back when the `CloseableByteBuffer` is closed. Some of these buffers own nothing of their own -- an entry read from inside a jarfile is a slice of the jarfile, which is released when the `ScanResult` or `Vfs` is closed -- so closing one can do nothing at all, but the wrapper is the same either way, so the calling code does not have to know which kind it has.
+Returned by `Resource#read()` and by `VfsEntry#read()`. Wraps a `ByteBuffer` in an `AutoCloseable`, so that whatever storage the buffer holds is handed back when the `CloseableByteBuffer` is closed. What that storage is depends on the entry: a file read from a directory owns its memory mapping, a module resource owns a buffer that the module reader lends out, and an entry read from inside a jarfile is a slice of the jarfile, so its buffer holds the jarfile's mapping open until it is closed. The wrapper is the same either way, so the calling code does not have to know which kind it has.
 
 * **`.getByteBuffer()`** returns the wrapped `ByteBuffer`, or null once the `CloseableByteBuffer` has been closed.
 * **`.close()`** releases the wrapped `ByteBuffer`. For a buffer returned by `Resource#read()`, this closes the `Resource` it came from. Closing twice has no effect, so the buffer is only released once, however many times it is closed.
