@@ -1751,6 +1751,11 @@ calls return** — copy it first if you need to modify it.
   cleaner method" from `new ClassGraph()`. Now the file is read without memory mapping instead, since
   a mapping that cannot be released keeps the file mapped (and on Windows, locked) until the buffer is
   garbage collected. Fixed in 4.x as well, from the release after 4.8.195.
+* **Of two jarfile entries with the same name, the last one is now the one found.** `JarFile`, and so
+  every classloader, reads the last of two same-named entries in a jarfile's central directory, but
+  4.x reported the first as the resource, and opened the first when that entry was a nested jarfile.
+  Now the earlier entry is ignored, so ClassGraph sees the same entry the JVM loads. Fixed in 4.x as
+  well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
