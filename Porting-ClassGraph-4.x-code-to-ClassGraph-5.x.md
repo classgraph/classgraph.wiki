@@ -1745,6 +1745,12 @@ calls return** — copy it first if you need to modify it.
   allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
   by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
   arrives. Fixed in 4.x as well, from the release after 4.8.195.
+* **A `SecurityManager` that denies access to the buffer cleaner method no longer stops ClassGraph.**
+  Below JDK 22, ClassGraph unmaps a memory-mapped file through a JDK-internal cleaner method, which
+  needs `ReflectPermission("suppressAccessChecks")`. When that was denied, 4.x threw "Cannot get buffer
+  cleaner method" from `new ClassGraph()`. Now the file is read without memory mapping instead, since
+  a mapping that cannot be released keeps the file mapped (and on Windows, locked) until the buffer is
+  garbage collected. Fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
