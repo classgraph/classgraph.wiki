@@ -1514,7 +1514,8 @@ preferred over that of the code that called it — matching how `Class.forName(S
 against its immediate caller.
 
 This is fixed in 4.x as well, as of 4.8.194, so it is only a difference if you are coming from an
-older 4.x.
+older 4.x. (4.8.194 and 4.8.195 could still move an unrelated classloader ahead of the thread context
+classloader; that is fixed from the release after 4.8.195.)
 
 **What this changes for you:** if the same class or resource is present in more than one classpath
 element, and those elements come from a parent-last classloader and its parent, the copy that is
