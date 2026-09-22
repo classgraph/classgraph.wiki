@@ -394,6 +394,8 @@ Two rules the bulk `read` methods follow. They stop at the end of the content an
 
 No reader ever reports content that is not there: one whose length is overstated, by a zip entry that declares an uncompressed size larger than its deflate stream really holds, stops at the last byte that could be read rather than padding with zeroes.
 
+A read of a single value or a string that is not wholly within the content throws `IOException`, and so does `readStringModifiedUtf8` when the bytes are not valid modified UTF-8: it throws `java.io.UTFDataFormatException`, as `DataInputStream.readUTF()` does.
+
 ## Lifetime and closing
 
 Ownership is a tree. A `Vfs` owns every root it opens. A root owns the storage behind it: the open file handle, the memory mapping, and the temporary file that a nested jarfile has to be spilled to when it cannot be read in place. A root also owns the roots opened within it -- the roots of jarfiles nested within its jarfile, and package root views of it -- since they read through what it owns. Closing anything closes everything below it, innermost first, and never anything beside or above it.
