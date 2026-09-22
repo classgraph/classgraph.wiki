@@ -90,7 +90,7 @@ Every option can be set either way round, so an instance handed on from elsewher
 | `showMethodTypeDependencyEdges()` / `hideMethodTypeDependencyEdges()` | Draw or do not draw edges from a class to its methods' return and parameter types. | drawn |
 | `showAnnotations()` / `hideAnnotations()` | Show or do not show annotations within class boxes. Covers annotations on the class, and on its fields, its methods and their parameters. | shown |
 | `showAnnotationDependencyEdges()` / `hideAnnotationDependencyEdges()` | Draw or do not draw edges from a class to the annotations on it. | drawn |
-| `useSimpleNames()` / `useFullyQualifiedNames()` | Show class names in field and method type signatures with the package name stripped, or fully qualified. | package name stripped |
+| `useSimpleNames()` / `useFullyQualifiedNames()` | Show class names in field and method type signatures and in annotations with the package name stripped, or fully qualified. | package name stripped |
 | `includeExternalClasses()` / `excludeExternalClasses()` | Show or do not show external (non-accepted) classes in the inter-class dependency graph. `includeExternalClasses()` only has an effect if `ClassGraph#enableExternalClasses()` was called before scanning; `excludeExternalClasses()` hides them even if it was. | follows the scan's own setting |
 
 The inter-class dependency graph reads only `setLayoutSize`, `includeExternalClasses` and `excludeExternalClasses` -- the options that show or hide the contents of a class box have no effect on it, since it does not draw class contents.
@@ -108,7 +108,7 @@ A class box only shows what the scan actually collected, so enable the informati
 | Methods | `enableMethodInfo()` |
 | Non-public methods | `ignoreMethodVisibility()` |
 | Annotations | `enableAnnotationInfo()` |
-| Non-public annotations | `ignoreFieldVisibility()` (there is no separate visibility modifier for annotations) |
+| Non-public annotation classes as nodes of their own | `ignoreClassVisibility()` (an annotation is a class) |
 | The inter-class dependency graph | `enableInterClassDependencies()` |
 | External (non-accepted) classes | `enableExternalClasses()` |
 

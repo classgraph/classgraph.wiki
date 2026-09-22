@@ -618,7 +618,8 @@ Four things to check when porting a call:
 * **The rendering has changed slightly**: annotation edges no longer include the shortcut edges that
   4.x drew from a class to its annotations' meta-annotations and to its superclasses' `@Inherited`
   annotations (those annotations are still in the graph, still reachable along a path of edges);
-  annotations within a class box are now sorted rather than in classfile order; and long annotation
+  annotations within a class box are now sorted rather than in classfile order, and are shown with
+  simple names unless `useFullyQualifiedNames()` is set, as types already were; and long annotation
   lists now wrap instead of making the node very wide. If you compare generated .dot files against
   stored expected output, regenerate that output.
 
