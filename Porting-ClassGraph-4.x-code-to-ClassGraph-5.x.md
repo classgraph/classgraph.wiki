@@ -1759,6 +1759,12 @@ calls return** — copy it first if you need to modify it.
 * **A multi-release jarfile's entries are found in the order the jarfile lists them.** 4.x sorted them
   by version, newest first, and then by name, so its resources and classes were reported in that order.
   5.x keeps the order of the jarfile's central directory, as it does for any other jarfile.
+* **The classpath element file of a nested jarfile is the outermost jarfile.** In 4.x,
+  `Resource#getClasspathElementFile()` and `ClassInfo#getClasspathElementFile()` returned the outer
+  jarfile when the nested jarfile was stored in it, but null, or a temporary file, when it was deflated.
+  They now return the outermost jarfile either way, and `ScanResult#getClasspathFiles()` and
+  `ClassGraph#getClasspathFiles()` list that jarfile once, however many jarfiles are nested within it.
+  Fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
