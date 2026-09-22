@@ -1741,6 +1741,10 @@ calls return** — copy it first if you need to modify it.
   `SecurityException` escaped from the directory walk, so the rest of that directory's classpath
   element was not scanned. The file is now skipped and the walk goes on, as it already did for a
   subdirectory that could not be read. Fixed in 4.x as well, from the release after 4.8.195.
+* **Reading a nested jarfile into memory no longer allocates its whole declared length up front.** 4.x
+  allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
+  by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
+  arrives. Fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
