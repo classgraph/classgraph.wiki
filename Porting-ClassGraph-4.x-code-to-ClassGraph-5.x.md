@@ -1756,6 +1756,9 @@ calls return** — copy it first if you need to modify it.
   4.x reported the first as the resource, and opened the first when that entry was a nested jarfile.
   Now the earlier entry is ignored, so ClassGraph sees the same entry the JVM loads. Fixed in 4.x as
   well, from the release after 4.8.195.
+* **A multi-release jarfile's entries are found in the order the jarfile lists them.** 4.x sorted them
+  by version, newest first, and then by name, so its resources and classes were reported in that order.
+  5.x keeps the order of the jarfile's central directory, as it does for any other jarfile.
 
 ## Step 9: Rebuild and test
 
