@@ -1506,10 +1506,15 @@ which is the default for Tomcat's `WebappClassLoader` and for Spring Boot DevToo
 `RestartClassLoader`, that silently turned parent-last delegation into parent-first delegation and
 inverted the class masking order.
 
-5.x sorts the classloaders it found so that a classloader always comes before its own ancestors,
-which no longer allows this, and reads the call stack innermost frame first, so that the immediate
-caller's classloader is preferred over that of the code that called it — matching how
-`Class.forName(String)` resolves against its immediate caller.
+5.x moves each classloader it found just ahead of the first of its own ancestors in that list, which
+no longer allows this, and otherwise keeps the order it found them in, so the thread context
+classloader is still tried first unless it is an ancestor of another classloader that was found. It
+also reads the call stack innermost frame first, so that the immediate caller's classloader is
+preferred over that of the code that called it — matching how `Class.forName(String)` resolves
+against its immediate caller.
+
+This is fixed in 4.x as well, as of 4.8.194, so it is only a difference if you are coming from an
+older 4.x.
 
 **What this changes for you:** if the same class or resource is present in more than one classpath
 element, and those elements come from a parent-last classloader and its parent, the copy that is
