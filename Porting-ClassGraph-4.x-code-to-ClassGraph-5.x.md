@@ -1732,6 +1732,15 @@ calls return** — copy it first if you need to modify it.
   `selection-filter`. 4.x split the entry on commas and used each part as it was, so
   `Bundle-ClassPath: ., inner.jar` looked for `" inner.jar"`, and a quoted path or a path with a
   parameter named nothing. Both are fixed in 4.x as well, from the release after 4.8.195.
+* **A multi-release version number with a leading zero is not a version.** The JVM looks up a
+  versioned entry by its version number written without leading zeros, so it never reads
+  `META-INF/versions/09/`. 4.x read `09` as version 9, and since `09` sorts before `9`, an entry there
+  could hide the entry of the same name in `META-INF/versions/9/`. Such an entry is now an ordinary
+  resource, as it is to the JVM. Fixed in 4.x as well, from the release after 4.8.195.
+* **A file whose attributes a `SecurityManager` will not let ClassGraph read is skipped.** In 4.x the
+  `SecurityException` escaped from the directory walk, so the rest of that directory's classpath
+  element was not scanned. The file is now skipped and the walk goes on, as it already did for a
+  subdirectory that could not be read. Fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
