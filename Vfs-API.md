@@ -379,7 +379,7 @@ How much a skipped directory skips differs by root, and the difference matters: 
 `io.github.classgraph.vfs.reader` holds the readers that the virtual filesystem reads its own content through. They are exported because they are useful on their own: any content that has to be read a value at a time, in a fixed byte order, and either at an offset or from front to back, can be read through them.
 
 * **`RandomAccessReader`** reads a value of a fixed width at any offset of the content: `readByte`, `readUnsignedByte`, `readShort`, `readUnsignedShort`, `readInt`, `readUnsignedInt`, `readLong`, each taking the offset to read at; `readString(offset, numBytes)`, in UTF-8 or a given `Charset`, and `readStringModifiedUtf8(offset, numBytes)` for the modified UTF-8 that a classfile's constant pool holds; `length()`; and two bulk `read` methods that fill a `byte[]` or a `ByteBuffer`.
-* **`SequentialReader`** reads the same values from the current position, advancing it by the width of each, and adds `skip(int)`.
+* **`SequentialReader`** reads the same values from the current position, advancing it by the width of each, and adds `skip(int)` and `position()`.
 
 The byte order is a property of the content, not of the machine: the zipfile format is little endian and the classfile format big endian, on every platform. Every reader therefore fixes its byte order when it is constructed and reports it from `byteOrder()`; none of them follows the byte order of the machine unless `ByteOrder.nativeOrder()` is passed in. Each has a default byte order -- the one the content it was written for is defined in -- and a constructor that takes a `ByteOrder` for content in the other order.
 

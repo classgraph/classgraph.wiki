@@ -1991,6 +1991,8 @@ may or may not be seekable, buffering as much of a stream as has been read, and 
 is only its most common use. It is the one reader with a 2GB limit, since it buffers into a
 `byte[]`; the others read straight from their backing array, buffer or file, and are limited only by
 what that holds.
+Its `currPos()` method is now `position()`, and is declared by `SequentialReader`, so code that
+holds only a `SequentialReader` can find out where it is.
 
 The other four packages were split up, because each had collected classes belonging to different
 libraries:
