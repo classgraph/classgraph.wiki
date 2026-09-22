@@ -1724,6 +1724,14 @@ calls return** — copy it first if you need to modify it.
   reference to the `ScanResult` like every other type signature, so that a type annotation on a
   primitive type works too; if you keep a `BaseTypeSignature` after closing the `ScanResult`, it now
   keeps that `ScanResult` reachable.
+* **`Class-Path` and `Bundle-ClassPath` manifest entries are read with their specified syntax.** A
+  `Class-Path` entry is a relative URL, and the JVM decodes its percent encoding, so `my%20lib.jar`
+  names the jarfile `my lib.jar`. 4.x looked for a file named `my%20lib.jar`, so a jarfile with a
+  space in its name could not be named at all. `Bundle-ClassPath` uses the OSGi header syntax, where a
+  path may be surrounded by spaces, may be quoted, and may be followed by parameters such as
+  `selection-filter`. 4.x split the entry on commas and used each part as it was, so
+  `Bundle-ClassPath: ., inner.jar` looked for `" inner.jar"`, and a quoted path or a path with a
+  parameter named nothing. Both are fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
