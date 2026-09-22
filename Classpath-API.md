@@ -132,7 +132,7 @@ One element of the classpath: a directory or a jarfile that classes and resource
 | Method | Returns |
 | --- | --- |
 | `String getLocation()` | Where the element is. An absolute path for a local directory or jarfile, with `/` as the separator on every platform. A jarfile nested inside another jarfile is written in the Java `outer.jar!/inner.jar` form. Anything that is not a local file, e.g. an element served over HTTP by a container, is the URL or URI it was found as. A path is canonical, spelled the way the file is stored: symbolic links are resolved, and on a filesystem that ignores case, so is the case of each name. Two elements are the same element if their locations are equal, so a file that two classloaders reach by different paths is listed once, at the first position it is reached at. |
-| `String getClassLoaderName()` | The `toString()` of the classloader this element was obtained from, or null if it did not come from a classloader -- for example an entry from `java.class.path`, or one named with `enableClasspathEntries()`. Only the string is kept, so that finding the classpath does not keep a classloader alive. |
+| `String getClassLoaderName()` | The `toString()` of the classloader this element was obtained from, or null if it did not come from a classloader: an element named with `enableClasspathEntries()`, or one that the manifest or a lib dir of such an element declared. Only the string is kept, so that finding the classpath does not keep a classloader alive. |
 | `List<String> getPackageRootPrefixes()` | The directory prefixes to look for within this element and strip if present, because a classloader of this type goes looking for the root of the package hierarchy below them, e.g. `"WEB-INF/classes/"` for a Tomcat webapp classloader. These are the layouts the classloader *could* have used, not the ones this element actually uses, so a prefix is listed whether or not a directory with that name is there. Empty for a classloader that loads classes only from the classpath elements it was given, which is almost all of them; never contains the empty string. |
 | `List<String> getLibDirPrefixes()` | The lib dirs whose jarfiles are added to the classpath if they are present within this element, because a classloader of this type loads from them without listing them as classpath elements, e.g. `"WEB-INF/lib/"` for a Tomcat webapp classloader. As with `getPackageRootPrefixes()`, these are the lib dirs the classloader *could* load from, not the ones this element actually has. Empty for a classloader that lists every jarfile it loads from; never contains the empty string. |
 | `VfsRoot open(Vfs vfs)` | Open the element for reading, and return a [`VfsRoot`](https://github.com/classgraph/classgraph/wiki/Vfs-API) over its contents. Pass `classpath.getVfs()`, so that a jarfile that was already opened to read its manifest is not read a second time. Throws `IOException` if the element could not be opened or read. |
@@ -160,11 +160,11 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSyst
 
 | Subclass | Accessor | Found when |
 | --- | --- | --- |
-| `ClasspathEntry.OfPathString` | -- | The element was named by a path string, which is the usual case, or by an object of a type this library does not recognize, whose `toString()` was taken as the location. |
+| `ClasspathEntry.OfPathString` | -- | The element was named by a string -- a path, or a URL written as a string -- which is the usual case, or by an object of a type this library does not recognize, whose `toString()` was taken as the location. |
 | `ClasspathEntry.OfFile` | `File getFile()` | The element was named by a `File`. Spelled with `getLocation()`, so on Windows `File#getPath()` comes back with backslashes. |
-| `ClasspathEntry.OfPath` | `Path getPath()` | The element was named by a `Path`. It may belong to a filesystem other than the default one, e.g. a jarfile mounted with `FileSystems#newFileSystem`, in which case `getLocation()` names it but nothing can be opened by that name. |
-| `ClasspathEntry.OfURL` | `URL getURL()` | The element was named by a `URL`, or by a URI or path string with a scheme that had to be parsed as a URL. |
-| `ClasspathEntry.OfURI` | `URI getURI()` | The element was named by a `URI` that did not have to be parsed as a URL. |
+| `ClasspathEntry.OfPath` | `Path getPath()` | The element was named by a `Path`. It may belong to a filesystem other than the default one, e.g. a jarfile mounted with `FileSystems#newFileSystem`, in which case `getLocation()` is its `toUri()` form, which reaches it only while that filesystem is open and its provider is installed. |
+| `ClasspathEntry.OfURL` | `URL getURL()` | The element was named by a `URL` object. |
+| `ClasspathEntry.OfURI` | `URI getURI()` | The element was named by a `URI` object. |
 
 Because the type is sealed, those five are the only possibilities, so a `switch` over them is checked for exhaustiveness on Java 21 and later:
 
@@ -174,7 +174,7 @@ if (entry instanceof ClasspathEntry.OfURL urlEntry) {
 }
 ```
 
-Two entries are equal if they were found in the same form, at the same location, from the same classloader, with the same package root prefixes -- so the same jarfile named by a `File` in one classpath and by a `Path` in another gives two entries that are not equal. Within a single classpath the question does not arise: an element is listed once, at the first position it is reached at, whichever form it was named in there, since duplicates are recognized by location.
+Two entries are equal if they were found in the same form, at the same location, from the same classloader, with the same package root prefixes and lib dir prefixes -- so the same jarfile named by a `File` in one classpath and by a `Path` in another gives two entries that are not equal. Within a single classpath the question does not arise: an element is listed once, at the first position it is reached at, whichever form it was named in there, since duplicates are recognized by location.
 
 ## ModulePathInfo
 
