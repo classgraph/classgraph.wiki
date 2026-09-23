@@ -1849,6 +1849,13 @@ calls return**, so copy it first if you need to modify it.
   `Lp/A$$B;` the fully-qualified class name is still `"p.A$$B"`, but `getBaseClassName()` now returns
   `"p.A$"` and `getSuffixes()` returns `["B"]`. A `'.'` with no name after it is now a parse error.
   Fixed in 4.x as well, from the release after 4.8.195.
+* **A `'$'` after a `'.'` in a class reference is part of the nested class name.** javac writes a `'.'`
+  before a nested class once an enclosing class has type arguments, and the whole simple name of the
+  nested class follows it. 4.x split that name at each `'$'`, so for `Lp/Outer<TT;>.Inner$Name;`
+  `ClassRefTypeSignature#getSuffixes()` returned `["Inner", "Name"]`, and a type annotation on
+  `Inner$Name` was attached to a class named `Name`. Now the suffix is `"Inner$Name"`. The
+  fully-qualified class name, `"p.Outer$Inner$Name"`, is unchanged. Fixed in 4.x as well, from the
+  release after 4.8.195.
 * **`TypeVariableSignature#resolve()` finds type variables declared by an enclosing class.** A type
   variable used in an inner class, such as `T` in `class Outer<T> { class Inner { T t; } }`, used to
   resolve to an unbounded `TypeParameter` named `T`, because only the class it is used in was
