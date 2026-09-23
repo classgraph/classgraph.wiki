@@ -907,6 +907,13 @@ any of these, it was reaching into ClassGraph's internals and needs a different 
   `MethodInfo`, `MethodParameterInfo`, `ModuleInfo`, `PackageInfo` and `Resource` are now `final`.
   None of them could be subclassed outside ClassGraph in 4.x either, because each had only
   package-private constructors, or (for `Resource`) a package-private abstract method
+* `ClassGraph`, `ClassInfoList`, `MethodInfoList`, `FieldInfoList`, `AnnotationInfoList`,
+  `AnnotationParameterValueList`, `ResourceList`, and the readers `RandomAccessArrayReader`,
+  `RandomAccessByteBufferReader` and `RandomAccessFileChannelReader` are now `final`. These had public
+  constructors in 4.x, so a subclass of one of them compiled then, and no longer does. To add behavior,
+  wrap an instance, or write a static helper method that takes one. `ModuleInfoList` and
+  `PackageInfoList` are now `final` too, and `InfoList` and `MappableInfoList` are now `sealed`, but
+  none of these four had a public constructor in 4.x, so no subclass of them could have existed
 
 ### Nullability is now declared
 
