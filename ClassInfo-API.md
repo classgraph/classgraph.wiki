@@ -50,7 +50,8 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
   * **`.isRecord()`** returns `true` if the class is a `record` type.
   * **`.isArrayClass()`** returns `true` if the `ClassInfo` object is an [`ArrayClassInfo`](#arrayclassinfo), indicating that the class is an array class (e.g. `Point[][].class`).
   * **`.isInnerClass()`** returns `true` if the class is an inner class.
-  * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class.
+  * **`.isAnonymousInnerClass()`** returns `true` if the class is an anonymous inner class (like `Class#isAnonymousClass()`).
+  * **`.isLocalClass()`** returns `true` if the class is a local class, i.e. a named class declared in a method, constructor or initializer (like `Class#isLocalClass()`).
   * **`.isOuterClass()`** returns `true` if the class contains one or more inner classes.
 > ⚠️ **The queries below never return an external class unless `ClassGraph#enableExternalClasses()` was called.** This applies to the queries that look *upwards* -- `.getSuperclass()`, `.getAllSuperclasses()`, `.getAllSuperinterfaces()`, `.getDirectSuperinterfaces()`, `.getAllAnnotations()`, `.getDirectAnnotations()`, `.getFieldAnnotations()`, `.getMethodAnnotations()`, `.getOuterClasses()` and `.getInnerClasses()` -- just as it does to the downward queries such as `.getAllSubclasses()`. The class graph is still completed *through* the external classes, so an accepted class that can only be reached by passing through an external class is still found; the external class itself is just left out of the answer. The predicates that report the class hierarchy as the JVM sees it -- `.extendsSuperclass()`, `.implementsInterface()`, `.hasAnnotation()`, `.isInnerClass()` and `.isOuterClass()` -- are not affected, and neither are the type signatures, the method override order, the inheritance of `@Inherited` annotations, or the `toString()` methods, which render a declaration as it would be written in Java source and so name every supertype and annotation the classfile declares.
 
@@ -106,7 +107,7 @@ Holds information about a class. Obtained by calling `ScanResult#getAllClasses()
 * **Inner classes:**
   * **`.getInnerClasses()`** returns the inner classes within this class, if this class is an outer class.
   * **`.getOuterClasses()`** returns the outer classes enclosing this class, if this class is an inner class, from innermost to outermost.
-  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified method name (as a `String`) for the method that defined this class, if this class is an anonymous inner class, otherwise returns null.
+  * **`.getFullyQualifiedDefiningMethodName()`** returns the fully-qualified name (as a `String`) of the method or constructor that this anonymous inner class or local class is declared in, e.g. `"com.xyz.Outer.run"`, or `"com.xyz.Outer.<init>"` for a constructor. Returns null if the class is not an anonymous inner class or a local class, or if it is declared in an initializer (a static or instance initializer block, or a field initializer), since the classfile does not say which initializer the class is declared in.
 * **Location:**
   * **`.getClasspathElementURI()`** returns the `URI` of the classpath element or module that the classfile was found within.
   * **`.getClasspathElementURL()`** returns the `URL` of the classpath element or module that the classfile was found within.

@@ -1765,6 +1765,17 @@ calls return**, so copy it first if you need to modify it.
   They now return the outermost jarfile either way, and `ScanResult#getClasspathFiles()` and
   `ClassGraph#getClasspathFiles()` list that jarfile once, however many jarfiles are nested within it.
   Fixed in 4.x as well, from the release after 4.8.195.
+* **A local class is no longer reported as an anonymous inner class.** 4.x returned true from
+  `ClassInfo#isAnonymousInnerClass()` for a named class declared in a method, constructor or
+  initializer. It now returns true only for an anonymous class, as `Class#isAnonymousClass()` does, and
+  the new `ClassInfo#isLocalClass()` returns true for a local class. Fixed in 4.x as well, from the
+  release after 4.8.195 (4.x has no `isLocalClass()`).
+* **`ClassInfo#getFullyQualifiedDefiningMethodName()` returns null for a class declared in an
+  initializer.** 4.x returned `"Outer.<clinit>"` for an anonymous or local class declared in any
+  initializer, including an instance initializer block or an instance field initializer, which javac
+  compiles into the constructors. The classfile does not say which initializer the class is declared
+  in, so null is now returned, as `Class#getEnclosingMethod()` does. Fixed in 4.x as well, from the
+  release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
