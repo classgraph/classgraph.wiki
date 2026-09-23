@@ -1142,8 +1142,9 @@ ClassGraph's own internal lists, so writing to a returned list silently corrupte
 `add`, `remove`, `set`, `clear`, `sort`, `removeIf`, `replaceAll`, `put` and the rest now throw
 `UnsupportedOperationException`, as do the iterators, list iterators and sublists obtained from them.
 This includes derived lists (`filter()`, `union()`, `intersect()`, `exclude()`, `directOnly()`), the
-plain `List` returns such as `InfoList#getNames()` and `ResourceList#getPaths()`, and the lists nested
-inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`.
+plain `List` returns such as `InfoList#getNames()` and `ResourceList#getPaths()`, the lists nested
+inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`, and the entries
+returned by `ResourceList#findDuplicatePaths()`, whose `setValue()` also throws.
 
 **Search for:** any call to a mutating method on a value that came from ClassGraph, and any
 `Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`.
