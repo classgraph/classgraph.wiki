@@ -1776,6 +1776,16 @@ calls return**, so copy it first if you need to modify it.
   compiles into the constructors. The classfile does not say which initializer the class is declared
   in, so null is now returned, as `Class#getEnclosingMethod()` does. Fixed in 4.x as well, from the
   release after 4.8.195.
+* **A `'$'` with no name after it no longer turns a class reference into one name.** When a `'$'` in a
+  class reference was not followed by a name, as in `"$$"` or a name ending in `'$'`, 4.x took the
+  whole reference as one class name with no suffixes, type arguments and `'.'` separators included. So
+  for `Lp/Outer<TT;>.Inner$;` (a Scala `object` in a generic class),
+  `ClassRefTypeSignature#getFullyQualifiedClassName()` returned `"p.Outer<TT;>.Inner$"`. Now the `'$'`
+  is part of the name before it: this reference has the base class name `"p.Outer"`, the type argument
+  `T` and the suffix `"Inner$"`, and its fully-qualified class name is `"p.Outer$Inner$"`. For
+  `Lp/A$$B;` the fully-qualified class name is still `"p.A$$B"`, but `getBaseClassName()` now returns
+  `"p.A$"` and `getSuffixes()` returns `["B"]`. A `'.'` with no name after it is now a parse error.
+  Fixed in 4.x as well, from the release after 4.8.195.
 
 ## Step 9: Rebuild and test
 
