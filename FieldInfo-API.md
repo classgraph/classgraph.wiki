@@ -10,7 +10,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 Holds information about one field of a class. Obtained by calling `ClassInfo#getFieldInfo()` and similar methods.
 
-* **Properties:** (N.B. call `.enableFieldInfo()` before `.scan()` to enable field scanning, and call [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility) before `.scan()` if you want to scan non-public fields.)
+* **Properties:** (Needs `.enableFieldInfo()` before `.scan()`. Call [`.ignoreFieldVisibility()`](#the-effect-of-ignorefieldvisibility) as well to scan non-public fields.)
   * **`.getName()`** returns the name of the field as a `String`.
   * **`.getClassName()`** returns the name of the declaring class (i.e. the class that declares the field).
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the declaring class (i.e. the class that declares the field).
@@ -51,9 +51,9 @@ Holds information about one field of a class. Obtained by calling `ClassInfo#get
 
 ### The effect of `.ignoreFieldVisibility()`
 
-If you call `ClassGraph#ignoreFieldVisibility()` before calling `scan()`, then non-public fields will be scanned, and `FieldInfo` objects will be added to the `ScanResult` for any non-public fields encountered while scanning classes.
+If you call `ClassGraph#ignoreFieldVisibility()` before calling `scan()`, non-public fields are scanned too, and the `ScanResult` holds a `FieldInfo` object for each of them.
 
-Note that ClassGraph differs in its behavior from the Java reflection API. You will notice the following differences in behavior:
+ClassGraph and the Java reflection API behave differently here:
 
 * Java reflection:
   * `Class#getFields()` returns public fields but not non-public fields, for a class and all its superclasses.
@@ -63,9 +63,12 @@ Note that ClassGraph differs in its behavior from the Java reflection API. You w
   * `ClassInfo#getFieldInfo()` returns fields for a class and all its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
   * `ClassInfo#getDeclaredFieldInfo()` returns fields for a class but not its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
 
-This difference in behavior is intended to separate the concerns of whether or not to obtain field info from superclasses from whether or not to return non-public fields, making it simpler with the ClassGraph API to find non-public fields in superclasses, and/or to filter out non-public fields from a given base class, if they are not needed. With the Java reflection API, you cannot get non-public fields from superclasses using `Sub.class.getFields()` -- if you do want the non-public fields, you have to iterate up through the superclass hierarchy and call `.getDeclaredFields()` on each superclass. Conversely, with the Java reflection API you cannot request only public fields that are declared in a base class but not its superclasses (when calling `.getDeclaredFields()`).
+In the reflection API, one choice decides two things: `getFields()` includes superclasses but only public fields, and `getDeclaredFields()` includes non-public fields but not superclasses. To get the non-public fields of the superclasses, you have to walk up the class hierarchy and call `getDeclaredFields()` on each class, and there is no call that returns only the public fields declared by the class itself.
 
-With ClassGraph, you can separately decide (1) whether or not to include fields from superclasses (by calling `.getDeclaredFieldInfo()` if you want only the fields of a class but not its superclasses, or `.getFieldInfo()` if you want the fields of a class and all of its superclasses), and (2) whether or not to include non-public fields in results (by calling `.ignoreFieldVisibility()` to enable non-public fields).
+ClassGraph makes the two choices separately:
+
+1. Whether to include the fields of superclasses: call `.getFieldInfo()` to include them, or `.getDeclaredFieldInfo()` for only the fields the class itself declares.
+2. Whether to include non-public fields: call `.ignoreFieldVisibility()` before the scan to include them.
 
 To illustrate, given the following classes:
 

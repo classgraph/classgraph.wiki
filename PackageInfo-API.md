@@ -9,7 +9,7 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 Holds information about a package encountered during scanning. Obtained by calling `ScanResult#getPackageInfo(packageName)` or `ScanResult#getPackageInfo()`.
 
-* **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `PackageInfo`, and call `.ignoreClassVisibility()` if you want to get packages for non-public classes.)
+* **Properties:** (Needs `.enableClassInfo()` before `.scan()`. Call `.ignoreClassVisibility()` as well to get the packages of non-public classes.)
   * **`.getName()`** returns the name of the package as a `String` (`""` for the root package).
 * **Classes:**
   * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for all classes found in this package.

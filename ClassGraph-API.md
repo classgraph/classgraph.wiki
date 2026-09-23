@@ -6,6 +6,7 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
 * [What all the info lists have in common](#what-all-the-info-lists-have-in-common)
 * [Shared supertypes](#shared-supertypes)
 * [API index](#api-index)
+* [The other libraries](#the-other-libraries)
 
 ## General usage pattern
 
@@ -28,9 +29,9 @@ See also the [code examples](https://github.com/classgraph/classgraph/wiki/Code-
         > 💡 Every annotation getter comes in an `All` form and a `Direct` form. The `All` form includes meta-annotations -- the annotations on the element's own annotations, transitively -- and, for a class, any `@Inherited` annotations on its superclasses. The `Direct` form includes only the annotations written on the element itself.
       * [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) lists can be filtered using `.filter(predicateFunction)` or combined using `.union(ClassInfoList... others)`,  `.intersect(ClassInfoList... others)`, or `.exclude(ClassInfoList other)`, to return a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) representing the predicate-filtered subset, union, intersection or set difference respectively.
     * **And/or for resource scan results:** Call methods such as `.getAllResources()`, `.getResourcesWithPath(path)`, `.getResourcesWithExtension(ext)` etc. to get [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) lists of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) (file) objects matching a given path or filename pattern.
-      * Call methods `ResourceList#forEachByteArray(ByteArrayConsumer)` and similar functions to open the content of each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) object as a `ByteBuffer` or `InputStream`, or read the complete contents into a `byte[]` array, then pass the buffer, stream or array to a consumer method, closing the buffer or stream when the consumer exits.
+      * Call `ResourceList#forEachByteArray(ByteArrayConsumer)`, `forEachInputStream(InputStreamConsumer)` or `forEachByteBuffer(ByteBufferConsumer)` to read each [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) in turn and pass its content to your code. A stream or buffer is closed when your code returns.
 
-You can scan either at runtime (the normal usecase), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) (for faster startup speed, or to support Android, since it does not use the standard Java bytecode format).
+You can scan either at runtime (the usual case), or [at build time](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning), for faster startup, or for Android, which does not use the standard Java classfile format.
 
 See the [code examples](https://github.com/classgraph/classgraph/wiki/Code-examples) page for specific examples of how to use the ClassGraph API.
 

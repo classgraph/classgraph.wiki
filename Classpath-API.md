@@ -71,7 +71,7 @@ Each call adds to the end of the list of things to search, so classpath sources 
 
 Every classpath element that every one of those classloaders loads classes from is found, whether or not the classloader exposes it publicly -- see [Classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) for how each supported classloader is read. Elements are reported in the order in which the classloaders that declared them would be asked to load a class. The application classloader is normally one of the classloaders found, so the entries that the `java.class.path` system property lists are searched too, at the position the application classloader takes in that order.
 
-The classpath elements that a classpath element *declares* are found as well, and added at the position they are reached from: the jarfiles in its automatic lib dirs, and the entries of its manifest's `Class-Path` and `Bundle-ClassPath` attributes. Each of those may declare more, so this is recursive. A jarfile, a jarfile nested inside another jarfile, and an exploded jarfile in a directory all declare their child classpath elements the same way, so a manifest is honoured wherever it is found. A child is resolved against the classpath element that declared it, so a relative `Class-Path` entry of a jarfile that lives in a non-default `FileSystem` names a sibling within that same filesystem.
+The classpath elements that a classpath element *declares* are found as well, and added at the position they are reached from: the jarfiles in its automatic lib dirs, and the entries of its manifest's `Class-Path` and `Bundle-ClassPath` attributes. Each of those may declare more, so this is recursive. A jarfile, a jarfile nested inside another jarfile, and an exploded jarfile in a directory all declare their child classpath elements the same way, so a manifest is honored wherever it is found. A child is resolved against the classpath element that declared it, so a relative `Class-Path` entry of a jarfile that lives in a non-default `FileSystem` names a sibling within that same filesystem.
 
 A classpath element that is reached more than once is listed only at the first position it is reached at, which is the position that decides which copy of a duplicated class is loaded. Whether two elements are the same one is decided by their location, and a location that names a file or directory is canonical, so the same jarfile reached through a symbolic link and reached directly is one element rather than two.
 
@@ -101,7 +101,7 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | `registerClassLoaderHandler(ClassLoaderHandler handler)` | Teach this library how to read the classpath out of a classloader that it does not already know about. Registered handlers are offered each classloader before the built-in handlers are, so a registered handler can also override a built-in one. When more than one handler can handle the same classloader, only the handlers that name the most specific classloader class are used, except that a handler you registered is never dropped this way. See [writing a `ClassLoaderHandler`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#configuring-the-classgraph-instance) for an example. |
 | `enableSystemModules()` | Search the modules supplied by the running JVM, as identified by `ModuleFinder.ofSystem()`, in the module layers visible from the caller: the layers of the classes on the call stack, and the boot layer. |
 | `enableNonSystemModules()` | Search the non-system modules of those same layers. |
-| `enableModuleLayers(ModuleLayer... layers)` | Search these module layers, and their parent layers, rather than of the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. The named layers replace the visible ones, so `enableSystemModules()` and `enableNonSystemModules()` then apply to the named layers. This says only *where* to look for modules, so it has no effect, and `find()` throws `IllegalArgumentException`, unless `enableSystemModules()` or `enableNonSystemModules()` is also called. |
+| `enableModuleLayers(ModuleLayer... layers)` | Search these module layers, and their parent layers, rather than the layers visible from the caller. Use this if the calling code does not itself run within the module layer whose modules are wanted. The named layers replace the visible ones, so `enableSystemModules()` and `enableNonSystemModules()` then apply to the named layers. This says only *where* to look for modules, so it has no effect, and `find()` throws `IllegalArgumentException`, unless `enableSystemModules()` or `enableNonSystemModules()` is also called. |
 | `enableDetectedModuleLayers()` | Search the module layers visible from the caller as well as any named by `enableModuleLayers(...)`. Only needed alongside `enableModuleLayers(...)`: the visible layers are searched anyway when a kind of module is enabled and no layer is named. Like `enableModuleLayers(...)`, it has no effect, and `find()` throws, unless `enableSystemModules()` or `enableNonSystemModules()` is also called. |
 
 **No configuration method calls another configuration method**: every method changes exactly the one setting it names, so each option you rely on has to be called for by name. An option that is only read by another option -- the three module layer methods above, which say where to look for modules but not which kind to look for -- is refused by `find()` with an `IllegalArgumentException` naming both methods, rather than being silently ignored.
@@ -169,9 +169,13 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSyst
 Because the type is sealed, those five are the only possibilities, so a `switch` over them is checked for exhaustiveness on Java 21 and later:
 
 ```java
-if (entry instanceof ClasspathEntry.OfURL urlEntry) {
-    System.out.println("Served over " + urlEntry.getURL().getProtocol());
-}
+String form = switch (entry) {
+    case ClasspathEntry.OfPathString s -> "string";
+    case ClasspathEntry.OfFile f -> "File " + f.getFile();
+    case ClasspathEntry.OfPath p -> "Path in " + p.getPath().getFileSystem();
+    case ClasspathEntry.OfURL u -> "URL served over " + u.getURL().getProtocol();
+    case ClasspathEntry.OfURI u -> "URI " + u.getURI();
+};
 ```
 
 Two entries are equal if they were found in the same form, at the same location, from the same classloader, with the same package root prefixes and lib dir prefixes -- so the same jarfile named by a `File` in one classpath and by a `Path` in another gives two entries that are not equal. Within a single classpath the question does not arise: an element is listed once, at the first position it is reached at, whichever form it was named in there, since duplicates are recognized by location.
@@ -191,4 +195,4 @@ Each getter returns an unmodifiable, insertion-ordered `Set` of the switch's val
 | `Set<String> getAddOpens()` | `--add-opens` | `<source-module>/<package>=<target-module>(,<target-module>)*` |
 | `Set<String> getAddReads()` | `--add-reads` | `<source-module>=<target-module>` |
 
-The object is a snapshot of JVM command-line arguments only. Manifest attributes in jars encountered later do not mutate it.
+The values are read from the commandline only, so the manifest attributes of jarfiles found later do not change them.

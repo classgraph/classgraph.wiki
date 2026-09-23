@@ -714,7 +714,7 @@ String classpath = classGraph.getClasspath();  // path-separator-delimited
 
 `getClasspath()` lists only directories and jarfiles, since the path separator on Linux and macOS is also the URL scheme separator -- use `getClasspathURIs()` if the classpath might contain a URL, a package root or a nested jarfile.
 
-If you do not need the scanner, depend on `classgraph-classpath` alone and use `ClasspathFinder`, which is where this work is actually done:
+If you do not need the scanner, depend on `classgraph-classpath` alone and use `ClasspathFinder`, which is where this work is done:
 
 ```java
 try (Classpath classpath = new ClasspathFinder()
@@ -768,7 +768,7 @@ ClassGraph classpathOnly = new ClassGraph().enableClassInfo()
         .enableClasspath();
 ```
 
-`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath. Note that accepting a module by name does not enable a module source: a module is only scanned if `enableSystemModules()` or `enableNonSystemModules()` was called too.
+`acceptModules("com.xyz.*")` and `rejectModules("com.xyz.internal")` narrow the module path in the same way `acceptJars()` narrows the classpath. Accepting a module by name does not enable a module source: a module is only scanned if `enableSystemModules()` or `enableNonSystemModules()` was called too.
 
 ### Find which jarfile or module a class came from
 
@@ -965,7 +965,13 @@ try (Vfs vfs = new Vfs()) {
 }
 ```
 
-The join is not there only to collect the results: it has to be inside the try-with-resources block, because closing the `Vfs` releases the file handles and memory mappings the tasks are reading through, and a task still running when that happens fails. What it fails with depends on how it is reading: an `IOException` through an `InputStream` or a channel, a `ClosedFileSystemException` from a `Path` read that had not started yet, and, through a `ByteBuffer` the task was handed directly, as above, on JDK 22 and later an `IllegalStateException` from the buffer itself, because nothing sits between a raw `ByteBuffer` and your code to translate the failure. Below JDK 22 that last case is worse rather than better: the only way to unmap a file there frees the address range whether or not anything is reading it, so a task still reading such a buffer when the close unmaps the file takes a SIGSEGV that kills the JVM. That only arises on Windows, where files are memory-mapped; elsewhere the buffer is a copy. Do not let a task outlive the close. Nothing else has to be closed -- a `VfsRoot` can be closed early, but closing the `Vfs` closes every root, and the tasks share the one the loop opened. Nor may a task return anything that points back into the `Vfs` -- which is why the digest above is computed in the task rather than the buffer being passed back. A `byte[]` from `entry.load()` is the exception: it is your own copy, and stays valid afterwards.
+The join does more than collect the results: it has to be inside the try-with-resources block. Closing the `Vfs` releases the file handles and memory mappings that the tasks read through, so a task that is still running at that point fails. How it fails depends on how it reads:
+
+* through an `InputStream` or a channel, it gets an `IOException`;
+* through a `Path` read that had not started yet, it gets a `ClosedFileSystemException`;
+* through a `ByteBuffer` it was handed directly, as above, it gets an `IllegalStateException` from the buffer itself on JDK 22 and later, since nothing sits between a raw `ByteBuffer` and your code to translate the failure. Below JDK 22 the only way to unmap a file frees the address range whether or not anything is reading it, so the task takes a SIGSEGV that kills the JVM. This only happens on Windows, where files are memory-mapped; on other platforms the buffer is a copy.
+
+So do not let a task outlive the close. Nothing else has to be closed: a `VfsRoot` can be closed early, but closing the `Vfs` closes every root, and the tasks share the one root the loop opened. A task must also not return anything that points back into the `Vfs`, which is why the digest above is computed in the task, rather than the buffer being passed back. The exception is a `byte[]` from `entry.load()`, which is your own copy and stays valid after the close.
 
 Every task shares the one `Vfs`, and should: two threads that open the same path get the same `VfsRoot`, and only one of them does the work of reading it, so a `Vfs` per thread would read the same jarfile once per thread. `Future#get()` wraps whatever a task threw in an `ExecutionException`, so an unreadable entry surfaces there rather than on the thread that read it.
 

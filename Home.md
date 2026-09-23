@@ -144,7 +144,7 @@ The Java Platform Module System enforces strict encapsulation on both classes an
 
 Note also that ClassGraph uses reflective access (often to private fields and/or methods) to get the classpath URLs and paths from classloaders. If a classloader is in a module that is not open to ClassGraph, this can fail; see [Reading the classpath of a hidden classloader](#reading-the-classpath-of-a-hidden-classloader) above.
 
-So the "tl;dr" version is:
+In short:
 
 1. If you want ClassGraph to be able to scan classfiles or resources in a package, the package or the module must be *exported*, either to ClassGraph or to the world.
 2. If ClassGraph cannot read your classpath from your classloader, you need to open the module containing your classloader to ClassGraph, or add Narcissus to your project.

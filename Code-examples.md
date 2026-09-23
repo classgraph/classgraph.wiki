@@ -13,9 +13,9 @@ After instantiating a `ClassGraph` instance, you configure the instance for scan
 
 **Nothing is scanned unless it is enabled**, so the first configuration step is always to say *where* to scan: `.enableClasspath()` for the classpath of every classloader that can be found, and `.enableNonSystemModules()` for the modules of the visible module layers. (See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan) for the varargs forms, which scan exactly the classloaders, classpath entries or module layers you name, and nothing from the environment.)
 
-Two further main configuration steps are to call `.enableClassInfo()` if you want to scan classfiles (without this, you will only get `Resource` results), and to call `.acceptPackages(String... packageName)` to accept the packages you want to scan (without accepting packages, all packages within the enabled sources are scanned). You can also call `.verbose()` to log to stderr for debugging purposes.
+Next, call `.enableClassInfo()` if you want to scan classfiles (without it, you only get `Resource` results), and call `.acceptPackages(String... packageNames)` to name the packages you want to scan (without it, every package in the enabled sources is scanned). You can also call `.verbose()` to log to stderr while debugging.
 
-**All configuration is explicit**: no configuration method turns on another one, so every option you rely on has to be named. Reading the methods, fields or annotations of a class means calling `.enableMethodInfo()`, `.enableFieldInfo()` or `.enableAnnotationInfo()` *as well as* `.enableClassInfo()`, and an option that is only read by another option (such as `.ignoreMethodVisibility()`, which is read by `.enableMethodInfo()`) is refused by `.scan()` with an `IllegalArgumentException` if the option that reads it was not enabled too.
+**All configuration is explicit**: no configuration method turns on another one, so every option you rely on has to be named. Reading the methods, fields or annotations of a class means calling `.enableMethodInfo()`, `.enableFieldInfo()` or `.enableAnnotationInfo()` *as well as* `.enableClassInfo()`. An option that only modifies another option (such as `.ignoreMethodVisibility()`, which modifies `.enableMethodInfo()`) is refused by `.scan()` with an `IllegalArgumentException` if the option it modifies was not enabled too.
 
 You then call `.scan()` to start the scan. This returns a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult) instance, which you can query for classes of interest, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects.
 
@@ -38,7 +38,7 @@ try (ScanResult scanResult =                // Assign scanResult in try-with-res
 
 ### Find classes annotated with `com.xyz.Route`
 
-From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for the annotated classes. Notably this is accomplished by reading the class bytecode directly, *without the classloader loading or initializing the class*. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist):
+From a [`ScanResult`](https://github.com/classgraph/classgraph/wiki/ScanResult-API#scanresult), you can query for classes annotated with a given annotation, producing a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), consisting of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for the annotated classes. ClassGraph reads the classfiles directly to do this, *without loading or initializing the classes*. The annotations on these classes can then be obtained as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist):
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
@@ -72,7 +72,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ### Find methods, fields, and annotations for class `com.xyz.Form`
 
-From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects, which respectively provide information about the methods, fields and annotations of the class. Again this is accomplished *without loading or initializing the class*.
+From a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object, you can fetch a [`MethodInfoList`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfolist) of [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo) objects, a [`FieldInfoList`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfolist) of [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo) objects, and/or an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) of [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects, which describe the methods, fields and annotations of the class. Again, the class is *not loaded or initialized*.
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
@@ -108,7 +108,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ### Find subclasses of `com.xyz.Box` with annotation `com.xyz.Checked`
 
-This is a compound query that requires a Boolean "**and**" operator. There is more than one way to accomplish this:
+This query needs a Boolean "**and**" of two results. There are two ways to do this:
 
 #### (1) Using `ClassInfoList#intersect(ClassInfoList...)`:
 
@@ -126,7 +126,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 #### (2) Using `ClassInfoList#filter(Predicate<ClassInfo>)`:
 
-Equivalently, you could also apply a filter predicate to a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) to produce a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) containing a selected subset of elements:
+Or filter a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) with a predicate, which returns a new [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) holding the elements that match:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
@@ -154,7 +154,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 }
 ```
 
-Note that some of the `ClassInfo` predicate methods do not take a parameter, so they can also be used directly as method references in place of a lambda, e.g.:
+A `ClassInfo` predicate method that takes no parameter can be passed as a method reference in place of a lambda:
 
 ```java
 ClassInfoList interfaces = classInfoList.filter(ClassInfo::isInterface);
@@ -174,7 +174,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ### Find all meta-annotations
 
-A meta-annotation annotates an annotation. For the `ClassInfo` of an annotation class, `ci`, the classes it annotates can be found by calling `ci.getClassesWithAnnotation()`, returning a `ClassInfoList`. That list can be filtered for only annotation classes by then calling `.getAnnotations()`, returning the list of classes annotated by `ci` that are themselves annotations. Checking if that list is empty tests whether or not `ci` is a meta-annotation:
+A meta-annotation is an annotation on an annotation. If `ci` is the `ClassInfo` of an annotation class, `ci.getClassesWithAnnotation()` returns the classes it annotates, and calling `.getAnnotations()` on that list keeps only the ones that are annotations themselves. `ci` is a meta-annotation if that list is not empty:
 
 ```java
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
@@ -226,7 +226,7 @@ public class TypeAnnotation {
 
 ### Scanning specific URLs
 
-To scan specific URLs, and nothing from the surrounding application, enable just those sources: either `.enableClassLoaders(new URLClassLoader(urls))`, or simply `.enableClasspathEntries(urls)`. Since neither `.enableClasspath()` nor any module source is called here, nothing detected in the environment is scanned:
+To scan specific URLs, and nothing from the surrounding application, enable just those sources: either `.enableClassLoaders(new URLClassLoader(urls))`, or `.enableClasspathEntries(urls)`. Since neither `.enableClasspath()` nor any module source is enabled here, nothing found in the environment is scanned:
 
 ```java
 public void scan(URL[] urls) {
@@ -255,15 +255,15 @@ Add `.enableClasspath()` or `.enableNonSystemModules()` alongside either of thes
 
 ## Finding and reading resource files
 
-Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) can be opened or read as an `InputStream`, `ByteBuffer`, or `byte[]` array.
+Resources (files) in the classpath or module path can be obtained as a [`ResourceList`](https://github.com/classgraph/classgraph/wiki/Resource-API#resourcelist) of [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) objects. The content of any [`Resource`](https://github.com/classgraph/classgraph/wiki/Resource-API#resource) can be opened or read as an `InputStream`, a `ByteBuffer`, or a `byte[]`.
 
-Note that [you should close `Resource` objects after reading from them](https://github.com/classgraph/classgraph/wiki/Resource-API#resource-usage-pattern).
+[Close a `Resource` after reading from it](https://github.com/classgraph/classgraph/wiki/Resource-API#resource-usage-pattern).
 
 ### Read the content of all XML resource files in `META-INF/config`
 
-This is a different type of query that finds resources with a matching file path, rather than classes based on class properties.
+This query finds resources by path, rather than classes by their properties.
 
-If you only need to scan resources and not classes, `.enableClassInfo()` should not be called, for speed. Also, if you don't need to scan classes, you should specify the accept by calling `.acceptPaths()` and using path separators (`/`), rather than by calling `.acceptPackages()` and using package separators (`.`). Path and package accepts work the same way internally, you can just choose one way or the other of specifying the accept/reject; neither of them enables class scanning.
+If you only need resources and not classes, leave out `.enableClassInfo()`, which makes the scan faster. Name the directories to scan with `.acceptPaths()` and `/` separators, rather than `.acceptPackages()` and `.` separators. The two work the same way, so this is only a matter of which reads better; neither of them enables class scanning.
 
 ```java
 // The enclosing method must declare "throws IOException", since forEachByteArray
@@ -290,25 +290,23 @@ There are several methods in [`ScanResult`](https://github.com/classgraph/classg
 
 ### Find all duplicate class definitions in the classpath or module path
 
-It can be useful to know when the same class is defined multiple times in the classpath or module path.
+It can be useful to know when the same class is defined more than once in the classpath or module path.
 
-In the `ScanResult`, ClassGraph only returns one `ClassInfo` object for any given fully-qualified class name, which corresponds to the first instance of the class encountered in the classpath or module path (any later definitions of the same class are ignored, in order to emulate the "masking" or "shadowing" semantics of the JRE). However, `ScanResult#getAllResources()` returns a `ResourceList` that includes `Resource` objects for both non-classfiles and classfiles (since a classfile is technically a resource).
+A `ScanResult` holds only one `ClassInfo` object for each class name: the one for the first definition of the class found in the classpath or module path. Later definitions are ignored, just as the JVM ignores them when it loads the class. `ScanResult#getAllResources()`, however, returns every resource, classfiles included, and does not drop duplicates.
 
-Calling `ResourceList#classFilesOnly()` returns another `ResourceList` consisting of only the `Resource` elements whose path ends in `".class"`.
+`ResourceList#classFilesOnly()` returns just the `Resource` elements whose path ends in `".class"`, and `ResourceList#findDuplicatePaths()` returns a `List<Entry<String, ResourceList>>` whose keys are the paths that occur more than once, each with a `ResourceList` of the two or more resources that have that path.
 
-Calling `ResourceList#findDuplicatePaths()` returns a `List<Entry<String, ResourceList>>` where the entry key is the path, and the entry value is a `ResourceList` consisting of two or more `Resource` objects for the duplicated resources.
-
-Therefore, you can print the classpath / module path URLs for all duplicated classfiles as follows:
+So this prints the location of every duplicated classfile:
 
 ```java
-for (Entry<String, ResourceList> dup :
-        new ClassGraph().enableNonSystemModules().enableClasspath().scan()
-            .getAllResources()
-            .classFilesOnly()                        // Remove this for all resource types
+try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath().scan()) {
+    for (Entry<String, ResourceList> dup : scanResult.getAllResources()
+            .classFilesOnly()                            // Remove this for all resource types
             .findDuplicatePaths()) {
-    System.out.println(dup.getKey());                // Classfile path
-    for (Resource res : dup.getValue()) {
-        System.out.println(" -> " + res.getURI());   // Print Resource URI
+        System.out.println(dup.getKey());                // Classfile path
+        for (Resource res : dup.getValue()) {
+            System.out.println(" -> " + res.getURI());   // Where each copy was found
+        }
     }
 }
 ```

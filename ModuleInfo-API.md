@@ -11,7 +11,7 @@ Holds information about a named module encountered during scanning. A jar on the
 
 > 🛑 A module resolved in a module layer is only scanned if a module source was enabled before the scan: `ClassGraph#enableNonSystemModules()` or `#enableSystemModules()`. A jar on the traditional classpath can also produce a `ModuleInfo` when classpath scanning is enabled. Nothing is scanned by default. See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
 
-* **Properties:** (N.B. call `.enableClassInfo()` before `.scan()` to enable `ModuleInfo`, and call `.ignoreClassVisibility()` if you want to get modules for non-public classes.)
+* **Properties:** (Needs `.enableClassInfo()` before `.scan()`. Call `.ignoreClassVisibility()` as well to get the modules of non-public classes.)
   * **`.getName()`** returns the non-empty name of the module as a `String`. ClassGraph does not create a `ModuleInfo` for the unnamed module.
   * **`.getLocationURI()`** returns the location of the module as a `URI`, or null for modules whose location is unknown.
   * **`.getModuleReference()`** returns the `java.lang.module.ModuleReference` for the module, or null if the name came from a jar on the traditional classpath -- whether the jar declared the name or the name was derived from the jar's filename -- rather than from a module resolved in a `ModuleLayer`.

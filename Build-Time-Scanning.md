@@ -1,4 +1,4 @@
-There are several different ways to perform build-time scanning. Build-time scanning can be used to achieve faster startup times at runtime, or to support Android, which does not use the standard Java bytecode format (and does not actually even have a runtime classpath), or GraalVM, which does not work like a traditional JVM platform at runtime.
+Scanning at build time instead of at runtime gives faster startup. It is also the only way to use ClassGraph on Android, which does not use the standard Java classfile format and has no runtime classpath, and on GraalVM `native-image`, whose images contain no classfiles. This page shows several ways to do it.
 
 ### Contents
 
@@ -21,16 +21,16 @@ There are several different ways to perform build-time scanning. Build-time scan
 
 ### Option 0: Run the scan from within a unit test
 
-The simplest way to run a build-time scan is to simply run the scan in a unit test. Typically unit tests are run only at build-time, and the test classes are never placed into the final target.
+The simplest way to run a build-time scan is to run it in a unit test. Unit tests normally run only at build time, and test classes are not packaged into the build output.
 
-However, there are a couple of caveats:
+There are two caveats:
 
-1. Unit tests can be disabled during build, which would mean it may be possible to build the target without running the scan.
-2. It is possible that any metadata file (containing scan metadata) that you write to the target directory from the unit test may not be incorporated into the final build, depending on the relative order of running tests vs. enumerating and assembling the final build target.
+1. Unit tests can be skipped, so the target can be built without running the scan.
+2. A file that the unit test writes to the target directory may not make it into the build output, depending on whether the tests run before or after the output is assembled.
 
 ### Option 1: Saving names of classes of interest
 
-At build time, you can scan the classpath, then save the names of classes that match some criterion (or the names of other objects of interest -- methods, fields etc.). For example, you can find classes annotated with a specific annotation, and write their names out to a resource file that is stored in the built jarfile. You can then load this list at runtime without having to perform another scan, and the resulting behavior should be the same as a runtime scan as long as the classpath doesn't change between build time and runtime.
+At build time, you can scan the classpath, then save the names of the classes (or methods, fields, etc.) that match some criterion. For example, you can find the classes that have a given annotation, and write their names to a resource file that is stored in the built jarfile. At runtime you load this list instead of scanning, which gives the same result as a runtime scan as long as the classpath does not change between build time and runtime.
 
 ```java
 public class BuildTimeScan {
@@ -121,13 +121,13 @@ You could also try `gmavenplus-plugin`:
         <version>1.8.0</version>
         <executions>
           <execution>
-            <phase>generate-resources</phase>
+            <phase>process-classes</phase>
             <goals>
               <goal>execute</goal>
             </goals>
             <configuration>
               <scripts>
-                <script><![CDATA[com.xyz.BuildTimeScan.main()]]>
+                <script><![CDATA[com.xyz.BuildTimeScan.main([project.build.outputDirectory] as String[])]]>
                 </script>
               </scripts>
             </configuration>
@@ -225,7 +225,7 @@ afterEvaluate { project ->
 }
 ```
 
-In case the names of properties of one of the build tasks changes, the following code snippet was useful in finding out the properties supported by the two Gradle tasks `compileDebugJavaWithJavac` and `mergeDebugResources` (substitute a task name for `TASK_NAME`, or leave out `.TASK_NAME` altogether to list all the available tasks as properties of `project.tasks`):
+If the property names of these build tasks change, the following snippet lists the properties of a Gradle task such as `compileDebugJavaWithJavac` or `mergeDebugResources`. Substitute the task name for `TASK_NAME`, or leave out `.TASK_NAME` to list all the tasks as properties of `project.tasks`:
 
 ```groovy
 println project.tasks.TASK_NAME.properties.entrySet()*.toString()
@@ -264,7 +264,7 @@ ClassGraph works under GraalVM `native-image`, but **only if the scan is run at 
 
 A native image does not contain classfiles, and does not have a classpath -- inside a running native image, `System.getProperty("java.class.path")` is the empty string, and `ClassLoader#getResources("")` returns nothing. There is therefore nothing for ClassGraph to enumerate. `native-image` also cannot load classes that were not compiled into the image.
 
-Consequently the standard pattern is to run the scan at **image build time**, using `--initialize-at-build-time`, and to store the results (a class list, a name-to-`Class` map, etc.) in a static field. GraalVM snapshots the contents of that static field into the image heap, so the result is available at image runtime with no scan and no startup cost:
+The standard pattern is therefore to run the scan at **image build time**, using `--initialize-at-build-time`, and to store the results (a class list, a name-to-`Class` map, etc.) in a static field. GraalVM snapshots the contents of that static field into the image heap, so the result is available at image runtime with no scan and no startup cost:
 
 ```
 --initialize-at-build-time=com.xyz.MyRegistry,io.github.classgraph,io.github.classgraph.base,io.github.classgraph.vfs,io.github.classgraph.classpath
@@ -277,7 +277,7 @@ When `native-image` runs your static initializer at build time, it runs it insid
 * `System.getProperty("java.class.path")` is **empty** -- the image builder does not put the application classpath there. (`jdk.module.path` contains only the builder's own jars.)
 * Your classes are loaded by `com.oracle.svm.hosted.NativeImageClassLoader`, an internal GraalVM classloader. It is not a `URLClassLoader`, it exposes no public accessor for its classpath, and its internal `ucp` field is not reflectively accessible (it lives in module `org.graalvm.nativeimage.builder`, which does not `opens com.oracle.svm.hosted`, so standard reflection cannot reach it).
 
-Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so with `enableClasspath()` called and nothing else, `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan simply succeeds with an empty result.
+Both of ClassGraph's normal [classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) therefore come up empty, so with `enableClasspath()` called and nothing else, `scanResult.getClasspathURIs()` returns `[]` and every query returns nothing. This is not an error, so nothing is logged unless you call `ClassGraph#verbose()` -- the scan succeeds with an empty result.
 
 This is the cause of the empty map reported in [issue #867](https://github.com/classgraph/classgraph/issues/867).
 
@@ -426,4 +426,4 @@ So scanning external classfiles at image runtime is useful for reading metadata,
 | Image runtime, `enableClasspath()` only | **No** (image has no classpath) | n/a |
 | Image runtime, `enableClasspathEntries` to classfiles on disk | **Yes** | Only if the class is in the image and in `reflect-config.json` |
 
-Note that no module source (`enableNonSystemModules()` or `enableSystemModules()`) should be enabled in any of these cases, since the module graph of the image builder is not the module graph of your application. Nothing is scanned unless it is enabled, so simply leave those calls out -- see [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).
+Do not enable a module source (`enableNonSystemModules()` or `enableSystemModules()`) in any of these cases, since the module graph of the image builder is not the module graph of your application. Nothing is scanned unless it is enabled, so leaving those calls out is enough -- see [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan).

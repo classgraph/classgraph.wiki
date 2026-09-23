@@ -33,7 +33,7 @@ The abstract classes in this hierarchy are sealed, so a pattern `switch` over a 
 
 ## Example usage
 
-The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrTypeDescriptor()` is preferable to calling either `getTypeSignature()` or `getTypeDescriptor()`, since it will use the type signature, including generic information, if available, otherwise it will fall back to using the type descriptor, without generic information):
+The following methods return a `TypeSignature`. Prefer `getTypeSignatureOrTypeDescriptor()` to `getTypeSignature()` or `getTypeDescriptor()`: it returns the type signature, which includes generic type information, if there is one, and otherwise the type descriptor, which does not.
 
 * **Generic class type signature:** `ClassInfo#getTypeSignature()` -- returns a [`ClassTypeSignature`](#classtypesignature) for the type of the class, if the class is generic, otherwise returns `null`. A class has no type descriptor in the classfile, so `ClassInfo#getTypeDescriptor()` synthesizes one from the class name, the superclass name and the implemented interface names, and `ClassInfo#getTypeSignatureOrTypeDescriptor()` falls back to that for non-generic classes.
 * **Field type signature:** `FieldInfo#getTypeSignatureOrTypeDescriptor()` -- returns a [`TypeSignature`](#typesignature) for the type of the field.
@@ -64,16 +64,16 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
         System.out.println("Method " + methodInfo.getName() + " returns "
                 + classRefTypeSignature.getFullyQualifiedClassName());
     } else if (resultTypeSignature instanceof TypeVariableSignature typeVariableSignature) {
-        // Attempt to resolve type variable
+        // Look up the declaration of the type variable
         TypeParameter typeParameter = typeVariableSignature.resolve();
         System.out.println("Method " + methodInfo.getName()
                 + " returns type variable " + typeVariableSignature.getName()
-                + ", which resolves to " + typeParameter);
+                + ", which is declared as " + typeParameter);
     }
 }
 ```
 
-You probably have to cast a value of [`TypeSignature`](#typesignature) returned by the ClassGraph API into the correct subclass type (e.g. [`ClassRefTypeSignature`](#classreftypesignature)) to get any useful information. For example:
+Most of the information in a [`TypeSignature`](#typesignature) is only available from its subclasses, so you usually have to test or cast it to the right subclass (e.g. [`ClassRefTypeSignature`](#classreftypesignature)) first. For example:
 
 ```java
 public class TestReadingTypeArgs {
@@ -125,7 +125,7 @@ class DerivedA implements Base<String>  { public String  getT() { return ""; } }
 class DerivedB implements Base<Integer> { public Integer getT() { return 0;  } }
 ```
 
-the result type of `Base#getT()` is genuinely just `T`. It is `String` only when viewed through `DerivedA`, and `Integer` only when viewed through `DerivedB`.
+the result type of `Base#getT()` is just `T`. It is `String` only when viewed through `DerivedA`, and `Integer` only when viewed through `DerivedB`.
 
 ### `TypeSignature#resolveTypeVariables(ClassInfo contextClass)`
 
@@ -247,7 +247,7 @@ A type signature for a `Class` reference.
 * **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
 * **`.getSuffixes()`** returns the class suffixes, which are the simple names of nested classes. A `'$'` that is not followed by a name is part of the name before it, so `Lp/Obj$;` (the class of a Scala `object`) has the base class name `p.Obj$` and no suffixes. After a `'.'`, which javac writes once an enclosing class has type arguments, a `'$'` is part of the name, so `Lp/Outer<TT;>.Inner$Name;` has the one suffix `Inner$Name`.
 * **`.getSuffixTypeArguments()`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
-* **`.getSuffixTypeAnnotationInfo()`** returns a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of that suffix, or `null` if there are no suffix type annotations. Note that the type annotation on the base class is obtained by calling the superclass method `TypeSignature#getTypeAnnotationInfo()`.
+* **`.getSuffixTypeAnnotationInfo()`** returns a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of that suffix, or `null` if there are no suffix type annotations. The type annotations on the base class are returned by the superclass method `TypeSignature#getTypeAnnotationInfo()`.
 * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). Returns null if the referenced class was not encountered during scanning, e.g. if it was rejected -- call `.getFullyQualifiedClassName()` if you need the class name in that case.
 
 ### `TypeVariableSignature`

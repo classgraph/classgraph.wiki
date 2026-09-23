@@ -13,9 +13,9 @@ See also the [ClassGraph API overview](https://github.com/classgraph/classgraph/
 
 Holds information about one concrete annotation instance, for an annotation on a class, field, method, method parameter, package or module. Obtained by calling `.getAllAnnotationInfo()` or `.getDirectAnnotationInfo()` on a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo), [`FieldInfo`](https://github.com/classgraph/classgraph/wiki/FieldInfo-API#fieldinfo), [`MethodInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodinfo), [`MethodParameterInfo`](https://github.com/classgraph/classgraph/wiki/MethodInfo-API#methodparameterinfo), [`PackageInfo`](https://github.com/classgraph/classgraph/wiki/PackageInfo-API#packageinfo) or [`ModuleInfo`](https://github.com/classgraph/classgraph/wiki/ModuleInfo-API#moduleinfo) object.
 
-This is the information about a *concrete* annotation in the sense that it contains information not just about the annotating class, but also the specific annotation parameters, which may or may not override default annotation parameter values associated with the annotation class.
+An `AnnotationInfo` describes one use of an annotation: it holds the annotation class, and also the parameter values given at that use site, which may override the default values declared by the annotation class.
 
-* **Properties:** (N.B. call `.enableAnnotationInfo()` before `.scan()` to enable annotation scanning, and call `.ignoreClassVisibility()` if you want to scan non-public annotation classes.)
+* **Properties:** (Needs `.enableAnnotationInfo()` before `.scan()`. Call `.ignoreClassVisibility()` as well to scan non-public annotation classes.)
   * **`.getName()`** returns the name of the annotation as a `String`.
   * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the annotation class.
   * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.

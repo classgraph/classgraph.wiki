@@ -79,7 +79,7 @@ GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
         new GraphVizDotFileOptions().setLayoutSize(12, 8).hideFields().hideMethods());
 ```
 
-Every option can be set either way round, so an instance handed on from elsewhere can be moved to whichever setting is wanted, rather than only away from the default:
+Every option has a method for each of its settings, so an instance you were handed from elsewhere can be set to either value, not only changed away from the default:
 
 | Methods | Effect | Default |
 | --- | --- | --- |
@@ -112,6 +112,6 @@ A class box only shows what the scan actually collected, so enable the informati
 | The inter-class dependency graph | `enableInterClassDependencies()` |
 | External (non-accepted) classes | `enableExternalClasses()` |
 
-All configuration is explicit, so every row you want has to be called for by name: nothing in that table is turned on by anything else, and the `accept`/`reject` methods do not enable class scanning. The rows that modify another row -- the three `ignore...Visibility()` methods -- are refused by `scan()` unless the row above each of them was enabled too.
+No method in the table is called for you by any other method, so call the method for every row you want. The `accept` and `reject` methods do not enable class scanning either. Each `ignore...Visibility()` method needs the `enable...Info()` method in the row above it: without it, `scan()` throws `IllegalArgumentException`.
 
 > Method parameter *names* only appear in the graph if the code being scanned was compiled with `javac -parameters`. In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.

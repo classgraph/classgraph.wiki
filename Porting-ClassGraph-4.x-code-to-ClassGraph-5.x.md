@@ -35,7 +35,7 @@ give it this prompt:
 > compile but behave differently, so the compiler will not find them for you. When you are done,
 > build the project and run its tests, and tell me every place where you had to make a judgment call.
 
-Commit your work first, so that you can read the diff afterwards and revert if you need to.
+Commit your work first, so that you can read the diff afterward and revert if you need to.
 
 Two things to tell it if they apply to your project: that you are porting a **library** whose own API
 exposes ClassGraph types (so the renames propagate to your users), and any place where you rely on
@@ -114,7 +114,7 @@ before the classpath, and even before a classloader delegates to its parent.
 > `java.lang.Object`, even when no module was enabled. Such a class is an *external class*: the class
 > graph is completed through it, but it is never itself reported in the scan results unless
 > `.enableExternalClasses()` is called. Rejecting a module with `.rejectModules()` prevents even the
-> read. Note that accepting a module by name with `.acceptModules()` does **not** enable
+> read. Accepting a module by name with `.acceptModules()` does **not** enable
 > a module source: `acceptModules()` narrows what is scanned, it does not add anything to scan.
 
 See [Saying what to scan](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API#saying-what-to-scan)
@@ -775,7 +775,7 @@ in place would leave the scanned jars locked. On JDK 22 and later the file is ma
 an `IllegalStateException`, which ClassGraph reports as the `IOException` that any other read
 interrupted by a close throws. Below JDK 22 the only way to unmap on demand is
 `sun.misc.Unsafe#invokeCleaner`, which frees the address range whatever any other thread is doing
-with it, so a thread that reads one byte afterwards takes a `SIGSEGV` and the JVM dies. ClassGraph
+with it, so a thread that reads one byte afterward takes a `SIGSEGV` and the JVM dies. ClassGraph
 therefore uses it only once nothing it handed out is still a view of the mapping: a
 `CloseableByteBuffer` from `Resource#read()` or `VfsEntry#read()`, or a channel opened over an entry,
 that you have not closed is closed by the close itself, before the unmap. The details, and the measurements behind them, are under
@@ -887,7 +887,7 @@ Delete the `readCloseable` in a `readCloseable()` call and it compiles unchanged
 needs `.getByteBuffer()` adding to reach the buffer, and its result belongs in a try-with-resources.
 Closing the returned buffer closes the `Resource` it came from, so a separate `resource.close()` is
 no longer needed, though it is still harmless. `ResourceList#forEachByteBuffer()` is unaffected:
-it still hands the consumer a plain `ByteBuffer`, and still closes it afterwards.
+it still hands the consumer a plain `ByteBuffer`, and still closes it afterward.
 
 ### `CloseableByteBuffer#close()` no longer declares `IOException`
 
@@ -1025,7 +1025,7 @@ The options this applies to are `enableFieldInfo()`, `enableMethodInfo()`, `enab
 `enableNonSystemModules()`). `ClasspathFinder#find()` enforces the module layer rule the same way.
 
 The `accept`/`reject` methods are deliberately not covered by that check: they only narrow a scan, so
-a filter for something that was never enabled is not an error -- it simply matches nothing, exactly as
+a filter for something that was never enabled is not an error -- it matches nothing, exactly as
 `acceptPaths()` always has.
 
 The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist*` called
@@ -1192,7 +1192,7 @@ external classes, so they do not appear in `getAllClasses()` unless `enableExter
 called. `java.lang.Object` is still never read, so its methods and fields are never reported.
 
 Only **reject** criteria stop a classfile being read this way: a module excluded with
-`rejectModules()` is never read from, but a module that simply was not accepted can still have
+`rejectModules()` is never read from, but a module that was only left out of the accepted modules can still have
 individual classfiles read out of it. This is the rule that already applied to classes.
 
 This happens even when no module source was enabled at all. A scan that only calls
@@ -1220,10 +1220,10 @@ returned by `ResourceList#findDuplicatePaths()`, whose `setValue()` also throws.
 The public no-argument and size-hint constructors of the result lists are gone. Each list's public
 `Collection` constructor is the only one left, and it copies the supplied collection into an
 unmodifiable snapshot, so neither the list nor the collection can be used to change the other
-afterwards. Assemble elements in an `ArrayList` and pass the completed collection to the result-list
+afterward. Assemble elements in an `ArrayList` and pass the completed collection to the result-list
 constructor if you need one of these concrete types.
 
-Note that a mutation which would not have changed the list (`clear()` on an empty one,
+A mutation that would not have changed the list (`clear()` on an empty one,
 `addAll(List.of())`, `retainAll()` with a collection that already holds everything) threw in some 4.x
 cases and silently did nothing in others. All of them now throw.
 
@@ -1510,7 +1510,7 @@ In 5.x there is a single concrete class, and only a scan creates instances of it
 
 ### Multi-release versions are honored by default, under a name that says so
 
-The setting that controls multi-release jarfiles was named backwards in 4.x. Its default already
+The setting that controls multi-release jarfiles was named backward in 4.x. Its default already
 served each entry in the newest version the running JVM can use, exactly as the JVM does, and
 `ClassGraph#enableMultiReleaseVersions()` turned that *off*, so that every version was reported under
 its literal `META-INF/versions/<N>/` path. That is why `enableClassInfo()` used to call
@@ -1964,10 +1964,12 @@ so `Classpath#getVfs()` hands back the
 [virtual filesystem](#read-directories-jarfiles-and-modules-without-scanning) they were read through,
 so `ClasspathEntry#open(Vfs)` reads a classpath element without opening it a second time.
 
-Note that it reports where classes and resources *would be* loaded from, so an element that is named
-but is not there is still reported, and a nested jar is reported in the `outer.jar!/inner.jar` form
-rather than being extracted. `ClassGraph#getClasspathFiles()` and friends still drop the elements that
-are not there and strip package roots, so they remain the ones to use when you need real files.
+It reports where classes and resources *would be* loaded from, so an element that is there but cannot
+be opened (a file with a `.jar` name that is not a zipfile, say) is still reported, and a nested jar is
+reported in the `outer.jar!/inner.jar` form. An element that is not there at all, or cannot be read, is
+logged and left out. `ClassGraph#getClasspathFiles()` and friends list only the elements that were
+scanned, and give the outermost jarfile for a nested jar, so they remain the ones to use when you need
+real files.
 
 ### Read directories, jarfiles and modules without scanning
 
@@ -2201,5 +2203,5 @@ main repository, and every 4.x release is listed on the
 [releases page](https://github.com/classgraph/classgraph/releases). The Javadoc of each 4.x version
 remains on [javadoc.io](https://javadoc.io/doc/io.github.classgraph/classgraph/).
 
-The `v4` branch stays open for backwards-compatibility fixes, so 4.x code that cannot be ported yet
+The `v4` branch stays open for bug fixes, so 4.x code that cannot be ported yet
 is not stranded.

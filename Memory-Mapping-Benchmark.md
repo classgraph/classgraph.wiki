@@ -2,9 +2,9 @@
 
 ClassGraph can read jarfiles through `FileChannel#map` rather than through positioned `FileChannel#read` calls.
 Which one it uses is not configurable: **ClassGraph memory-maps on Windows, and reads through the file channel
-everywhere else.** This page records the measurements that decision rests on, so that it rests on numbers rather
-than on folklore, and so that anyone who wants to challenge it knows exactly what to measure. The JDK version
-does not change *whether* a file is mapped, only how the mapping is released afterwards, which is covered under
+everywhere else.** This page records the measurements behind that decision, so that anyone who wants to
+challenge it knows exactly what to measure. The JDK version
+does not change *whether* a file is mapped, only how the mapping is released afterward, which is covered under
 [releasing a mapping](#releasing-a-mapping).
 
 The benchmark sources named below are in the
@@ -105,9 +105,9 @@ plus the kernel's fault-around window, so a jar whose classfiles are scattered a
 never reads costs extra device traffic. That is why the effect appears on the Maven repository and vanishes on a
 corpus that is nearly all classfiles.
 
-Honest caveat: amplification alone does not fully account for the timing gap. The mixed corpus shows
-amplification (73% → 80%) with no time penalty on fast NVMe. Amplification is measured; it is a contributing
-mechanism, not a complete explanation.
+Amplification alone does not fully account for the timing gap: the mixed corpus shows amplification
+(73% → 80%) with no time penalty on fast NVMe. Amplification is measured, and it contributes to the gap, but it is
+not a complete explanation.
 
 ## Two hypotheses that were tested and refuted
 
@@ -177,12 +177,12 @@ decides is how.
 **On JDK 22 and later, closing the arena unmaps the file.** The file is mapped in a shared
 `java.lang.foreign.Arena`, and closing that arena unmaps it at the instant the `ScanResult` or `Vfs` is closed.
 Closing a shared arena synchronizes with the threads reading through it, so a thread that touches the region
-afterwards gets an `IllegalStateException` rather than a signal. ClassGraph reports that as the `IOException`
+afterward gets an `IllegalStateException` rather than a signal. ClassGraph reports that as the `IOException`
 that any other read interrupted by a close throws, so closing early is a recoverable error rather than a crash.
 
 **Below JDK 22 the address range is freed by `sun.misc.Unsafe#invokeCleaner`**, which is the only method there is
 that can unmap a file on demand. It comes with no safety net: it tears the mapping down immediately and
-unconditionally, whatever any other thread is doing with it, and a thread that reads one byte afterwards does not
+unconditionally, whatever any other thread is doing with it, and a thread that reads one byte afterward does not
 get an exception -- it takes a `SIGSEGV`, and the whole JVM dies. Reproduced on JDK 17.0.12: closing a `Vfs`
 while another thread was reading a mapped entry killed the JVM with exit code 134.
 
@@ -196,7 +196,7 @@ what it owns, so the count is zero and the file can be unmapped by the time the 
 close check each other rather than one locking the other out: taking a view increments the count and then reads
 whether the owner has closed, while the close records that it has closed and then reads the count, so of two
 threads racing at least one sees what the other did. What the close cannot revoke is a raw `ByteBuffer` reference
-the caller took out of a `CloseableByteBuffer` beforehand and read through afterwards, which is a use-after-close
+the caller took out of a `CloseableByteBuffer` beforehand and read through afterward, which is a use-after-close
 and, below JDK 22, a `SIGSEGV`.
 
 One case sits outside that, on every JDK: a read already in flight on another thread when the close happens.
@@ -213,7 +213,7 @@ enough. `System.gc()` returns once the collection itself is over, which is befor
 found have been processed, so the file can still be mapped when the call returns -- which on Windows means still
 locked, and the delete that follows still fails.
 
-T8 measures that directly, on Linux, where `/proc/self/maps` can be asked which files the process has mapped
+Test T8 of `benchmark/MapProbe.java` measures that directly on Linux, where `/proc/self/maps` can be asked which files the process has mapped
 instead of the answer being inferred from whether a delete succeeded. Each round maps eight files, unlinks each
 one while it is still mapped -- the shape a scan has, since it maps the temporary files it extracted and then
 deletes them -- drops every reference, and calls `System.gc()`:
@@ -229,7 +229,7 @@ never zero on any of them. The collector does get there in the end: after two mo
 straggler was gone in every run but one, where a single round on JDK 17 still had a file mapped after three
 collections and 100ms. It just does not get there by the time the request to collect returns, which is when a
 caller waiting to delete or overwrite the file needs it gone. Waiting for the collection's references to be
-processed afterwards -- by enqueuing a phantom reference to an object the same collection finds unreachable, and
+processed afterward -- by enqueuing a phantom reference to an object the same collection finds unreachable, and
 waiting for that -- helps on some JDKs and not on others, because the order within one batch of references is
 arbitrary, so it is a wait that sometimes helps rather than a guarantee.
 
