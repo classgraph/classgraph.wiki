@@ -1608,7 +1608,8 @@ calls return**, so copy it first if you need to modify it.
   that redirected from `http` to `https` failed with "Got response code 301". 5.x follows an `http`
   or `https` redirect itself, up to 20 times. It refuses a redirect to any other scheme, from `https`
   to `http`, or to a denied scheme, so allowing `http` alone does not let a server redirect the
-  download to `https`.
+  download to `https`. Fixed in 4.x as well, from the release after 4.8.195, where the redirect's
+  scheme has to have been enabled with `enableURLScheme`.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
   `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with `enableSystemModules()`
   here, or with whichever of `enableNonSystemModules()` or `enableModuleLayers(...)` names the source
