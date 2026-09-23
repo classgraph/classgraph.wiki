@@ -2014,6 +2014,9 @@ in the `classgraph-classpath` README for a worked example.
 * `MethodParameterInfo#isVarArgs()` and `#getIndex()`.
 * `PackageInfo` and `ModuleInfo` now have the full twelve-method annotation surface, including
   `getAllAnnotationInfoRepeatable(...)` and `getDirectAnnotationInfoRepeatable(...)`.
+* The abstract type signature classes (`HierarchicalTypeSignature`, `TypeSignature`, `ReferenceTypeSignature`
+  and `ClassRefOrTypeVariableSignature`) are sealed, so a pattern `switch` over a `TypeSignature` (Java 21 or
+  later) can list every subclass and needs no `default` case.
 
 ## Appendix A: internal package moves
 

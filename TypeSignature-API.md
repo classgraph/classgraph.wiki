@@ -29,6 +29,8 @@ The hierarchy of type signature classes reflects the structure of Java's interna
   <a href="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png"><img src="https://github.com/classgraph/classgraph/wiki/TypeSignatureHierarchy.png" width="640" height="353" alt="Type signature class hierarchy"/></a>
 </p>
 
+The abstract classes in this hierarchy are sealed, so a pattern `switch` over a `TypeSignature` (Java 21 or later) that lists `BaseTypeSignature`, `ArrayTypeSignature`, `ClassRefTypeSignature` and `TypeVariableSignature` needs no `default` case.
+
 ## Example usage
 
 The following methods can be used to get a `TypeSignature` (`getTypeSignatureOrTypeDescriptor()` is preferable to calling either `getTypeSignature()` or `getTypeDescriptor()`, since it will use the type signature, including generic information, if available, otherwise it will fall back to using the type descriptor, without generic information):
