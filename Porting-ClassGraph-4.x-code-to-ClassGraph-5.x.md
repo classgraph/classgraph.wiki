@@ -894,6 +894,11 @@ any of these, it was reaching into ClassGraph's internals and needs a different 
   `TypeSignature`, `ReferenceTypeSignature`, `ClassRefOrTypeVariableSignature` and `TypeParameter`,
   and `MethodParameterInfo#setScanResult`. These classes only ever come from a scan, so subclassing
   them outside ClassGraph never worked
+* `AnnotationClassRef`, `AnnotationEnumValue`, `AnnotationInfo`, `AnnotationParameterValue`,
+  `ArrayClassInfo`, `ArrayTypeSignature`, `BaseTypeSignature`, `ClassGraphException`, `FieldInfo`,
+  `MethodInfo`, `MethodParameterInfo`, `ModuleInfo`, `PackageInfo` and `Resource` are now `final`.
+  None of them could be subclassed outside ClassGraph in 4.x either, because each had only
+  package-private constructors, or (for `Resource`) a package-private abstract method
 
 ### Nullability is now declared
 
@@ -1448,9 +1453,11 @@ for a jarfile scanned on JDK 11 or above:
 | `BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `BOOT-INF/classes/com/xyz/Widget.class` |
 | `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` | `BOOT-INF/classes/` | `com/xyz/Widget.class` | `META-INF/versions/11/BOOT-INF/classes/com/xyz/Widget.class` |
 
-`Resource` is also no longer abstract. It never had an abstract method: each kind of classpath
-element subclassed it only to supply the resource's path. Nothing could construct one before, since
-the constructor is not public, and nothing can now.
+`Resource` is also no longer abstract, and is now final. In 4.x each kind of classpath element had
+its own subclass that implemented `open()`, `read()`, `load()` and the other abstract methods. One of
+those methods, `openClassfile()`, was package-private, so no class outside ClassGraph could implement
+it, and `Resource` could not be subclassed outside ClassGraph even though its constructor was public.
+In 5.x there is a single concrete class, and only a scan creates instances of it.
 
 ### Multi-release versions are honored by default, under a name that says so
 
