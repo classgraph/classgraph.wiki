@@ -1786,6 +1786,12 @@ calls return**, so copy it first if you need to modify it.
   `Lp/A$$B;` the fully-qualified class name is still `"p.A$$B"`, but `getBaseClassName()` now returns
   `"p.A$"` and `getSuffixes()` returns `["B"]`. A `'.'` with no name after it is now a parse error.
   Fixed in 4.x as well, from the release after 4.8.195.
+* **`ScanResult#getAllClassesAsMap()` holds the same classes as `#getAllClasses()`.** In 4.x it
+  returned every class the scan had a `ClassInfo` object for, including classes outside the accepted
+  packages that the scan came across, such as `java.lang.Object` and the supertypes and nested classes
+  of an external superclass, even when `ClassGraph#enableExternalClasses()` was not called. Those are now
+  left out, as they are from `getAllClasses()`. To look up one of them, call
+  `ScanResult#getClassInfo(String)`, which still returns it.
 
 ## Step 9: Rebuild and test
 
