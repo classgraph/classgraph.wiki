@@ -684,13 +684,16 @@ because their methods throw `IOException` and no JDK functional interface does.
 ### `scanAsync()`
 
 Both `scanAsync(...)` methods are removed, together with `ScanResultProcessor` and `FailureHandler`.
-`scan(ExecutorService, int)` does the same work, and running it in a task of your own gives you the
-background scan. That way the calling thread only blocks when you choose to.
+Use one of the `scan` methods instead. Each one blocks until the scan is finished, and in each one the
+calling thread does part of the work:
+
+| Method | Threads used |
+| --- | --- |
+| `scan()` | ClassGraph's own thread pool, with the default number of parallel tasks |
+| `scan(int numParallelTasks)` | ClassGraph's own thread pool, with the given number of parallel tasks |
+| `scan(ExecutorService executorService, int numParallelTasks)` | Your `ExecutorService`, with the given number of parallel tasks |
 
 **Search for:** `scanAsync`, `ScanResultProcessor`, `FailureHandler`.
-
-**If you called `get()` on the future straight away**, the scan was never really in the background.
-Call `scan` directly:
 
 ```java
 // 4.x
@@ -699,61 +702,24 @@ try (ScanResult scanResult = classGraph.scanAsync(executorService, numParallelTa
 try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks)) { ... }
 ```
 
-This form is also safer: `scan` runs the whole scan on the calling thread if that thread holds a class
-loading lock, which is what makes a scan from a static initializer deadlock
-([#933](https://github.com/classgraph/classgraph/issues/933)).
+The code in a `ScanResultProcessor` moves into the `try` block, and the code in a `FailureHandler`
+moves into a `catch (ClassGraphException e)` clause, whose cause is the exception thrown by the scan.
+**The code in the `try` block must not store a reference to `scanResult`** anywhere (in a field, a
+collection, or another task), because it is closed once the `try` block exits. Copy out what you need
+instead, for example the names of the classes you found.
 
-**If you passed a `ScanResultProcessor` and a `FailureHandler`**, run the scan in a task and handle
-the result and any failure there:
+`scan` also runs the whole scan on the calling thread if that thread holds a class loading lock, which
+is what makes a scan from a static initializer deadlock
+([#933](https://github.com/classgraph/classgraph/issues/933)). `scanAsync` could not do this, because
+the thread that held the lock was the one waiting on the `Future`.
 
-```java
-executorService.execute(() -> {
-    try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks)) {
-        processScanResult(scanResult);
-    } catch (Throwable t) {
-        handleFailure(t);
-    }
-});
-```
-
-As in 4.x, the `ScanResult` is closed as soon as the processing code returns, here by the end of the
-`try` block. **`processScanResult` must not store a reference to `scanResult`** anywhere (in a field,
-a collection, or another task), because it is closed once the `try` block exits. Copy out what you
-need instead, for example the names of the classes you found. A failure of the scan itself now reaches
-`handleFailure` as a `ClassGraphException`, with the original exception as its cause.
-
-**If you kept the `Future` and called `get()` later**, submit the scan as a task:
-
-```java
-Future<ScanResult> future = executorService.submit(
-        () -> classGraph.scan(executorService, numParallelTasks));
-// ... do something else ...
-try (ScanResult scanResult = future.get()) { ... }
-```
-
-You own the result and must close it, as before. If you cancel the future while the scan is running,
-nothing closes the `ScanResult` that the scan goes on to produce, so don't cancel it.
-
-The task can use the same `ExecutorService` that it runs on, even a pool of one thread: the thread
-that calls `scan` does any part of the work that no free pool thread picks up.
-
-One difference to check: `scanAsync` read the call stack on the thread that called it, but `scan`
-reads it on the thread that calls `scan`, which is now the pool thread. The call stack of that thread
-still includes your own class, so its classloader is still found. The context classloader is the pool
-thread's, which it inherited from the thread that created it, so it is usually the same as yours. If
-the pool's threads were created with a different one, as a pool supplied by a container may be, and
-you rely on `enableClasspath()` to find your context classloader, capture it before you submit the
-task, and name it:
-
-```java
-ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
-executorService.execute(() -> {
-    try (ScanResult scanResult = new ClassGraph().enableClassLoaders(contextClassLoader)
-            .enableClasspath() /* ... */ .scan(executorService, numParallelTasks)) {
-        // ...
-    }
-});
-```
+**The environment is read on the thread that calls `scan`.** `enableClasspath()` and
+`enableDetectedModuleLayers()`, and `enableSystemModules()` and `enableNonSystemModules()` when no
+layers were named, find what to scan from that thread's context classloader and from the classes on
+its call stack. `scanAsync` read them on the thread that called `scanAsync`. If the thread that calls
+`scan()` is not in the classloading environment that should be scanned, as when a scan runs in a task
+on a thread pool, call `enableClassLoaders(...)`, `enableClasspathEntries(...)` or
+`enableModuleLayers(...)` before `scan()` to name what to scan.
 
 ### Narcissus is now automatic
 

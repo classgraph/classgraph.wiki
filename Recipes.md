@@ -20,7 +20,6 @@ import io.github.classgraph.viz.*;
   * [Speed up a scan by turning things off](#speed-up-a-scan-by-turning-things-off)
   * [Find out why a scan found nothing](#find-out-why-a-scan-found-nothing)
   * [Scan on a thread pool you control](#scan-on-a-thread-pool-you-control)
-  * [Scan in the background](#scan-in-the-background)
 * [Finding classes](#finding-classes)
   * [Find every implementation of an interface](#find-every-implementation-of-an-interface)
   * [Find only the direct implementations](#find-only-the-direct-implementations)
@@ -217,37 +216,6 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 ```
 
 `scan(int numParallelTasks)` keeps ClassGraph's own thread pool but sets the number of parallel tasks. The value must be at least 1. The calling thread also participates, so the value is not necessarily the number of worker threads created.
-
-### Scan in the background
-
-Submit the scan as a task. The task can pass the `ExecutorService` it runs on to `scan`, even if the pool has only one thread, since the thread that calls `scan` does any part of the work that no free pool thread picks up.
-
-```java
-ExecutorService executorService = Executors.newFixedThreadPool(4);
-Future<ScanResult> future = executorService.submit(() -> new ClassGraph().enableNonSystemModules()
-        .enableClasspath().enableClassInfo().scan(executorService, 4));
-// ... do something else ...
-try (ScanResult scanResult = future.get()) {
-    // ...
-}
-```
-
-You own the result and must close it. If you cancel the future while the scan is running, nothing closes the `ScanResult` that the scan goes on to produce.
-
-To process the result in the background too, close it inside the task:
-
-```java
-executorService.execute(() -> {
-    try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
-            .enableClassInfo().scan(executorService, 4)) {
-        // ... use scanResult here, and don't keep a reference to it: it is closed when this block exits
-    } catch (Throwable t) {
-        // ... handle the failure
-    }
-});
-```
-
-`enableClasspath()` finds the context classloader of the thread that calls `scan`, which here is the pool thread. A pool thread inherits the context classloader of the thread that created it, so this is usually yours. It is not if the pool's threads were created with a different one, as a pool supplied by a container may be; in that case, read `Thread.currentThread().getContextClassLoader()` before submitting the task, and pass it to `enableClassLoaders(...)` as well.
 
 ## Finding classes
 
