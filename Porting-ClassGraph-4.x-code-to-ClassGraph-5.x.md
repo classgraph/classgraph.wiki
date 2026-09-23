@@ -311,6 +311,11 @@ the same string for the same type.
 | `ScanResult#classpathContentsModifiedSinceScan()` | `ScanResult#isClasspathContentsModifiedSinceScan()` |
 | `ModuleInfo#getLocation()` | `ModuleInfo#getLocationURI()` |
 | `ClassGraph#setWorkerTimeout(long, TimeUnit)` | `ClassGraph#setWorkerTimeout(Duration)` |
+| `ClassInfo#isAnonymousInnerClass()` | `ClassInfo#isAnonymousClass()` |
+
+`isAnonymousClass()` and the new `isLocalClass()` match `Class#isAnonymousClass()` and
+`Class#isLocalClass()`. The pair is not named after inner classes, because a local record, enum or
+interface is implicitly static, so it is a local class but not an inner class.
 
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
@@ -318,7 +323,7 @@ so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unkno
 `setWorkerTimeout` sets how long the scan waits for a worker thread to finish before throwing
 `ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
 a timeout of zero or less waits indefinitely. Only the argument changed: 4.x has to spell the
-timeout as a `long` and a `TimeUnit`, because the API surface of 4.x is compiled for Java 7 and
+timeout as a `long` and a `TimeUnit`, because the public API of 4.x is compiled for Java 7 and
 `java.time` is Java 8. 5.x requires Java 17, so it takes a `Duration` directly:
 `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes `setWorkerTimeout(Duration.ofMinutes(5))`.
 
@@ -1791,9 +1796,9 @@ calls return**, so copy it first if you need to modify it.
   Fixed in 4.x as well, from the release after 4.8.195.
 * **A local class is no longer reported as an anonymous inner class.** 4.x returned true from
   `ClassInfo#isAnonymousInnerClass()` for a named class declared in a method, constructor or
-  initializer. It now returns true only for an anonymous class, as `Class#isAnonymousClass()` does, and
-  the new `ClassInfo#isLocalClass()` returns true for a local class. Fixed in 4.x as well, from the
-  release after 4.8.195 (4.x has no `isLocalClass()`).
+  initializer. Its 5.x name, `ClassInfo#isAnonymousClass()`, returns true only for an anonymous class,
+  as `Class#isAnonymousClass()` does, and the new `ClassInfo#isLocalClass()` returns true for a local
+  class. Fixed in 4.x as well, from the release after 4.8.195 (4.x has no `isLocalClass()`).
 * **`ClassInfo#getFullyQualifiedDefiningMethodName()` returns null for a class declared in an
   initializer.** 4.x returned `"Outer.<clinit>"` for an anonymous or local class declared in any
   initializer, including an instance initializer block or an instance field initializer, which javac
