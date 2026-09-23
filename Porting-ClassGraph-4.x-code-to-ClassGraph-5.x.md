@@ -1160,8 +1160,9 @@ Note that a mutation which would not have changed the list (`clear()` on an empt
 cases and silently did nothing in others. All of them now throw.
 
 Arrays cannot be made unmodifiable, so `AnnotationParameterValue#getValue()` now returns a new copy of
-an array-valued parameter on every call, as `java.lang.annotation.Annotation` does. In 4.x it returned
-the array held by the scan result, so writing to it changed the parameter value for every later caller.
+an array-valued parameter on every call, as `java.lang.annotation.Annotation` does. In 4.x a primitive
+array or a `String[]` array was the array held by the scan result, so writing to it changed the
+parameter value for every later caller.
 
 The result lists are also no longer `ArrayList` subclasses. In 4.x `ClassInfoList`, `ResourceList` and
 the rest extended `ArrayList`, so they inherited its storage along with `Serializable`, `Cloneable`,
