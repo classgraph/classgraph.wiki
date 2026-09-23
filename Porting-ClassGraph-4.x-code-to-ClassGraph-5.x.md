@@ -1264,7 +1264,8 @@ had drifted from the corresponding JDK method:
 * **A `TYPE_USE` annotation on a parameter is listed once** by `MethodParameterInfo#toString()`; it
   used to be printed twice.
 * **Annotation parameter values are rendered in the Java source syntax for their type**, as
-  `Annotation#toString()` renders them:
+  `Annotation#toString()` renders them, except that NaN and the infinities are rendered as the
+  constants that name them, where the JDK renders them as a division such as `0.0f/0.0f`:
 
   | Value | 4.x | 5.x |
   | --- | --- | --- |
@@ -1273,12 +1274,13 @@ had drifted from the corresponding JDK method:
   | `byte` | `1` | `(byte)0x01` |
   | `long` | `4` | `4L` |
   | `float` | `1.5` | `1.5f` |
-  | `Float.NaN` | `NaN` | `0.0f/0.0f` |
-  | `Double.POSITIVE_INFINITY` | `Infinity` | `1.0/0.0` |
+  | `Float.NaN` | `NaN` | `Float.NaN` |
+  | `Double.POSITIVE_INFINITY` | `Infinity` | `Double.POSITIVE_INFINITY` |
 
   String and character escaping now covers everything the JDK escapes, rather than just the quote
   characters, `\n` and `\r`.
-* **A field's constant initializer value is escaped the same way**, in `FieldInfo#toString()`.
+* **A field's constant initializer value is rendered the same way**, in `FieldInfo#toString()`,
+  apart from a `byte`, which is rendered as a plain number.
 * **`PackageInfo#toString()` and `ModuleInfo#toString()` name what they are**: `package com.xyz` and
   `module java.base`, rather than the bare name. Call `getName()` for the name alone.
 * **A supertype that the compiler adds, and that cannot be written in Java source, is left out of
