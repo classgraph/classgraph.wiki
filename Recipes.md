@@ -351,7 +351,9 @@ A plugin loader usually wants the concrete implementations that have a public no
 try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
         .enableClassInfo().enableMethodInfo().acceptPackages("com.xyz.plugin").scan()) {
     ClassInfoList plugins = scanResult.getAllClassesImplementing("com.xyz.Plugin")
-            .filter(ci -> !ci.isAbstract() && !ci.isInterfaceOrAnnotation() && !ci.isInnerClass()
+            .filter(ci -> !ci.isAbstract() && !ci.isInterfaceOrAnnotation()
+                    // An inner class needs an enclosing instance to be constructed
+                    && (!ci.isNestedClass() || ci.isStatic())
                     && !ci.getDeclaredConstructorInfo()
                             .filter(c -> c.isPublic() && c.getParameterInfo().isEmpty()).isEmpty());
 }

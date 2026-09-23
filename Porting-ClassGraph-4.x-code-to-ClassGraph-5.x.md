@@ -312,10 +312,18 @@ the same string for the same type.
 | `ModuleInfo#getLocation()` | `ModuleInfo#getLocationURI()` |
 | `ClassGraph#setWorkerTimeout(long, TimeUnit)` | `ClassGraph#setWorkerTimeout(Duration)` |
 | `ClassInfo#isAnonymousInnerClass()` | `ClassInfo#isAnonymousClass()` |
+| `ClassInfo#isInnerClass()` | `ClassInfo#isNestedClass()` |
+| `ClassInfo#isOuterClass()` | `ClassInfo#hasNestedClasses()` |
+| `ClassInfo#getInnerClasses()` | `ClassInfo#getNestedClasses()` |
+| `ClassInfo#getOuterClasses()` | `ClassInfo#getEnclosingClasses()` |
 
-`isAnonymousClass()` and the new `isLocalClass()` match `Class#isAnonymousClass()` and
-`Class#isLocalClass()`. The pair is not named after inner classes, because a local record, enum or
-interface is implicitly static, so it is a local class but not an inner class.
+The nested-class methods now use the terms of the Java Language Specification. 4.x's
+`isInnerClass()` returned true for any nested class, static or not, but the JLS calls only a
+non-static nested class an inner class. The 5.x name, `isNestedClass()`, returns the same value; to
+test for an inner class, use `isNestedClass() && !isStatic()`. The kind of nested class is told apart
+by `isMemberClass()`, `isLocalClass()` and `isAnonymousClass()`, which match the `Class` methods of
+the same names; `isMemberClass()` and `isLocalClass()` are new. A local record, enum or interface is
+implicitly static, so it is a local class but not an inner class.
 
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
@@ -1087,8 +1095,8 @@ call `ClassGraph#enableExternalClasses()`.
 
 That covers the upward queries (`getSuperclass()`, `getAllSuperclasses()`,
 `getAllSuperinterfaces()`, `getDirectSuperinterfaces()`, `getAllAnnotations()`,
-`getDirectAnnotations()`, `getFieldAnnotations()`, `getMethodAnnotations()`, `getOuterClasses()` and
-`getInnerClasses()`) and the downward queries (`getAllSubclasses()`, `getDirectSubclasses()`,
+`getDirectAnnotations()`, `getFieldAnnotations()`, `getMethodAnnotations()`, `getEnclosingClasses()` and
+`getNestedClasses()`) and the downward queries (`getAllSubclasses()`, `getDirectSubclasses()`,
 `getAllClassesImplementing()`, `getDirectClassesImplementing()`, `getAllSubinterfaces()`,
 `getDirectSubinterfaces()`, `getClassesWithAnnotation()`, `getClassesWithMethodAnnotation()`,
 `getClassesWithFieldAnnotation()` and the rest of that family).
@@ -1099,8 +1107,8 @@ returns null rather than an external superclass.
 
 The methods that answer a question about the class hierarchy *as the JVM sees it*, rather than
 returning a list of classes, are unaffected, and still take the external classes into account:
-`extendsSuperclass()`, `implementsInterface()`, `hasAnnotation()`, `isInnerClass()` and
-`isOuterClass()`. So is the machinery that resolves type signatures, method override order and
+`extendsSuperclass()`, `implementsInterface()`, `hasAnnotation()`, `isNestedClass()` and
+`hasNestedClasses()`. So is the machinery that resolves type signatures, method override order and
 `@Inherited` annotations: `getTypeSignatureOrTypeDescriptor()` still renders the full `extends` and
 `implements` clauses, and `getMethodInfo()` still reports the methods inherited from an external
 superclass.
@@ -1808,6 +1816,15 @@ calls return**, so copy it first if you need to modify it.
   initializer. Its 5.x name, `ClassInfo#isAnonymousClass()`, returns true only for an anonymous class,
   as `Class#isAnonymousClass()` does, and the new `ClassInfo#isLocalClass()` returns true for a local
   class. Fixed in 4.x as well, from the release after 4.8.195 (4.x has no `isLocalClass()`).
+* **A local record, enum or interface is reported as static.** These are implicitly static, but
+  `ClassInfo#isStatic()` returned false for them, because the `ACC_STATIC` flag is only in the class's
+  own `InnerClasses` entry, which 4.x ignored for a local class. Fixed in 4.x as well, from the release
+  after 4.8.195.
+* **A type annotation on a constructor parameter of a local or anonymous class declared in a static
+  method is attached to the right parameter.** 4.x assumed that the constructor of any non-static
+  nested class has a leading enclosing-instance parameter, but a local or anonymous class declared in a
+  static context has none, so a type annotation on its first parameter was dropped, or attached to the
+  wrong parameter. Fixed in 4.x as well, from the release after 4.8.195.
 * **`ClassInfo#getFullyQualifiedDefiningMethodName()` returns null for a class declared in an
   initializer.** 4.x returned `"Outer.<clinit>"` for an anonymous or local class declared in any
   initializer, including an instance initializer block or an instance field initializer, which javac
