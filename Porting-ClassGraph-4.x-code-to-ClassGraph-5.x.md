@@ -652,7 +652,7 @@ could only be generated as a string.
 
 ### The callback interfaces
 
-ClassGraph's eleven single-method interfaces are gone, replaced by the JDK functional interfaces they
+ClassGraph's single-method interfaces are gone. Nine are replaced by the JDK functional interfaces they
 duplicated:
 
 | Removed interface | Now takes |
@@ -666,28 +666,92 @@ duplicated:
 | `ResourceList.ResourceFilter` | `Predicate<Resource>` |
 | `ClassGraph.ClasspathElementFilter` | `Predicate<String>` |
 | `ClassGraph.ClasspathElementURLFilter` | `Predicate<URL>` |
-| `ClassGraph.ScanResultProcessor` | `Consumer<ScanResult>` |
-| `ClassGraph.FailureHandler` | `Consumer<Throwable>` |
 
 **A lambda or method reference compiles unchanged**, since the shape of the argument is the same. What has
 to change is code that *names* one of the types (an anonymous class, a field holding a filter, a class
-that implements one), and the method name inside it:
-
-* the filters' `accept(...)` becomes `Predicate#test(...)`
-* `ScanResultProcessor#processScanResult(...)` becomes `Consumer#accept(...)`
-* `FailureHandler#onFailure(...)` becomes `Consumer#accept(...)`
+that implements one), and the method name inside it: the filters' `accept(...)` becomes
+`Predicate#test(...)`.
 
 In exchange you get the JDK's combinators: `filter(p.negate())`, `filter(p1.and(p2))`,
 `filter(p1.or(p2))`.
 
-The ownership rule for an asynchronous result is unchanged, but is worth making explicit while
-touching this code: the `ScanResult` passed to the `Consumer<ScanResult>` overload is borrowed and is
-closed automatically as soon as the callback returns, even if the callback throws. Process it inside
-the callback; do not save it for another thread or close it yourself. The `Future<ScanResult>`
-overload is the owning form: the caller must close the result obtained from the future.
+`ClassGraph.ScanResultProcessor` and `ClassGraph.FailureHandler` are removed along with the
+`scanAsync(...)` methods that took them; see [`scanAsync()`](#scanasync) below.
 
 `ResourceList`'s `ByteArrayConsumer`, `InputStreamConsumer` and `ByteBufferConsumer` are **kept**,
 because their methods throw `IOException` and no JDK functional interface does.
+
+### `scanAsync()`
+
+Both `scanAsync(...)` methods are removed, together with `ScanResultProcessor` and `FailureHandler`.
+`scan(ExecutorService, int)` does the same work, and running it in a task of your own gives you the
+background scan. That way the calling thread only blocks when you choose to.
+
+**Search for:** `scanAsync`, `ScanResultProcessor`, `FailureHandler`.
+
+**If you called `get()` on the future straight away**, the scan was never really in the background.
+Call `scan` directly:
+
+```java
+// 4.x
+try (ScanResult scanResult = classGraph.scanAsync(executorService, numParallelTasks).get()) { ... }
+// 5.x
+try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks)) { ... }
+```
+
+This form is also safer: `scan` runs the whole scan on the calling thread if that thread holds a class
+loading lock, which is what makes a scan from a static initializer deadlock
+([#933](https://github.com/classgraph/classgraph/issues/933)).
+
+**If you passed a `ScanResultProcessor` and a `FailureHandler`**, run the scan in a task and handle
+the result and any failure there:
+
+```java
+executorService.execute(() -> {
+    try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks)) {
+        processScanResult(scanResult);
+    } catch (Throwable t) {
+        handleFailure(t);
+    }
+});
+```
+
+As in 4.x, the `ScanResult` is closed as soon as the processing code returns, here by the end of the
+`try` block. **`processScanResult` must not store a reference to `scanResult`** anywhere (in a field,
+a collection, or another task), because it is closed once the `try` block exits. Copy out what you
+need instead, for example the names of the classes you found. A failure of the scan itself now reaches
+`handleFailure` as a `ClassGraphException`, with the original exception as its cause.
+
+**If you kept the `Future` and called `get()` later**, submit the scan as a task:
+
+```java
+Future<ScanResult> future = executorService.submit(
+        () -> classGraph.scan(executorService, numParallelTasks));
+// ... do something else ...
+try (ScanResult scanResult = future.get()) { ... }
+```
+
+You own the result and must close it, as before. If you cancel the future while the scan is running,
+nothing closes the `ScanResult` that the scan goes on to produce, so don't cancel it.
+
+The task can use the same `ExecutorService` that it runs on, even a pool of one thread: the thread
+that calls `scan` does any part of the work that no free pool thread picks up.
+
+One difference to check: the scan finds classloaders from the thread that calls `scan`. The call stack
+of that thread still includes your own class, so its classloader is still found, but the context
+classloader is now that of the pool thread. If your code set a context classloader that the pool's
+threads do not have, and relies on `enableClasspath()` to find it, capture it before you submit the
+task, and name it:
+
+```java
+ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+executorService.execute(() -> {
+    try (ScanResult scanResult = new ClassGraph().enableClassLoaders(contextClassLoader)
+            .enableClasspath() /* ... */ .scan(executorService, numParallelTasks)) {
+        // ...
+    }
+});
+```
 
 ### Narcissus is now automatic
 
@@ -1668,11 +1732,10 @@ calls return**, so copy it first if you need to modify it.
   on a case-sensitive filesystem), that jar is now rejected too.
 * **Reading from a `Resource`'s `InputStream` after closing it** now fails with
   `IOException: Stream closed` rather than `NullPointerException`.
-* **A scan parallelism value must be at least one.** The overloads of `scan(...)` and `scanAsync(...)`
-  that take an `ExecutorService` and `numParallelTasks` now reject zero or a negative value with
-  `IllegalArgumentException` before scheduling anything. The value counts parallel scan tasks, not
-  newly created worker threads; for a synchronous scan, the calling thread performs one of those
-  tasks.
+* **A scan parallelism value must be at least one.** `scan(int)` and `scan(ExecutorService, int)`
+  now reject zero or a negative value with `IllegalArgumentException` before scheduling anything.
+  The value counts parallel scan tasks, not newly created worker threads; the calling thread performs
+  one of those tasks.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x
   carried a null through into the scan result, producing entries whose name was null or a string
   containing `"null"`, 5.x rejects the classfile: it is logged as invalid and skipped, and the rest

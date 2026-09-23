@@ -220,17 +220,34 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ### Scan in the background
 
-`scanAsync()` returns immediately. The `Future` form gives you a `ScanResult` when you ask for it; you own that result and must close it. The callback form lends the result to the callback only until the callback returns, then ClassGraph closes it automatically. Do not close or retain a callback result. Both forms require `numParallelTasks >= 1`.
+Submit the scan as a task. The task can pass the `ExecutorService` it runs on to `scan`, even if the pool has only one thread, since the thread that calls `scan` does any part of the work that no free pool thread picks up.
 
 ```java
 ExecutorService executorService = Executors.newFixedThreadPool(4);
-Future<ScanResult> future = new ClassGraph().enableNonSystemModules().enableClasspath()
-        .enableClassInfo().scanAsync(executorService, 4);
+Future<ScanResult> future = executorService.submit(() -> new ClassGraph().enableNonSystemModules()
+        .enableClasspath().enableClassInfo().scan(executorService, 4));
 // ... do something else ...
 try (ScanResult scanResult = future.get()) {
     // ...
 }
 ```
+
+You own the result and must close it. If you cancel the future while the scan is running, nothing closes the `ScanResult` that the scan goes on to produce.
+
+To process the result in the background too, close it inside the task:
+
+```java
+executorService.execute(() -> {
+    try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableClasspath()
+            .enableClassInfo().scan(executorService, 4)) {
+        // ... use scanResult here, and don't keep a reference to it: it is closed when this block exits
+    } catch (Throwable t) {
+        // ... handle the failure
+    }
+});
+```
+
+The scan finds classloaders from the thread that calls `scan`, so it sees the pool thread's context classloader, not yours. If that matters, read `Thread.currentThread().getContextClassLoader()` before submitting the task and pass it to `enableClassLoaders(...)`.
 
 ## Finding classes
 
