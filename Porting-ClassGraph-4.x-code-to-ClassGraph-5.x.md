@@ -1850,6 +1850,12 @@ calls return**, so copy it first if you need to modify it.
   `class C<T> { <T> void m(T t) {} }`, the `T` of `m`'s parameter used to equal the `T` of a field of
   type `T`, since only the name and the class were compared. Now the two are not equal. Fixed in 4.x
   as well, from the release after 4.8.195.
+* **`AnnotationParameterValue#equals` and `#hashCode` agree with `#compareTo`.** Array values are
+  compared element by element, and an array held as `Object[]` equals the `int[]` (or other primitive
+  or `String[]` array) holding the same values. This happens for an empty array, which stays
+  `Object[]` when the annotation class was not scanned, since its element type cannot then be known.
+  `compareTo` already treated the two as equal, but `equals` did not. Fixed in 4.x as well, from the
+  release after 4.8.195.
 * **`ScanResult#getAllClassesAsMap()` holds the same classes as `#getAllClasses()`.** In 4.x it
   returned every class the scan had a `ClassInfo` object for, including classes outside the accepted
   packages that the scan came across, such as `java.lang.Object` and the supertypes and nested classes
