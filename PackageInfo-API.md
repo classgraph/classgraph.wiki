@@ -21,7 +21,7 @@ Holds information about a package encountered during scanning. Obtained by calli
   * **`.getAllAnnotationInfo(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfo(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) object for the given non-`@Repeatable` package annotation, or null if none.
   * **`.getAllAnnotationInfoRepeatable(String annotationName | Class<? extends Annotation> annotationClass)`** / **`.getDirectAnnotationInfoRepeatable(...)`** returns the [`AnnotationInfo`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfo) objects for the given `@Repeatable` package annotation, as an [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist), or the empty list if none.
 * **Related packages:**
-  * **`.getParent()`** returns the [`PackageInfo`](#packageinfo) object for the parent package, or null if this is the root package (`""`).
+  * **`.getParent()`** returns the [`PackageInfo`](#packageinfo) object for the parent package, or null if this is the root package (`""`) or if the parent package was not accepted for scanning (for example, after `.acceptPackages("com.xyz.widgets")`, the parent of `com.xyz.widgets` is null).
   * **`.getChildren()`** returns a [`PackageInfoList`](#packageinfolist) of [`PackageInfo`](#packageinfo) objects for child packages (packages nested within this package), or the empty list if none.
 
 ## `PackageInfoList`
