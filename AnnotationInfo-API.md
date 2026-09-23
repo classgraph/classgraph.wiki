@@ -39,6 +39,8 @@ Holds an annotation parameter name and value.
   * [`AnnotationClassRef`](#annotationclassref) for `Class<?>` references within annotations
   * [`AnnotationInfo`](#annotationinfo) for nested annotations
 
+  An array is copied each time it is returned, so changing it does not change the parameter value. If the annotation class was not scanned, an empty array is returned as `Object[]`, since its element type cannot be known.
+
 ## `AnnotationParameterValueList`
 
 An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<AnnotationParameterValue>`, whether returned by ClassGraph or constructed from a completed collection, with the following convenience methods:
@@ -66,7 +68,7 @@ Represents an enum constant in an annotation parameter value. ClassGraph reads t
 Represents a `Class<?>` reference in an annotation parameter value. Only the name of the referenced class is read from the classfile -- the class itself is never loaded.
 
 * **`.getName()`** returns the name of the referenced class as a `String`.
-* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). Returns `null` if the referenced class was not encountered during scanning, e.g. if it was rejected.
+* **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). Returns `null` if the referenced class was not encountered during scanning, e.g. if it was rejected. For an array class such as `String[].class`, returns an `ArrayClassInfo`, never `null`. For a primitive class such as `int.class`, always returns `null`.
 
 ## `AnnotationInfoList`
 
