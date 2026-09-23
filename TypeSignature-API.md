@@ -172,7 +172,7 @@ A type variable is deliberately **left unchanged** when it cannot be resolved:
 
 ### Other options
 
-`TypeVariableSignature#resolve()` resolves a type variable to its declaration (its [`TypeParameter`](#typeparameter)), by looking first at the containing method and then at the containing class. That gives you the variable's bounds, not a substituted type argument.
+`TypeVariableSignature#resolve()` resolves a type variable to its declaration (its [`TypeParameter`](#typeparameter)), by looking first at the method whose signature it is part of, then at the class it is used in, then, for an inner class, at the classes it is nested in. That gives you the variable's bounds, not a substituted type argument.
 
 If you are willing to load the classes, you can instead use the reflection API together with a library like [gentyref](https://code.google.com/archive/p/gentyref/) / [GeAnTyRef](https://github.com/leangen/geantyref#creating-annotated-types-dynamically-using-typefactory), which can find the concrete and generic type signature of a loaded class.
 
@@ -253,7 +253,8 @@ A type signature for a `Class` reference.
 A type signature for a type variable.
 
 * **`.getName()`** returns the name of the type variable (e.g. `"T"`) as a `String`.
-* **`.resolve()`** looks up a type variable (e.g. `T`) in the defining method (or if that fails, in the enclosing class), and returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`). If neither the method nor the class declares a type parameter of that name, an unbounded `TypeParameter` with just the type variable's name is returned. Throws `IllegalStateException` if the enclosing class was not found during the scan.
+* **`.resolve()`** looks up a type variable (e.g. `T`) in the type parameters of the method whose signature it is part of, then in those of the class it is used in, then, if that class is an inner (non-static member) class, in those of the classes it is nested in, innermost first. It returns the [`TypeParameter`](#typeparameter) with the same name (e.g. `T extends com.xyz.Cls`). If none of these declares a type parameter of that name, an unbounded `TypeParameter` with just the type variable's name is returned. The search stops at a class that was not scanned, and at a local or anonymous class, since the classfile does not record which overload of the enclosing method declares it. Throws `IllegalStateException` if the class that the type variable is used in was not found during the scan.
+  * A type variable declared by a method does not equal a type variable of the same name declared by a class, even when both are used in the same class.
 * **`.toStringWithTypeBound()`** returns the type variable along with its type bound, if available (e.g. `"T extends com.xyz.Cls"`), or just the type variable if it has no bound or the bound could not be determined. This is the string form of what `.resolve()` returns.
 
 ## Additional type-related classes

@@ -1841,6 +1841,15 @@ calls return**, so copy it first if you need to modify it.
   `Lp/A$$B;` the fully-qualified class name is still `"p.A$$B"`, but `getBaseClassName()` now returns
   `"p.A$"` and `getSuffixes()` returns `["B"]`. A `'.'` with no name after it is now a parse error.
   Fixed in 4.x as well, from the release after 4.8.195.
+* **`TypeVariableSignature#resolve()` finds type variables declared by an enclosing class.** A type
+  variable used in an inner class, such as `T` in `class Outer<T> { class Inner { T t; } }`, used to
+  resolve to an unbounded `TypeParameter` named `T`, because only the class it is used in was
+  searched. Now the classes that an inner class is nested in are searched too, innermost first. Fixed
+  in 4.x as well, from the release after 4.8.195.
+* **A type variable declared by a method no longer equals one declared by the class.** In
+  `class C<T> { <T> void m(T t) {} }`, the `T` of `m`'s parameter used to equal the `T` of a field of
+  type `T`, since only the name and the class were compared. Now the two are not equal. Fixed in 4.x
+  as well, from the release after 4.8.195.
 * **`ScanResult#getAllClassesAsMap()` holds the same classes as `#getAllClasses()`.** In 4.x it
   returned every class the scan had a `ClassInfo` object for, including classes outside the accepted
   packages that the scan came across, such as `java.lang.Object` and the supertypes and nested classes
