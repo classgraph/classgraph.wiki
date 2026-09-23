@@ -325,7 +325,7 @@ One file within a root.
 | `VfsRoot getRoot()` | The root this entry is in. |
 | `long getLength()` | The size of the content once decompressed, or -1 if that is not known without reading the entry, which is the case for a module resource. |
 | `long getCompressedSize()` | The number of bytes the entry occupies in its root, i.e. its size after compression, or -1 if that is not known. The same as `getLength()` for an entry that is not stored compressed. |
-| `long getLastModifiedMillis()` | The last modified time in milliseconds since the epoch, or 0 if the root does not record one, which is the case for a module resource. |
+| `long getLastModifiedMillis()` | The last modified time in milliseconds since the epoch, or 0 if the root does not record one, which is the case for a module resource. The MS-DOS timestamp of a zip entry does not record its time zone, and is read as UTC (`java.util.zip.ZipFile` reads it in the JVM's default time zone); an extended timestamp extra field, which is in UTC, takes precedence over it. |
 | `Set<PosixFilePermission> getPosixFilePermissions()` | The permissions, as an unmodifiable set that iterates in `PosixFilePermission` declaration order, or null if the root does not record them -- which is the case for a module resource, a jarfile written without them, and a filesystem that does not support them. |
 | `InputStream open()` | The content, as a stream, decompressed on the fly. You own it and must close it. |
 | `ReadableByteChannel openChannel()` | The content, as a channel. You own it and must close it. |
