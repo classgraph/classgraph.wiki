@@ -322,6 +322,17 @@ timeout as a `long` and a `TimeUnit`, because the API surface of 4.x is compiled
 `java.time` is Java 8. 5.x requires Java 17, so it takes a `Duration` directly:
 `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes `setWorkerTimeout(Duration.ofMinutes(5))`.
 
+### `enableURLScheme()` is now `allowURLScheme()`
+
+| ClassGraph 4.x | ClassGraph 5.x |
+| --- | --- |
+| `ClassGraph#enableURLScheme(String)` | `ClassGraph#allowURLScheme(String)` |
+
+5.x keeps a list of denied URL schemes (see
+[Other behavior changes](#other-behavior-changes)), and the new `denyURLScheme(String)` adds a
+scheme to it. `allowURLScheme` takes a scheme back off it, so the pair is named allow and deny, to
+match `VfsSpec#getDeniedURLSchemes()`. `enableRemoteJarScanning()` keeps its name.
+
 ### `Resource#getContentAsString()` is now `Resource#loadAsString()`
 
 | ClassGraph 4.x | ClassGraph 5.x |
@@ -1544,11 +1555,11 @@ calls return**, so copy it first if you need to modify it.
   `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 5.x, where 4.x returned
   the empty list. Rejecting a package now means "do not report these classes", rather than "stop
   reading here", so rejecting an intermediate class no longer truncates everything above it.
-* **`enableURLScheme()` now rejects anything that is not a URL scheme.** 4.x only checked that the
+* **`allowURLScheme()` (4.x `enableURLScheme()`) now rejects anything that is not a URL scheme.** 4.x only checked that the
   argument was at least two characters, so `enableURLScheme("s3:")` (written with its colon, an easy
   mistake) was accepted and then never matched anything. The argument must now be a scheme name as
   defined by RFC 3986, and `IllegalArgumentException` is thrown if it is not.
-* **A custom URL scheme no longer has to be enabled to be scanned.** In 4.x, a classpath element
+* **A custom URL scheme no longer has to be allowed to be scanned.** In 4.x, a classpath element
   named by a URL was only fetched if `enableURLScheme()` had named its scheme. 5.x instead denies the
   four schemes that fetch over a network (`http`, `https`, `ftp` and `mailto`), and opens anything
   else the JVM has a handler for, whether the JDK registered it or the application did. So the
@@ -1556,11 +1567,11 @@ calls return**, so copy it first if you need to modify it.
   `enableRemoteJarScanning()` still means what it did. It is a deny list rather than an allow list
   because the JDK offers no way to enumerate the registered schemes. See
   [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) for
-  why. `disableURLScheme(String)` is new, and denies a further scheme.
+  why. `denyURLScheme(String)` is new, and denies a further scheme.
 
   One case still needs the scheme named: `enableClasspathEntries(String)` takes a classpath as a single
   `':'`-separated string, and knowing the scheme is what keeps that string from being split at the
-  scheme's own colon. Keep the `enableURLScheme()` call if you pass a classpath string; drop it if you
+  scheme's own colon. Keep the call, renamed to `allowURLScheme()`, if you pass a classpath string; drop it if you
   pass `URL`s, `URI`s, `Path`s or a classloader.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
   `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with `enableSystemModules()`
@@ -1836,7 +1847,7 @@ rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath
 `enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`,
 `enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `enableDetectedModuleLayers`,
 `registerClassLoaderHandler`,
-`enableURLScheme`, `disableURLScheme`, `verbose`), and finds classpath elements from the same custom
+`allowURLScheme`, `denyURLScheme`, `verbose`), and finds classpath elements from the same custom
 container classloaders: Spring Boot,
 Tomcat, JBoss, WebLogic, Quarkus and the rest.
 

@@ -884,7 +884,7 @@ try (Vfs vfs = new Vfs()) {
 }
 ```
 
-`new VfsSpec().disableURLScheme("https")` stops a scheme from being fetched over. The scanner starts out with `http`, `https`, `ftp` and `mailto` denied, since a classpath is not always something the caller wrote; `ClassGraph#enableURLScheme(String)` takes one back off that list, and `enableRemoteJarScanning()` allows `http` and `https` together.
+`new VfsSpec().denyURLScheme("https")` stops a scheme from being fetched over. The scanner starts out with `http`, `https`, `ftp` and `mailto` denied, since a classpath is not always something the caller wrote; `ClassGraph#allowURLScheme(String)` takes one back off that list, and `enableRemoteJarScanning()` allows `http` and `https` together.
 
 To do the fetching yourself, or to read a jarfile that was never on a disk at all, hand over the stream or the bytes instead:
 
@@ -942,7 +942,7 @@ try (Classpath classpath = new ClasspathFinder()
 }
 ```
 
-There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().enableURLScheme("https")` before `find()`, or opening it throws `IOException`.
+There is no need to ask whether a classpath entry is a directory, a jarfile, a jarfile nested inside another jarfile, or something served over HTTP: `entry.open(vfs)` opens whichever it is, and `resource.getPath()` names the file the same way in every case. A classpath element served over a network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().allowURLScheme("https")` before `find()`, or opening it throws `IOException`.
 
 `entry.open(vfs)` opens the element in the form the classloader named it in -- a path string, a `File`, a `Path`, a `URL` or a `URI` -- rather than flattening it to `entry.getLocation()` and parsing that back. That is what lets it reach an element its location does not reliably name, such as a `Path` in a filesystem other than the default one, which is read through that filesystem whether or not its `toUri()` form resolves back to it. See [`ClasspathEntry`](https://github.com/classgraph/classgraph/wiki/Classpath-API#classpathentry) for the subclass per form.
 

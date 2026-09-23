@@ -85,8 +85,8 @@ An instance is not thread-safe while it is being configured, but `find()` may be
 | --- | --- |
 | `Classpath find()` | Find the classpath elements and the modules. Throws `IllegalStateException` if the thread was interrupted while the jarfiles were being read. |
 | `ClasspathFinder verbose()` | Log what is found to the `io.github.classgraph.ClassGraph` logger, at `INFO` level. For diagnosis only; not a stable output format. |
-| `ClasspathFinder enableURLScheme(String scheme)` | Allow classpath elements to be named by a URL with the given scheme, e.g. `"http"`. Every scheme the JVM has a handler for is allowed already, except `http`, `https`, `ftp` and `mailto`, which are denied to begin with because a classpath is not always something the caller wrote -- see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes). An element whose scheme is denied is still reported, but is not opened, so the elements it declares are not found. Enabling a scheme also keeps a `':'`-separated classpath string from being split at that scheme's own colon. |
-| `ClasspathFinder disableURLScheme(String scheme)` | Deny a further URL scheme, so that a classpath element named by a URL with that scheme is reported but not opened. |
+| `ClasspathFinder allowURLScheme(String scheme)` | Allow classpath elements to be named by a URL with the given scheme, e.g. `"http"`. Every scheme the JVM has a handler for is allowed already, except `http`, `https`, `ftp` and `mailto`, which are denied to begin with because a classpath is not always something the caller wrote -- see [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes). An element whose scheme is denied is still reported, but is not opened, so the elements it declares are not found. Allowing a scheme also keeps a `':'`-separated classpath string from being split at that scheme's own colon. |
+| `ClasspathFinder denyURLScheme(String scheme)` | Deny a further URL scheme, so that a classpath element named by a URL with that scheme is reported but not opened. |
 
 ### Choosing what is searched
 
@@ -152,7 +152,7 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSyst
 }
 ```
 
-`open(Vfs)` opens the element in whichever form the classloader named it in, rather than flattening it to `getLocation()` and parsing that back into an object. That matters for the forms a location does not reliably round-trip: a `Path` in a filesystem other than the default one is read through that filesystem, whether or not its `toUri()` form resolves back to it and whatever URL schemes are denied, and a `URL` keeps the scheme it was found with. A network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().enableURLScheme("https")` before `find()`, or `open` throws `IOException`.
+`open(Vfs)` opens the element in whichever form the classloader named it in, rather than flattening it to `getLocation()` and parsing that back into an object. That matters for the forms a location does not reliably round-trip: a `Path` in a filesystem other than the default one is read through that filesystem, whether or not its `toUri()` form resolves back to it and whatever URL schemes are denied, and a `URL` keeps the scheme it was found with. A network scheme still has to be allowed with `new ClasspathFinder().enableClasspath().allowURLScheme("https")` before `find()`, or `open` throws `IOException`.
 
 ### The forms a classpath element can be found in
 

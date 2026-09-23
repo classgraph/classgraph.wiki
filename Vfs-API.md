@@ -197,7 +197,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 | `VfsRoot open(String path)` | Open a directory or jarfile named by a path, which may contain `!/` sections and may be a URL. Throws `IOException` if it could not be opened or read. |
 | `VfsRoot open(File file)` | Open a directory or jarfile named by a `File`. |
 | `VfsRoot open(Path path)` | Open a directory or jarfile named by a `Path`, in any filesystem provider, not only the default one. |
-| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`disableURLScheme()`](#options). |
+| `VfsRoot open(URI uri)`<br>`VfsRoot open(URL url)` | Open a directory or jarfile named by a `URI` or `URL`. Any scheme the JVM has a handler for works, unless it was denied with [`denyURLScheme()`](#options). |
 | `VfsRoot open(ModuleReference ref)` | Open a module. |
 | `VfsRoot openModule(String name)`<br>`VfsRoot openModule(String name, ModuleLayer layer)` | Open a module by name, in the boot layer or in a given `ModuleLayer`. The layer's own modules are searched first, then the modules of its parent layers depth-first, as `Configuration#findModule` searches them, so the module found is the one the JVM resolves that name to in that layer. Throws `NoSuchFileException` if no reachable layer has a module with that name. |
 | `VfsRoot open(InputStream in, String name)` | Read a jarfile from a stream. The stream is read in full, into RAM or a temporary file. |
@@ -213,7 +213,7 @@ A directory or jarfile is opened once however it is named, so the same `VfsRoot`
 How storage is read is set by a `VfsSpec`, which the `Vfs` constructor takes. Each setting is changed by a method that returns the same `VfsSpec`, so the ones that differ from the default can be chained onto the constructor call and the rest left alone. `new Vfs()` uses the default of every setting.
 
 ```java
-try (Vfs vfs = new Vfs(new VfsSpec().disableURLScheme("https").setMaxBufferedJarRAMSize(65536))) {
+try (Vfs vfs = new Vfs(new VfsSpec().denyURLScheme("https").setMaxBufferedJarRAMSize(65536))) {
     // ...
 }
 ```
@@ -222,7 +222,7 @@ try (Vfs vfs = new Vfs(new VfsSpec().disableURLScheme("https").setMaxBufferedJar
 | --- | --- | --- | --- |
 | `VfsSpec enableNestedJars()`<br>`VfsSpec disableNestedJars()` | `boolean isNestedJarsEnabled()` | enabled | Whether `!/` in a path may name a jarfile within a jarfile, rather than only a package root within a jarfile. |
 | `VfsSpec enableMultiReleaseVersions()`<br>`VfsSpec disableMultiReleaseVersions()` | `boolean isMultiReleaseVersionsEnabled()` | enabled | Whether to resolve the `META-INF/versions/<N>/` entries of a multi-release jarfile, serving each entry under its unversioned path, using the highest version that is less than or equal to the version of the running JVM -- the same choice the JVM itself makes. Disable this to see the jarfile's entries exactly as they are stored, with every version reported separately under its own `META-INF/versions/<N>/` path. |
-| `VfsSpec disableURLScheme(String scheme)`<br>`VfsSpec enableURLScheme(String scheme)` | `Set<String> getDeniedURLSchemes()`, sorted by scheme name | none denied | A URL scheme a jarfile may **not** be opened from, e.g. `"https"`. Every scheme the JVM has a handler for is opened unless it is named here -- see [custom URL schemes](#custom-url-schemes). Call `disableURLScheme()` once per scheme; `enableURLScheme()` takes one back off the list. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. A scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
+| `VfsSpec denyURLScheme(String scheme)`<br>`VfsSpec allowURLScheme(String scheme)` | `Set<String> getDeniedURLSchemes()`, sorted by scheme name | none denied | A URL scheme a jarfile may **not** be opened from, e.g. `"https"`. Every scheme the JVM has a handler for is opened unless it is named here -- see [custom URL schemes](#custom-url-schemes). Call `denyURLScheme()` once per scheme; `allowURLScheme()` takes one back off the list. A jarfile read from a URL is downloaded in full first, since a zipfile's central directory is at the end of the file. A scheme must be at least two characters, so that it cannot be confused with a Windows drive letter. |
 | `VfsSpec setMaxBufferedJarRAMSize(int size)` | `int getMaxBufferedJarRAMSize()` | 64MB | The number of bytes of a jarfile that may be held in RAM before it is spilled to a temporary file. Only applies to jarfiles that cannot be read in place: a nested jarfile stored deflated, a jarfile downloaded from a URL, and a jarfile read from a stream. |
 
 `VfsSpec.DEFAULT_ENABLE_NESTED_JARS`, `VfsSpec.DEFAULT_ENABLE_MULTI_RELEASE_VERSIONS` and `VfsSpec.DEFAULT_MAX_BUFFERED_JAR_RAM_SIZE` name the defaults. An invalid URL scheme or a negative `maxBufferedJarRAMSize` throws `IllegalArgumentException`.
@@ -265,12 +265,12 @@ java.io.IOException: Could not open s3://bucket/lib.jar :
 To keep a jarfile from being fetched over a scheme, name it:
 
 ```java
-new Vfs(new VfsSpec().disableURLScheme("https"))
+new Vfs(new VfsSpec().denyURLScheme("https"))
 ```
 
-A `Vfs` denies nothing by default. [`ClassGraph`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API) and [`ClasspathFinder`](https://github.com/classgraph/classgraph/wiki/Classpath-API) construct theirs with `http`, `https`, `ftp` and `mailto` denied, because a classpath is not always something the caller wrote, and those four fetch over a network on any JVM. `enableURLScheme(String)` takes a scheme back off that list.
+A `Vfs` denies nothing by default. [`ClassGraph`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API) and [`ClasspathFinder`](https://github.com/classgraph/classgraph/wiki/Classpath-API) construct theirs with `http`, `https`, `ftp` and `mailto` denied, because a classpath is not always something the caller wrote, and those four fetch over a network on any JVM. `allowURLScheme(String)` takes a scheme back off that list.
 
-The list is a deny list rather than an allow list because there is no way to build the allow list: the JDK offers no way to enumerate the registered schemes. `URL`'s handler table is private, and `setAccessible` on it throws `InaccessibleObjectException` on JDK 17 and later, since `java.base` does not open `java.net`; `ServiceLoader<URLStreamHandlerProvider>` sees only the providers declared in service files, so it misses every handler installed by `URL.setURLStreamHandlerFactory`; and the `URLConnection` a handler returns does not say who registered it, because a custom handler that delegates to `file:` returns the JDK's own `sun.net.www.protocol.file.FileURLConnection`. Requiring each scheme to be enabled would therefore have meant every application that installs a handler also naming it here, to no benefit -- installing the handler is already the statement that those URLs are meant to be read.
+The list is a deny list rather than an allow list because there is no way to build the allow list: the JDK offers no way to enumerate the registered schemes. `URL`'s handler table is private, and `setAccessible` on it throws `InaccessibleObjectException` on JDK 17 and later, since `java.base` does not open `java.net`; `ServiceLoader<URLStreamHandlerProvider>` sees only the providers declared in service files, so it misses every handler installed by `URL.setURLStreamHandlerFactory`; and the `URLConnection` a handler returns does not say who registered it, because a custom handler that delegates to `file:` returns the JDK's own `sun.net.www.protocol.file.FileURLConnection`. Requiring each scheme to be allowed would therefore have meant every application that installs a handler also naming it here, to no benefit -- installing the handler is already the statement that those URLs are meant to be read.
 
 To sidestep URL handling altogether, open a `Path` instead: `vfs.open(Path)` reads through whatever filesystem the `Path` belongs to, and never looks at a scheme.
 
