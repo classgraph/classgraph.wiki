@@ -1555,8 +1555,9 @@ calls return**, so copy it first if you need to modify it.
   `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 5.x, where 4.x returned
   the empty list. Rejecting a package now means "do not report these classes", rather than "stop
   reading here", so rejecting an intermediate class no longer truncates everything above it.
-* **`allowURLScheme()` (4.x `enableURLScheme()`) now rejects anything that is not a URL scheme.** 4.x only checked that the
-  argument was at least two characters, so `enableURLScheme("s3:")` (written with its colon, an easy
+* **`allowURLScheme()` (4.x `enableURLScheme()`) now rejects anything that is not a URL scheme.**
+  4.x only checked that the argument was at least two characters, so `enableURLScheme("s3:")`
+  (written with its colon, an easy
   mistake) was accepted and then never matched anything. The argument must now be a scheme name as
   defined by RFC 3986, and `IllegalArgumentException` is thrown if it is not.
 * **A custom URL scheme no longer has to be allowed to be scanned.** In 4.x, a classpath element
@@ -1571,8 +1572,14 @@ calls return**, so copy it first if you need to modify it.
 
   One case still needs the scheme named: `enableClasspathEntries(String)` takes a classpath as a single
   `':'`-separated string, and knowing the scheme is what keeps that string from being split at the
-  scheme's own colon. Keep the call, renamed to `allowURLScheme()`, if you pass a classpath string; drop it if you
-  pass `URL`s, `URI`s, `Path`s or a classloader.
+  scheme's own colon. Keep the call, renamed to `allowURLScheme()`, if you pass a classpath string;
+  drop it if you pass `URL`s, `URI`s, `Path`s or a classloader.
+* **A remote jarfile is fetched through a redirect from `http` to `https`.** 4.x left redirects to
+  `HttpURLConnection`, which only follows a redirect that keeps the same scheme, so a jarfile URL
+  that redirected from `http` to `https` failed with "Got response code 301". 5.x follows an `http`
+  or `https` redirect itself, up to 20 times. It refuses a redirect to any other scheme, from `https`
+  to `http`, or to a denied scheme, so allowing `http` alone does not let a server redirect the
+  download to `https`.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
   `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with `enableSystemModules()`
   here, or with whichever of `enableNonSystemModules()` or `enableModuleLayers(...)` names the source
