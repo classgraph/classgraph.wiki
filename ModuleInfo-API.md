@@ -29,7 +29,7 @@ Holds information about a named module encountered during scanning. A jar on the
 
 ## `ModuleInfoList`
 
-Extends `ArrayList<ModuleInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
+An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<ModuleInfo>`, whether returned by ClassGraph or constructed from a completed collection, with the following convenience methods:
 
 * **`.asMap()`** returns the `ModuleInfoList` as a `Map<String, ModuleInfo>` mapping the module name to the corresponding [`ModuleInfo`](#moduleinfo) object, sorted by module name.
 * **`.getNames()`** returns a list of the names of the modules in this list as a `List<String>`.

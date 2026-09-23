@@ -26,7 +26,7 @@ Holds information about a package encountered during scanning. Obtained by calli
 
 ## `PackageInfoList`
 
-Extends `ArrayList<PackageInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
+An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<PackageInfo>`, whether returned by ClassGraph or constructed from a completed collection, with the following convenience methods:
 
 * **`.asMap()`** returns the `PackageInfoList` as a `Map<String, PackageInfo>` mapping the package name to the corresponding [`PackageInfo`](#packageinfo) object, sorted by package name.
 * **`.getNames()`** returns a list of the names of the packages in this list as a `List<String>`.

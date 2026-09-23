@@ -147,7 +147,7 @@ However, `ArrayClassInfo` extends [`ClassInfo`](#classinfo) with the following a
 
 A list of [`ClassInfo`](#classinfo) objects. The list is normally deduplicated (a `ClassInfoList` is produced from `Set<ClassInfo>` internally), and the [`ClassInfo`](#classinfo) objects in the list are sorted in order of class name, with three ordering exceptions: `ClassInfo#getAllSuperclasses()` returns classes sorted in ascending order of inheritance hierarchy, `ClassInfo#getOuterClasses()` returns containing classes from innermost to outermost, and `ClassInfo#getAllSuperinterfaces()` preserves declaration order, since the order in which interfaces are declared is significant for inheritance. `MethodInfo#getThrownExceptions()` also preserves declaration order and can contain the same `ClassInfo` more than once when distinct declared type variables resolve to the same class bound.
 
-`ClassInfoList` extends `ArrayList<ClassInfo>` and is [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common). It has the following convenience methods:
+`ClassInfoList` is an [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<ClassInfo>`, whether returned by ClassGraph or constructed from a completed collection. It has the following convenience methods:
 
 * **Converting to `Map`:**
   * **`.asMap()`** returns the `ClassInfoList` as a `Map<String, ClassInfo>` mapping the class name to the corresponding [`ClassInfo`](#classinfo) object, sorted by class name.

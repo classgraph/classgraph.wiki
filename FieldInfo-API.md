@@ -117,7 +117,7 @@ ClassGraph after `.ignoreFieldVisibility()` | `subClassInfo.getDeclaredFieldInfo
 
 ## `FieldInfoList`
 
-Extends `ArrayList<FieldInfo>` -- [unmodifiable whether returned by ClassGraph or constructed from a completed collection](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) -- with the following convenience methods:
+An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<FieldInfo>`, whether returned by ClassGraph or constructed from a completed collection, with the following convenience methods:
 
 * **`.asMap()`** returns the `FieldInfoList` as a `Map<String, FieldInfo>` mapping the field name to the corresponding [`FieldInfo`](#fieldinfo) object, sorted by field name.
 * **`.getNames()`** returns a list of the names of the fields in this list as a `List<String>`.

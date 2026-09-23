@@ -104,7 +104,7 @@ try (CloseableByteBuffer buf = resource.read()) {
 
 ## `ResourceList`
 
-Extends `ArrayList<Resource>`, and implements `AutoCloseable`, with the following convenience methods.
+An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#what-all-the-info-lists-have-in-common) `List<Resource>`, whether returned by ClassGraph or constructed from a completed collection, that also implements `AutoCloseable`, with the following convenience methods.
 
 > 💡 `ResourceList` instances returned by the ClassGraph API are unmodifiable: any attempt to add, remove, replace or sort their elements throws `UnsupportedOperationException`. Copy the list if you need a modifiable version of it, e.g. `new ArrayList<>(resourceList)`.
 
