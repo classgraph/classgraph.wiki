@@ -247,7 +247,7 @@ executorService.execute(() -> {
 });
 ```
 
-The scan finds classloaders from the thread that calls `scan`, so it sees the pool thread's context classloader, not yours. If that matters, read `Thread.currentThread().getContextClassLoader()` before submitting the task and pass it to `enableClassLoaders(...)`.
+`enableClasspath()` finds the context classloader of the thread that calls `scan`, which here is the pool thread. A pool thread inherits the context classloader of the thread that created it, so this is usually yours. It is not if the pool's threads were created with a different one, as a pool supplied by a container may be; in that case, read `Thread.currentThread().getContextClassLoader()` before submitting the task, and pass it to `enableClassLoaders(...)` as well.
 
 ## Finding classes
 

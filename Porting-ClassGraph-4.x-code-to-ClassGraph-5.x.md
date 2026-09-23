@@ -737,10 +737,12 @@ nothing closes the `ScanResult` that the scan goes on to produce, so don't cance
 The task can use the same `ExecutorService` that it runs on, even a pool of one thread: the thread
 that calls `scan` does any part of the work that no free pool thread picks up.
 
-One difference to check: the scan finds classloaders from the thread that calls `scan`. The call stack
-of that thread still includes your own class, so its classloader is still found, but the context
-classloader is now that of the pool thread. If your code set a context classloader that the pool's
-threads do not have, and relies on `enableClasspath()` to find it, capture it before you submit the
+One difference to check: `scanAsync` read the call stack on the thread that called it, but `scan`
+reads it on the thread that calls `scan`, which is now the pool thread. The call stack of that thread
+still includes your own class, so its classloader is still found. The context classloader is the pool
+thread's, which it inherited from the thread that created it, so it is usually the same as yours. If
+the pool's threads were created with a different one, as a pool supplied by a container may be, and
+you rely on `enableClasspath()` to find your context classloader, capture it before you submit the
 task, and name it:
 
 ```java
