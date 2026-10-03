@@ -1625,7 +1625,7 @@ calls return**, so copy it first if you need to modify it.
   defined by RFC 3986, and `IllegalArgumentException` is thrown if it is not.
 * **A custom URL scheme no longer has to be allowed to be scanned.** In 4.x, a classpath element
   named by a URL was only fetched if `enableURLScheme()` had named its scheme. 5.x instead denies the
-  four schemes that fetch over a network (`http`, `https`, `ftp` and `mailto`), and opens anything
+  four schemes whose handlers connect over a network (`http`, `https`, `ftp` and `mailto`), and opens anything
   else the JVM has a handler for, whether the JDK registered it or the application did. So the
   `enableURLScheme("jimfs")` calls a 4.x application needed can be dropped, and
   `enableRemoteJarScanning()` still means what it did. It is a deny list rather than an allow list

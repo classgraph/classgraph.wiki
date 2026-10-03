@@ -268,7 +268,7 @@ To keep a jarfile from being fetched over a scheme, name it:
 new Vfs(new VfsSpec().denyURLScheme("https"))
 ```
 
-A `Vfs` denies nothing by default. [`ClassGraph`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API) and [`ClasspathFinder`](https://github.com/classgraph/classgraph/wiki/Classpath-API) construct theirs with `http`, `https`, `ftp` and `mailto` denied, because a classpath is not always something the caller wrote, and those four fetch over a network on any JVM. `allowURLScheme(String)` takes a scheme back off that list.
+A `Vfs` denies nothing by default. [`ClassGraph`](https://github.com/classgraph/classgraph/wiki/ClassGraph-Constructor-API) and [`ClasspathFinder`](https://github.com/classgraph/classgraph/wiki/Classpath-API) construct theirs with `http`, `https`, `ftp` and `mailto` denied, because a classpath is not always something the caller wrote, and the handlers for those four connect over a network on any JVM (`mailto` connects to a mail server, though it cannot fetch a jarfile). `allowURLScheme(String)` takes a scheme back off that list.
 
 An `http` or `https` redirect is followed, including one from `http` to `https`, up to 20 times. A redirect to any other scheme, from `https` to `http`, or to a denied scheme is refused, so allowing `http` alone does not let a server redirect the download to `https`.
 
