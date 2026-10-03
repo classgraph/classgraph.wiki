@@ -205,7 +205,7 @@ A type signature or type descriptor, representing the type of a field, the retur
 All subclasses of `TypeSignature` include the following methods:
 
 * **`.resolveTypeVariables(ClassInfo contextClass)`** returns this type signature with any type variables substituted by the type arguments that `contextClass` supplies for them, or this type signature itself if nothing could be substituted. See [Resolving type variables](#resolving-type-variables).
-* **`.equalsIgnoringTypeParams(TypeSignature other)`** returns `true` if this type signature and the other type signature are equal, ignoring any type parameters. A type variable is considered equal to a class reference if the type variable's bound can be reconciled with that class, so that a type signature parsed from a generic signature can be compared with the corresponding erased type descriptor.
+* **`.equalsIgnoringTypeParams(TypeSignature other)`** returns `true` if this type signature and the other type signature are equal, ignoring any type parameters (including those of the enclosing classes of an inner class, as in `Outer<String>.Inner<Integer>`) and any type annotations. A type variable is considered equal to a class reference if the type variable's bound can be reconciled with that class, so that a type signature parsed from a generic signature can be compared with the corresponding erased type descriptor.
 
 The following two methods are available on every type signature class on this page, including [`ClassTypeSignature`](#classtypesignature), [`MethodTypeSignature`](#methodtypesignature), [`TypeArgument`](#typeargument) and [`TypeParameter`](#typeparameter), which are not subclasses of `TypeSignature`:
 

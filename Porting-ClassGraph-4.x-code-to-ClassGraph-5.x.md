@@ -98,7 +98,7 @@ The 4.x methods map across as follows:
 | `addModuleLayer(layer)` | `.enableModuleLayers(layer).enableDetectedModuleLayers()` |
 | `disableModuleScanning()` | enable no module source and no kind of module: leave out `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` / `.enableDetectedModuleLayers()` |
 | `enableSystemJarsAndModules()` | `.enableSystemJars()` for the JRE's own `lib`/`ext` jars, `.enableSystemModules()` for system modules -- see [`acceptLibOrExtJars()` and `rejectLibOrExtJars()`](#acceptliborextjars-and-rejectliborextjars) |
-| `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source |
+| `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source, so a scan that calls one without enabling a source of its kind is refused |
 
 There is no `enableJavaClassPath()`: the `java.class.path` system property stands in for the
 inaccessible classpath of the application classloader, and `enableClasspath()` contributes it at that
@@ -1022,7 +1022,9 @@ The options this applies to are `enableFieldInfo()`, `enableMethodInfo()`, `enab
 `disableRuntimeInvisibleAnnotations()` (which needs `enableAnnotationInfo()`);
 `enableRealtimeLogging()` (which needs `verbose()`); and `enableModuleLayers(...)`,
 `enableDetectedModuleLayers()` and `ignoreParentModuleLayers()` (which need `enableSystemModules()` or
-`enableNonSystemModules()`). `ClasspathFinder#find()` enforces the module layer rule the same way.
+`enableNonSystemModules()`); and `ignoreParentClassLoaders()` (which needs `enableClasspath()` or
+`enableClassLoaders(...)`). `ClasspathFinder#find()` enforces the module layer and classloader rules the
+same way.
 
 The `accept`/`reject` methods are deliberately not covered by that check: they only narrow a scan, so
 a filter for something that was never enabled is not an error -- it matches nothing, exactly as

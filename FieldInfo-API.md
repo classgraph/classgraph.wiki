@@ -60,7 +60,7 @@ ClassGraph and the Java reflection API behave differently here:
   * `Class#getDeclaredFields()` returns public and non-public fields for a class, but not its superclasses.
 
 * ClassGraph:
-  * `ClassInfo#getFieldInfo()` returns fields for a class and all its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
+  * `ClassInfo#getFieldInfo()` returns fields for a class and all its superclasses and superinterfaces. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
   * `ClassInfo#getDeclaredFieldInfo()` returns fields for a class but not its superclasses. Only public fields are returned unless `ClassGraph#ignoreFieldVisibility()` was called, then both public and non-public fields are returned.
 
 In the reflection API, one choice decides two things: `getFields()` includes superclasses but only public fields, and `getDeclaredFields()` includes non-public fields but not superclasses. To get the non-public fields of the superclasses, you have to walk up the class hierarchy and call `getDeclaredFields()` on each class, and there is no call that returns only the public fields declared by the class itself.
