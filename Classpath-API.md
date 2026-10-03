@@ -75,7 +75,7 @@ The classpath elements that a classpath element *declares* are found as well, an
 
 A classpath element that is reached more than once is listed only at the first position it is reached at, which is the position that decides which copy of a duplicated class is loaded. Whether two elements are the same one is decided by their location, and a location that names a file or directory is canonical, so the same jarfile reached through a symbolic link and reached directly is one element rather than two.
 
-A classloader may name a file or directory that is not there, or that cannot be read. Such an element is logged and left out of the classpath rather than listed, since it can contribute no class. An element that is there but cannot be opened -- a file with a `.jar` name that is not a zipfile, say -- is still listed, because whether it can be opened is only found out when it is opened.
+A classloader, or a jarfile's manifest, may name a file or directory that is not there, or that cannot be read. Such an element is logged and left out of the classpath rather than listed, since it can contribute no class. An element that is there but cannot be opened -- a file with a `.jar` name that is not a zipfile, say -- is still listed, because whether it can be opened is only found out when it is opened.
 
 ## ClasspathFinder
 
