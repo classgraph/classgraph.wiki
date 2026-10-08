@@ -162,7 +162,9 @@ cannot be handled meaningfully. Verified on JDK 17 and JDK 26.
 A mapping outlives the read that created it: it stays until the `ScanResult` or the `Vfs` that owns it is closed.
 Whether that matters is a platform question, not a speed question. Windows refuses to delete, rename or overwrite
 a file while a mapping of it is live; Linux and macOS allow all three, unlinking the file and leaving the mapping
-readable. Measured with `benchmark/MapProbe.java` on GitHub Actions runners, on JDK 8, 17 and 21 alike:
+readable. Measured with
+[`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java) (on the v5
+branch) on GitHub Actions runners, on JDK 8, 17 and 21 alike:
 
 | While a mapping is live | Linux | macOS | Windows |
 |---|---|---|---|
@@ -213,7 +215,7 @@ enough. `System.gc()` returns once the collection itself is over, which is befor
 found have been processed, so the file can still be mapped when the call returns -- which on Windows means still
 locked, and the delete that follows still fails.
 
-Test T8 of `benchmark/MapProbe.java` measures that directly on Linux, where `/proc/self/maps` can be asked which files the process has mapped
+Test T8 of [`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java) measures that directly on Linux, where `/proc/self/maps` can be asked which files the process has mapped
 instead of the answer being inferred from whether a delete succeeded. Each round maps eight files, unlinks each
 one while it is still mapped -- the shape a scan has, since it maps the temporary files it extracted and then
 deletes them -- drops every reference, and calls `System.gc()`:
