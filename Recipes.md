@@ -318,7 +318,7 @@ ClassInfoList concretePublicWidgets = scanResult.getAllClassesImplementing("com.
 
 ### Load the classes you found
 
-ClassGraph 5 does not load classes -- it reads classfiles, and never runs any of the code it finds. Load a class yourself, with the classloader your application wants to use:
+ClassGraph does not load classes -- it reads classfiles, and never runs any of the code it finds. Load a class yourself, with the classloader your application wants to use:
 
 ```java
 for (ClassInfo classInfo : scanResult.getAllClassesImplementing("com.xyz.Widget")) {
@@ -969,7 +969,7 @@ The join does more than collect the results: it has to be inside the try-with-re
 
 * through an `InputStream` or a channel, it gets an `IOException`;
 * through a `Path` read that had not started yet, it gets a `ClosedFileSystemException`;
-* through a `ByteBuffer` it was handed directly, as above, it gets an `IllegalStateException` from the buffer itself on JDK 22 and later, since nothing sits between a raw `ByteBuffer` and your code to translate the failure. Below JDK 22 the only way to unmap a file frees the address range whether or not anything is reading it, so the task takes a SIGSEGV that kills the JVM. This only happens on Windows, where files are memory-mapped; on other platforms the buffer is a copy.
+* through a `ByteBuffer` it was handed directly, as above, it gets an `IllegalStateException` from the buffer itself, since nothing sits between a raw `ByteBuffer` and your code to translate the failure. This only happens on Windows, where files are memory-mapped; on other platforms the buffer is a copy.
 
 So do not let a task outlive the close. Nothing else has to be closed: a `VfsRoot` can be closed early, but closing the `Vfs` closes every root, and the tasks share the one root the loop opened. A task must also not return anything that points back into the `Vfs`, which is why the digest above is computed in the task, rather than the buffer being passed back. The exception is a `byte[]` from `entry.load()`, which is your own copy and stays valid after the close.
 

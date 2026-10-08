@@ -2,6 +2,8 @@
 
 ClassGraph is a fast classpath scanner and module scanner for JVM languages, enabling *lightweight metaprogramming* in JVM languages: the ability to write code that analyzes or responds to the properties of other code.
 
+> **ClassGraph 5.x.** This wiki describes ClassGraph 6.x, which requires JDK 25 or newer. ClassGraph 5.x has the same API and the same behavior, runs on JDK 17 or newer, and is kept in sync with 6.x for critical bug-fix releases, so everything here applies to 5.x as well. On JDK 17 to 24, two things behave differently, because the JDK does: below JDK 22, reading a memory-mapped `ByteBuffer` after the `ScanResult` or `Vfs` that owns it has been closed takes a `SIGSEGV` that kills the JVM, rather than throwing `IllegalStateException` (files are memory-mapped only on Windows, so this can only happen there); and on JDK 17 to 23, if you enable the Security Manager with `-Djava.security.manager=allow`, ClassGraph does not run its reflective calls inside `AccessController#doPrivileged`, so grant the calling code the permissions ClassGraph needs.
+
 ## Contents
 
 * [Saying what to scan](#saying-what-to-scan)
@@ -42,7 +44,7 @@ Calling only the varargs method scans just what you name, and nothing from the e
   * [Recipes](https://github.com/classgraph/classgraph/wiki/Recipes) -- over sixty worked examples, from setting up a scan to reading jarfiles without scanning
 * **Additional documentation:**
   * [JavaDoc](https://javadoc.io/doc/io.github.classgraph/classgraph/)
-  * [Porting ClassGraph 4.x code to ClassGraph 5.x](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x)
+  * [Porting ClassGraph 4.x code to ClassGraph 6.x](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-6.x)
   * [Classpath specification mechanisms](https://github.com/classgraph/classgraph/wiki/Classpath-Specification-Mechanisms) -- what ClassGraph can find, and where
   * [Build-time scanning](https://github.com/classgraph/classgraph/wiki/Build-Time-Scanning) -- scanning in Maven or Gradle, for Android, and for GraalVM `native-image`
   * [How fast is ClassGraph?](https://github.com/classgraph/classgraph/wiki/How-fast-is-ClassGraph)

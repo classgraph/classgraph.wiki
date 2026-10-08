@@ -1,5 +1,15 @@
-ClassGraph 5.x does not maintain source or binary compatibility with ClassGraph 4.x. This page is a
-complete, step-by-step guide to porting a project from the 4.x API to the 5.x API.
+> **ClassGraph 5.x.** This page describes ClassGraph 6.x, which requires JDK 25 or newer. ClassGraph
+> 5.x has the same API and the same behavior, runs on JDK 17 or newer, and is kept in sync with 6.x
+> for critical bug-fix releases. To port to 5.x, follow this page and read "6.x" as "5.x" throughout.
+> On JDK 17 to 24, two things behave differently, because the JDK does: below JDK 22, reading a
+> memory-mapped `ByteBuffer` after the `ScanResult` or `Vfs` that owns it has been closed takes a
+> `SIGSEGV` that kills the JVM, rather than throwing `IllegalStateException` (files are memory-mapped
+> only on Windows, so this can only happen there); and on JDK 17 to 23, if you enable the Security
+> Manager with `-Djava.security.manager=allow`, ClassGraph does not run its reflective calls inside
+> `AccessController#doPrivileged`, so grant the calling code the permissions ClassGraph needs.
+
+ClassGraph 6.x does not maintain source or binary compatibility with ClassGraph 4.x. This page is a
+complete, step-by-step guide to porting a project from the 4.x API to the 6.x API.
 
 Most of the work is mechanical renaming, and the compiler finds nearly all of it for you. The part
 that needs attention is [Step 8](#step-8-review-the-changes-that-compile-but-behave-differently):
@@ -28,8 +38,8 @@ This guide is written to be followed literally, by a person or by a coding agent
 [Claude Code](https://claude.com/claude-code), open a terminal in your project's git repository and
 give it this prompt:
 
-> Port this repository from the ClassGraph 4.x API to the ClassGraph 5.x API, by following
-> https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-5.x
+> Port this repository from the ClassGraph 4.x API to the ClassGraph 6.x API, by following
+> https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-6.x
 > exactly. Start with "The biggest change: nothing is scanned unless it is enabled", then work
 > through the steps in order. Do not skip Step 8: those are the changes that still
 > compile but behave differently, so the compiler will not find them for you. When you are done,
@@ -44,7 +54,7 @@ ClassGraph's behavior in a way the guide should not silently change.
 ## The biggest change: nothing is scanned unless it is enabled
 
 In 4.x, `new ClassGraph().scan()` scanned the classpath and the visible module layers, and the
-`override*` methods took that away again. **In 5.x nothing is scanned at all until you say what to
+`override*` methods took that away again. **In 6.x nothing is scanned at all until you say what to
 scan**, so a `ClassGraph` with no source-enabling method called finds nothing:
 
 ```java
@@ -77,7 +87,7 @@ between "instead of" and "as well as" was carried by the method name, and was ea
 `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where
 to look for them. They search the module layers visible to the caller if you name no layers of your
 own; name a layer with `enableModuleLayers(...)`, and only the layers you named are searched, unless
-you call `enableDetectedModuleLayers()` too. There is no `enableModules()` in 5.x -- it existed only
+you call `enableDetectedModuleLayers()` too. There is no `enableModules()` in 6.x -- it existed only
 to call the other two, which [all configuration is explicit](#all-configuration-is-explicit) no longer
 allows -- so write `.enableSystemModules().enableNonSystemModules()` if you want both kinds.
 
@@ -88,7 +98,7 @@ enabled as well, and a scan that calls one of them without `enableSystemModules(
 
 The 4.x methods map across as follows:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `new ClassGraph()` with no `override*` call | `.enableClasspath().enableNonSystemModules()` |
 | `overrideClasspath(cp)` | `.enableClasspathEntries(cp)` -- and do not call `.enableClasspath()` |
@@ -123,7 +133,7 @@ for the full rule. The same rule and the same method names apply to `ClasspathFi
 
 ## Step 1: Update the dependency
 
-ClassGraph 4.x shipped as one jar. ClassGraph 5.x is split into several, so that a project depends
+ClassGraph 4.x shipped as one jar. ClassGraph 6.x is split into several, so that a project depends
 only on the part of ClassGraph it uses. Each artifact depends on the one above it:
 
 | Artifact | Java module | Contents |
@@ -142,7 +152,7 @@ in transitively:
 <dependency>
     <groupId>io.github.classgraph</groupId>
     <artifactId>classgraph</artifactId>
-    <version>5.0.0</version>
+    <version>6.0.0</version>
 </dependency>
 ```
 
@@ -153,8 +163,9 @@ longer in the core artifact (see [Step 6](#graphviz-dot-file-generation)).
 `classgraph-classpath` or `classgraph-vfs` alone. See
 [the new capabilities](#optional-adopt-the-new-capabilities).
 
-ClassGraph 5.x requires **JDK 17 or newer**, to build and to run. If your project still targets JDK 8
-through 16, stay on the last 4.x release; it is not going away.
+ClassGraph 6.x requires **JDK 25 or newer**, to build and to run (for JDK 17 to 24, see the note at
+the top of this page). If your project still targets JDK 8 through 16, stay on the last 4.x release;
+it is not going away.
 
 ## Step 2: Update `module-info.java`
 
@@ -183,7 +194,7 @@ top-level package, so relocating `io.github.classgraph` now covers all of ClassG
 Everything that was deprecated in 4.x is gone under its 4.x name. Most of them are pure renames, with
 a direct replacement that behaves the same way:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `ClassGraph#whitelistPackages` | `ClassGraph#acceptPackages` |
 | `ClassGraph#whitelistPackagesNonRecursive` | `ClassGraph#acceptPackagesNonRecursive` |
@@ -283,7 +294,7 @@ static boolean isDeprecated(HasAnnotations element) {
 
 ### `Str` is now spelled `String`
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `ClassInfo#getModifiersStr()` | `ClassInfo#getModifiersString()` |
 | `ClassInfo#getTypeSignatureStr()` | `ClassInfo#getTypeSignatureString()` |
@@ -304,7 +315,7 @@ the same string for the same type.
 
 ### Getters, predicates and units
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `Resource#getLastModified()` | `Resource#getLastModifiedMillis()` |
 | `ScanResult#classpathContentsLastModifiedTime()` | `ScanResult#getClasspathContentsLastModifiedMillis()` |
@@ -319,7 +330,7 @@ the same string for the same type.
 
 The nested-class methods now use the terms of the Java Language Specification. 4.x's
 `isInnerClass()` returned true for any nested class, static or not, but the JLS calls only a
-non-static nested class an inner class. The 5.x name, `isNestedClass()`, returns the same value; to
+non-static nested class an inner class. The 6.x name, `isNestedClass()`, returns the same value; to
 test for an inner class, use `isNestedClass() && !isStatic()`. The kind of nested class is told apart
 by `isMemberClass()`, `isLocalClass()` and `isAnonymousClass()`, which match the `Class` methods of
 the same names; `isMemberClass()` and `isLocalClass()` are new. A local record, enum or interface is
@@ -332,23 +343,23 @@ so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unkno
 `ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
 a timeout of zero or less waits indefinitely. Only the argument changed: 4.x has to spell the
 timeout as a `long` and a `TimeUnit`, because the public API of 4.x is compiled for Java 7 and
-`java.time` is Java 8. 5.x requires Java 17, so it takes a `Duration` directly:
+`java.time` is Java 8. 6.x requires Java 25, so it takes a `Duration` directly:
 `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes `setWorkerTimeout(Duration.ofMinutes(5))`.
 
 ### `enableURLScheme()` is now `allowURLScheme()`
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `ClassGraph#enableURLScheme(String)` | `ClassGraph#allowURLScheme(String)` |
 
-5.x keeps a list of denied URL schemes (see
+6.x keeps a list of denied URL schemes (see
 [Other behavior changes](#other-behavior-changes)), and the new `denyURLScheme(String)` adds a
 scheme to it. `allowURLScheme` takes a scheme back off it, so the pair is named allow and deny, to
 match `VfsSpec#getDeniedURLSchemes()`. `enableRemoteJarScanning()` keeps its name.
 
 ### `Resource#getContentAsString()` is now `Resource#loadAsString()`
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `Resource#getContentAsString()` | `Resource#loadAsString()` |
 
@@ -359,7 +370,7 @@ still decodes as UTF-8. The new `loadAsString(Charset)` overload decodes in any 
 
 ### `AnnotationInfo#getParameterValues(boolean)` is now two methods
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `getParameterValues()` | `getParameterValues()` |
 | `getParameterValues(true)` | `getParameterValues()` |
@@ -373,7 +384,7 @@ unchanged.
 `ModuleRef` was a wrapper written when ClassGraph had to run on JDK 7 and 8, where
 `java.lang.module` did not exist. It is gone, and the JDK's own type is used:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `ClassInfo#getModuleRef()` | `ClassInfo#getModuleReference()` |
 | `ModuleInfo#getModuleRef()` | `ModuleInfo#getModuleReference()` |
@@ -383,7 +394,7 @@ unchanged.
 
 Then rewrite the accessor calls on the returned object:
 
-| `ModuleRef` (4.x) | `ModuleReference` (5.x) |
+| `ModuleRef` (4.x) | `ModuleReference` (6.x) |
 | --- | --- |
 | `getName()` | `descriptor().name()` |
 | `getReference()` | the object itself |
@@ -408,7 +419,7 @@ Four `ModuleRef` members have no equivalent:
 
 ### Module arguments are now strongly typed
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `ClassGraph#addModuleLayer(Object)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, with `#enableDetectedModuleLayers()` |
 | `ClassGraph#overrideModuleLayers(Object...)` | `ClassGraph#enableModuleLayers(ModuleLayer...)`, alone |
@@ -429,7 +440,7 @@ try (ModuleReaderProxy moduleReader = moduleRef.open()) {
     ByteBuffer content = moduleReader.read(path);
 }
 
-// ClassGraph 5.x
+// ClassGraph 6.x
 try (ModuleReader moduleReader = moduleReference.open()) {
     List<String> paths = moduleReader.list().toList();
     ByteBuffer content = moduleReader.read(path).orElseThrow();
@@ -450,7 +461,7 @@ the import. It is still reachable from `ScanResult#getModulePathInfo()`, and now
 Its six `public final Set<String>` fields are now private, behind getters that return an unmodifiable
 `Set<String>`:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `modulePathInfo.modulePath` | `modulePathInfo.getModulePath()` |
 | `modulePathInfo.addModules` | `modulePathInfo.getAddModules()` |
@@ -461,7 +472,7 @@ Its six `public final Set<String>` fields are now private, behind getters that r
 
 There is one behavior change behind those accessors. In 4.x,
 `ScanResult#getModulePathInfo()` appended every `Add-Exports` and `Add-Opens` manifest attribute it
-encountered while scanning jars. In 5.x, both `ClassGraph#getModulePathInfo()` and
+encountered while scanning jars. In 6.x, both `ClassGraph#getModulePathInfo()` and
 `ScanResult#getModulePathInfo()` report only the JVM's module-related command-line arguments. The
 result is an immutable snapshot and does not change as a scan opens manifests. If your application
 was deliberately using `ModulePathInfo` to collect those manifest attributes as metadata, read the
@@ -497,7 +508,7 @@ Everything that turned a scan result into a live `Class`, `Method`, `Field`, `Co
 constant or annotation instance has been removed, along with the `ClassGraphClassLoader` that did the
 loading:
 
-| Removed in 5.x |
+| Removed in 6.x |
 | --- |
 | `ScanResult#loadClass(String, boolean)` and `#loadClass(String, Class<T>, boolean)` |
 | `ClassInfo#loadClass()`, `#loadClass(boolean)`, `#loadClass(Class<T>)`, `#loadClass(Class<T>, boolean)` |
@@ -521,7 +532,7 @@ Load classes yourself, with a classloader you hold:
 // ClassGraph 4.x
 Class<?> cls = classInfo.loadClass();
 
-// ClassGraph 5.x
+// ClassGraph 6.x
 Class<?> cls = Class.forName(classInfo.getName(), /* initialize = */ false, myClassLoader);
 ```
 
@@ -556,7 +567,7 @@ of the classloader the classfile was found under: an identifier for logging and 
 a class came from, not a classloader you can load with. It is null if the class was not itself scanned,
 or was found in a module loaded by the bootstrap classloader.
 
-More generally: **no object a 5.x scan produces holds a classloader.** Not `ScanResult`, not
+More generally: **no object a 6.x scan produces holds a classloader.** Not `ScanResult`, not
 `ClassInfo`, not `Resource`. The classloaders and module layers you pass to `enableClassLoaders()`
 and `enableModuleLayers()` are held by the `ClassGraph`
 instance itself, so the same instance can still be scanned with more than once, but they are not
@@ -567,7 +578,7 @@ alive, hold your own reference to it.
 
 `ScanResult` can no longer be serialized to JSON, or read back from it:
 
-| Removed in 5.x |
+| Removed in 6.x |
 | --- |
 | `ScanResult#toJSON()` and `#toJSON(int indentWidth)` |
 | `ScanResult#fromJSON(String json)` |
@@ -594,7 +605,7 @@ followed by the classes to graph:
 // ClassGraph 4.x
 String dot = scanResult.getAllClasses().generateGraphVizDotFile();
 
-// ClassGraph 5.x
+// ClassGraph 6.x
 String dot = GraphVizDotFile.generate(scanResult, scanResult.getAllClasses());
 ```
 
@@ -607,7 +618,7 @@ GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
         new GraphVizDotFileOptions().setLayoutSize(12, 8).hideFields().hideMethods());
 ```
 
-| ClassGraph 4.x (on `ClassInfoList`) | ClassGraph 5.x (on `GraphVizDotFile`) |
+| ClassGraph 4.x (on `ClassInfoList`) | ClassGraph 6.x (on `GraphVizDotFile`) |
 | --- | --- |
 | `generateGraphVizDotFile()` | `generate(scanResult, classes)` |
 | `generateGraphVizDotFile(float, float)` | `generate(scanResult, classes, options)` |
@@ -698,7 +709,7 @@ calling thread does part of the work:
 ```java
 // 4.x
 try (ScanResult scanResult = classGraph.scanAsync(executorService, numParallelTasks).get()) { ... }
-// 5.x
+// 6.x
 try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks)) { ... }
 ```
 
@@ -723,23 +734,23 @@ on a thread pool, call `enableClassLoaders(...)`, `enableClasspathEntries(...)` 
 
 ### Narcissus is now automatic
 
-In 4.x you added Narcissus to your project *and* selected it in code. In 5.x, adding the dependency is
+In 4.x you added Narcissus to your project *and* selected it in code. In 6.x, adding the dependency is
 the whole of it: ClassGraph looks for Narcissus when it starts up and uses it if it is present:
 
-| Removed in 5.x | Use instead |
+| Removed in 6.x | Use instead |
 | --- | --- |
 | `ClassGraph.CircumventEncapsulationMethod` (enum) | Nothing; just add the Narcissus dependency |
 | `ClassGraph.CIRCUMVENT_ENCAPSULATION` (public static field) | Nothing |
 
 **Search for:** `CIRCUMVENT_ENCAPSULATION`, and delete the assignment to it.
 
-One thing to be ready for: on JDK 24+, loading Narcissus's native library draws a warning unless the
+One thing to be ready for: loading Narcissus's native library draws a warning unless the
 JVM was launched with `--enable-native-access=ALL-UNNAMED` ([JEP 472](https://openjdk.org/jeps/472)).
 Add that flag to your launch command. The warning will not stay harmless: the JEP states that
 restricted methods will be refused outright in a later release.
 
 Adding Narcissus can change what a scan finds, which is the reason to add it: without it, ClassGraph
-cannot read the JDK classloaders' private `ucp` field on JDK 16+, and falls back to the
+cannot read the JDK classloaders' private `ucp` field, and falls back to the
 `java.class.path` system property, which does not cover classpath entries added by a Java agent, boot
 classpath appends, the parents of a classloader passed to `enableClassLoaders()`, or entries a
 search path holds only in internal bookkeeping.
@@ -767,18 +778,12 @@ warm and cold page caches. Its conclusions:
   open, and on Linux and macOS both can), and `FileChannel` monitor contention is not what mapping is
   avoiding on Linux, since the gap is the same 4% at 1 thread and at 32.
 
-The JDK version does not change whether a file is mapped, only how the mapping is released once the
-`ScanResult` that owns it is closed. Either way it is released before the close returns: Windows
-refuses to delete, rename or overwrite a file while it is mapped, so a close that left its mappings
-in place would leave the scanned jars locked. On JDK 22 and later the file is mapped in a shared
-`Arena`, and closing that arena unmaps it at the instant of the close; a thread still reading gets
-an `IllegalStateException`, which ClassGraph reports as the `IOException` that any other read
-interrupted by a close throws. Below JDK 22 the only way to unmap on demand is
-`sun.misc.Unsafe#invokeCleaner`, which frees the address range whatever any other thread is doing
-with it, so a thread that reads one byte afterward takes a `SIGSEGV` and the JVM dies. ClassGraph
-therefore uses it only once nothing it handed out is still a view of the mapping: a
-`CloseableByteBuffer` from `Resource#read()` or `VfsEntry#read()`, or a channel opened over an entry,
-that you have not closed is closed by the close itself, before the unmap. The details, and the measurements behind them, are under
+A mapping is released before the close of the `ScanResult` that owns it returns: Windows refuses to
+delete, rename or overwrite a file while it is mapped, so a close that left its mappings in place
+would leave the scanned jars locked. The file is mapped in a shared `Arena`, and closing that arena
+unmaps it at the instant of the close; a thread still reading gets an `IllegalStateException`, which
+ClassGraph reports as the `IOException` that any other read interrupted by a close throws. The
+details, and the measurements behind them, are under
 [releasing a mapping](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark#releasing-a-mapping).
 
 Mapping everywhere would regress the cold, resource-heavy Linux case; mapping nowhere would give up
@@ -790,7 +795,7 @@ page.
 ### `acceptLibOrExtJars()` and `rejectLibOrExtJars()`
 
 Removed; delete the calls. The JRE/JDK extension mechanism they searched was removed from the JDK in
-JDK 9 (JEP 220), so on every JDK that ClassGraph 5.x supports there are no such jars to match.
+JDK 9 (JEP 220), so on every JDK that ClassGraph 6.x supports there are no such jars to match.
 Relatedly, `ClassGraph#enableSystemJarsAndModules()` did two unrelated things, and is now two
 methods: `#enableSystemJars()` enables the scanning of the JRE's own `lib` and `ext` jars when they
 are found on the classpath (which on a modular JDK is nowhere), and `#enableSystemModules()` enables
@@ -803,7 +808,7 @@ turns on the reading of class information, which 4.x's `#enableSystemJarsAndModu
 Removed, with no replacement; delete the call. A jarfile nested inside another jarfile that is
 stored deflated, or that is too large to buffer in RAM, is extracted to a temporary file. In 4.x this
 flag deleted those files before the `ScanResult` was returned, which left the `ScanResult` unable to
-read resources or load classes from any nested jarfile that had been extracted (#916). In 5.x a
+read resources or load classes from any nested jarfile that had been extracted (#916). In 6.x a
 temporary file belongs to the jarfile that was extracted to it, and is deleted when that jarfile is
 closed, which closing the `ScanResult` does, so nothing stays on disk for longer than the
 `ScanResult` is open. Close the `ScanResult` when you are finished with it, as every example in this
@@ -816,7 +821,7 @@ so it cannot keep an extracted jarfile mapped and stop it being deleted.
 Each of the three `forEach*` families had grown three method names and two consumer interfaces. Each
 is now two methods, one that propagates `IOException` and one that ignores it:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `forEachByteArrayThrowingIOException(ByteArrayConsumerThrowsIOException)` | `forEachByteArray(ByteArrayConsumer)` |
 | `forEachByteArray(ByteArrayConsumer, boolean)` | `forEachByteArray` or `forEachByteArrayIgnoringIOException` |
@@ -841,7 +846,7 @@ remaining errors will be one of these:
 
 ### Arrays are now unmodifiable lists
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `MethodInfo#getParameterInfo()` → `MethodParameterInfo[]` | → `List<MethodParameterInfo>` |
 | `MethodInfo#getThrownExceptionNames()` → `String[]` | → `List<String>` |
@@ -871,7 +876,7 @@ try (CloseableByteBuffer buf = resource.readCloseable()) {
     // ... use byteBuffer ...
 }
 
-// ClassGraph 5.x
+// ClassGraph 6.x
 try (CloseableByteBuffer buf = resource.read()) {
     ByteBuffer byteBuffer = buf.getByteBuffer();
     // ... use byteBuffer ...
@@ -972,20 +977,20 @@ a transitive dependency of your project, and the JVM ignores annotations whose t
 
 ### All configuration is explicit
 
-**No configuration method in 5.x calls another configuration method.** In 4.x many of them did, so a
-scan often got information it had not asked for, and the cost of collecting it was invisible. In 5.x
+**No configuration method in 6.x calls another configuration method.** In 4.x many of them did, so a
+scan often got information it had not asked for, and the cost of collecting it was invisible. In 6.x
 every option changes exactly the one thing it names, which means every option you rely on has to be
 called for by name.
 
 Two 4.x methods existed only to call other methods, and are gone:
 
-| ClassGraph 4.x | ClassGraph 5.x |
+| ClassGraph 4.x | ClassGraph 6.x |
 | --- | --- |
 | `enableAllInfo()` | `.enableClassInfo().enableFieldInfo().enableMethodInfo().enableAnnotationInfo().enableStaticFinalFieldConstantInitializerValues().ignoreClassVisibility().ignoreFieldVisibility().ignoreMethodVisibility()` -- or, far better, just the ones your queries actually use |
 | `enableModules()` (on `ClassGraph` and on `ClasspathFinder`) | `.enableSystemModules().enableNonSystemModules()` -- or just the kind you want |
 
 Everything else that used to be called for you now has to be written out. Each row of the following
-table lists what a 4.x call quietly turned on, and what to add alongside it in 5.x:
+table lists what a 4.x call quietly turned on, and what to add alongside it in 6.x:
 
 | Method | What it also called in 4.x |
 | --- | --- |
@@ -1002,7 +1007,7 @@ table lists what a 4.x call quietly turned on, and what to add alongside it in 5
 
 `enableInterClassDependencies()` is the row most likely to change what a scan returns. In 4.x it
 turned on the reading of fields, methods and annotations, so the dependency graph included the types
-those members name. In 5.x it reads the constant pool of each class and nothing else unless you ask:
+those members name. In 6.x it reads the constant pool of each class and nothing else unless you ask:
 add `enableFieldInfo()`, `enableMethodInfo()` and `enableAnnotationInfo()` to get the 4.x graph back.
 
 An option that is only ever read by another option is refused rather than silently ignored: calling it
@@ -1036,7 +1041,7 @@ The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist
 
 ### `getSuperclass()` now returns `Object` rather than null
 
-4.x hid `java.lang.Object` from the class graph. 5.x does not, which changes four things:
+4.x hid `java.lang.Object` from the class graph. 6.x does not, which changes four things:
 
 * `ClassInfo#getSuperclass()` now returns `Object` for a standard class that extends no other class,
   instead of null. As with `Class#getSuperclass()`, null is now returned only for `Object` itself and
@@ -1058,7 +1063,7 @@ extends nothing" now needs to compare the name against `"java.lang.Object"`:
 // ClassGraph 4.x
 for (ClassInfo ci = classInfo; ci != null; ci = ci.getSuperclass()) { ... }
 
-// ClassGraph 5.x, if you do not want to visit Object
+// ClassGraph 6.x, if you do not want to visit Object
 for (ClassInfo ci = classInfo; ci != null && !ci.getName().equals("java.lang.Object");
         ci = ci.getSuperclass()) { ... }
 ```
@@ -1094,7 +1099,7 @@ to cross `.` and `/` there too, so read the table below for those as well.)
 wildcard in it, or with a `*` that was only ever meant to match within one segment, needs no change.
 Otherwise:
 
-| What you wrote in 4.x | What to write in 5.x | Why |
+| What you wrote in 4.x | What to write in 6.x | Why |
 | --- | --- | --- |
 | `acceptClasses("*.*Suffix")` | `acceptClasses("**.*Suffix")` | `*` no longer crosses `.` |
 | `acceptModules("java.*")` | `acceptModules("java.**")` | same: `"java.*"` now matches `java.base` but not `java.xml.crypto` |
@@ -1112,7 +1117,7 @@ now start matching. Both are bug fixes:
   matched nothing. This one is also fixed in 4.x, as of 4.8.190.
 * `getResourcesMatchingWildcard("**/*.txt")` required at least one directory level, because `**` did
   not absorb the separator after it. It now also matches a `.txt` resource at the classpath root.
-  This one is fixed only in 5.x.
+  This one is fixed only in 6.x.
 
 ### `forEach*` now throws `IOException`
 
@@ -1129,8 +1134,8 @@ call, because `IOException` is checked.
 An *external class* is one that was reached during a scan without being accepted itself, typically
 the superclass or an interface of an accepted class. 4.x decided whether to report external classes
 based on whether the class the query started from was itself external, so the same query could include
-or exclude them depending on where in the hierarchy it was asked. The rule in 5.x is the same rule
-that governs everything else in 5.x: **nothing is reported unless you asked for it.** An external
+or exclude them depending on where in the hierarchy it was asked. The rule in 6.x is the same rule
+that governs everything else in 6.x: **nothing is reported unless you asked for it.** An external
 class is left out of the result of *every* query, whether it looks upwards or downwards, unless you
 call `ClassGraph#enableExternalClasses()`.
 
@@ -1178,7 +1183,7 @@ external classes no longer appears in `ScanResult#getPackageInfo()` or `#getModu
 
 In 4.x, the class hierarchy above an accepted class stopped as soon as it reached a JDK class, because
 system modules are not scanned unless asked for. A class extending `java.util.TimerTask` did not
-report `Runnable` among its interfaces, and its superclass chain ended at `TimerTask`. In 5.x the
+report `Runnable` among its interfaces, and its superclass chain ended at `TimerTask`. In 6.x the
 classfile is read from its module even though that module is not being scanned.
 
 **What this changes for you:** with `enableMethodInfo()`, `enableFieldInfo()` or
@@ -1258,7 +1263,7 @@ argument or returned a "not found" answer for it:
   `#acceptModules` and the rest of the accept/reject family **dropped a null varargs element and
   scanned with the remaining criteria**, so a null in a list of package names quietly widened the
   scan. This is the one most likely to be hiding in a program that builds its criteria at runtime.
-* `ClassGraph#addClassLoader(null)` and `#addModuleLayer(null)` were ignored; their 5.x replacements
+* `ClassGraph#addClassLoader(null)` and `#addModuleLayer(null)` were ignored; their 6.x replacements
   `#enableClassLoaders(...)` and `#enableModuleLayers(...)` throw for a null element.
 * `ScanResult#getClassInfo`, `#getPackageInfo`, `#getModuleInfo`, `#getResourcesWithLeafName`,
   `ClassInfo#getFieldInfo(String)`, `#getMethodInfo(String)`, `ClassInfoList#get(String)`,
@@ -1316,7 +1321,7 @@ had drifted from the corresponding JDK method:
   `Annotation#toString()` renders them, except that NaN and the infinities are rendered as the
   constants that name them, where the JDK renders them as a division such as `0.0f/0.0f`:
 
-  | Value | 4.x | 5.x |
+  | Value | 4.x | 6.x |
   | --- | --- | --- |
   | `String[]` | `{a, b}` | `{"a", "b"}` |
   | `char[]` | `{a, b}` | `{'a', 'b'}` |
@@ -1351,7 +1356,7 @@ had drifted from the corresponding JDK method:
   out and the record renders as `record com.xyz.Range`.
 
   Those last two are fixed in 4.x as well, from the release after 4.8.194, so they are only a
-  difference if you are coming from an older 4.x. The generic-record change above is 5.x only.
+  difference if you are coming from an older 4.x. The generic-record change above is 6.x only.
 
 ### An annotation reachable more than one way is reported from the most direct way
 
@@ -1472,7 +1477,7 @@ This matters only when two classpath elements of the same archive hold a resourc
 
 ### A `Resource` has two paths, not three
 
-A resource is stored somewhere, and is addressed by a name, and 5.x reports each of those:
+A resource is stored somewhere, and is addressed by a name, and 6.x reports each of those:
 
 - `getPath()` is the logical path: the name the resource is addressed by, which corresponds to its
   package, and the one to pass to `ClassLoader#getResource(String)`. It is relative to the package
@@ -1486,7 +1491,7 @@ A resource is stored somewhere, and is addressed by a name, and 5.x reports each
 `Resource#getPathRelativeToClasspathElement()` has been **removed**, and so has
 `ResourceList#getPathsRelativeToClasspathElement()`; use `getPathRelativeToContainer()` and
 `getPathsRelativeToContainer()` instead. The removed methods had no path of their own to report. A
-package root is a classpath element of its own in 5.x, so where the classpath element is a package
+package root is a classpath element of its own in 6.x, so where the classpath element is a package
 root the path relative to it is just `getPath()`; and where it is not, the path relative to it is
 just `getPathRelativeToContainer()`. In 4.x the method was also wrong for a resource beneath both a
 package root and a multi-release version prefix, where it returned the whole stored path, package
@@ -1508,7 +1513,7 @@ for a jarfile scanned on JDK 11 or above:
 its own subclass that implemented `open()`, `read()`, `load()` and the other abstract methods. One of
 those methods, `openClassfile()`, was package-private, so no class outside ClassGraph could implement
 it, and `Resource` could not be subclassed outside ClassGraph even though its constructor was public.
-In 5.x there is a single concrete class, and only a scan creates instances of it.
+In 6.x there is a single concrete class, and only a scan creates instances of it.
 
 ### Multi-release versions are honored by default, under a name that says so
 
@@ -1542,7 +1547,7 @@ repackages a jarfile does. If what you want is the classes and resources an appl
 actually run, leave it enabled: that is what matches the JVM's own choice of version.
 
 Disabling it no longer turns off `enableClassInfo()` and everything that depends on it, as 4.x did.
-The two settings are independent in 5.x, in either call order, and classfile scanning under
+The two settings are independent in 6.x, in either call order, and classfile scanning under
 `disableMultiReleaseVersions()` reports the same classes that a JVM too old to know about
 multi-release jarfiles would load. The versioned copies are stored beneath `META-INF/versions/<N>/`,
 and neither `META-INF` nor `<N>` can be a package name, so a versioned classfile is not at a path any
@@ -1586,7 +1591,7 @@ which is the default for Tomcat's `WebappClassLoader` and for Spring Boot DevToo
 `RestartClassLoader`, that silently turned parent-last delegation into parent-first delegation and
 inverted the class masking order.
 
-5.x moves each classloader it found just ahead of the first of its own ancestors in that list, which
+6.x moves each classloader it found just ahead of the first of its own ancestors in that list, which
 no longer allows this, and otherwise keeps the order it found them in, so the thread context
 classloader is still tried first unless it is an ancestor of another classloader that was found. It
 also reads the call stack innermost frame first, so that the immediate caller's classloader is
@@ -1615,7 +1620,7 @@ calls return**, so copy it first if you need to modify it.
 * **The class graph is traversed through a rejected class.** A rejected class is still left out of
   every list the API returns, but the classes above it in the hierarchy are not: for `class Accepted
   extends Rejected`, where `Rejected` is in a rejected package,
-  `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 5.x, where 4.x returned
+  `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 6.x, where 4.x returned
   the empty list. Rejecting a package now means "do not report these classes", rather than "stop
   reading here", so rejecting an intermediate class no longer truncates everything above it.
 * **`allowURLScheme()` (4.x `enableURLScheme()`) now rejects anything that is not a URL scheme.**
@@ -1624,7 +1629,7 @@ calls return**, so copy it first if you need to modify it.
   mistake) was accepted and then never matched anything. The argument must now be a scheme name as
   defined by RFC 3986, and `IllegalArgumentException` is thrown if it is not.
 * **A custom URL scheme no longer has to be allowed to be scanned.** In 4.x, a classpath element
-  named by a URL was only fetched if `enableURLScheme()` had named its scheme. 5.x instead denies the
+  named by a URL was only fetched if `enableURLScheme()` had named its scheme. 6.x instead denies the
   four schemes whose handlers connect over a network (`http`, `https`, `ftp` and `mailto`), and opens anything
   else the JVM has a handler for, whether the JDK registered it or the application did. So the
   `enableURLScheme("jimfs")` calls a 4.x application needed can be dropped, and
@@ -1639,7 +1644,7 @@ calls return**, so copy it first if you need to modify it.
   drop it if you pass `URL`s, `URI`s, `Path`s or a classloader.
 * **A remote jarfile is fetched through a redirect from `http` to `https`.** 4.x left redirects to
   `HttpURLConnection`, which only follows a redirect that keeps the same scheme, so a jarfile URL
-  that redirected from `http` to `https` failed with "Got response code 301". 5.x follows an `http`
+  that redirected from `http` to `https` failed with "Got response code 301". 6.x follows an `http`
   or `https` redirect itself, up to 20 times. It refuses a redirect to any other scheme, from `https`
   to `http`, or to a denied scheme, so allowing `http` alone does not let a server redirect the
   download to `https`. Fixed in 4.x as well, from the release after 4.8.195, where the redirect's
@@ -1657,7 +1662,7 @@ calls return**, so copy it first if you need to modify it.
   `enableClassInfo()` for you in 4.x, and no longer do: a package is just another way of writing a
   directory path, and naming one narrows a resource-only scan just as `acceptPaths()` does. In 4.x this was
   easy to miss, because the classpath was always scanned whether you asked for it or not, so an
-  `accept` call was the only thing you had to write; in 5.x an `accept` call on its own scans nothing.
+  `accept` call was the only thing you had to write; in 6.x an `accept` call on its own scans nothing.
 * **No configuration method enables another one.** `disableRuntimeInvisibleAnnotations()` no longer
   enables class info, and neither do the methods that `enableSystemJarsAndModules()` has become. See
   [all configuration is explicit](#all-configuration-is-explicit).
@@ -1665,12 +1670,12 @@ calls return**, so copy it first if you need to modify it.
   filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
   4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
   `ClassInfo#getModuleInfo()` and `ScanResult#getModuleInfo()` describe a module that the JVM had
-  never created. In 5.x, a classpath jar has a `ModuleInfo` only if it contains `module-info.class` or
+  never created. In 6.x, a classpath jar has a `ModuleInfo` only if it contains `module-info.class` or
   declares `Automatic-Module-Name` in its manifest; otherwise its classes are in the unnamed module
   and `ClassInfo#getModuleInfo()` returns null. A jar that the JVM actually resolved as an automatic
   module is still reported with the name in its `ModuleReference`.
 * **System modules are identified by the running JVM, not by their names.** 4.x classified every
-  module whose name began with `java.`, `jdk.`, `javafx.` or `oracle.` as a system module. 5.x
+  module whose name began with `java.`, `jdk.`, `javafx.` or `oracle.` as a system module. 6.x
   compares the module reference with the modules returned by `ModuleFinder.ofSystem()`. An
   application module named, for example, `oracle.application` is therefore enabled by
   `enableNonSystemModules()`, not `enableSystemModules()`. Review source selection if your own module
@@ -1708,14 +1713,10 @@ calls return**, so copy it first if you need to modify it.
   one of those tasks.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x
   carried a null through into the scan result, producing entries whose name was null or a string
-  containing `"null"`, 5.x rejects the classfile: it is logged as invalid and skipped, and the rest
+  containing `"null"`, 6.x rejects the classfile: it is logged as invalid and skipped, and the rest
   of the scan proceeds. Nothing is thrown out of the scan, so there is no new exception to catch; what
   changes is that the malformed classfile no longer contributes a broken entry to the result. Valid
   classfiles are unaffected.
-* **`ClassGraph` no longer runs its reflective calls inside `AccessController#doPrivileged`.** This
-  only affects you if you run on JDK 17–23, explicitly opt in with `-Djava.security.manager=allow`,
-  and grant ClassGraph's jar more permissions than the calling code. In that case, grant the calling
-  code the same permissions instead. The Security Manager is permanently disabled in JDK 24 (JEP 486).
 * **`ModuleInfo#getPackageInfo()` is now unmodifiable for a module with no packages too.** It used to
   return a fresh modifiable empty list in that one case, and an unmodifiable one otherwise. Adding to
   the returned list never affected the scan result, so the only change is that it now throws
@@ -1739,7 +1740,7 @@ calls return**, so copy it first if you need to modify it.
   filesystems of Windows and macOS ignore case, so on those two,
   `getResourcesWithPathIgnoringAccept("com/xyz/widget.xml")` found a file stored as
   `com/xyz/Widget.xml`, while the same call found nothing on Linux, and nothing on any of the three
-  for the same tree packaged as a jarfile. 5.x matches the case of every character everywhere, so a
+  for the same tree packaged as a jarfile. 6.x matches the case of every character everywhere, so a
   path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an exact
   match and is unchanged.
 * **Scanning inside TomEE, CXF or JBoss no longer initializes the container classes it looks for.**
@@ -1778,7 +1779,7 @@ calls return**, so copy it first if you need to modify it.
   the key set after the fact, you can drop that.
 * **A module is now classified as a system module by where it came from, not by its name.** 4.x called
   a module a system module if its name started with `java.`, `jdk.`, `javafx.` or `oracle.`
-  (`ModuleRef#isSystemModule()`). 5.x looks the name up in `java.lang.module.ModuleFinder#ofSystem()`
+  (`ModuleRef#isSystemModule()`). 6.x looks the name up in `java.lang.module.ModuleFinder#ofSystem()`
   and compares the location as well, so an application module named `java.something` is no longer
   mistaken for one of the JDK's, a module in a child layer cannot shadow a system module by taking its
   name, and a JDK module that does not use one of those four prefixes is no longer mistaken for one of
@@ -1824,20 +1825,10 @@ calls return**, so copy it first if you need to modify it.
   `META-INF/versions/09/`. 4.x read `09` as version 9, and since `09` sorts before `9`, an entry there
   could hide the entry of the same name in `META-INF/versions/9/`. Such an entry is now an ordinary
   resource, as it is to the JVM. Fixed in 4.x as well, from the release after 4.8.195.
-* **A file whose attributes a `SecurityManager` will not let ClassGraph read is skipped.** In 4.x the
-  `SecurityException` escaped from the directory walk, so the rest of that directory's classpath
-  element was not scanned. The file is now skipped and the walk goes on, as it already did for a
-  subdirectory that could not be read. Fixed in 4.x as well, from the release after 4.8.195.
 * **Reading a nested jarfile into memory no longer allocates its whole declared length up front.** 4.x
   allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
   by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
   arrives. Fixed in 4.x as well, from the release after 4.8.195.
-* **A `SecurityManager` that denies access to the buffer cleaner method no longer stops ClassGraph.**
-  Below JDK 22, ClassGraph unmaps a memory-mapped file through a JDK-internal cleaner method, which
-  needs `ReflectPermission("suppressAccessChecks")`. When that was denied, 4.x threw "Cannot get buffer
-  cleaner method" from `new ClassGraph()`. Now the file is read without memory mapping instead, since
-  a mapping that cannot be released keeps the file mapped (and on Windows, locked) until the buffer is
-  garbage collected. Fixed in 4.x as well, from the release after 4.8.195.
 * **Of two jarfile entries with the same name, the last one is now the one found.** `JarFile`, and so
   every classloader, reads the last of two same-named entries in a jarfile's central directory, but
   4.x reported the first as the resource, and opened the first when that entry was a nested jarfile.
@@ -1845,7 +1836,7 @@ calls return**, so copy it first if you need to modify it.
   well, from the release after 4.8.195.
 * **A multi-release jarfile's entries are found in the order the jarfile lists them.** 4.x sorted them
   by version, newest first, and then by name, so its resources and classes were reported in that order.
-  5.x keeps the order of the jarfile's central directory, as it does for any other jarfile.
+  6.x keeps the order of the jarfile's central directory, as it does for any other jarfile.
 * **The classpath element file of a nested jarfile is the outermost jarfile.** In 4.x,
   `Resource#getClasspathElementFile()` and `ClassInfo#getClasspathElementFile()` returned the outer
   jarfile when the nested jarfile was stored in it, but null, or a temporary file, when it was deflated.
@@ -1854,7 +1845,7 @@ calls return**, so copy it first if you need to modify it.
   Fixed in 4.x as well, from the release after 4.8.195.
 * **A local class is no longer reported as an anonymous inner class.** 4.x returned true from
   `ClassInfo#isAnonymousInnerClass()` for a named class declared in a method, constructor or
-  initializer. Its 5.x name, `ClassInfo#isAnonymousClass()`, returns true only for an anonymous class,
+  initializer. Its 6.x name, `ClassInfo#isAnonymousClass()`, returns true only for an anonymous class,
   as `Class#isAnonymousClass()` does, and the new `ClassInfo#isLocalClass()` returns true for a local
   class. Fixed in 4.x as well, from the release after 4.8.195 (4.x has no `isLocalClass()`).
 * **A local record, enum or interface is reported as static.** These are implicitly static, but
@@ -2065,8 +2056,8 @@ in the `classgraph-classpath` README for a worked example.
 * `PackageInfo` and `ModuleInfo` now have the full twelve-method annotation surface, including
   `getAllAnnotationInfoRepeatable(...)` and `getDirectAnnotationInfoRepeatable(...)`.
 * The abstract type signature classes (`HierarchicalTypeSignature`, `TypeSignature`, `ReferenceTypeSignature`
-  and `ClassRefOrTypeVariableSignature`) are sealed, so a pattern `switch` over a `TypeSignature` (Java 21 or
-  later) can list every subclass and needs no `default` case.
+  and `ClassRefOrTypeVariableSignature`) are sealed, so a pattern `switch` over a `TypeSignature` can list every
+  subclass and needs no `default` case.
 
 ## Appendix A: internal package moves
 
@@ -2178,7 +2169,7 @@ libraries:
   with `ClassLoaderFinder`, `ModuleFinder`, `CallStackReader` (now `CallStack`) and
   `ClassLoaderProbe`, which holds the classpath-order building that the 4.x `ClasspathFinder` did.
   `SystemJarFinder` is gone: it
-  looked for the `rt.jar` and `lib/ext` jars of a pre-JDK-9 runtime, which 5.x does not run on.
+  looked for the `rt.jar` and `lib/ext` jars of a pre-JDK-9 runtime, which 6.x does not run on.
 
 Nothing in the public API refers to the internal packages, so their moves only affect code that
 reached into ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were
@@ -2192,7 +2183,7 @@ Note also that `Classpath` is spelled with a lowercase `p` throughout the new cl
 
 ## Appendix B: the ClassGraph 4.x documentation
 
-The wiki documents the 5.x API. To read the 4.x documentation:
+The wiki documents the 6.x API. To read the 4.x documentation:
 
 ```bash
 git clone https://github.com/classgraph/classgraph.wiki.git

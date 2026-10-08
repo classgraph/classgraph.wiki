@@ -31,8 +31,7 @@ the corpus was evicted first -- with `posix_fadvise(POSIX_FADV_DONTNEED)` per fi
 macOS. Windows has no equivalent that does not need a third-party tool, so Windows is measured warm only.
 
 The cross-platform numbers come from GitHub Actions runners (`ubuntu-latest`, `windows-latest`, `macos-latest`)
-on Zulu JDK 17 and JDK 25. JDK 17 maps and unmaps through the cleaner; JDK 22 and above map and unmap through a
-`java.lang.foreign.Arena`, so both paths are covered. Linux and macOS have two independent samples; the Windows
+on Zulu JDK 17 and JDK 25. Linux and macOS have two independent samples; the Windows
 jobs in the first run failed for an unrelated reason, so Windows has one.
 
 To take the measurements again: populate the corpus with
@@ -173,45 +172,24 @@ branch) on GitHub Actions runners, on JDK 8, 17 and 21 alike:
 | overwrite the file | OK | OK | `FileNotFoundException` |
 
 So a close that returned with the files it had mapped still mapped would leave them locked on Windows, and every
-file that was mapped is therefore unmapped before the close returns, on every JDK version. What the JDK version
-decides is how.
+file that was mapped is therefore unmapped before the close returns.
 
-**On JDK 22 and later, closing the arena unmaps the file.** The file is mapped in a shared
+**Closing the arena unmaps the file.** The file is mapped in a shared
 `java.lang.foreign.Arena`, and closing that arena unmaps it at the instant the `ScanResult` or `Vfs` is closed.
 Closing a shared arena synchronizes with the threads reading through it, so a thread that touches the region
 afterward gets an `IllegalStateException` rather than a signal. ClassGraph reports that as the `IOException`
 that any other read interrupted by a close throws, so closing early is a recoverable error rather than a crash.
 
-**Below JDK 22 the address range is freed by `sun.misc.Unsafe#invokeCleaner`**, which is the only method there is
-that can unmap a file on demand. It comes with no safety net: it tears the mapping down immediately and
-unconditionally, whatever any other thread is doing with it, and a thread that reads one byte afterward does not
-get an exception -- it takes a `SIGSEGV`, and the whole JVM dies. Reproduced on JDK 17.0.12: closing a `Vfs`
-while another thread was reading a mapped entry killed the JVM with exit code 134.
-
-So below JDK 22 ClassGraph counts what it has handed out that could still be reading the mapping. Two things
-can: the `CloseableByteBuffer` returned by `Resource#read()` or `VfsEntry#read()`, which is a slice of the
-mapping, and a `SeekableByteChannel` opened over an entry through `java.nio.file`, which reads the mapping at
-whatever offset it is asked for. Both outlive the call that produced them; everything else -- `load()`,
-`loadAsString()`, a stream -- copies the bytes out and is done with the mapping before it returns. A root records
-each of those as it hands it out, and closes any that the caller has not closed as the step before it releases
-what it owns, so the count is zero and the file can be unmapped by the time the close returns. The count and the
-close check each other rather than one locking the other out: taking a view increments the count and then reads
-whether the owner has closed, while the close records that it has closed and then reads the count, so of two
-threads racing at least one sees what the other did. What the close cannot revoke is a raw `ByteBuffer` reference
-the caller took out of a `CloseableByteBuffer` beforehand and read through afterward, which is a use-after-close
-and, below JDK 22, a `SIGSEGV`.
-
-One case sits outside that, on every JDK: a read already in flight on another thread when the close happens.
+One case sits outside that: a read already in flight on another thread when the close happens.
 Readers check that the file is still mapped before each read, but a close landing between the check and the read
 can still pull the memory out from under it. Closing a `ScanResult` or a `Vfs` while another thread is reading
-through it is a use-after-close whatever the JDK, and is documented as one.
+through it is a use-after-close, and is documented as one.
 
 ### Why the collector is not what releases it
 
-The alternative below JDK 22 is to drop the last reference to the mapped buffer and let the JDK's own cleaner
-unmap the file, asking for a collection at the close so that it happens at a predictable moment rather than
-whenever the heap next fills up. That is what ClassGraph did first, and the probe is what showed it is not
-enough. `System.gc()` returns once the collection itself is over, which is before the references that collection
+The alternative to unmapping explicitly is to drop the last reference to the mapped buffer and let the JDK's own
+cleaner unmap the file, asking for a collection at the close so that it happens at a predictable moment rather
+than whenever the heap next fills up. The probe shows that this is not enough. `System.gc()` returns once the collection itself is over, which is before the references that collection
 found have been processed, so the file can still be mapped when the call returns -- which on Windows means still
 locked, and the delete that follows still fails.
 
@@ -235,15 +213,15 @@ processed afterward -- by enqueuing a phantom reference to an object the same co
 waiting for that -- helps on some JDKs and not on others, because the order within one batch of references is
 arbitrary, so it is a wait that sometimes helps rather than a guarantee.
 
-So the collector is now only the fallback. It is asked for, on Windows alone, when a file could not be unmapped
+So the collector is only the fallback. It is asked for, on Windows alone, when a file could not be unmapped
 explicitly, and once more before the last attempt at deleting a temporary file. Two things defeat it even there,
 and a library can do nothing about either:
 
 - **A reference the caller kept.** A `duplicate()` or a `slice()` of a mapped buffer pins the mapping on its own.
   With only a duplicate reachable, the file was still undeletable on Windows after ten collections and the
   duplicate was still readable through, and it became deletable one collection after the duplicate was dropped as
-  well. Explicit unmapping is what makes this a non-issue for the buffers ClassGraph hands out: those are counted,
-  not waited for.
+  well. Explicit unmapping is what makes this a non-issue for the buffers ClassGraph hands out: closing the arena
+  unmaps the file whatever references to it remain.
 - **`-XX:+DisableExplicitGC`.** That flag turns `System.gc()` into a no-op, and with it set the probe never freed
   the file on Windows -- not after forty requests to collect spread over two seconds, and not once in three
   hundred map-drop-delete cycles, against never once failing in those same three hundred cycles without it.

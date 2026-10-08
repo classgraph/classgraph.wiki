@@ -167,7 +167,7 @@ try (Classpath classpath = new ClasspathFinder().enableClasspath().enableNonSyst
 | `ClasspathEntry.OfURL` | `URL getURL()` | The element was named by a `URL` object. |
 | `ClasspathEntry.OfURI` | `URI getURI()` | The element was named by a `URI` object. |
 
-Because the type is sealed, those five are the only possibilities, so a `switch` over them is checked for exhaustiveness on Java 21 and later:
+Because the type is sealed, those five are the only possibilities, so a `switch` over them is checked for exhaustiveness:
 
 ```java
 String form = switch (entry) {
