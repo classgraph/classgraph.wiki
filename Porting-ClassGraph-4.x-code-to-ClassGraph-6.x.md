@@ -1,3 +1,8 @@
+> **Use ClassGraph 6.x wherever you can, i.e. on JDK 25 or newer.** All legacy code has been removed
+> from 6.x, including the workarounds for older JDKs and the reflection-based workarounds, so it is
+> the most future-proof version. ClassGraph 4.x and 5.x are stop-gaps for projects that cannot yet
+> run on a recent JDK.
+>
 > **ClassGraph 5.x.** This page describes ClassGraph 6.x, which requires JDK 25 or newer. ClassGraph
 > 5.x has the same API and the same behavior, runs on JDK 17 or newer, and is kept in sync with 6.x
 > for critical bug-fix releases. To port to 5.x, follow this page and read "6.x" as "5.x" throughout.
