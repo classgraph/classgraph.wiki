@@ -16,7 +16,8 @@ repository.
 `benchmark/Bench.java` runs paired scans: within each pair it scans the whole corpus once with mapping off and
 once with mapping on, swapping which arm goes first on alternate pairs so that neither arm always pays the
 warm-up cost. The first third of the pairs is discarded as JIT warm-up, and the median of the rest is reported.
-Every scan reads class, field, method and annotation info, ignoring visibility modifiers, and is followed by `getAllClasses()`.
+Every scan reads class, field, method and annotation info, ignoring visibility modifiers, and is followed by
+`getAllClasses()`.
 
 Three workloads, all built from the same Maven dependency set:
 
@@ -172,29 +173,37 @@ branch) on GitHub Actions runners, on JDK 8, 17 and 21 alike:
 | overwrite the file | OK | OK | `FileNotFoundException` |
 
 So a close that returned with the files it had mapped still mapped would leave them locked on Windows, and every
-file that was mapped is therefore unmapped before the close returns.
+file that was mapped is therefore unmapped before the close returns. The exception is a file whose mapping is
+still in use by an I/O operation in another thread as the close runs, such as a channel write from the mapped
+buffer: the JDK does not unmap a file while such an operation is in progress, so that file stays mapped until the
+JVM exits, and if it is a temporary file, it is left behind. (Deleting the file is tried again when the JVM exits,
+but that happens before the process ends and the mapping is released.)
 
 **Closing the arena unmaps the file.** The file is mapped in a shared
-`java.lang.foreign.Arena`, and closing that arena unmaps it at the instant the `ScanResult` or `Vfs` is closed.
+`java.lang.foreign.Arena`, and closing that arena unmaps it as the `ScanResult` or `Vfs` is closed.
 Closing a shared arena synchronizes with the threads reading through it, so a thread that touches the region
 afterward gets an `IllegalStateException` rather than a signal. ClassGraph reports that as the `IOException`
 that any other read interrupted by a close throws, so closing early is a recoverable error rather than a crash.
 
-One case sits outside that: a read already in flight on another thread when the close happens.
-Readers check that the file is still mapped before each read, but a close landing between the check and the read
-can still pull the memory out from under it. Closing a `ScanResult` or a `Vfs` while another thread is reading
-through it is a use-after-close, and is documented as one.
+This includes a read already in flight on another thread when the close happens. If another thread is in the
+middle of an access to the mapping, such as a bulk copy out of it, the close waits for that access to finish
+before it unmaps the file, and the access then throws `IllegalStateException` instead of returning, which the
+readers report as an `IOException`. So a read in flight never returns content from a file that has been unmapped.
+Closing a `ScanResult` or a `Vfs` while another thread is reading through it is still a use-after-close, and is
+documented as one.
 
 ### Why the collector is not what releases it
 
 The alternative to unmapping explicitly is to drop the last reference to the mapped buffer and let the JDK's own
 cleaner unmap the file, asking for a collection at the close so that it happens at a predictable moment rather
-than whenever the heap next fills up. The probe shows that this is not enough. `System.gc()` returns once the collection itself is over, which is before the references that collection
-found have been processed, so the file can still be mapped when the call returns -- which on Windows means still
-locked, and the delete that follows still fails.
+than whenever the heap next fills up. The probe shows that this is not enough. `System.gc()` returns once the
+collection itself is over, which is before the references that collection found have been processed, so the file
+can still be mapped when the call returns -- which on Windows means still locked, and the delete that follows
+still fails.
 
-Test T8 of [`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java) measures that directly on Linux, where `/proc/self/maps` can be asked which files the process has mapped
-instead of the answer being inferred from whether a delete succeeded. Each round maps eight files, unlinks each
+Test T8 of [`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java)
+measures that directly on Linux, where `/proc/self/maps` can be asked which files the process has mapped instead
+of the answer being inferred from whether a delete succeeded. Each round maps eight files, unlinks each
 one while it is still mapped -- the shape a scan has, since it maps the temporary files it extracted and then
 deletes them -- drops every reference, and calls `System.gc()`:
 

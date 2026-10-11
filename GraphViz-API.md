@@ -47,11 +47,11 @@ Use `GraphVizDotFile.generate(...)` instead of `write(...)` if you want the `.do
 
 ## The two kinds of graph
 
-**`generate` / `write`** draw the classes themselves: each class is a box listing its fields, methods and annotations, and the boxes are connected to superclasses, superinterfaces, and the types of fields, method parameters and return values. Class boxes are colored by kind: standard classes yellow, interfaces blue, annotations purple.
+**`generate` / `write`** draw the classes themselves: each class is a box showing its name with its type parameters, and listing its fields, methods and annotations, and the boxes are connected to superclasses, superinterfaces, annotations, and the types of fields, method parameters and return values. Class boxes are colored by kind: standard classes yellow, interfaces blue, annotations purple. Classes, fields, methods and method parameters that the compiler generated, rather than ones declared in the source code, are left out, as are `serialVersionUID`, `hashCode()`, `toString()` and `equals(Object)`.
 
 This graph cannot show a dependency that only exists inside a method body -- a class referenced by a local variable or an intermediate value. For those, use the second kind of graph.
 
-**`generateFromInterClassDependencies` / `writeFromInterClassDependencies`** draw only the class names, connected by "depends upon" edges. This needs `ClassGraph#enableInterClassDependencies()` before scanning, and covers every kind of reference, including references inside method bodies. There is only one arrow type: it says that one class depends upon another in some way, without saying how. The exact relationship cannot be recovered without parsing the full bytecode of every method, which ClassGraph does not attempt -- these dependencies are found from the types of fields and methods, and from the class names in each class' constant pool.
+**`generateFromInterClassDependencies` / `writeFromInterClassDependencies`** draw only the class names, connected by "depends upon" edges. This needs `ClassGraph#enableInterClassDependencies()` before scanning, and covers every kind of reference, including references inside method bodies. There is only one arrow type: it says that one class depends upon another in some way, without saying how. The exact relationship cannot be recovered without parsing the full bytecode of every method, which ClassGraph does not attempt -- these dependencies are found from the types of fields and methods, and from the class names in each class' constant pool. A class that the compiler generated is left out, whether it is in the list or is a dependency of a class in the list.
 
 ## GraphVizDotFile
 
@@ -87,13 +87,13 @@ Every option has a method for each of its settings, so an instance you were hand
 | `showFields()` / `hideFields()` | Show or do not show fields within class boxes. | shown |
 | `showFieldTypeDependencyEdges()` / `hideFieldTypeDependencyEdges()` | Draw or do not draw edges from a class to the types of its fields. | drawn |
 | `showMethods()` / `hideMethods()` | Show or do not show methods within class boxes. | shown |
-| `showMethodTypeDependencyEdges()` / `hideMethodTypeDependencyEdges()` | Draw or do not draw edges from a class to its methods' return and parameter types. | drawn |
-| `showAnnotations()` / `hideAnnotations()` | Show or do not show annotations within class boxes. Covers annotations on the class, and on its fields, its methods and their parameters. | shown |
-| `showAnnotationDependencyEdges()` / `hideAnnotationDependencyEdges()` | Draw or do not draw edges from a class to the annotations on it. | drawn |
-| `useSimpleNames()` / `useFullyQualifiedNames()` | Show class names in field and method type signatures and in annotations with the package name stripped, or fully qualified. | package name stripped |
-| `includeExternalClasses()` / `excludeExternalClasses()` | Show or do not show external (non-accepted) classes in the inter-class dependency graph. `includeExternalClasses()` only has an effect if `ClassGraph#enableExternalClasses()` was called before scanning; `excludeExternalClasses()` hides them even if it was. | follows the scan's own setting |
+| `showMethodTypeDependencyEdges()` / `hideMethodTypeDependencyEdges()` | Draw or do not draw edges from a class to the return types, parameter types and type parameter bounds of its methods and constructors. | drawn |
+| `showAnnotations()` / `hideAnnotations()` | Show or do not show annotations within class boxes. Covers annotations on the class, and on its fields, its methods and their parameters. An annotation that applies to both a declaration and its type (its `@Target` includes `TYPE_USE` as well as, say, `FIELD`) is shown once, and is hidden with the others. An annotation that applies only to types (its `@Target` is `TYPE_USE` alone, such as JSpecify's `@NonNull`) is part of the type it is written on, as in `List<@NonNull String>`, and is shown either way. An annotation longer than 200 characters is cut short and ends with `...`. | shown |
+| `showAnnotationDependencyEdges()` / `hideAnnotationDependencyEdges()` | Draw or do not draw edges from a class to the annotations on it (with a filled dot), and to the annotations on the fields, methods and method parameters listed in its box (with a hollow dot). | drawn |
+| `useSimpleNames()` / `useFullyQualifiedNames()` | Show class names in field and method type signatures, in the bounds of class type parameters, and in annotations with the package name stripped, or fully qualified. | package name stripped |
+| `showUnlistedDependencies()` / `hideUnlistedDependencies()` | In the inter-class dependency graph, also give a node to each class that a listed class depends on but that is not in the list, so that every dependency edge of the listed classes is drawn, except an edge to a class that the compiler generated; or draw only the listed classes and the edges between them. An external class is a dependency only if `ClassGraph#enableExternalClasses()` was called before scanning. To leave external classes out of the graph, leave them out of the list, e.g. `classes.filter(ci -> !ci.isExternalClass())`, and call `hideUnlistedDependencies()`. | shown |
 
-The inter-class dependency graph reads only `setLayoutSize`, `includeExternalClasses` and `excludeExternalClasses` -- the options that show or hide the contents of a class box have no effect on it, since it does not draw class contents.
+The inter-class dependency graph reads only `setLayoutSize`, `showUnlistedDependencies` and `hideUnlistedDependencies` -- the options that show or hide the contents of a class box have no effect on it, since it does not draw class contents.
 
 ## What has to be enabled before scanning
 

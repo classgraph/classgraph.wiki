@@ -143,7 +143,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 ### Scan a jarfile that is not on the classpath
 
-`enableClasspathEntries()` names the classpath entries to scan. No classloader is asked for them, so if it is the only `enable` method you call, nothing is read from the running JVM's own classloaders. Entries can be directories or jarfiles, and are given either as separate arguments or as one string separated by the platform path separator.
+`enableClasspathEntries()` names the classpath entries to scan. No classloader is asked for them, so if it is the only `enable` method you call, nothing is read from the running JVM's own classloaders. Entries can be directories or jarfiles, and are given either as separate arguments or as one string separated by the platform path separator. Only a string passed on its own is split, so to add entries to a classpath string, chain a second call: `.enableClasspathEntries(classpath).enableClasspathEntries("/path/to/extra.jar")`.
 
 ```java
 try (ScanResult scanResult = new ClassGraph()
@@ -172,6 +172,8 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 ```
 
 `filterClasspathElementsByURL()` does the same with the `URL` of each element, for filtering by protocol or host.
+
+A filter is given every classpath element: those named directly, each jarfile of a wildcarded directory such as `lib/*`, and those that another element declares through its manifest's `Class-Path` or `Bundle-ClassPath` attribute or its lib dirs. A rejected element is not opened, so the elements that it declares are scanned only if an accepted element declares them too.
 
 ### Speed up a scan by turning things off
 
@@ -214,6 +216,8 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
     // ...
 }
 ```
+
+Any `ExecutorService` works. A worker task that it rejects (because its queue is full, or it has been shut down) or does not start in time is not an error: the calling thread and the workers that did start do that task's share of the work.
 
 `scan(int numParallelTasks)` keeps ClassGraph's own thread pool but sets the number of parallel tasks. The value must be at least 1. The calling thread also participates, so the value is not necessarily the number of worker threads created.
 
@@ -264,7 +268,7 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 }
 ```
 
-This finds meta-annotated classes too: a class annotated with `@com.xyz.Rest`, where `@Rest` is itself annotated with `@Route`, is in the list. And if the annotation is annotated with `@Inherited`, subclasses of an annotated class are included, exactly as they would be at runtime. To ask only about the annotations written directly on a class, use `ClassInfo#getDirectAnnotations()` or `ScanResult#getDirectAnnotationsOnClass()`.
+This finds meta-annotated classes too: a class annotated with `@com.xyz.Rest`, where `@Rest` is itself annotated with `@Route`, is in the list. And if the annotation is annotated with `@Inherited`, subclasses of an annotated class are included, exactly as they would be at runtime: a subclass inherits an annotation written on a superclass only if that annotation is `@Inherited`, and that annotation's meta-annotations come with it only if they are `@Inherited` too. To ask only about the annotations written directly on a class, use `ClassInfo#getDirectAnnotations()` or `ScanResult#getDirectAnnotationsOnClass()`.
 
 ### Find classes with all, or any, of several annotations
 
@@ -399,7 +403,7 @@ if (mode instanceof AnnotationEnumValue enumValue) {
 
 ### Read repeated annotations
 
-A repeated annotation is stored in the classfile inside its container annotation. `getAllAnnotationInfoRepeatable()` unwraps the container for you and returns the individual annotations.
+A repeated annotation is stored in the classfile inside its container annotation. `getAllAnnotationInfoRepeatable()` unwraps the container for you and returns the individual annotations, in the order they were written. `getAllAnnotationInfo()` holds both the container annotation, as `getAnnotations()` does at runtime, and the individual annotations. Its annotations are sorted by name, so the container is not necessarily next to the annotations it holds.
 
 ```java
 AnnotationInfoList routes = classInfo.getAllAnnotationInfoRepeatable("com.xyz.Route");
@@ -443,6 +447,8 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
 
 `getClassesWithMethodParameterAnnotation()` does the same for annotations on method parameters.
 
+Both lists also hold the classes that inherit an annotated method that is not private: the subclasses of the class that declares it, and, if that class is an interface, the classes that implement it, their subclasses, and its subinterfaces. A static method of an interface is not inherited. `getMethodInfoWithAnnotation()` returns inherited methods too, so the loop above prints the method for these classes as well; `getDeclaredMethodInfoWithAnnotation()` returns only the methods the class declares itself.
+
 ### Find the fields annotated with an annotation
 
 ```java
@@ -457,6 +463,8 @@ try (ScanResult scanResult = new ClassGraph().enableNonSystemModules().enableCla
     }
 }
 ```
+
+As for methods, the list also holds the classes that inherit an annotated field that is not private, and `getFieldInfoWithAnnotation()` returns inherited fields too.
 
 ## Methods, fields and types
 
@@ -775,8 +783,8 @@ ClassGraph classpathOnly = new ClassGraph().enableClassInfo()
 ```java
 ClassInfo classInfo = scanResult.getClassInfo("com.xyz.Widget");
 System.out.println(classInfo.getClasspathElementURI());   // jarfile, directory or module
-System.out.println(classInfo.getClasspathElementFile());  // null for a module with no location
-ModuleInfo moduleInfo = classInfo.getModuleInfo();        // null if not found in a module
+System.out.println(classInfo.getClasspathElementFile());  // null unless the class is in a file or directory on disk
+ModuleInfo moduleInfo = classInfo.getModuleInfo();        // null if its jarfile or directory has no module name
 if (moduleInfo != null) {
     System.out.println(moduleInfo.getName() + " @ " + moduleInfo.getLocationURI());
 }

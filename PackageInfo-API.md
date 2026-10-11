@@ -12,7 +12,7 @@ Holds information about a package encountered during scanning. Obtained by calli
 * **Properties:** (Needs `.enableClassInfo()` before `.scan()`. Call `.ignoreClassVisibility()` as well to get the packages of non-public classes.)
   * **`.getName()`** returns the name of the package as a `String` (`""` for the root package).
 * **Classes:**
-  * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for all classes found in this package.
+  * **`.getClassInfo()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for all classes found in this package. Rejected classes are not listed, and neither are external classes unless `ClassGraph#enableExternalClasses()` was called before the scan.
   * **`.getClassInfoRecursive()`** returns a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist) of [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) objects for all classes found in this package or its subpackages.
   * **`.getClassInfo(String className)`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the named class in this package, or null if the class was not found in this package.
 * **Annotations:** (package annotations are the annotations on the `package-info.java` package descriptor)

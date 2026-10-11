@@ -85,9 +85,10 @@ sources it is given:**
 
 Calling **only** the varargs method scans only what it names and nothing from the environment, which
 is what 4.x's `override*` methods did. Calling **both** scans the environment as well as what you
-named, which is what 4.x's `add*` methods did. There is never a second overload of the same method
-name that changes the meaning of the call, which is the reason for the rename: in 4.x the difference
-between "instead of" and "as well as" was carried by the method name, and was easy to get wrong.
+named, which is what 4.x's `add*` methods did. A method that scans the environment has no overload
+that scans only what is named, and a method that scans what is named has no overload that scans the
+environment. That is the reason for the rename: in 4.x the difference between "instead of" and "as
+well as" was carried by the method name, and was easy to get wrong.
 
 `enableSystemModules()` and `enableNonSystemModules()` say which *kinds* of module to scan, not where
 to look for them. They search the module layers visible to the caller if you name no layers of your
@@ -114,6 +115,23 @@ The 4.x methods map across as follows:
 | `disableModuleScanning()` | enable no module source and no kind of module: leave out `.enableNonSystemModules()` / `.enableSystemModules()` / `.enableModuleLayers(...)` / `.enableDetectedModuleLayers()` |
 | `enableSystemJarsAndModules()` | `.enableSystemJars()` for the JRE's own `lib`/`ext` jars, `.enableSystemModules()` for system modules -- see [`acceptLibOrExtJars()` and `rejectLibOrExtJars()`](#acceptliborextjars-and-rejectliborextjars) |
 | `ignoreParentClassLoaders()`, `ignoreParentModuleLayers()` | unchanged -- they narrow what is reached from an enabled source, so a scan that calls one without enabling a source of its kind is refused |
+
+4.x's `overrideClasspath(Iterable)` and `overrideClasspath(Object...)` read every element other than a
+`String`, `URL` or `URI` by its `toString()`, so an element that was itself a collection or an array
+became a string such as `[/x/a.jar]`, which names no file, and was skipped.
+`enableClasspathEntries(Iterable)` and `enableClasspathEntries(Object...)` replace a nested collection
+or array by its own elements, to any depth, so `enableClasspathEntries(List.of(jarA), jarB)` now scans
+both jars. A `String` element is still one entry, and is not split at `File.pathSeparatorChar`; to
+combine a classpath string with other entries, chain the calls:
+`.enableClasspathEntries(cp).enableClasspathEntries(extraJar)`. A `null` at any depth throws
+`NullPointerException`, and a `ClassLoader` at any depth throws `IllegalArgumentException`, as does a
+call whose elements hold no entry at all, such as `enableClasspathEntries(List.of(List.of()))`.
+A `Stream`, `Iterator` or `Enumeration` at any depth (unless it is also an `Iterable`) throws
+`IllegalArgumentException` too, since it cannot be read without being used up; 4.x read it by its
+`toString()`, such as `java.util.stream.ReferencePipeline$Head@1b6d3586`, and skipped it, so the
+entries it held were silently not scanned. Collect it into a `List` first. An `Iterable` that is not a
+`Collection` and yields only itself, such as an Ant `Resource`, is still one entry, read by its
+`toString()`, as in 4.x.
 
 There is no `enableJavaClassPath()`: the `java.class.path` system property stands in for the
 inaccessible classpath of the application classloader, and `enableClasspath()` contributes it at that
@@ -189,6 +207,9 @@ Only the `io.github.classgraph.viz` line is ever strictly needed: `io.github.cla
 requires `io.github.classgraph.base`, so a module that requires `io.github.classgraph` can already
 read all four. Naming the ones you use directly is still worth doing, and is required if you depend
 on `classgraph-classpath` or `classgraph-vfs` without depending on `classgraph`.
+
+ClassGraph no longer requires the `java.xml` or `jdk.unsupported` modules, which 4.x did, so a
+`jlink` image for an application that uses ClassGraph need not include them.
 
 If you use `maven-shade-plugin`, the packages to relocate have changed: there is no longer a `nonapi`
 top-level package, so relocating `io.github.classgraph` now covers all of ClassGraph. See
@@ -346,10 +367,26 @@ so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unkno
 
 `setWorkerTimeout` sets how long the scan waits for a worker thread to finish before throwing
 `ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
-a timeout of zero or less waits indefinitely. Only the argument changed: 4.x has to spell the
-timeout as a `long` and a `TimeUnit`, because the public API of 4.x is compiled for Java 7 and
-`java.time` is Java 8. 6.x requires Java 25, so it takes a `Duration` directly:
-`setWorkerTimeout(5, TimeUnit.MINUTES)` becomes `setWorkerTimeout(Duration.ofMinutes(5))`.
+a timeout of zero or less waits indefinitely. The time counts from when a unit of work (opening or
+scanning a classpath element, or scanning a classfile) last finished, so a slow scan that is still
+making progress is not stopped; set a longer timeout if a single classpath element can take longer
+than that to open or scan. The argument type changed: 4.x has to spell the timeout as a `long` and a
+`TimeUnit`, because the public API of 4.x is compiled for Java 7 and `java.time` is Java 8. 6.x
+requires Java 25, so it takes a `Duration` directly: `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes
+`setWorkerTimeout(Duration.ofMinutes(5))`.
+
+Up to 4.8.197, the timeout did not apply while the calling thread waited for the worker threads, so
+a worker thread that never finished could still hang the scan. 6.x applies it there too. Fixed in
+4.x as well, from the release after 4.8.197.
+
+In 6.x the timeout also limits how long a thread waits for another thread that is already opening
+the same classpath element, jarfile or directory, counted from when the wait starts. Up to 4.8.197
+that wait had no limit, so a worker thread stuck opening a jarfile, for example one served very slowly
+over the network, could hang the scan whatever the timeout. Now the scan fails with
+`ClassGraphException` instead. Fixed in 4.x as well, from the release after 4.8.197, for the wait for
+a classpath element or a jarfile. A `Vfs` used on its own takes this limit from
+`VfsSpec#setOpenWaitTimeout(Duration)` (read back with `getOpenWaitTimeout()`), whose default,
+`Duration.ZERO`, waits indefinitely.
 
 ### `enableURLScheme()` is now `allowURLScheme()`
 
@@ -484,7 +521,10 @@ was deliberately using `ModulePathInfo` to collect those manifest attributes as 
 manifest attributes directly instead.
 
 The class is also now `final`, as are the other classes of the new API that are not designed for
-extension, so a subclass of `ModulePathInfo` no longer compiles.
+extension, so a subclass of `ModulePathInfo` no longer compiles. Its public constructor is gone:
+replace `new ModulePathInfo()` with `ModulePathInfo.current()`, which returns the one instance for the
+JVM. When `--module-path` is given more than once, only the last occurrence is now reported, as the
+JVM uses only that one; 4.x merged all of them.
 
 A `ModulePathInfo` now describes the switches the JVM was launched with, and nothing else. In 4.x,
 `getAddExports()` and `getAddOpens()` also listed the `Add-Exports` and `Add-Opens` entries found in
@@ -616,7 +656,8 @@ String dot = GraphVizDotFile.generate(scanResult, scanResult.getAllClasses());
 
 The eight overloads, the widest of which took two floats and six booleans, are replaced by
 `GraphVizDotFileOptions`, whose no-argument constructor holds the defaults and whose methods each
-switch one option away from its default:
+set one option, with a method for each of an option's two settings (such as `showFields()` and
+`hideFields()`), so a call can say which setting it wants:
 
 ```java
 GraphVizDotFile.generate(scanResult, scanResult.getAllClasses(),
@@ -639,15 +680,25 @@ The options, with their defaults: `setLayoutSize(10.5f, 8.0f)`; `hideFields()`,
 `hideFieldTypeDependencyEdges()`, `hideMethods()`, `hideMethodTypeDependencyEdges()`,
 `hideAnnotations()` and `hideAnnotationDependencyEdges()` (everything is shown by default, subject to
 the corresponding `ClassGraph#enable*Info()` call having been made before the scan);
-`useFullyQualifiedNames()` (simple names by default); and `includeExternalClasses()` /
-`excludeExternalClasses()` (by default the inter-class dependency graph follows the scan's own
-`enableExternalClasses()` setting).
+`useFullyQualifiedNames()` (simple names by default); and `showUnlistedDependencies()` /
+`hideUnlistedDependencies()` (by default the inter-class dependency graph also draws each class that
+a listed class depends on but that is not in the list; an external class is a dependency only if
+`enableExternalClasses()` was called before the scan).
+
+The 4.x boolean argument of `generateGraphVizDotFileFromInterClassDependencies` maps to
+`showUnlistedDependencies()` (true) and `hideUnlistedDependencies()` (false). The default changed:
+with a filtered class list on a scan without `enableExternalClasses()`, 4.x drew only the listed
+classes, while 6.x also draws the classes they depend on. Call `hideUnlistedDependencies()` to get the
+4.x output. The option never filters out external classes; to leave them out, pass
+`classes.filter(ci -> !ci.isExternalClass())` and call `hideUnlistedDependencies()`.
 
 Four things to check when porting a call:
 
 * **`showAnnotations = false` maps to `hideAnnotationDependencyEdges()`, not `hideAnnotations()`.** In
   4.x that flag hid only the annotation *edges*, and there was no way to leave annotations out of the
-  class boxes. `hideAnnotations()` is the new option that does the latter.
+  class boxes. `hideAnnotations()` is the new option that does the latter. An annotation that applies
+  only to types (`@Target(TYPE_USE)`, such as JSpecify `@NonNull`) is part of the type, and stays
+  shown either way.
 * **`write` takes a `java.nio.file.Path`**, not a `java.io.File`, and returns that `Path` rather than
   the list it was called on. It writes UTF-8; 4.x wrote the platform default charset, which mangled
   non-ASCII class and member names on any platform whose default was not UTF-8.
@@ -660,8 +711,29 @@ Four things to check when porting a call:
   annotations (those annotations are still in the graph, still reachable along a path of edges);
   annotations within a class box are now sorted rather than in classfile order, and are shown with
   simple names unless `useFullyQualifiedNames()` is set, as types already were; and long annotation
-  lists now wrap instead of making the node very wide. If you compare generated .dot files against
-  stored expected output, regenerate that output.
+  lists now wrap instead of making the node very wide. Field-type and method-type edges are now drawn
+  from the types of the members only: the field type, and the return type, parameter types and type
+  parameter bounds of a method, including type arguments and array element types. Annotations on
+  members, classes named in annotation values, and thrown exceptions no longer give type edges. Each
+  class gets at most one field-type edge and one method-type edge from each class, and is never joined
+  to itself, so enums no longer have self-loops. Interfaces and annotations now get type edges as
+  classes do. An annotation on a field, method or method parameter gives one hollow-dot edge per class
+  (in 4.x, parameter annotations gave none). Class nodes no longer list members the compiler
+  generated (synthetic and bridge fields and methods, such as lambda bodies, `$VALUES`, `this$0` and
+  the bridge `compareTo(Object)`), nor synthetic method parameters such as an enum constructor's name
+  and ordinal; these no longer give type edges or annotation edges either, and nor do the other
+  members a node leaves out, such as `toString()` and `serialVersionUID`. Classes the compiler
+  generated, such as the `$1` class that holds the table for a `switch` on an enum, are left out of
+  both graphs, including as an unlisted dependency. A class node's name row now shows the class
+  name relative to its package, so a nested class is labeled `Outer$Nested` rather than `Nested`, and
+  shows the type parameters of a generic class after its name, as in `Generic<E extends Entity>`.
+  Records are labeled `record`; a class that was referred to but not scanned is labeled with its kind
+  only when the reference showed it (an implemented interface, an annotation), and otherwise shows no
+  kind. Class nodes now show the type parameters of generic methods and constructors, show variadic
+  parameters as `T...`, and no longer fail on a parameter with no type. A lone surrogate, U+FFFE or
+  U+FFFF in a class or member name is written as the text `\uXXXX`. Annotations longer than 200
+  characters are cut short and end with `...`. If you compare generated .dot files against stored
+  expected output, regenerate that output.
 
 `writeFromInterClassDependencies(scanResult, classes, path)` is new. In 4.x the dependency graph
 could only be generated as a string.
@@ -720,9 +792,10 @@ try (ScanResult scanResult = classGraph.scan(executorService, numParallelTasks))
 
 The code in a `ScanResultProcessor` moves into the `try` block, and the code in a `FailureHandler`
 moves into a `catch (ClassGraphException e)` clause, whose cause is the exception thrown by the scan.
-**The code in the `try` block must not store a reference to `scanResult`** anywhere (in a field, a
-collection, or another task), because it is closed once the `try` block exits. Copy out what you need
-instead, for example the names of the classes you found.
+An `Error` such as `OutOfMemoryError` is not wrapped, but is thrown unchanged. **The code in the
+`try` block must not store a reference to `scanResult`** anywhere (in a field, a collection, or
+another task), because it is closed once the `try` block exits. Copy out what you need instead, for
+example the names of the classes you found.
 
 `scan` also runs the whole scan on the calling thread if that thread holds a class loading lock, which
 is what makes a scan from a static initializer deadlock
@@ -740,7 +813,8 @@ on a thread pool, call `enableClassLoaders(...)`, `enableClasspathEntries(...)` 
 ### Narcissus is now automatic
 
 In 4.x you added Narcissus to your project *and* selected it in code. In 6.x, adding the dependency is
-the whole of it: ClassGraph looks for Narcissus when it starts up and uses it if it is present:
+the whole of it on the classpath: ClassGraph looks for Narcissus when it starts up and uses it if it is
+present:
 
 | Removed in 6.x | Use instead |
 | --- | --- |
@@ -749,8 +823,14 @@ the whole of it: ClassGraph looks for Narcissus when it starts up and uses it if
 
 **Search for:** `CIRCUMVENT_ENCAPSULATION`, and delete the assignment to it.
 
+On the module path, also add `requires io.github.toolfactory.narcissus;` to your `module-info.java`
+or launch the JVM with `--add-modules io.github.toolfactory.narcissus`, since an optional module is
+not resolved just because its jar is there. Otherwise ClassGraph does not find Narcissus, and uses
+standard reflection.
+
 One thing to be ready for: loading Narcissus's native library draws a warning unless the
-JVM was launched with `--enable-native-access=ALL-UNNAMED` ([JEP 472](https://openjdk.org/jeps/472)).
+JVM was launched with `--enable-native-access=ALL-UNNAMED` ([JEP 472](https://openjdk.org/jeps/472)),
+or with `--enable-native-access=io.github.toolfactory.narcissus` when Narcissus is on the module path.
 Add that flag to your launch command. The warning will not stay harmless: the JEP states that
 restricted methods will be refused outright in a later release.
 
@@ -816,7 +896,8 @@ flag deleted those files before the `ScanResult` was returned, which left the `S
 read resources or load classes from any nested jarfile that had been extracted (#916). In 6.x a
 temporary file belongs to the jarfile that was extracted to it, and is deleted when that jarfile is
 closed, which closing the `ScanResult` does, so nothing stays on disk for longer than the
-`ScanResult` is open. Close the `ScanResult` when you are finished with it, as every example in this
+`ScanResult` is open. (If deleting a file fails, as can happen on Windows while something still
+has the file mapped, deleting it is tried again when the JVM exits.) Close the `ScanResult` when you are finished with it, as every example in this
 guide does with a try-with-resources block. Nothing you were handed outlasts that close: a
 `CloseableByteBuffer` from `resource.read()` that you have not closed is closed by the `ScanResult`,
 so it cannot keep an extracted jarfile mapped and stop it being deleted.
@@ -933,7 +1014,8 @@ any of these, it was reaching into ClassGraph's internals and needs a different 
   `AnnotationParameterValue`, `AnnotationParameterValueList`, `TypeSignature`, `ClassTypeSignature`
   and `MethodTypeSignature`
 * the `protected addTypeAnnotation` methods of `HierarchicalTypeSignature`, `TypeSignature` and their
-  subclasses
+  subclasses (removed from `ClassTypeSignature` and `MethodTypeSignature`, where they only threw
+  `IllegalArgumentException`)
 * `TypeArgument#findReferencedClassNames(Set)`
 * the `protected` fields of `ClassInfo` (`name`, `typeSignatureStr`, `isExternalClass`,
   `isScannedClass`, `classfileResource`), `ClassMemberInfo` (`declaringClassName`, `name`,
@@ -956,6 +1038,11 @@ any of these, it was reaching into ClassGraph's internals and needs a different 
   wrap an instance, or write a static helper method that takes one. `ModuleInfoList` and
   `PackageInfoList` are now `final` too, and `InfoList` and `MappableInfoList` are now `sealed`, but
   none of these four had a public constructor in 4.x, so no subclass of them could have existed
+* `ClassInfo` and `ClassMemberInfo` are now `sealed`: `ClassInfo` permits only `ArrayClassInfo`, and
+  `ClassMemberInfo` only `FieldInfo` and `MethodInfo`. In 4.x `ClassInfo` had a `protected`
+  constructor and `ClassMemberInfo` a `public` one, so a subclass of either compiled then, and no
+  longer does; but only a scan ever creates these objects, so such a subclass was never returned by
+  the API
 
 ### Nullability is now declared
 
@@ -1032,9 +1119,10 @@ The options this applies to are `enableFieldInfo()`, `enableMethodInfo()`, `enab
 `disableRuntimeInvisibleAnnotations()` (which needs `enableAnnotationInfo()`);
 `enableRealtimeLogging()` (which needs `verbose()`); and `enableModuleLayers(...)`,
 `enableDetectedModuleLayers()` and `ignoreParentModuleLayers()` (which need `enableSystemModules()` or
-`enableNonSystemModules()`); and `ignoreParentClassLoaders()` (which needs `enableClasspath()` or
-`enableClassLoaders(...)`). `ClasspathFinder#find()` enforces the module layer and classloader rules the
-same way.
+`enableNonSystemModules()`); and `ignoreParentClassLoaders()` and `registerClassLoaderHandler(...)`
+(which need `enableClasspath()` or `enableClassLoaders(...)`). `ClasspathFinder#find()` enforces the
+module layer and classloader rules the same way, and refuses `filterClasspathEntries(...)` unless
+`enableClasspath()`, `enableClassLoaders(...)` or `enableClasspathEntries(...)` is also called.
 
 The `accept`/`reject` methods are deliberately not covered by that check: they only narrow a scan, so
 a filter for something that was never enabled is not an error -- it matches nothing, exactly as
@@ -1043,6 +1131,11 @@ a filter for something that was never enabled is not an error -- it matches noth
 The 4.x deprecated aliases are gone rather than changed: `whitelist*`/`blacklist*` called
 `accept*`/`reject*`, and `enableRealtimeLogging()` called `verbose()` -- see
 [Step 3](#step-3-rename-the-deprecated-methods).
+
+`enableRealtimeLogging()` also changed scope. In 4.x it set a flag for the whole JVM, so every later
+scan by any `ClassGraph` instance wrote its log in realtime, even when that instance had not asked
+for it. In 6.x it applies only to the scans of the instance it is called on. `ClasspathFinder` has
+an `enableRealtimeLogging()` of its own, which also needs `verbose()`.
 
 ### `getSuperclass()` now returns `Object` rather than null
 
@@ -1077,6 +1170,33 @@ Neither the .dot file nor `getClassDependencies()` includes `Object`. `ClassInfo
 type signature classes still leave out an `extends java.lang.Object` clause, and now leave out the
 other supertypes that the compiler adds and that cannot be written in Java source. See
 [`toString()` output has changed](#tostring-output-has-changed) below.
+
+### Type annotation getters return an empty list rather than null, and need `enableAnnotationInfo()`
+
+`HierarchicalTypeSignature#getTypeAnnotationInfo()` (and so `getTypeAnnotationInfo()` on every type
+signature class), `MethodTypeSignature#getReceiverTypeAnnotationInfo()` and
+`ClassRefTypeSignature#getSuffixTypeAnnotationInfo()` returned null in 4.x when there were no type
+annotations. They now return an empty list. `getSuffixTypeAnnotationInfo()` returns one list per
+suffix, with an empty list for a suffix that has no type annotations, and an empty list if there are
+no suffixes.
+
+Type annotations are read only when `enableAnnotationInfo()` is called. Without it, 4.x returned null
+from these getters, which could not be told apart from a type with no type annotations. All three
+now throw `IllegalStateException` ("Please call ClassGraph#enableAnnotationInfo() before #scan()"),
+as every other annotation getter does.
+
+The lists these getters return are now sorted by name, since a classfile does not specify the order
+of type annotations; annotations with the same name keep the order they were read in. 4.x returned
+them in the order they were read. The container of a repeatable annotation applied more than once to
+a type, as in `List<@T("b") @T("a") String>`, is now unpacked as it is in the declaration annotation
+lists: the container stays in the list and the repeats are added, so `getRepeatable("T")` returns
+both, where in 4.x it returned an empty list. `toString()`, `equals()` and `hashCode()` of a type
+signature are unchanged by this.
+
+**Search for:** `getTypeAnnotationInfo() == null`, `getTypeAnnotationInfo() != null` and the same
+checks on the other two getters. A null check is now always false (or always true), so a branch for
+"no type annotations" has to test `isEmpty()` instead. If you call these getters, make sure
+`enableAnnotationInfo()` is called before `scan()`.
 
 ### There is now one glob syntax, used everywhere
 
@@ -1174,8 +1294,23 @@ Scanning is still extended upwards from an accepted class in every case, so that
 class graph above an accepted class is complete; what changed is only whether those classes are
 reported. Classes reachable only *through* an external class are therefore still found: if an
 accepted class extends an external class that implements `I`, the accepted class is still returned by
-`getClassesImplementing(I)`. (4.x could drop these, because it filtered partway through the traversal
-rather than at the end.)
+`getAllClassesImplementing(I)`. (4.x could drop these, because it filtered partway through the
+traversal rather than at the end.) In the same way, `ClassInfo#getClassesWithFieldAnnotation()`,
+`#getClassesWithMethodAnnotation()` and `#getClassesWithMethodParameterAnnotation()` (and the
+`ScanResult` methods built on them) return an accepted class that inherits a non-private annotated
+field or method from an external or rejected superclass. The external superclass itself is returned
+only with `enableExternalClasses()`. For an annotated non-private member of an interface, such as a
+default method or a field, these methods now also return the classes that implement the interface,
+their subclasses, and the interface's subinterfaces, since all of them inherit the member; 4.x
+returned only the interface. A static method of an interface is not inherited, so it adds no other
+class.
+
+When a class that scanning is extended to has more than one classfile, 6.x reads the copy the JVM
+would load: the copy in the module that contains the class's package, if there is one, and otherwise
+the first copy in classpath order. 4.x read the copy in the same classpath element as the class that
+referred to it, when there was one, so the superinterfaces and annotations reported for a shadowed
+class could differ from those of the class that is loaded, and could change from one run to the next.
+Fixed in 4.x as well, from the release after 4.8.197.
 
 Relatedly, **external classes are no longer listed as members of their package or module.**
 `PackageInfo#getClassInfo()`, `PackageInfo#getClassInfoRecursive()` and `ModuleInfo#getClassInfo()`
@@ -1303,11 +1438,13 @@ involved. **Search for:** `catch (IllegalArgumentException` anywhere near a Clas
 `IllegalArgumentException` is now thrown only where an argument is present but invalid: a malformed
 glob, or a type signature string that does not parse.
 
-⚠️ **`PackageInfo` and `ModuleInfo` are new to the "Please call `enableAnnotationInfo()`" guard.** In
-4.x, asking a package or module for its annotations without having enabled annotation info returned an
-empty list, so a forgotten call looked like a package with no annotations. It now throws. If your code
-reads package or module annotations, make sure `enableClassInfo()` and `enableAnnotationInfo()` are
-both called before `scan()`.
+⚠️ **`PackageInfo`, `ModuleInfo` and the type annotation getters are new to the "Please call
+`enableAnnotationInfo()`" guard.** In 4.x, asking a package or module for its annotations without
+having enabled annotation info returned an empty list, so a forgotten call looked like a package with
+no annotations. It now throws. If your code reads package or module annotations, make sure
+`enableClassInfo()` and `enableAnnotationInfo()` are both called before `scan()`. The same holds for
+the type annotation getters of the type signature classes: see
+[type annotation getters](#type-annotation-getters-return-an-empty-list-rather-than-null-and-need-enableannotationinfo).
 
 ### `toString()` output has changed
 
@@ -1320,8 +1457,13 @@ had drifted from the corresponding JDK method:
   `MethodInfo#getName()` still returns `"<init>"`. Static initializers are still `<clinit>`.
 * **A variadic parameter is shown as `T...`** in `MethodParameterInfo#toString()`, rather than as its
   declared array type. (`MethodParameterInfo#isVarArgs()` and `#getIndex()` are new.)
-* **A `TYPE_USE` annotation on a parameter is listed once** by `MethodParameterInfo#toString()`; it
-  used to be printed twice.
+* **A `TYPE_USE` annotation is listed once** by `FieldInfo#toString()`, `MethodInfo#toString()` and
+  `MethodParameterInfo#toString()`, including before a static nested class name; it used to be
+  printed twice. The new `TypeSignature#toString(boolean useSimpleNames, Collection<AnnotationInfo>
+  annotationsToExclude)` renders a type without the given annotations, which is how they do this.
+* **A parameter whose classfile gives no type no longer throws.** `MethodParameterInfo#toString()`
+  renders the parameter without a type, where 4.x threw `NullPointerException`, and
+  `MethodInfo#toString()` shows it as its name, or as `_unnamed_param` if it has none.
 * **Annotation parameter values are rendered in the Java source syntax for their type**, as
   `Annotation#toString()` renders them, except that NaN and the infinities are rendered as the
   constants that name them, where the JDK renders them as a division such as `0.0f/0.0f`:
@@ -1349,6 +1491,13 @@ had drifted from the corresponding JDK method:
   carries a `TYPE_USE` annotation is still rendered, since the annotation *is* written in the source.
   `getSuperclass()`, `getDirectSuperinterfaces()` and the type signature accessors are unaffected,
   since this is only about the rendered form.
+* **The supertypes of a non-generic class are rendered with their type annotations, not their
+  declaration annotations.** `ClassInfo#toString()` now renders the `extends` and `implements` clauses
+  of a non-generic class as it does for a generic class. 4.x showed each supertype with the
+  annotations on the supertype's own declaration, so a class extending a deprecated `Base` rendered as
+  `class Sub extends @java.lang.Deprecated(forRemoval=false, since="") Base`; it now renders as
+  `class Sub extends Base`, or as `class UseSub extends @Use Base` when the clause carries a
+  `TYPE_USE` annotation `@Use`.
 * **A generic record renders as a record.** `record Range<T>(T lo, T hi)` used to render as
   `class Range<T> extends java.lang.Record`, because the branch that renders a class with a generic
   signature did not know about records; it now renders as `record Range<T>(T lo, T hi)`, matching
@@ -1375,6 +1524,17 @@ The list is now sorted by name, then by how directly each annotation is related:
 first, then inherited, then reached as a meta-annotation. So `getAllAnnotationInfo(name)` returns the
 annotation on the class or member itself whenever there is one. An annotation reached twice by the
 same route is now listed once rather than twice.
+
+### An annotation is inherited by the rule of `@Inherited`
+
+`ClassInfo#getAllAnnotations()`, `#hasAnnotation()` and `#getClassesWithAnnotation()`, and
+`ScanResult#getClassesWithAnnotation()` and the queries built on it, now follow the rule that
+reflection follows: a class inherits an annotation from a superclass only if the annotation directly
+present on the superclass is `@Inherited`, and that annotation's meta-annotations come with it only
+if they are themselves `@Inherited`. 4.x also passed on an `@Inherited` annotation that reached the
+superclass only as a meta-annotation. So with `@Inherited @interface B`, `@B @interface A`,
+`@A class Base` and `class Sub extends Base`, `Sub` is no longer in `getClassesWithAnnotation(B)`,
+since `A` is not `@Inherited`.
 
 ### A package root is now found only where a classloader really looks for one
 
@@ -1428,6 +1588,11 @@ different directory again.
 It is now `jar:file:/path/app.war!/WEB-INF/classes`, which is the form every other entry inside a
 jarfile is named by, and the package root is encoded like any other path. If you match on these URIs
 as strings, match the `jar:` form.
+
+The URL or URI of a resource in a jarfile, including a modular jarfile on the module path, now also
+spells a `!` that is followed by `/` in the jarfile's own path as `%21` (for example
+`jar:file:/work/proj%21/x.jar!/A.class` for a jarfile in the directory `/work/proj!/`), so that the URL
+can be opened. 4.x left the `!` as is, which made the URL name a different file.
 
 ### A package root inside a jarfile is now a classpath element of its own
 
@@ -1555,9 +1720,8 @@ Disabling it no longer turns off `enableClassInfo()` and everything that depends
 The two settings are independent in 6.x, in either call order, and classfile scanning under
 `disableMultiReleaseVersions()` reports the same classes that a JVM too old to know about
 multi-release jarfiles would load. The versioned copies are stored beneath `META-INF/versions/<N>/`,
-and neither `META-INF` nor `<N>` can be a package name, so a versioned classfile is not at a path any
-class could be loaded from: it is listed as a resource, but is not scanned as a classfile, and no
-class is reported twice.
+and a classfile stored beneath `META-INF/` is listed as a resource, but is not scanned as a
+classfile, so no class is reported twice.
 
 ### A directory reports the module name that its manifest declares
 
@@ -1576,6 +1740,13 @@ No module name is derived from the *name* of a directory. The module system deri
 module name from the filename of a jarfile, but a directory placed on the module path without a
 `module-info.class` is not a module at all, so there is no name a directory would be given if it were
 placed there.
+
+A jarfile or directory on the classpath that declares a module name, through the
+`Automatic-Module-Name` manifest attribute or a `module-info.class`, now has the classes in its
+default package scanned. 4.x skipped them without a word on JDK 9 and later, although the JVM loads
+them: an element on the classpath is in the unnamed module whatever it declares. Classes in the
+default package of a module on the module path are still not scanned, since a named module cannot
+contain them.
 
 ### A classloader is now ordered ahead of its own ancestors
 
@@ -1613,21 +1784,24 @@ reported first is now the one that classloader would actually load. `ScanResult#
 the order of `ClassInfo` and `Resource` results for a duplicated name, change accordingly. Under a
 single classloader, or under parent-first delegation, nothing changes.
 
-### `AnnotationParameterValue#getValue()` returns the stored array
-
-For an array of a reference type (`String[]`, `Class[]`, arrays of enum constants or nested
-annotations), 4.x rebuilt a fresh array on every call; arrays of primitive types were returned by
-reference. Both are now returned by reference. **Writing to the returned array now changes what later
-calls return**, so copy it first if you need to modify it.
-
 ### Other behavior changes
 
 * **The class graph is traversed through a rejected class.** A rejected class is still left out of
   every list the API returns, but the classes above it in the hierarchy are not: for `class Accepted
-  extends Rejected`, where `Rejected` is in a rejected package,
+  extends Rejected`, where `Rejected` is in a rejected package or was named in `rejectClasses()`,
   `ScanResult#getAllSuperclasses("Accepted")` returns `java.lang.Object` in 6.x, where 4.x returned
-  the empty list. Rejecting a package now means "do not report these classes", rather than "stop
-  reading here", so rejecting an intermediate class no longer truncates everything above it.
+  the empty list. Rejecting a package or a class now means "do not report these classes", rather than
+  "stop reading here", so rejecting an intermediate class no longer truncates everything above it. This
+  holds in both directions: `getAllClassesImplementing()`, `getClassesWithAnnotation()`,
+  `getClassesWithMethodAnnotation()`, `getClassesWithFieldAnnotation()`,
+  `getClassesWithMethodParameterAnnotation()`, `getAllSuperinterfaces()`, `getAllAnnotations()` and
+  `getAllAnnotationInfo()` find classes on the far side of a rejected class; `extendsSuperclass()`,
+  `implementsInterface()` and `hasAnnotation()` see a supertype reached through one; and
+  `getTypeDescriptor()` and `toString()` name a rejected direct interface, as the classfile does. A
+  rejected class is never reported, even with `enableExternalClasses()`: it is not in any returned
+  list, including `getClassDependencies()` and the dependency maps, `getSuperclass()` returns null in
+  place of a rejected superclass, and a rejected class is not a member of any `PackageInfo` or
+  `ModuleInfo`. `ScanResult#getClassInfo(String)` still finds a rejected class that was read.
 * **`allowURLScheme()` (4.x `enableURLScheme()`) now rejects anything that is not a URL scheme.**
   4.x only checked that the argument was at least two characters, so `enableURLScheme("s3:")`
   (written with its colon, an easy
@@ -1641,12 +1815,16 @@ calls return**, so copy it first if you need to modify it.
   `enableRemoteJarScanning()` still means what it did. It is a deny list rather than an allow list
   because the JDK offers no way to enumerate the registered schemes. See
   [custom URL schemes](https://github.com/classgraph/classgraph/wiki/Vfs-API#custom-url-schemes) for
-  why. `denyURLScheme(String)` is new, and denies a further scheme.
+  why. `denyURLScheme(String)` is new, and denies a further scheme. A classpath element given as a
+  `Path` is checked by the scheme of its URI, which 4.x never checked, so a `Path` in a filesystem
+  whose provider serves one of those four schemes is now refused unless the scheme is allowed.
 
   One case still needs the scheme named: `enableClasspathEntries(String)` takes a classpath as a single
   `':'`-separated string, and knowing the scheme is what keeps that string from being split at the
   scheme's own colon. Keep the call, renamed to `allowURLScheme()`, if you pass a classpath string;
-  drop it if you pass `URL`s, `URI`s, `Path`s or a classloader.
+  drop it if you pass `URL`s, `URI`s, `Path`s or a classloader. A colon in the authority of a URL
+  (`http://host:8080/x.jar`, `user:password@`, an IPv6 address) is no longer a split point, for any
+  scheme; 4.x split the string there, so such a jar was silently not scanned.
 * **A remote jarfile is fetched through a redirect from `http` to `https`.** 4.x left redirects to
   `HttpURLConnection`, which only follows a redirect that keeps the same scheme, so a jarfile URL
   that redirected from `http` to `https` failed with "Got response code 301". 6.x follows an `http`
@@ -1655,10 +1833,10 @@ calls return**, so copy it first if you need to modify it.
   download to `https`. Fixed in 4.x as well, from the release after 4.8.195, where the redirect's
   scheme has to have been enabled with `enableURLScheme`.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
-  `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with `enableSystemModules()`
-  here, or with whichever of `enableNonSystemModules()` or `enableModuleLayers(...)` names the source
-  the module comes from. This is the same rule as
-  `acceptPackages()`, which has never enabled a classpath source either.
+  `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with
+  `enableSystemModules()` here, or with `enableNonSystemModules()` for a module of your own.
+  `enableModuleLayers(...)` only says which layers are searched, and still needs one of those two.
+  This is the same rule as `acceptPackages()`, which has never enabled a classpath source either.
 
   This holds for the whole `accept`/`reject` family: they only narrow what the `enable` methods
   enabled. `accept` says "don't scan everything that was enabled, but do scan this", and `reject` says
@@ -1671,20 +1849,14 @@ calls return**, so copy it first if you need to modify it.
 * **No configuration method enables another one.** `disableRuntimeInvisibleAnnotations()` no longer
   enables class info, and neither do the methods that `enableSystemJarsAndModules()` has become. See
   [all configuration is explicit](#all-configuration-is-explicit).
-* **A jar on the traditional classpath is no longer turned into an automatic module merely from its
-  filename.** JPMS derives a name from a filename only when the jar is resolved on a module path. In
-  4.x, `ClassGraph` also derived one for an ordinary classpath jar, which made
-  `ClassInfo#getModuleInfo()` and `ScanResult#getModuleInfo()` describe a module that the JVM had
-  never created. In 6.x, a classpath jar has a `ModuleInfo` only if it contains `module-info.class` or
-  declares `Automatic-Module-Name` in its manifest; otherwise its classes are in the unnamed module
-  and `ClassInfo#getModuleInfo()` returns null. A jar that the JVM actually resolved as an automatic
-  module is still reported with the name in its `ModuleReference`.
-* **System modules are identified by the running JVM, not by their names.** 4.x classified every
-  module whose name began with `java.`, `jdk.`, `javafx.` or `oracle.` as a system module. 6.x
-  compares the module reference with the modules returned by `ModuleFinder.ofSystem()`. An
-  application module named, for example, `oracle.application` is therefore enabled by
-  `enableNonSystemModules()`, not `enableSystemModules()`. Review source selection if your own module
-  names use one of the old prefixes.
+* **`verbose(false)` switches verbose logging off.** In 4.x, `verbose(boolean)` could only switch it
+  on, so `verbose().verbose(false)` left it on.
+* **A module named like one of the JDK's is a system module only if the running JVM supplies it.**
+  4.x classified every module whose name began with `java.`, `jdk.`, `javafx.` or `oracle.` as a
+  system module. 6.x also requires `ModuleFinder.ofSystem()` to find the module at the same location.
+  An application module on the module path named, for example, `oracle.application` is therefore
+  enabled by `enableNonSystemModules()`, not `enableSystemModules()`. Review source selection if your
+  own module names use one of those prefixes.
 * **The JDK's application and platform classloaders are no longer given special treatment when passed
   to `enableClassLoaders()`.** Neither exposes the locations it loads from, so neither can be scanned
   as a classloader. The application classloader's own classpath entries are still found, from its
@@ -1710,18 +1882,69 @@ calls return**, so copy it first if you need to modify it.
   criterion written with the wrong capitalization silently matched nothing. If you were relying on
   `rejectJars("mylib.jar")` leaving a `MyLib.jar` in the same directory alone (which is only possible
   on a case-sensitive filesystem), that jar is now rejected too.
+* **`acceptClasspathElementsContainingResourcePath()` and
+  `rejectClasspathElementsContainingResourcePath()` look at every file of a directory.** They always
+  looked at every file of a jarfile or module, but for a directory 4.x looked only at the files
+  inside the packages and paths accepted by `acceptPackages()`, `acceptPaths()` and `rejectPaths()`.
+  So with `acceptPackages("com.example")`,
+  `acceptClasspathElementsContainingResourcePath("META-INF/plugin.properties")` dropped a plugin that
+  was a directory (such as an IDE's `target/classes`) while keeping the same plugin packaged as a
+  jarfile. A directory and a jarfile with the same contents are now selected or rejected alike. For
+  the same reason, these paths are now matched only against files, as for a jarfile or module: 4.x
+  also matched them against the name of each subdirectory of a directory, so the glob `e/*` selected
+  a directory that held an empty subdirectory `e/`, but not a jarfile with the same contents.
 * **Reading from a `Resource`'s `InputStream` after closing it** now fails with
   `IOException: Stream closed` rather than `NullPointerException`.
 * **A scan parallelism value must be at least one.** `scan(int)` and `scan(ExecutorService, int)`
   now reject zero or a negative value with `IllegalArgumentException` before scheduling anything.
   The value counts parallel scan tasks, not newly created worker threads; the calling thread performs
   one of those tasks.
+* **An `Error` thrown during a scan is no longer wrapped in `ClassGraphException`.** In 4.x an `Error`
+  such as `OutOfMemoryError` or `StackOverflowError` reached the caller of `scan()` unchanged when the
+  calling thread hit it, but wrapped in `ClassGraphException` when a worker thread hit it, so whether
+  `catch (ClassGraphException e)` caught it depended on which thread hit it. 6.x always rethrows the
+  `Error` unchanged, from `scan()` and from the methods such as `getClasspath()` that scan to find
+  the classpath. Every other exception is still wrapped.
+* **`scan(ExecutorService, int)` accepts any `ExecutorService`.** In 4.x, a worker task that the
+  executor rejected, for example a `ThreadPoolExecutor` with a `SynchronousQueue` or a full bounded
+  queue and no free thread, or an executor that had been shut down, failed the scan with
+  `ClassGraphException` caused by `RejectedExecutionException`. 6.x stops submitting worker tasks at
+  the first rejection, and the calling thread and the workers that did start do the rest of the work.
 * **Malformed classfiles are now reported rather than silently producing null names.** Where 4.x
   carried a null through into the scan result, producing entries whose name was null or a string
   containing `"null"`, 6.x rejects the classfile: it is logged as invalid and skipped, and the rest
   of the scan proceeds. Nothing is thrown out of the scan, so there is no new exception to catch; what
   changes is that the malformed classfile no longer contributes a broken entry to the result. Valid
-  classfiles are unaffected.
+  classfiles are unaffected. In the same way, a classfile that gives its superclass, an interface, or
+  a nested or enclosing class an illegal name is logged and skipped. For a name ending in `;`, such
+  as `p/S;`, 4.x failed the whole scan with `IllegalArgumentException("Bad class name")`, and for a
+  name with an empty segment, such as `p//S`, it reported a class the JVM could never load. If an
+  annotation's type name is illegal, or one of its numeric values refers to a constant pool entry of
+  the wrong kind, the annotation attribute that holds it is logged and skipped, along with the other
+  annotations in that attribute, and the class is kept; for the second, 4.x read the entry's bytes
+  as the number. The
+  illegal class names are handled in 4.x as well, from the release after 4.8.197, except that 4.x
+  skips the whole classfile when an annotation type name is illegal.
+* **An annotation that holds a malformed class reference no longer breaks its class.** A bytecode
+  generator can write a `Class` value that is not a type descriptor, such as `java/lang/String`.
+  As the JVM does, the scan keeps the class and skips the bad reference when it looks for further
+  classes to scan. `AnnotationClassRef#hashCode()`, `#equals()` and `#toString()`, which threw
+  `IllegalArgumentException` in 4.x, now work from the descriptor string, and `toString()` prints
+  it as it is, followed by `.class`. `getName()` and `getClassInfo()` still throw
+  `IllegalArgumentException` for such a value. In the same way, `FieldInfo#toString()` and
+  `MethodInfo#toString()` no longer throw for a member whose type descriptor is malformed, such as
+  `Ljava/lang/Object` with no closing `;`: they print the raw descriptor in place of the type, as in
+  `public abstract m(Ljava/lang/Object)V`. So `ClassInfo#toString()` of a record with such a
+  component no longer throws either. `getTypeDescriptor()` and `getTypeSignatureOrTypeDescriptor()`
+  still throw `IllegalArgumentException` for such a member. If an element of an annotation class has
+  such a descriptor, an array value of that element is left unconverted, where 4.x threw from
+  `AnnotationInfo#getParameterValues()` and `#toString()`.
+* **A classfile whose path is not a class name is a resource, not a class.** Classfiles in packages
+  whose names the JVM accepts but that are not Java identifiers, such as `my-pkg` or `1pkg`, are
+  scanned, as in 4.x. A classfile whose file name has a `.` before `.class`, such as `x.Y.class`, is
+  listed as a resource but is not scanned as a class, since the JVM cannot load a class from that
+  path. 4.8.197 scanned it as the class `x.Y`, and failed the whole scan when `x/Y.class` was on the
+  classpath too. Fixed in 4.x as well, from the release after 4.8.197.
 * **`ModuleInfo#getPackageInfo()` is now unmodifiable for a module with no packages too.** It used to
   return a fresh modifiable empty list in that one case, and an unmodifiable one otherwise. Adding to
   the returned list never affected the scan result, so the only change is that it now throws
@@ -1746,8 +1969,21 @@ calls return**, so copy it first if you need to modify it.
   `getResourcesWithPathIgnoringAccept("com/xyz/widget.xml")` found a file stored as
   `com/xyz/Widget.xml`, while the same call found nothing on Linux, and nothing on any of the three
   for the same tree packaged as a jarfile. 6.x matches the case of every character everywhere, so a
-  path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an exact
-  match and is unchanged.
+  path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an
+  exact-case match and is unchanged.
+* **`ResourceList#get(String)` normalizes the path** in the same way as
+  `ScanResult#getResourcesWithPath()`: a leading or trailing `/`, empty and `.` segments are removed,
+  and each `..` removes the segment before it, so `"/a/b.txt"`, `"a//b.txt"` and `"a/./b.txt"` all
+  find `a/b.txt`. 4.x compared the path as given, so these found nothing.
+* **`getResourcesWithPathIgnoringAccept()` returns new `Resource` objects on each call.** For a
+  jarfile, 4.x returned the `Resource` its scan had created, which for an accepted path is the same
+  object `getResourcesWithPath()` returns, so opening both threw `IllegalStateException` ("Resource is
+  already open"). Close the resources it returns.
+* **`getResourcesWithPathIgnoringAccept()` does not find a path the scan skips.** For a directory, 4.x
+  found a file in a multi-release versioned section that the scan ignores
+  (`META-INF/versions/9/...`), and a file under a nested classpath root by its path relative to the
+  outer directory. Neither is found now, as neither was for a jarfile; a file under a nested
+  classpath root is found by its path relative to that root.
 * **Scanning inside TomEE, CXF or JBoss no longer initializes the container classes it looks for.**
   To work out how one of those classloaders delegates, ClassGraph has to find out whether a given
   container class is present. In 4.x it looked the class up in ClassGraph's own classloader, which
@@ -1756,14 +1992,52 @@ calls return**, so copy it first if you need to modify it.
   container. The lookup now runs in the classloader being examined, and does not initialize the class
   it finds. Any code of yours that was relying on a scan to trigger that initialization has to
   initialize the class itself.
+* **Inside Ant, the classpath of an `AntClassLoader`'s parent is now found, in the order Ant searches
+  it.** `AntClassLoader` does not pass its parent to the `ClassLoader` constructor, so its
+  `getParent()`, which 4.x read, returns the system classloader; the parent is now read from the
+  classloader itself. A parent-last `AntClassLoader` is now listed ahead of its parent, and when Ant's
+  `java` task runs code in Ant's own JVM, its isolated classloader's parent is no longer listed, since
+  that classloader never loads classes from it.
+* **Inside Quarkus, a classloader's own classpath is now listed ahead of its parent's.**
+  `RunnerClassLoader` and `RuntimeClassLoader` always look in their own classpath first, and
+  `QuarkusClassLoader` does unless it was built with `parentFirst` set, but 4.x always listed the
+  parent first. So for a class in both an application jar and the parent's classpath, a scan reported
+  the parent's copy while Quarkus loaded the application's. A `QuarkusClassLoader` with `parentFirst`
+  set, or whose `parentFirst` field cannot be read, is still listed after its parent. Quarkus sends
+  some packages to the parent first in any case (such as JDK packages and configured parent-first
+  artifacts), which one classpath order cannot represent, so for those a scan can still report a
+  different copy than the one Quarkus loads.
+* **Inside WebSphere Liberty, a classloader is searched in Liberty's own order.** 4.x listed an
+  application classloader's parent first, then its "beforeApp" libraries, its own classpath and its
+  "afterApp" libraries. Liberty searches the "beforeApp" libraries before the parent, and for an
+  application configured with `delegation="parentLast"` it searches the parent last. So for a class
+  in both the parent's classpath and a "beforeApp" library (or a parent-last application), a scan
+  reported the parent's copy while Liberty loaded the other one.
+* **Inside Tomcat, a webapp whose directory or archive path holds the path separator character**
+  (`:` on Linux and macOS, `;` on Windows), such as `/srv/web:app`, is now on the classpath. 4.x split
+  the path at that character, and found neither part.
+* **An exception thrown by a classloader handler no longer fails the scan.** If a handler throws a
+  `RuntimeException` or a `LinkageError`, the exception is logged and the handler is skipped for that
+  classloader, keeping any classpath entries it added before it threw. In 4.x the scan failed with
+  `ClassGraphException`. Fixed in 4.x as well, from the release after 4.8.197.
+* **Inside Equinox, a relative `reference:file:` bundle location is resolved against the install
+  area**, as Equinox resolves it, rather than against the current directory, so a bundle is found
+  when the JVM was not started in the install directory.
+* **Inside Equinox, a directory within a bundle jarfile is now found when a bundle file wrapper hook
+  is installed**, such as the class sharing hook that Equinox installs on OpenJ9. 4.x added the
+  whole bundle jarfile, the wrapper's base file, as a classpath element of its own, so the classes in
+  that directory were found under the wrong path, such as `bin/com/x/Foo.class`. Up to 4.8.193, 4.x
+  did not look through the wrapper, so that was the only place they were found; from 4.8.194, 4.x
+  finds the directory as well. 6.x adds only the entries of the bundle's `Bundle-ClassPath`.
 * **Fields, methods and annotation parameters are now listed in name order, not classfile order.**
   4.x returned them in whatever order the compiler happened to write them into the classfile, which
   the JVM specification does not constrain, so the same source compiled by two compilers could produce
   two different orders. `ClassInfo#getDeclaredFieldInfo()`, `#getDeclaredMethodInfo()`,
   `#getDeclaredConstructorInfo()` and their filtered variants are now sorted by name, and methods that
   share a name are then sorted by type descriptor. `#getFieldInfo()`, `#getMethodInfo()` and
-  `#getConstructorInfo()` still list a class' own members before the ones it inherits, since override
-  order is meaningful, but the members contributed by each class in that chain are name-sorted.
+  `#getMethodAndConstructorInfo()` still list a class' own members before the ones it inherits,
+  since override order is meaningful, but the members contributed by each class in that chain are
+  name-sorted.
   `AnnotationInfo#getParameterValues()` and `#getDefaultParameterValues()` are sorted by parameter
   name for the same reason, which also changes the order of the parameters in the `toString()` of an
   annotation.
@@ -1782,14 +2056,16 @@ calls return**, so copy it first if you need to modify it.
   orders. All of these are now sorted by key: by resource path, by class name, or by method or field
   name, and the lists nested inside them keep the order of the list they came from. If you were sorting
   the key set after the fact, you can drop that.
-* **A module is now classified as a system module by where it came from, not by its name.** 4.x called
+* **A module is now classified as a system module by its name and by where it came from.** 4.x called
   a module a system module if its name started with `java.`, `jdk.`, `javafx.` or `oracle.`
-  (`ModuleRef#isSystemModule()`). 6.x looks the name up in `java.lang.module.ModuleFinder#ofSystem()`
-  and compares the location as well, so an application module named `java.something` is no longer
-  mistaken for one of the JDK's, a module in a child layer cannot shadow a system module by taking its
-  name, and a JDK module that does not use one of those four prefixes is no longer mistaken for one of
-  yours. This decides what `enableSystemModules()` and `enableNonSystemModules()` reach, and what
-  `Classpath#getSystemModules()` and `#getNonSystemModules()` return.
+  (`ModuleRef#isSystemModule()`). 6.x also looks the name up in
+  `java.lang.module.ModuleFinder#ofSystem()` and compares the location, so an application module
+  named `java.something` is no longer mistaken for one of the JDK's, and a module in a child layer
+  cannot shadow a system module by taking its name. The name test is still needed, because the
+  runtime image that jlink or jpackage builds holds the application's own modules as well as the
+  JDK's, and `ofSystem()` finds all of them: the application's modules in such an image are
+  non-system modules. This decides what `enableSystemModules()` and `enableNonSystemModules()` reach,
+  and what `Classpath#getSystemModules()` and `#getNonSystemModules()` return.
 * **`getURL()` now works for system modules and jlink'd runtime images.** `Resource#getURL()`,
   `Resource#getClasspathElementURL()`, `ClassInfo#getClasspathElementURL()` and
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.
@@ -1811,8 +2087,9 @@ calls return**, so copy it first if you need to modify it.
   `AnnotationInfo#getDefaultParameterValues()` returned an empty list,
   `AnnotationInfo#getParameterValues()` omitted every parameter left at its default value and did not
   convert a boxed array to a primitive array, and `AnnotationInfo#isInherited()` returned false. This
-  affected every type annotation reached through `HierarchicalTypeSignature#getTypeAnnotationInfo()`
-  and `MethodTypeSignature#getReceiverTypeAnnotationInfo()`. All of these now report the same values
+  affected every type annotation reached through `HierarchicalTypeSignature#getTypeAnnotationInfo()`,
+  `MethodTypeSignature#getReceiverTypeAnnotationInfo()` and
+  `ClassRefTypeSignature#getSuffixTypeAnnotationInfo()`. All of these now report the same values
   they report for a declaration annotation. As part of this, a `BaseTypeSignature` now holds a
   reference to the `ScanResult` like every other type signature, so that a type annotation on a
   primitive type works too; if you keep a `BaseTypeSignature` after closing the `ScanResult`, it now
@@ -1824,7 +2101,45 @@ calls return**, so copy it first if you need to modify it.
   path may be surrounded by spaces, may be quoted, and may be followed by parameters such as
   `selection-filter`. 4.x split the entry on commas and used each part as it was, so
   `Bundle-ClassPath: ., inner.jar` looked for `" inner.jar"`, and a quoted path or a path with a
-  parameter named nothing. Both are fixed in 4.x as well, from the release after 4.8.195.
+  parameter named nothing. Both are fixed in 4.x as well, from the release after 4.8.195. 6.x also
+  follows the JVM's rules for which `Class-Path` entries are followed: entries are separated by any
+  whitespace, not only spaces; a jarfile of the filesystem follows a URL entry only if it is a `file:`
+  URL; a nested jarfile or a jarfile fetched from a URL follows no URL entry; and a jarfile fetched
+  from a URL follows only entries that are valid relative URLs naming a path below its own
+  directory, with no `..` left in the path after that directory (so `sub/../b.jar` is followed, but
+  `a..b.jar` and `x[1].jar` are not). `allowURLScheme(...)` and
+  `enableRemoteJarScanning()` do not change these rules. 4.x split only on spaces and followed a URL
+  entry of any scheme.
+* **A URL classpath entry given as a string keeps its percent escapes.** For a scheme other than
+  `file:` or `jar:file:`, such as `http:`, 4.x replaced every `%` with `%25`, so
+  `"http://host/a%20b.jar"` requested `/a%2520b.jar` and scanned nothing. Now only a `%` that is not
+  followed by two hex digits is escaped, so `"100%.jar"` still names a file called `100%.jar`.
+* **A URL classpath entry is read as a URL even when no slash follows its scheme**, such as
+  `customscheme:lib/x.jar`, given as a string or as a `URL`. 4.x read it as a file path below the
+  current directory, found no such file, and skipped it. If the scheme has no URL handler, the entry
+  is still read as a file path when a file of that name exists below the current directory;
+  otherwise a string or `URI` is now kept in the form it was given, so that a `FileSystemProvider`
+  for the scheme can open it, where 4.x turned it into a `file:` URL for a nonexistent file below
+  the current directory.
+* **The classpath element filters reach more elements.** In 4.x, `filterClasspathElements(...)` and
+  `filterClasspathElementsByURL(...)` were applied only to the elements named directly and to a
+  wildcarded directory as a whole. In 6.x they are applied to each jarfile that a wildcarded
+  directory such as `lib/*` expands into, and not to the directory itself, which is not a classpath
+  element; they are also applied to the elements another element declares through its `Class-Path`
+  or `Bundle-ClassPath` attribute or its lib dirs. A filter that rejected a wildcarded directory by
+  its exact path must now reject its jarfiles instead, for example by path prefix, and a filter that
+  accepts only jarfiles, such as `p -> p.endsWith(".jar")`, now finds the jarfiles of `lib/*`. A
+  rejected element is not opened, so the elements it declares are scanned only if an accepted element
+  declares them too. The elements another element declares are found while the scan's worker threads
+  open that element, so the filters are now called on the worker threads as well, possibly by several
+  threads at once, and must be thread-safe. A URL filter is not called for an element whose path has
+  no URL form, such as a `Path` in a filesystem whose URI scheme has no URL handler.
+  `ClasspathFinder#filterClasspathEntries(...)` applies the same rule to `ClasspathEntry` objects.
+* **A `*` in a classpath path is a wildcard only in a trailing `/*`.** Anywhere else it is part of a
+  file name, as in the JRE, so `lib/proj*` names a file called `proj*`. 4.x skipped such an entry.
+  Also as in the JRE, `lib/*` (or the entry `*`) names a file when a file named `*` exists there, and
+  is not expanded; 4.x always expanded it. Windows does not allow `*` in a file name, so this cannot
+  happen there.
 * **A multi-release version number with a leading zero is not a version.** The JVM looks up a
   versioned entry by its version number written without leading zeros, so it never reads
   `META-INF/versions/09/`. 4.x read `09` as version 9, and since `09` sorts before `9`, an entry there
@@ -1834,11 +2149,30 @@ calls return**, so copy it first if you need to modify it.
   allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
   by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
   arrives. Fixed in 4.x as well, from the release after 4.8.195.
+* **Deflated nested jarfiles may inflate to at most 100 times the length of their toplevel jarfile.**
+  4.x inflated a nested jarfile of any declared length, so a small crafted jarfile could fill the heap
+  or the disk. Now all the deflated jarfiles nested within one toplevel jarfile, at any depth, may hold
+  at most 100 times its length inflated at one time, and opening one beyond that throws `IOException`,
+  which skips that classpath element. Fixed in 4.x as well, from the release after 4.8.197.
+* **`maxBufferedJarRAMSize` is capped at the largest array the JVM can allocate, and may not be
+  negative.** In 4.x, `setMaxBufferedJarRAMSize(Integer.MAX_VALUE)`, meant as "never spill to disk",
+  let the buffer for a deflated nested jar or a downloaded jar grow past that size, so a jar of more
+  than 1GB failed with `OutOfMemoryError` and was left out of the scan. A value above
+  `Integer.MAX_VALUE - 8` now has the same effect as `Integer.MAX_VALUE - 8`, and the rest of such a
+  jar is spilled to a temporary file. A negative value, which 4.x accepted, now throws
+  `IllegalArgumentException`.
 * **Of two jarfile entries with the same name, the last one is now the one found.** `JarFile`, and so
   every classloader, reads the last of two same-named entries in a jarfile's central directory, but
   4.x reported the first as the resource, and opened the first when that entry was a nested jarfile.
   Now the earlier entry is ignored, so ClassGraph sees the same entry the JVM loads. Fixed in 4.x as
-  well, from the release after 4.8.195.
+  well, from the release after 4.8.195. In 6.x, an entry stored under exactly the name also wins over
+  one whose name only becomes the same once normalized (e.g. `./a.txt`) or taken from its Unicode path
+  extra field, wherever the two are in the central directory, since `JarFile` never finds the second
+  under that name; 4.x treats those as the same name, and keeps the last. For the same reason, 6.x
+  reads an entry as the manifest, or as a versioned entry of a multi-release jarfile, only if the name
+  it is stored under is `META-INF/MANIFEST.MF` (in any letter case) or begins with
+  `META-INF/versions/<N>/`; 4.x also accepted an entry whose name only became one of these once
+  normalized or taken from its Unicode path extra field.
 * **A multi-release jarfile's entries are found in the order the jarfile lists them.** 4.x sorted them
   by version, newest first, and then by name, so its resources and classes were reported in that order.
   6.x keeps the order of the jarfile's central directory, as it does for any other jarfile.
@@ -1885,11 +2219,38 @@ calls return**, so copy it first if you need to modify it.
   `Inner$Name` was attached to a class named `Name`. Now the suffix is `"Inner$Name"`. The
   fully-qualified class name, `"p.Outer$Inner$Name"`, is unchanged. Fixed in 4.x as well, from the
   release after 4.8.195.
+* **`getSimpleName()` keeps a `'$'` that does not separate two names.** `ClassInfo#getSimpleName()`
+  returns everything after the last `.`, or after the last `$` that separates an enclosing class name
+  from a nested class name. A `$` at the end of the name and `$` characters at the start of the name
+  are part of the simple name: `a.Foo$` (a Scala `object`) gives `Foo$`, and
+  `a.Either$LeftProjection$` gives `LeftProjection$`, where 4.x returned the empty string for both;
+  `a.$AutoValue_Foo` gives `$AutoValue_Foo`, where 4.x returned `AutoValue_Foo`.
+  `toStringWithSimpleNames()` changes to match.
+* **A `'$'` at the start of a class name or package segment is part of the name.** In a
+  `ClassRefTypeSignature`, `Lcom/foo/$AutoValue_Foo;` now has the base class name
+  `com.foo.$AutoValue_Foo` and no suffixes, where 4.x gave the base class name `com.foo.` and the
+  suffix `AutoValue_Foo`, and its type arguments belong to the base class. `L$Foo;`, a class `$Foo` in
+  the root package, now parses. With `enableInterClassDependencies()`, a class whose constant pool
+  names an array of a class that could not be parsed, such as `[L$Foo;`, is no longer dropped from
+  the scan result.
 * **`TypeVariableSignature#resolve()` finds type variables declared by an enclosing class.** A type
   variable used in an inner class, such as `T` in `class Outer<T> { class Inner { T t; } }`, used to
   resolve to an unbounded `TypeParameter` named `T`, because only the class it is used in was
   searched. Now the classes that an inner class is nested in are searched too, innermost first. Fixed
   in 4.x as well, from the release after 4.8.195.
+* **`TypeSignature#resolveTypeVariables()` handles arrays, type annotations and raw supertypes.** An
+  array type substituted for the element type of an array type adds its dimensions, so `E[]` with
+  `E := String[]` resolves to `String[][]`, with two dimensions and the element type `String`; 4.x
+  returned a one-dimensional array whose element type was `String[]`. If the result would have more
+  than 255 dimensions, the type variable is left unchanged. Type annotations are kept: an annotation
+  on a use of a type variable, such as the `@A` in `@A T`, is placed on the type that replaces it. A
+  type variable is also left unchanged if a supertype anywhere between the context class and the
+  class that declares it is used in raw form, since a raw type erases every binding above it; 4.x
+  walked on past a raw supertype and used the bindings it found above it. A type variable that an
+  inner class uses from its enclosing class is now resolved: given
+  `class Outer<V> { abstract class Inner implements Base<V> {} }`, the result type of `Base#getT()`
+  resolves to `String` against a subclass of `Outer<String>.Inner`, where 4.x left it as `V`. A
+  reference to such an inner class with no type arguments, such as `extends Outer.Inner`, is raw.
 * **A type variable declared by a method no longer equals one declared by the class.** In
   `class C<T> { <T> void m(T t) {} }`, the `T` of `m`'s parameter used to equal the `T` of a field of
   type `T`, since only the name and the class were compared. Now the two are not equal. Fixed in 4.x
@@ -1900,12 +2261,144 @@ calls return**, so copy it first if you need to modify it.
   `Object[]` when the annotation class was not scanned, since its element type cannot then be known.
   `compareTo` already treated the two as equal, but `equals` did not. Fixed in 4.x as well, from the
   release after 4.8.195.
+* **`AnnotationInfo#equals()` and `#hashCode()` count default parameter values**, as
+  `Annotation#equals()` does: `@A` and `@A(x = 5)`, where 5 is the default, are equal and have equal
+  hash codes. Default values are known only if the annotation class was scanned.
+  `AnnotationInfoList#filter()`, `#getRepeatable()` and `getAllAnnotationInfoRepeatable()` decide
+  whether an annotation is direct by identity, so two equal annotations, one direct and one
+  inherited, are kept apart.
+* **The container of a repeatable annotation stays in the annotation list**, so `hasAnnotation()`,
+  `getClassesWithAnnotation()` and `getAnnotationInfo()` find it. The repeated annotations keep the
+  order they were written in (4.x sorted them by parameter value), so `get(name)` and `asMap()`
+  return the first one written. Repeated annotations on `package-info` and `module-info` are now
+  unpacked, and every repeat of an `@Inherited` repeatable annotation is inherited.
+* **An array annotation value that no longer matches its declared element type is returned as
+  `Object[]`.** This happens when the annotation class was changed after the annotated class was
+  compiled. 4.x threw `IllegalArgumentException` or `NullPointerException` when the value was read,
+  and the whole scan failed when the annotation was a container or `@Repeatable`. Fixed in 4.x as
+  well, from the release after 4.8.197, except that 4.x does not widen `int` values to `long`.
+* **Annotation default values that refer to each other no longer overflow the stack.** If an
+  element of `@A` has the default value `@B`, and an element of a later version of `@B` has the
+  default value `@A`, the JVM still loads both classes. In 4.x, `toString()` of `@A`, which includes
+  default values, then threw `StackOverflowError`, which also broke `ClassInfo#toString()` and the
+  GraphViz output for every class that used `@A`. Now `toString()` prints an annotation reached a
+  second time as `@p.A(...)`, without its values. `hashCode()`, `equals()` and `compareTo()`, which
+  now count default values, also stop on such a cycle.
+* **`AnnotationInfo#getParameterValues()` lists exactly the elements the annotation class
+  declares**, when the annotation class was scanned. An element named `equals` is no longer dropped,
+  and a value given where the annotation is used, for an element the annotation class no longer
+  declares, is always left out; 4.x kept it when the annotation class had no default values.
+* **`ArrayClassInfo` describes the erased array class.** All array types with the same class name
+  share one `ArrayClassInfo`, and its `getArrayTypeSignature()` returns the erased signature, with no
+  type arguments or type annotations, rather than the signature it was first obtained from. An array
+  of a type variable, `T[]`, maps to the array of `T`'s erasure, such as `Number[]` for
+  `T extends Number`.
+* **`MethodTypeSignature#equals()` also compares the type annotations on an explicit receiver
+  parameter**, so the signatures of `void m(@A C this)` and `void m()` are no longer equal.
+  `toString()` now shows those annotations as a first parameter named `this`, as in
+  `void (@A this, int)`, where 4.x printed `void (int)`. A method with no annotated receiver prints
+  as before.
+* **An array type with more than 255 dimensions is malformed**, as it is for the JVM. A type
+  signature with more dimensions now fails to parse (the type signature getters throw
+  `IllegalArgumentException`), and a classfile whose constant pool names a class with more than 255
+  array dimensions is skipped as malformed. 4.8.197 could fail the whole scan with
+  `StackOverflowError` on such a type. Fixed in 4.x as well, from the release after 4.8.197.
+* **A deep class hierarchy no longer overflows the stack.** `hasMethod()`, `hasField()`,
+  `getMethodInfo()`, `getFieldInfo()` and the queries that search inherited annotated members
+  recursed once per level of the hierarchy in 4.x, so a chain of a few thousand classes or
+  interfaces, each extending the next, could throw `StackOverflowError`. They now walk the hierarchy
+  without recursion, and search the classes in the same order as before.
+* **Two fields of one class with the same name and different types are now kept apart.** A classfile
+  can declare both, though Java source cannot. `FieldInfo#equals()`, `#hashCode()` and `#compareTo()`
+  now include the type descriptor, so the two are no longer equal, and `ClassInfo#getFieldInfo()`
+  lists both, where 4.x kept only one. `ClassInfo#getDeclaredFieldInfo(String)` returns the one whose
+  type descriptor sorts first.
+* **`ClassInfoList#union()`, `#intersect()` and `#exclude()` have a defined order.** If the first
+  nonempty list is sorted by name, a union is sorted by name; otherwise it holds this list's classes,
+  then each other list's new classes, in list order. An intersection keeps the order of the first
+  list that is not sorted by name, such as the list from `ClassInfo#getAllSuperclasses()`, and is
+  sorted by name if every list is. `exclude()` keeps this list's order. In 4.x a union was sorted by
+  name only if this list was, even when this list was empty, and an intersection took the order of the
+  first other list not sorted by name, even when this list was not sorted by name either.
 * **`ScanResult#getAllClassesAsMap()` holds the same classes as `#getAllClasses()`.** In 4.x it
   returned every class the scan had a `ClassInfo` object for, including classes outside the accepted
   packages that the scan came across, such as `java.lang.Object` and the supertypes and nested classes
   of an external superclass, even when `ClassGraph#enableExternalClasses()` was not called. Those are now
   left out, as they are from `getAllClasses()`. To look up one of them, call
   `ScanResult#getClassInfo(String)`, which still returns it.
+* **A `ScanResult` keeps the settings it was scanned with.** In 4.x it read the settings of the
+  `ClassGraph` that made it, so configuring that `ClassGraph` again after `scan()`, to run another
+  scan, changed what the earlier `ScanResult` returned. Now `scan()` takes a copy of the settings. In
+  the same way, a `Classpath` keeps the settings its `ClasspathFinder` had when `find()` was called.
+* **A `!` in the name of an entry within a jarfile, or in a path passed to
+  `ScanResult#getResourcesWithPath(String)`, is always an ordinary character.** 4.x sometimes read it
+  as a nested jarfile separator, depending on which files existed on the host, so an entry
+  `ab:c!d/./e.txt` could be reported as `ab:c!/d/e.txt`; it is now always reported as
+  `ab:c!d/e.txt`. Fixed in 4.x as well, from the release after 4.8.197.
+* **Running out of memory or stack while opening a classpath element fails the scan.** If the JVM
+  throws an `OutOfMemoryError` or a `StackOverflowError` while a classpath element is being opened,
+  `scan()` now throws that error. 4.x caught it, skipped the classpath element, and went on with a
+  scan that was missing it. Fixed in 4.x as well, from the release after 4.8.197. The same now holds
+  when such an error is thrown while a classloader's classpath is read by reflection, for example from
+  a call to its `getURLs()` method: 4.x took the classloader to have no classpath and returned a scan
+  result without those entries.
+* **A symbolic link to a directory no longer hides the directory it links to.** When scanning a
+  directory, 4.x skipped any directory it had already scanned by another path, so a link that sorted
+  before its target hid the target's classes, which were then reported only under the link's path.
+  Now the files under a linked directory are reported under the link's path as well as under their
+  real path. Only a link to a directory that the link is itself inside is not followed, which is what
+  stops a cycle.
+* **`ClassInfo#isEnum()` matches `Class.isEnum()`.** It is now false for the anonymous class that
+  holds the body of an enum constant (`Op$1` for the constant `PLUS { ... }` of an enum `Op`), which
+  has the `ACC_ENUM` flag but is a subclass of the enum, not an enum type. So
+  `ScanResult#getAllEnums()` and `ClassInfoList#getEnums()` no longer list those classes, and
+  `getEnumConstants()` on one throws `IllegalStateException`. To test the raw `ACC_ENUM` flag, use
+  `(classInfo.getModifiers() & 0x4000) != 0`.
+* **`ClassInfo#getMethodInfo("<init>")` and `#getMethodInfo("<clinit>")` return only the class's own
+  entries.** Constructors and static initializer blocks are not inherited, so these now return the
+  same lists as `getDeclaredMethodInfo("<init>")` and `getDeclaredMethodInfo("<clinit>")`. 4.x also
+  returned those of the superclasses and interfaces, wherever the class had none with the same
+  descriptor. Use `getConstructorInfo()` for constructors. In the same way,
+  `ClassInfo#hasDeclaredMethod(String)` and `#hasMethod(String)` now return true for `"<init>"` or
+  `"<clinit>"` exactly when `getDeclaredMethodInfo` with that name is not empty; 4.x returned false
+  for both names, since it looked only at the methods that are not constructors or static
+  initializer blocks.
+* **A scanned class's modifiers come only from its own classfile.** `ClassInfo#getModifiers()`,
+  `isInterface()`, `isAnnotation()`, `isAbstract()`, `isFinal()`, `isPublic()`, `isProtected()` and
+  `isPrivate()` now reflect only the class's own classfile, plus the access level and `static` from
+  its own `InnerClasses` entry. 4.x also merged in what other classfiles said about the class, and
+  those may have been compiled against an older version of it. A nested class that is not scanned
+  takes its modifiers from the `InnerClasses` entry of its enclosing class, when that class is
+  scanned. `ClassInfo#isImplementedInterface()` is now false for a class that is not an interface or
+  an annotation, even if some classfile names it in an `implements` clause, and
+  `ScanResult#getAllInterfaces()` no longer lists such a class. The reserved access flag bits, which
+  the JVM ignores, are now dropped: only the bits `0xF631` of a class's access flags and `0x761F` of an
+  `InnerClasses` entry are kept. 4.x kept the reserved bits, so for example the `java.lang.invoke`
+  `Holder` classes of `java.base`, whose access flags are `0x0032`, were reported as private, where
+  `Class#getModifiers()` reports them as final with package access.
+* **`getClassDependencies()` reports what the class's own classfile references.**
+  `ClassInfo#getClassDependencies()`, `ScanResult#getClassDependencyMap()` and
+  `#getReverseClassDependencyMap()`, and the dependency graph that `GraphVizDotFile` draws from them,
+  now list the classes named by the class's own classfile: its supertypes, its constant pool and type
+  signature, its declared fields, methods and constructors (including constructor parameter types),
+  the annotations directly on it, and the default values of an annotation's parameters. They no
+  longer include the dependencies of inherited members, of inherited `@Inherited` annotations, or of
+  the meta-annotations of its annotations; ask those classes for theirs. They now also include the
+  classes named in the method type of a lambda or method reference (a `CONSTANT_MethodType`
+  constant), and the element classes of array-typed fields that the class reads or writes.
+* **`MethodInfo#getMinLineNum()` and `#getMaxLineNum()` ignore line 0.** A `LineNumberTable` entry
+  for line 0 means no line. 4.x counted it unless it came first, so a method whose entries were 5, 7
+  and 0 reported the lines 0 to 7. Such entries are now ignored, and a method with no other entries
+  reports 0 for both, as before.
+* **There is one `ModuleInfo` per classpath element that holds a module.** `ScanResult#getModuleInfo()`
+  now lists a module name more than once when two classpath elements have that name, for example two
+  versions of a jarfile that declare the same `Automatic-Module-Name`, each with its own location,
+  classes, packages and `ModuleReference`. 4.x merged them into one `ModuleInfo`, located at whichever
+  was linked first. `ScanResult#getModuleInfo(String)` returns the first of them in scan order, which
+  puts the module path before the classpath. `ModuleInfo#getPackageInfo(String)` returns the
+  `PackageInfo` of the whole scan, so for a package split across modules its `getClassInfo()` lists
+  the classes of every module; to list one module's classes in the package, call
+  `moduleInfo.getClassInfo().filter(ci -> ci.getPackageName().equals(packageName))`.
 
 ## Step 9: Rebuild and test
 
@@ -1941,12 +2434,14 @@ try (Classpath classpath = new ClasspathFinder()
 `ClasspathFinder` obeys the same
 [nothing is searched unless it is enabled](#the-biggest-change-nothing-is-scanned-unless-it-is-enabled)
 rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath`,
-`enableClassLoaders`, `enableClasspathEntries`, `ignoreParentClassLoaders`,
-`enableSystemModules`, `enableNonSystemModules`, `enableModuleLayers`, `enableDetectedModuleLayers`,
-`registerClassLoaderHandler`,
-`allowURLScheme`, `denyURLScheme`, `verbose`), and finds classpath elements from the same custom
-container classloaders: Spring Boot,
-Tomcat, JBoss, WebLogic, Quarkus and the rest.
+`enableClassLoaders`, `enableClasspathEntries`, `enableSystemModules`, `enableNonSystemModules`),
+the same module layer methods (`enableModuleLayers`, `enableDetectedModuleLayers`,
+`ignoreParentModuleLayers`), and the same other options (`ignoreParentClassLoaders`,
+`registerClassLoaderHandler`, `allowURLScheme`, `denyURLScheme`, `disableNestedJarScanning`,
+`disableMultiReleaseVersions`, `setMaxBufferedJarRAMSize`, `verbose`, `enableRealtimeLogging`),
+plus `filterClasspathEntries` in place of the classpath element filters, and finds classpath elements
+from the same custom container classloaders: Spring Boot, Tomcat, JBoss, WebLogic, Quarkus and the
+rest.
 
 The classpath it returns is the full, expanded classpath: the jarfiles in a classpath element's
 automatic lib dirs (the ones the classloader it came from loads from without listing them, such as
@@ -2001,7 +2496,10 @@ Directory entries, encrypted entries and entries stored with an unsupported comp
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
 use is reported, unless the `Vfs` was constructed with multi-release versioning disabled. Settings
 are passed as a `VfsSpec`, whose setters chain, so this is
-`new Vfs(new VfsSpec().disableMultiReleaseVersions())`. The `Vfs` owns every root it opened, and
+`new Vfs(new VfsSpec().disableMultiReleaseVersions())`. The `Vfs` copies the `VfsSpec` when it is
+constructed, so a later change to the `VfsSpec` applies only to a `Vfs` constructed afterward;
+`Vfs#getVfsSpec()` returns that copy, whose setters throw `IllegalStateException`, and
+`VfsSpec#copy()` returns a copy that can be changed. The `Vfs` owns every root it opened, and
 each root owns the file handles, memory mappings and temporary files behind it, so the `Vfs` must be
 closed, and it must stay open for as long as its entries are being read; a single root can be closed
 early, to release what it holds while the `Vfs` stays open. It is also safe to use from many threads at once, unlike
@@ -2034,10 +2532,15 @@ The same method is on `ClasspathFinder`, for finding the classpath without scann
 which classloader classes it can handle, where each one sits in the delegation order, and which
 classpath entries it contributes; two more methods say which package root and lib directory the
 classloader looks for *within* each entry it contributes, and both default to none, since almost no
-classloader looks for either. Check first whether you need one at all: a `URLClassLoader`
-subclass is read automatically, and needs a handler of its own only if it searches its classpath in a
-different order. When more than one handler can handle the same classloader, only the handlers that
-name the most specific classloader class are used, so a handler that names a subclass of
+classloader looks for either. Each of those is a relative directory path ending in `/`, such as
+`"WEB-INF/classes/"`; ClassGraph reads a backslash as a slash, removes leading slashes, resolves `.`,
+`..` and empty segments, and drops a prefix that names no directory, such as `""` or `"../"`. Do
+not keep the `ClasspathOrder` passed to `findClasspathOrder` after the call returns: an entry added
+later is not recorded with the handler's prefixes, and may not be seen. Check first whether you
+need one at all: a `URLClassLoader` subclass is read automatically, and needs a handler of its own
+only if it searches its classpath in a different order. When more than one handler can handle the
+same classloader, only the handlers that name the most specific classloader class are used, so a
+handler that names a subclass of
 `URLClassLoader` replaces the built-in `URLClassLoader` handler rather than running alongside it, and
 has to add the classloader's own URLs itself. A handler you registered is never dropped this way.
 
@@ -2062,7 +2565,8 @@ in the `classgraph-classpath` README for a worked example.
   `getAllAnnotationInfoRepeatable(...)` and `getDirectAnnotationInfoRepeatable(...)`.
 * The abstract type signature classes (`HierarchicalTypeSignature`, `TypeSignature`, `ReferenceTypeSignature`
   and `ClassRefOrTypeVariableSignature`) are sealed, so a pattern `switch` over a `TypeSignature` can list every
-  subclass and needs no `default` case.
+  subclass and needs no `default` case. `ClassMemberInfo` is sealed too, so a pattern `switch` over
+  one can list `FieldInfo` and `MethodInfo` with no `default` case.
 
 ## Appendix A: internal package moves
 
@@ -2089,7 +2593,7 @@ when they moved, since parsing type signatures is all they do.
 
 The readers are the one exception to "internals moved to an `internal` package": they are useful on
 their own, so `io.github.classgraph.vfs.reader` is exported, and `RandomAccessReader`,
-`SequentialReader` and the four classes that implement them are public API. Two things changed in
+`SequentialReader` and the four classes that implement them are public API. Three things changed in
 the contract of the two bulk `read` methods, `read(long srcOffset, byte[] dstArr, int dstArrStart,
 int numBytes)` and its `ByteBuffer` twin:
 
@@ -2108,6 +2612,10 @@ int numBytes)` and its `ByteBuffer` twin:
   `IllegalArgumentException` from the two buffer-backed ones. Returning 0 for these instead would be
   worse than either, since there is no amount of room the caller could make that would let the call
   succeed, so the loop above would spin forever; the caller has a bug, and is told so.
+* **A read that would copy nothing still checks its arguments.** A negative source offset or
+  number of bytes, or a read-only `ByteBuffer` destination, now throws an `IOException` even when the
+  number of bytes is zero or the destination is full. 4.x returned 0 for a read of zero bytes without
+  looking at the other arguments, so an overflow in the caller's length arithmetic went unnoticed.
 
 Two more things changed in the `ByteBuffer` overload alone:
 
@@ -2136,9 +2644,13 @@ Two more things changed in the `ByteBuffer` overload alone:
 may or may not be seekable, buffering as much of a stream as has been read, and reading classfiles
 is only its most common use. It is the one reader with a 2GB limit, since it buffers into a
 `byte[]`; the others read straight from their backing array, buffer or file, and are limited only by
-what that holds.
+what that holds. The constructor `RandomAccessOrSequentialReader(VfsEntry, ByteOrder, int maxLength)`
+sets a lower limit, for content whose format bounds its size; a read or skip past it throws
+`IOException`. A scan reads classfiles with a limit of 64MB, so a crafted classfile that declares a
+huge attribute is logged and skipped, rather than making each scanning thread buffer up to 2GB.
 Its `currPos()` method is now `position()`, and is declared by `SequentialReader`, so code that
-holds only a `SequentialReader` can find out where it is.
+holds only a `SequentialReader` can find out where it is. `RandomAccessOrSequentialReader` also adds
+`position(int)`, which moves the read position back to any point already read, or forward.
 
 The other four packages were split up, because each had collected classes belonging to different
 libraries:
@@ -2148,30 +2660,30 @@ libraries:
   `io.github.classgraph.base.internal.utils`; the path and URL code (`FastPathResolver`,
   `FileUtils`, and `URLPathEncoder`, now `URLPaths`) is in
   `io.github.classgraph.base.internal.path`; and `LogNode` is now public API, in
-  `io.github.classgraph.base`. `JarUtils` was three unrelated things under one name, so
-  it is gone: splitting and joining path strings is `PathList` and reading their syntax is
-  `PathSyntax`, both in `io.github.classgraph.base.internal.path`, converting between a classfile
-  path and a class name is the package-private `ClassNames` in `io.github.classgraph`. The automatic
-  module-name helper was deleted: a filename-derived name is a property of a jar that the JVM has
-  resolved on a module path, and is obtained from its `ModuleReference`; an ordinary classpath jar
-  must not be assigned one.
+  `io.github.classgraph.base`. Its static `logInRealtime(boolean)` is gone: a tree that writes out
+  each entry as it is added is created with `new LogNode(true)`. `JarUtils` was three unrelated
+  things under one name, so it is gone: splitting and joining path strings is `PathList` and
+  reading their syntax is `PathSyntax`, both in `io.github.classgraph.base.internal.path`, converting between a classfile
+  path and a class name is the package-private `ClassNames` in `io.github.classgraph`, and deriving
+  a jar's automatic module name from its filename is the package-private `AutomaticModuleName` in
+  `io.github.classgraph`.
 * **`nonapi.io.github.classgraph.concurrency`** held both shared machinery and the scanner's thread
   pool. `InterruptionChecker` and `SingletonMap` are used by every library, so they are in
-  `io.github.classgraph.base.internal.concurrency`; `WorkQueue`, `SimpleThreadFactory` and
-  `AutoCloseableExecutorService` only ever run a scan, so they are package-private in
-  `io.github.classgraph`.
+  `io.github.classgraph.base.internal.concurrency`; `WorkQueue` and `AutoCloseableExecutorService`
+  only ever run a scan, so they are package-private in `io.github.classgraph`. `SimpleThreadFactory`
+  is gone: the worker threads are made with the JDK's `Thread.ofPlatform()` builder.
 * **`nonapi.io.github.classgraph.scanspec`** held the settings of a scan, which are now split across
   the libraries that read them: `ScanSpec` is package-private in `io.github.classgraph`, the
   classpath and classloader settings are `ClasspathSpec` in
   `io.github.classgraph.classpath.internal`, the jarfile-reading settings are `VfsSpec` in
   `io.github.classgraph.vfs`, where they are public API, and `AcceptReject` (which is glob matching
-  rather than a setting) is in `io.github.classgraph.base.internal.filter`.
+  rather than a setting) is package-private in `io.github.classgraph`.
 * **`nonapi.io.github.classgraph.classpath`** is now mostly public API: `ClasspathFinder`,
   `ClasspathOrder` and `ClassLoaderOrder` are in `io.github.classgraph.classpath`, along with the
   rest of [the new classpath API](#find-the-classpath-without-scanning). `ClasspathOrder` and
   `ClassLoaderOrder` are now interfaces, and their implementations, `ClasspathOrderBuilder` and
   `ClassLoaderOrderBuilder`, stayed internal, in `io.github.classgraph.classpath.internal`, along
-  with `ClassLoaderFinder`, `ModuleFinder`, `CallStackReader` (now `CallStack`) and
+  with `ClassLoaderFinder`, `ModuleFinder`, `CallStackReader` (now `CallStackInfo`) and
   `ClassLoaderProbe`, which holds the classpath-order building that the 4.x `ClasspathFinder` did.
   `SystemJarFinder` is gone: it
   looked for the `rt.jar` and `lib/ext` jars of a pre-JDK-9 runtime, which 6.x does not run on.
