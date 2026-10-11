@@ -2377,6 +2377,24 @@ single classloader, or under parent-first delegation, nothing changes.
   `InnerClasses` entry are kept. 4.x kept the reserved bits, so for example the `java.lang.invoke`
   `Holder` classes of `java.base`, whose access flags are `0x0032`, were reported as private, where
   `Class#getModifiers()` reports them as final with package access.
+* **A nested class that a classfile only refers to no longer gets a `ClassInfo`.** A compiler writes
+  an `InnerClasses` entry for every nested class that a classfile names anywhere, even only in the type
+  of a field or of a method parameter. 4.x created a `ClassInfo` for the class of every such entry and
+  for its enclosing class, so a class with a field of type `Map.Entry` brought `java.util.Map` and
+  `java.util.Map$Entry` into the class graph, although a field of type `String` did not bring in
+  `String`. 6.x uses only the entries for the class itself, for the member classes nested in it, and
+  for the enclosing classes of the class and of its superclass, interfaces and annotations. So unless
+  the nested class was scanned itself, `getClassInfo()` now returns null for a nested class that a
+  scanned class names only in a type descriptor or type signature, as it does for a top-level class:
+  in `ClassRefTypeSignature#getClassInfo()`, in `AnnotationInfo#getClassInfo()` for an
+  annotation-valued parameter, and in `AnnotationEnumValue#getClassInfo()` and
+  `AnnotationClassRef#getClassInfo()` for a nested enum or class such as `JsonCreator.Mode`.
+  `MethodInfo#getThrownExceptions()` leaves out such a class too; `getThrownExceptionNames()` still
+  lists it. Call `ClassGraph#enableInterClassDependencies()` to get a `ClassInfo` for every class that
+  a scanned class refers to, nested or not, linked to its enclosing classes. Relatedly,
+  `java.lang.invoke.MethodHandles$Lookup`, which every class that uses `invokedynamic` refers to, is
+  now nested in `MethodHandles` whenever it has a `ClassInfo`. 4.x reported it as a top-level class,
+  even in a scan of `java.lang.invoke`.
 * **`getClassDependencies()` reports what the class's own classfile references.**
   `ClassInfo#getClassDependencies()`, `ScanResult#getClassDependencyMap()` and
   `#getReverseClassDependencyMap()`, and the dependency graph that `GraphVizDotFile` draws from them,
