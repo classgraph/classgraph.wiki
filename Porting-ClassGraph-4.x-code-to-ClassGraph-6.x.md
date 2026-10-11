@@ -858,15 +858,16 @@ warm and cold page caches. Its conclusions:
 * **macOS: inside the noise**, in both directions.
 * Mapping also **handles errors worse**: a jar truncated mid-scan gives a clean end-of-file through a
   positioned read, but a `java.lang.InternalError` from a signal handler through a mapping.
-* Two things that sound like reasons were tested and are not: mapping does not make a scanned jar any
-  harder to delete than reading it does (on Windows neither can be deleted while the `ScanResult` is
-  open, and on Linux and macOS both can), and `FileChannel` monitor contention is not what mapping is
-  avoiding on Linux, since the gap is the same 4% at 1 thread and at 32.
+* Mapping **can lock a jar on Windows** while the `ScanResult` is open: a mapped jar cannot be
+  overwritten on Windows Server 2022, Windows Server 2025 or Windows 11, and cannot be deleted on
+  Windows Server 2022, although the other two delete it. A jar read through the file channel without
+  mapping can be deleted on all three, and on Linux and macOS a jar can be deleted either way.
+* `FileChannel` monitor contention is not what mapping is avoiding on Linux, since the gap is the
+  same 4% at 1 thread and at 32.
 
-A mapping is released before the close of the `ScanResult` that owns it returns: Windows refuses to
-delete, rename or overwrite a file while it is mapped, so a close that left its mappings in place
-would leave the scanned jars locked. The file is mapped in a shared `Arena`, and closing that arena
-unmaps it at the instant of the close; a thread still reading gets an `IllegalStateException`, which
+A mapping is released before the close of the `ScanResult` that owns it returns, since a close that
+left its mappings in place would leave the scanned jars locked. The file is mapped in a shared
+`Arena`, and closing that arena unmaps it at the instant of the close; a thread still reading gets an `IllegalStateException`, which
 ClassGraph reports as the `IOException` that any other read interrupted by a close throws. The
 details, and the measurements behind them, are under
 [releasing a mapping](https://github.com/classgraph/classgraph/wiki/Memory-Mapping-Benchmark#releasing-a-mapping).

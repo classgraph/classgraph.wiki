@@ -109,22 +109,27 @@ Amplification alone does not fully account for the timing gap: the mixed corpus 
 (73% → 80%) with no time penalty on fast NVMe. Amplification is measured, and it contributes to the gap, but it is
 not a complete explanation.
 
-## Two hypotheses that were tested and refuted
+## Two hypotheses that were tested
 
-**Mapping does not make a scanned jar undeletable.** `benchmark/LockProbe.java` scans a jar and tries to delete
-it while the `ScanResult` is open and again after it is closed:
+**On some versions of Windows, mapping stops a scanned jar from being deleted until the `ScanResult` is
+closed.** `benchmark/LockProbe.java` scans a jar and tries to delete it while the `ScanResult` is open and again
+after it is closed. ClassGraph maps jarfiles on Windows only, so on Windows this measures a mapped jar, and on
+Linux and macOS a jar read through the file channel. Measured on GitHub Actions runners on JDK 26, and on JDK 25
+on Windows 11:
 
-| Platform | Delete while open, mapping off | Delete while open, mapping on | After close |
-|---|---|---|---|
-| Linux | deleted | deleted | deleted |
-| macOS | deleted | deleted | deleted |
-| Windows | `FileSystemException: ... being used by another process` | `FileSystemException: ... being used by another process` | deleted |
+| Platform | Delete while the `ScanResult` is open | Delete after it is closed |
+|---|---|---|
+| Linux | deleted | deleted |
+| macOS | deleted | deleted |
+| Windows Server 2022 | `AccessDeniedException` | deleted |
+| Windows Server 2025 | deleted | deleted |
+| Windows 11 | deleted | deleted |
 
-Windows refuses the delete either way, because ClassGraph holds the file open regardless of how it reads it. So
-"mapping locks the file on Windows" is not a reason to leave mapping off -- the lock is already there. Mapping
-does add a second lock that outlives the file handle, and releasing that one is what
-[the next section](#releasing-a-mapping) is about; the "after close" column above is
-measured with that release in place.
+ClassGraph opens a jarfile through `FileChannel#open`, which on Windows does not stop the file from being deleted
+while it is open, so on Windows only the mapping can stop the delete. Windows Server 2022 refuses to delete a
+mapped file, and Windows Server 2025 and Windows 11 do not, as the table under
+[releasing a mapping](#releasing-a-mapping) shows. The lock lasts until the `ScanResult` is closed, since closing
+it unmaps every file it mapped; the "after close" column is measured with that in place.
 
 **`FileChannel` monitor contention is not the mechanism on Linux.** Lucene
 [#16044](https://github.com/apache/lucene/issues/16044) reports positioned `FileChannel` reads contending on
@@ -160,17 +165,24 @@ cannot be handled meaningfully. Verified on JDK 17 and JDK 26.
 ## Releasing a mapping
 
 A mapping outlives the read that created it: it stays until the `ScanResult` or the `Vfs` that owns it is closed.
-Whether that matters is a platform question, not a speed question. Windows refuses to delete, rename or overwrite
-a file while a mapping of it is live; Linux and macOS allow all three, unlinking the file and leaving the mapping
-readable. Measured with
-[`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java) (on the v5
-branch) on GitHub Actions runners, on JDK 8, 17 and 21 alike:
+Whether that matters is a platform question, not a speed question. Windows refuses to overwrite a file while a
+mapping of it is live, and Windows Server 2022 also refuses to delete it; Linux and macOS allow all three of
+delete, rename and overwrite, unlinking the file and leaving the mapping readable. Measured with
+`benchmark/MapLockProbe.java` on GitHub Actions runners, on JDK 26, and on JDK 25 on Windows 11, for a file mapped
+the way ClassGraph maps one, through `FileChannel#open`:
 
-| While a mapping is live | Linux | macOS | Windows |
-|---|---|---|---|
-| delete the file | deleted | deleted | `FileSystemException` |
-| rename the file | OK | OK | refused |
-| overwrite the file | OK | OK | `FileNotFoundException` |
+| While a mapping is live | Linux | macOS | Windows Server 2022 | Windows Server 2025 and Windows 11 |
+|---|---|---|---|---|
+| delete the file | OK | OK | `AccessDeniedException` | OK |
+| rename the file | OK | OK | OK | OK |
+| overwrite the file | OK | OK | `FileNotFoundException` | `FileNotFoundException` |
+
+Whether the channel the file was mapped through is still open makes no difference, and once the arena the file
+was mapped in has been closed, every version allows all three. A file mapped through a `RandomAccessFile` is held
+more tightly: none of these versions of Windows will delete or rename it while it is mapped, even after the
+`RandomAccessFile` has been closed. That is how
+[`benchmark/MapProbe.java`](https://github.com/classgraph/classgraph/blob/v5/benchmark/MapProbe.java) (on the v5
+branch) maps a file for the measurements that follow.
 
 So a close that returned with the files it had mapped still mapped would leave them locked on Windows, and every
 file that was mapped is therefore unmapped before the close returns. The exception is a file whose mapping is
