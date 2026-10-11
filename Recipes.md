@@ -815,7 +815,7 @@ try (ScanResult scanResult = new ClassGraph()
 }
 ```
 
-`enableClassLoaders()` scans exactly the classloaders you name, and nothing from the surrounding application; add `.enableClasspath()` alongside it to scan both. `ignoreParentClassLoaders()` stops the search from walking up the classloader chain.
+`enableClassLoaders()` scans the classloaders you name and their parents, in place of the classloaders of the running application; add `.enableClasspath()` alongside it to scan both. A `URLClassLoader` created with `new URLClassLoader(urls)`, as above, has the application classloader as its parent, so `ignoreParentClassLoaders()` is what stops the search from walking up the classloader chain into the application's own classpath.
 
 ## Reading files without scanning
 

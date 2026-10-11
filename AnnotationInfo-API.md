@@ -17,8 +17,8 @@ An `AnnotationInfo` describes one use of an annotation: it holds the annotation 
 
 * **Properties:** (Needs `.enableAnnotationInfo()` before `.scan()`. Call `.ignoreClassVisibility()` as well to scan non-public annotation classes.)
   * **`.getName()`** returns the name of the annotation as a `String`.
-  * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the annotation class.
-  * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes.
+  * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the annotation class, or null if the annotation class was not encountered during scanning.
+  * **`.isInherited()`** returns `true` if the annotation is meta-annotated with `@Inherited`, which means the annotation is inherited by the subclasses of annotated classes. If the annotation class was not scanned, this is not known, and `false` is returned.
   * **`.toStringWithSimpleNames()`** returns a simpler rendering of the annotation than `AnnotationInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any referenced classes.
   * If the default values of annotation classes form a cycle (an element of `@A` whose default value is `@B`, and an element of `@B` whose default value is `@A`), which javac never writes, `AnnotationInfo#toString()` and `.toStringWithSimpleNames()` write an annotation that is reached again inside its own parameter values without those values, as `@A(...)`.
 * **Parameters:** (the parameter values returned by all three of the following methods are sorted by parameter name, which is also the order they are listed in by `AnnotationInfo#toString()`)

@@ -234,9 +234,10 @@ processed afterward -- by enqueuing a phantom reference to an object the same co
 waiting for that -- helps on some JDKs and not on others, because the order within one batch of references is
 arbitrary, so it is a wait that sometimes helps rather than a guarantee.
 
-So the collector is only the fallback. It is asked for, on Windows alone, when a file could not be unmapped
-explicitly, and once more before the last attempt at deleting a temporary file. Two things defeat it even there,
-and a library can do nothing about either:
+So the collector is only the fallback, and it is asked for in two cases. When a file could not be mapped, it is
+asked to free address space before the mapping is tried again; this can only happen on Windows, the only platform
+where a file is mapped. When a temporary file could not be deleted, on any platform, it is asked for once before
+the last attempt at deleting it. Two things defeat it even there, and a library can do nothing about either:
 
 - **A reference the caller kept.** A `duplicate()` or a `slice()` of a mapped buffer pins the mapping on its own.
   With only a duplicate reachable, the file was still undeletable on Windows after ten collections and the

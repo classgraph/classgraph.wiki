@@ -35,7 +35,7 @@ An [unmodifiable](https://github.com/classgraph/classgraph/wiki/ClassGraph-API#w
 
 * **`.asMap()`** returns the `ModuleInfoList` as a `Map<String, ModuleInfo>` mapping the module name to the corresponding [`ModuleInfo`](#moduleinfo) object, sorted by module name. If the list holds more than one module with the same name, the name maps to the one that `.get(String)` returns.
 * **`.getNames()`** returns a list of the names of the modules in this list as a `List<String>`.
-* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ModuleInfo`](#moduleinfo) object in this list, producing a `List<String>` of `String` representations of each module, including the module name and the module location URI.
+* **`.getAsStrings()`** returns a list of the result of calling `.toString()` on each [`ModuleInfo`](#moduleinfo) object in this list, producing a `List<String>` of `String` representations of each module, of the form `module <name>`.
 * **`.containsName(String moduleName)`** returns `true` if a module of the given name is contained in this list.
 * **`.get(String moduleName)`** returns the first [`ModuleInfo`](#moduleinfo) object in this list with the requested name, if present, otherwise returns null. For the list returned by `ScanResult#getModuleInfo()`, this is the same object that `ScanResult#getModuleInfo(moduleName)` returns.
 * **`.filter(Predicate<ModuleInfo> filter)`** returns a `ModuleInfoList` that is a subset of the original list, obtained by applying the given predicate to each [`ModuleInfo`](#moduleinfo) object in the list.

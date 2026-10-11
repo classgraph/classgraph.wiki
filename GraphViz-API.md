@@ -112,6 +112,6 @@ A class box only shows what the scan actually collected, so enable the informati
 | The inter-class dependency graph | `enableInterClassDependencies()` |
 | External (non-accepted) classes | `enableExternalClasses()` |
 
-No method in the table is called for you by any other method, so call the method for every row you want. The `accept` and `reject` methods do not enable class scanning either. Each `ignore...Visibility()` method needs the `enable...Info()` method in the row above it: without it, `scan()` throws `IllegalArgumentException`.
+No method in the table is called for you by any other method, so call the method for every row you want. The `accept` and `reject` methods do not enable class scanning either. Each `ignore...Visibility()` method needs the matching `enable...Info()` method (`ignoreClassVisibility()` needs `enableClassInfo()`), and every other method in the table needs `enableClassInfo()`. If a method is called without the method it needs, `scan()` throws `IllegalArgumentException`.
 
 > Method parameter *names* only appear in the graph if the code being scanned was compiled with `javac -parameters`. In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.

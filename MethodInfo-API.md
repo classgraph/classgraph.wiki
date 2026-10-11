@@ -32,20 +32,20 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
   * **`.isNative()`** returns `true` if the method is a native method.
   * **`.isDefault()`** returns `true` if the method is a default method on an interface, which is a public instance method with a body, as for `Method#isDefault()`. A static or private method of an interface has a body too, but is not a default method.
   * **`.hasBody()`** returns `true` if the method has a body (or implementation).
-  * **`.getMinLineNum()`** and **`.getMaxLineNum()`** return the line number of the first and last non-blank line in a method body (if available).
+  * **`.getMinLineNum()`** and **`.getMaxLineNum()`** return the line number of the first and last non-blank line in a method body, or 0 if unknown.
   * **`.toStringWithSimpleNames()`** returns a simpler rendering of the method than `MethodInfo#toString()`, by using only the [simple name](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html#getSimpleName()) of any classes or annotations in the method's type.
 * **Parameters:**
   * **`.getParameterInfo()`** returns a `List` of [`MethodParameterInfo`](#methodparameterinfo) objects, one per method parameter, or the empty list if the method has no parameters.
 * **Thrown exceptions:**
-  * **`.getThrownExceptions()`** returns the exceptions declared in the method's `throws` clause, as a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), or the empty list if none.
-  * **`.getThrownExceptionNames()`** returns the names of those exceptions, as a `List<String>`.
+  * **`.getThrownExceptions()`** returns the exceptions declared in the method's `throws` clause, as a [`ClassInfoList`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfolist), or the empty list if none. An exception class whose classfile the scan could not find is left out.
+  * **`.getThrownExceptionNames()`** returns the names of all the exceptions in the `throws` clause, whether or not they were scanned, as a `List<String>`.
 * **Type:**
-  * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature), if available, otherwise returns null.
+  * **`.getTypeSignature()`** returns the type signature of the method (including any generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature), if available, otherwise returns null. Throws `IllegalArgumentException` if the classfile holds a malformed type signature.
     > 🛑 ClassGraph makes no attempt to resolve type variables in the result types or parameter types of methods. If you need concrete types for a specific type context, you will need to do the type substitution yourself.
   * **`.getTypeSignatureString()`** returns the type signature of the method (including any generic type parameters) as a raw internal Java type signature string, or null if there is no generic type signature.
   * **`.getTypeDescriptor()`** returns the type descriptor of the method (without generic type parameters) as a [`MethodTypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#methodtypesignature). Throws `IllegalArgumentException` if the classfile holds a malformed type descriptor, which javac never writes, and so does `.getTypeSignatureOrTypeDescriptor()` when it falls back to the type descriptor. `.toString()` then prints the raw descriptor after the method name, in place of the type parameters, the return type and the parameter list.
   * **`.getTypeDescriptorString()`** returns the type descriptor of the method (without any generic type parameters) as a raw internal Java type descriptor string.
-  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available, otherwise returns the type descriptor. This is usually the method you want.
+  * **`.getTypeSignatureOrTypeDescriptor()`** returns the type signature of the method, if available and well formed, otherwise returns the type descriptor. This is usually the method you want.
   * **`.getTypeSignatureOrTypeDescriptorString()`** returns the raw internal type signature string of the method, if available, otherwise returns the raw internal type descriptor string of the method.
   * **`.getTypeSignatureOrTypeDescriptor().getResultType()`** returns the result type for the method, as a [`TypeSignature`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typesignature).
   * **`.getTypeSignatureOrTypeDescriptor().getTypeParameters()`** returns the [type parameters of a generic method](https://docs.oracle.com/javase/tutorial/extra/generics/methods.html), as a `List` of [`TypeParameter`](https://github.com/classgraph/classgraph/wiki/TypeSignature-API#typeparameter) objects, or the empty list if the method is not generic. For example, for the method `<T> void doSomething()`, the type parameter is `T`.
@@ -65,7 +65,7 @@ Holds information about one method of a class. Obtained by calling `ClassInfo#ge
 Holds information about one parameter of a method. Obtained by calling `MethodInfo#getParameterInfo()`.
 
 * **Properties:**
-  * **`.getName()`** returns the method parameter name as a `String`.
+  * **`.getName()`** returns the method parameter name as a `String`, or null if the name is not known, as for a synthetic parameter.
     > 💡 Method parameter names are only available if you invoked `javac` with the `-parameters` switch. In Eclipse this setting is *Project Properties > Java Compiler > Store information about method parameters (usable via reflection)*.
   * **`.getMethodInfo()`** returns the [`MethodInfo`](#methodinfo) object for the method that declares this parameter.
   * **`.getIndex()`** returns the zero-based index of this parameter in the method's parameter list.
@@ -97,7 +97,7 @@ ClassGraph and the Java reflection API behave differently here:
   * `Class#getDeclaredMethods()` returns public and non-public methods for a class, but not its superclasses.
 
 * ClassGraph:
-  * `ClassInfo#getMethodInfo()` returns methods for a class and all its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
+  * `ClassInfo#getMethodInfo()` returns methods for a class and all its superclasses and interfaces. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
   * `ClassInfo#getDeclaredMethodInfo()` returns methods for a class but not its superclasses. Only public methods are returned unless `ClassGraph#ignoreMethodVisibility()` was called, then both public and non-public methods are returned.
 
 In the reflection API, one choice decides two things: `getMethods()` includes superclasses but only public methods, and `getDeclaredMethods()` includes non-public methods but not superclasses. To get the non-public methods of the superclasses, you have to walk up the class hierarchy and call `getDeclaredMethods()` on each class, and there is no call that returns only the public methods declared by the class itself.

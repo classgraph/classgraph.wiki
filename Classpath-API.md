@@ -184,6 +184,23 @@ String form = switch (entry) {
 };
 ```
 
+A `switch` with type patterns needs Java 21 or newer. On Java 17, test for each subclass with `instanceof` instead:
+
+```java
+String form;
+if (entry instanceof ClasspathEntry.OfFile f) {
+    form = "File " + f.getFile();
+} else if (entry instanceof ClasspathEntry.OfPath p) {
+    form = "Path in " + p.getPath().getFileSystem();
+} else if (entry instanceof ClasspathEntry.OfURL u) {
+    form = "URL served over " + u.getURL().getProtocol();
+} else if (entry instanceof ClasspathEntry.OfURI u) {
+    form = "URI " + u.getURI();
+} else {
+    form = "string";
+}
+```
+
 Two entries are equal if they were found in the same form, at the same location, from the same classloader, with the same package root prefixes and lib dir prefixes -- so the same jarfile named by a `File` in one classpath and by a `Path` in another gives two entries that are not equal. Within a single classpath the question does not arise: an element is listed once, at the first position it is reached at, whichever form it was named in there, since duplicates are recognized by location.
 
 ## ModulePathInfo

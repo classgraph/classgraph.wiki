@@ -94,12 +94,14 @@ public class TestReadingTypeArgs {
             MethodTypeSignature aType = aMethodInfo.getTypeSignatureOrTypeDescriptor();
             TypeSignature aResultType = aType.getResultType();
             ClassRefTypeSignature aResultTypeConcrete = (ClassRefTypeSignature) aResultType;
-            String aTypeBaseClassName = aResultTypeConcrete.getBaseClassName();
-            List<TypeArgument> aTypeArgs = aResultTypeConcrete.getTypeArguments();
+            String aTypeClassName = aResultTypeConcrete.getFullyQualifiedClassName();
+            // A is a nested class, so its type arguments belong to the last suffix, "A"
+            List<List<TypeArgument>> aSuffixTypeArgs = aResultTypeConcrete.getSuffixTypeArguments();
+            List<TypeArgument> aTypeArgs = aSuffixTypeArgs.get(aSuffixTypeArgs.size() - 1);
             TypeArgument aTypeArg0 = aTypeArgs.get(0);
             String aTypeArg0BaseClassName =
                     ((ClassRefTypeSignature) aTypeArg0.getTypeSignature()).getBaseClassName();
-            System.out.println("Method a() returns type " + aTypeBaseClassName
+            System.out.println("Method a() returns type " + aTypeClassName
                     + " with argument " + aTypeArg0BaseClassName);
         }
     }
@@ -187,7 +189,7 @@ If you are willing to load the classes, you can instead use the reflection API t
 A type signature for a generic class, returned by `ClassInfo#getTypeSignature()`.
 
 * **`.getTypeParameters()`** returns the type parameters of the class as a `List` of [`TypeParameter`](#typeparameter) objects.
-* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class.
+* **`.getSuperclassSignature()`** returns a [`ClassRefTypeSignature`](#classreftypesignature) for the superclass of this class, or null for `java.lang.Object`.
 * **`.getSuperinterfaceSignatures()`** returns a `List` of [`ClassRefTypeSignature`](#classreftypesignature) objects for the interfaces implemented by this class.
 
 ### `MethodTypeSignature`
@@ -247,9 +249,9 @@ A type signature for a `Class` reference.
 
 * **`.getBaseClassName()`** returns the base name of the referenced class (without suffixes or type arguments).
 * **`.getFullyQualifiedClassName()`** returns the fully-qualified name of the referenced class (with suffixes, but without type arguments).
-* **`.getTypeArguments()`** returns the type arguments of the class reference as a `List` of [`TypeArgument`](#typeargument) objects.
+* **`.getTypeArguments()`** returns the type arguments of the base class (not of any suffix) as a `List` of [`TypeArgument`](#typeargument) objects.
 * **`.getSuffixes()`** returns the class suffixes, which are the simple names of nested classes. A `'$'` that is not followed by a name is part of the name before it, so `Lp/Obj$;` (the class of a Scala `object`) has the base class name `p.Obj$` and no suffixes. After a `'.'`, which javac writes once an enclosing class has type arguments, a `'$'` is part of the name, so `Lp/Outer<TT;>.Inner$Name;` has the one suffix `Inner$Name`. A `'$'` at the start of a class name or of a package segment is part of that name, so `Lcom/foo/$AutoValue_Foo;` has the base class name `com.foo.$AutoValue_Foo` and no suffixes. Any other `'$'` is read as a separator, even where it is part of a class name, since only the classfile of the class itself can tell the two apart: Scala's `Lsc/$colon$colon;` has the base class name `sc.$colon` and the suffix `colon`, while `.getFullyQualifiedClassName()` is still `sc.$colon$colon`.
-* **`.getSuffixTypeArguments()`** returns the type arguments of the class reference as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
+* **`.getSuffixTypeArguments()`** returns the type arguments of the suffixes as a `List` of `List`s of [`TypeArgument`](#typeargument) objects, one list for each suffix.
 * **`.getSuffixTypeAnnotationInfo()`** returns a `List` of [`AnnotationInfoList`](https://github.com/classgraph/classgraph/wiki/AnnotationInfo-API#annotationinfolist) elements, one for each suffix, consisting of the type annotations of that suffix. The list for a suffix with no type annotations is empty, and the result is empty if there are no suffixes. Each list is sorted and unpacked as for `.getTypeAnnotationInfo()`, and the same `IllegalStateException` is thrown if `ClassGraph#enableAnnotationInfo()` was not called. The type annotations on the base class are returned by the superclass method `TypeSignature#getTypeAnnotationInfo()`.
 * **`.getClassInfo()`** returns the [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object for the referenced class, if the referenced class was encountered during scanning (causing a [`ClassInfo`](https://github.com/classgraph/classgraph/wiki/ClassInfo-API#classinfo) object to be created for it). Returns null if the referenced class was not encountered during scanning, e.g. if it is outside the accepted packages and the scan did not come across it -- call `.getFullyQualifiedClassName()` if you need the class name in that case.
 
@@ -269,7 +271,7 @@ A type signature for a type variable.
 A (possibly-wildcarded) generic type argument.
 
 * **`.getWildcard()`** returns a `Wildcard` enum value, which can be one of the values `NONE`, `ANY` (i.e. `?` in Java syntax), `EXTENDS` and `SUPER`.
-* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard.
+* **`.getTypeSignature()`** returns a [`ReferenceTypeSignature`](#referencetypesignature) for the type bounded by the wildcard, or null if the wildcard is `ANY`.
 
 ### `TypeParameter`
 
