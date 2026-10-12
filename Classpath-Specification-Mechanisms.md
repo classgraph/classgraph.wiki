@@ -17,6 +17,13 @@ ClassGraph handles the following classpath and module path specification mechani
   * The **[traditional Websphere](http://www-01.ibm.com/support/docview.wss?uid=swg27023549&aid=1)** classloader.
   * The **Websphere Liberty / Open Liberty** classloader, in both `war` and overlay mode.
   * The **Tomcat 8+ / Catalina** `WebappClassLoaderBaseHandler` classloader.
+    * From 4.8.198, the classpath holds only what the webapp classloader loads classes and resources
+      from: the webapp's `WEB-INF/classes` directory and the jarfiles in `WEB-INF/lib`. The rest of the
+      webapp, such as its static content, `index.jsp`, `WEB-INF/web.xml` and the rest of a packed WAR
+      file, is no longer scanned. In 4.x, read those files through the servlet API, for example with
+      `ServletContext#getResource(String)`. ClassGraph 5.x and 6.x can also read them directly from the
+      webapp's directory or WAR file, with `classgraph-vfs`; see
+      [Inside Tomcat, only what the webapp classloader loads from is scanned](https://github.com/classgraph/classgraph/wiki/Porting-ClassGraph-4.x-code-to-ClassGraph-6.x#inside-tomcat-only-what-the-webapp-classloader-loads-from-is-scanned).
   * The **TomEE** classloaders for servlets and JAX-RS endpoints (`TomEEWebappClassLoader` and `CxfContainerClassLoader`).
   * The **Ant** classloader.
   * The **Plexus ClassWorlds** `ClassRealm` classloader.
