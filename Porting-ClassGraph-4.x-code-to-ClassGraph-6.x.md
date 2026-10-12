@@ -2643,6 +2643,16 @@ library also registers a `cgvfs:` URL scheme, so `FileSystems#newFileSystem(URI,
 the same things by URI, and `Vfs#openModule(String)` opens a module by name rather than by
 `ModuleReference`.
 
+The filesystem view can also be wrapped: `vfs.open(root.asFileSystem().getPath("/"))` opens a
+directory backed by that view, and the resulting root can be wrapped again. The source filesystem
+is borrowed and must remain open while the wrapper is used; closing the wrapper does not close
+the source. Closing a borrowed `asFileSystem()` view closes the streams, channels and directory
+streams opened through that view, but leaves its root open, so a fresh view can be requested.
+`VfsPath#toUri()` identifies the view with a `cgvfs:` URI (`toCgvfsUri()` is an alias);
+`toStorageUri()` instead identifies the underlying storage. A borrowed view is not registered for
+provider lookup, so its URI alone does not reopen it: retain its `Path` or open a provider-owned
+filesystem when URI-to-path lookup is needed.
+
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
 use is reported, unless the `Vfs` was constructed with multi-release versioning disabled. Settings
