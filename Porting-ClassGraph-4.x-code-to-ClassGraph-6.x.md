@@ -1367,15 +1367,33 @@ traversal rather than at the end.) In the same way, `ClassInfo#getClassesWithFie
 field or method from an external or rejected superclass. The external superclass itself is returned
 only with `enableExternalClasses()`. For an annotated non-private member of an interface, such as a
 default method or a field, these methods now also return the classes that implement the interface,
-their subclasses, and the interface's subinterfaces, since all of them inherit the member; 4.x
-returned only the interface. A static method of an interface is not inherited, so it adds no other
-class.
+their subclasses, and the interface's subinterfaces, provided the member is actually inherited;
+4.x returned only the interface. A static method of an interface is not inherited, so it adds no
+other class.
+
+**Member queries now agree on inheritance.** The forward queries (`getMethodInfo()`, `getFieldInfo()`,
+`hasMethod()`, `hasField()` and the corresponding annotation predicates) exclude private ancestor
+members and static interface methods, even with `ignoreMethodVisibility()` or `ignoreFieldVisibility()`.
+Those options expose declarations; they do not make a private declaration inheritable. A
+package-private member is inherited only while the entire superclass path stays in its declaring
+package; returning to that package after crossing a package boundary does not restore inheritance.
+An overriding method or hiding field also prevents an ancestor's member annotation from causing
+the subclass to appear in a reverse member-annotation query. Constructors remain declarations of
+their own class, never inherited. Use the declaring class's `getDeclared...` queries when the
+ancestor declaration itself is what you need. These corrections apply to 5.x and 6.x; the released
+4.x branch retains its existing member-query behavior.
 
 When a class that scanning is extended to has more than one classfile, 6.x reads the copy the JVM
 would load: the copy in the module that contains the class's package, if there is one, and otherwise
 the first copy in classpath order. 4.x read the copy in the same classpath element as the class that
 referred to it, when there was one, so the superinterfaces and annotations reported for a shadowed
 class could differ from those of the class that is loaded, and could change from one run to the next.
+
+This lookup order describes one class namespace. ClassGraph keys its graph by fully qualified class
+name, not by the JVM's `(defining classloader, name)` identity. If independent classloaders or sibling
+module layers define different classes with the same name, scan those namespaces separately. A
+combined scan retains one first-wins graph node per name, not one node per classloader or module
+layer.
 
 Relatedly, **external classes are no longer listed as members of their package or module.**
 `PackageInfo#getClassInfo()`, `PackageInfo#getClassInfoRecursive()` and `ModuleInfo#getClassInfo()`
