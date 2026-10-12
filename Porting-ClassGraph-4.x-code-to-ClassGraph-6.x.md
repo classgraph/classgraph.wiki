@@ -376,10 +376,17 @@ so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unkno
 
 `setWorkerTimeout` sets how long the scan waits for a worker thread to finish before throwing
 `ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
-a timeout of zero or less waits indefinitely. The time counts from when a unit of work (opening or
-scanning a classpath element, or scanning a classfile) last finished, so a slow scan that is still
-making progress is not stopped; set a longer timeout if a single classpath element can take longer
-than that to open or scan. The argument type changed: 4.x has to spell the timeout as a `long` and a
+a timeout of zero or less waits indefinitely. In 4.8.197 the time counted from when a unit of work
+(opening or scanning a classpath element, or scanning a classfile) last finished, so a single large
+jarfile downloaded from a slow server could make the scan fail while it was still downloading. In
+6.x the time counts only time in which no thread of the scan made progress, where progress is a unit
+of work finishing, bytes arriving while a jarfile is downloaded, bytes read while a deflated nested
+jarfile is inflated, bytes written while either is spilled to a temporary file, or an entry listed in
+a directory classpath element. A pause of the whole JVM, for example at a breakpoint that suspends
+all threads, counts as at most one tenth of the timeout or one second, whichever is shorter. Fixed in
+4.x as well, from the release after 4.8.197. The timeout messages of 6.x also say so: "Timed out
+after ...ms with no progress, waiting for ..."; those of 4.x keep their wording. The argument type
+changed: 4.x has to spell the timeout as a `long` and a
 `TimeUnit`, because the public API of 4.x is compiled for Java 7 and `java.time` is Java 8. 6.x
 requires Java 25, so it takes a `Duration` directly: `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes
 `setWorkerTimeout(Duration.ofMinutes(5))`.
@@ -389,7 +396,7 @@ a worker thread that never finished could still hang the scan. 6.x applies it th
 4.x as well, from the release after 4.8.197.
 
 In 6.x the timeout also limits how long a thread waits for another thread that is already opening
-the same classpath element, jarfile or directory, counted from when the wait starts. Up to 4.8.197
+the same classpath element, jarfile or directory, counting only time with no progress. Up to 4.8.197
 that wait had no limit, so a worker thread stuck opening a jarfile, for example one served very slowly
 over the network, could hang the scan whatever the timeout. Now the scan fails with
 `ClassGraphException` instead. Fixed in 4.x as well, from the release after 4.8.197, for the wait for
@@ -1587,15 +1594,20 @@ had drifted from the corresponding JDK method:
   `class Range<T> extends java.lang.Record`, because the branch that renders a class with a generic
   signature did not know about records; it now renders as `record Range<T>(T lo, T hi)`, matching
   what a record without type parameters always rendered as.
+* **A record with no components renders with `()`**, as it is written in Java source:
+  `record com.xyz.Empty()`. 4.x left the component list out, as it does when the components are not
+  known. This holds whether or not `enableFieldInfo()` was called, since the names of the components
+  are read from the record's `Record` attribute, not from its fields.
 * **A static field of a record is not listed as a record component.** Only the instance fields are
   components. A static field used to be rendered as a trailing component, complete with its constant
   initializer: `record Config(String name, int port, int DEFAULT_PORT = 8080)`.
 * **`ClassInfo#toString()` no longer throws for a record when `enableFieldInfo()` was not called.**
-  The record components are read from the field info, so if there is none, the component list is left
-  out and the record renders as `record com.xyz.Range`.
+  The types of the record components are read from the field info, so if there is none, the component
+  list of a record that has components is left out, and the record renders as `record com.xyz.Range`.
 
   Those last two are fixed in 4.x as well, from the release after 4.8.194, so they are only a
-  difference if you are coming from an older 4.x. The generic-record change above is 6.x only.
+  difference if you are coming from an older 4.x. The generic-record and empty-record changes above
+  are 6.x only.
 
 ### An annotation reachable more than one way is reported from the most direct way
 
@@ -2129,9 +2141,10 @@ single classloader, or under parent-first delegation, nothing changes.
 
   The one order that is meaningful is preserved: `ClassInfo#getEnumConstants()` still lists an enum's
   constants in declaration order, which is their ordinal order, since nothing else in the API records
-  it. The components of a `record` are a similar case, but they are recoverable without relying on
-  field order: read the parameters of the canonical constructor, from
-  `ClassInfo#getDeclaredConstructorInfo()`, which are in component order.
+  it. The components of a `record` are a similar case: `ClassInfo#toString()` renders them in
+  declaration order, which it reads from the record's `Record` attribute, and code can read them in
+  that order as the parameters of the canonical constructor, from
+  `ClassInfo#getDeclaredConstructorInfo()`.
 * **Every map the API returns now has a defined iteration order.** In 4.x, `asMap()` on
   `ResourceList`, `MethodInfoList` and the other mappable lists returned a `HashMap`, and
   `ScanResult#getAllClassesAsMap()`, `#getAllResourcesAsMap()`, `#getClassDependencyMap()` and
@@ -2240,11 +2253,12 @@ single classloader, or under parent-first delegation, nothing changes.
   allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
   by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
   arrives. Fixed in 4.x as well, from the release after 4.8.195.
-* **Deflated nested jarfiles may inflate to at most 100 times the length of their toplevel jarfile.**
-  4.x inflated a nested jarfile of any declared length, so a small crafted jarfile could fill the heap
-  or the disk. Now all the deflated jarfiles nested within one toplevel jarfile, at any depth, may hold
-  at most 100 times its length inflated at one time, and opening one beyond that throws `IOException`,
-  which skips that classpath element. Fixed in 4.x as well, from the release after 4.8.197.
+* **Deflated nested jarfiles may inflate to at most 100 times the length of their toplevel jarfile,
+  or 256MB if that is more.** 4.x inflated a nested jarfile of any declared length, so a small crafted
+  jarfile could fill the heap or the disk. Now all the deflated jarfiles nested within one toplevel
+  jarfile, at any depth, may hold at most the larger of 100 times its length and 256MB inflated at one
+  time, and opening one beyond that throws `IOException`, which skips that classpath element. Fixed in
+  4.x as well, from the release after 4.8.197.
 * **`maxBufferedJarRAMSize` is capped at the largest array the JVM can allocate, and may not be
   negative.** In 4.x, `setMaxBufferedJarRAMSize(Integer.MAX_VALUE)`, meant as "never spill to disk",
   let the buffer for a deflated nested jar or a downloaded jar grow past that size, so a jar of more
@@ -2914,10 +2928,10 @@ libraries:
   `ClasspathOrder#claimOncePerScan(String)`, which lets a handler do a piece of work only once per
   scan, however many of its classloaders it is given.
 
-Nothing in the documented public API refers to the internal packages. Two `Vfs` members do, a
-constructor that takes an `InterruptionChecker` and `inflaterRecycler()`, but they are left out of the
-Javadoc and are there only for ClassGraph's own libraries. So the moves only affect code that
-reached into ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were
+Nothing in the documented public API refers to the internal packages. Three `Vfs` members do, a
+constructor that takes an `InterruptionChecker`, `interruptionChecker()` and `inflaterRecycler()`, but
+they are left out of the Javadoc and are there only for ClassGraph's own libraries. So the moves only
+affect code that reached into ClassGraph's internals, and OSGi or JPMS configuration that names them. If you were
 depending on an internal class, say so in an
 [issue](https://github.com/classgraph/classgraph/issues), since it usually means something is missing
 from the public API.
