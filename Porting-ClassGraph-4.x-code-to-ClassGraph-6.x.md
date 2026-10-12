@@ -384,7 +384,7 @@ of work finishing, bytes arriving while a jarfile is downloaded, bytes read whil
 jarfile is inflated, bytes written while either is spilled to a temporary file, or an entry listed in
 a directory classpath element. A pause of the whole JVM, for example at a breakpoint that suspends
 all threads, counts as at most one tenth of the timeout or one second, whichever is shorter. Fixed in
-4.x as well, from the release after 4.8.197. The timeout messages of 6.x also say so: "Timed out
+4.x as well, from 4.8.198. The timeout messages of 6.x also say so: "Timed out
 after ...ms with no progress, waiting for ..."; those of 4.x keep their wording. The argument type
 changed: 4.x has to spell the timeout as a `long` and a
 `TimeUnit`, because the public API of 4.x is compiled for Java 7 and `java.time` is Java 8. 6.x
@@ -393,13 +393,13 @@ requires Java 25, so it takes a `Duration` directly: `setWorkerTimeout(5, TimeUn
 
 Up to 4.8.197, the timeout did not apply while the calling thread waited for the worker threads, so
 a worker thread that never finished could still hang the scan. 6.x applies it there too. Fixed in
-4.x as well, from the release after 4.8.197.
+4.x as well, from 4.8.198.
 
 In 6.x the timeout also limits how long a thread waits for another thread that is already opening
 the same classpath element, jarfile or directory, counting only time with no progress. Up to 4.8.197
 that wait had no limit, so a worker thread stuck opening a jarfile, for example one served very slowly
 over the network, could hang the scan whatever the timeout. Now the scan fails with
-`ClassGraphException` instead. Fixed in 4.x as well, from the release after 4.8.197, for the wait for
+`ClassGraphException` instead. Fixed in 4.x as well, from 4.8.198, for the wait for
 a classpath element or a jarfile. A `Vfs` used on its own takes this limit from
 `VfsSpec#setOpenWaitTimeout(Duration)` (read back with `getOpenWaitTimeout()`), whose default,
 `Duration.ZERO`, waits indefinitely.
@@ -1384,7 +1384,7 @@ would load: the copy in the module that contains the class's package, if there i
 the first copy in classpath order. 4.x read the copy in the same classpath element as the class that
 referred to it, when there was one, so the superinterfaces and annotations reported for a shadowed
 class could differ from those of the class that is loaded, and could change from one run to the next.
-Fixed in 4.x as well, from the release after 4.8.197.
+Fixed in 4.x as well, from 4.8.198.
 
 Relatedly, **external classes are no longer listed as members of their package or module.**
 `PackageInfo#getClassInfo()`, `PackageInfo#getClassInfoRecursive()` and `ModuleInfo#getClassInfo()`
@@ -1570,7 +1570,7 @@ had drifted from the corresponding JDK method:
   characters, `\n` and `\r`.
 * **A field's constant initializer value is rendered the same way**, in `FieldInfo#toString()`,
   apart from a `byte`, which is rendered as a plain number. 4.x already put strings and characters in
-  quotes, and from the release after 4.8.195 it also rendered a `long` with `L`, a `float` with `f`,
+  quotes, and from 4.8.196 it also rendered a `long` with `L`, a `float` with `f`,
   and NaN and the infinities as `Float.NaN`, `Double.POSITIVE_INFINITY` and so on, so coming from
   those releases the only change for a field is that strings and characters are now escaped as the
   JDK escapes them, where 4.x escaped only the backslash and the quote character.
@@ -1605,7 +1605,7 @@ had drifted from the corresponding JDK method:
   The types of the record components are read from the field info, so if there is none, the component
   list of a record that has components is left out, and the record renders as `record com.xyz.Range`.
 
-  Those last two are fixed in 4.x as well, from the release after 4.8.194, so they are only a
+  Those last two are fixed in 4.x as well, from 4.8.195, so they are only a
   difference if you are coming from an older 4.x. The generic-record and empty-record changes above
   are 6.x only.
 
@@ -1876,7 +1876,7 @@ against its immediate caller.
 
 This is fixed in 4.x as well, as of 4.8.194, so it is only a difference if you are coming from an
 older 4.x. (4.8.194 and 4.8.195 could still move an unrelated classloader ahead of the thread context
-classloader; that is fixed from the release after 4.8.195.)
+classloader; that is fixed from 4.8.196.)
 
 **What this changes for you:** if the same class or resource is present in more than one classpath
 element, and those elements come from a parent-last classloader and its parent, the copy that is
@@ -1930,7 +1930,7 @@ single classloader, or under parent-first delegation, nothing changes.
   that redirected from `http` to `https` failed with "Got response code 301". 6.x follows an `http`
   or `https` redirect itself, up to 20 times. It refuses a redirect to any other scheme, from `https`
   to `http`, or to a denied scheme, so allowing `http` alone does not let a server redirect the
-  download to `https`. Fixed in 4.x as well, from the release after 4.8.195, where the redirect's
+  download to `https`. Fixed in 4.x as well, from 4.8.196, where the redirect's
   scheme has to have been enabled with `enableURLScheme`.
 * **`acceptModules()` narrows what is scanned; it does not enable the scanning of modules.**
   `acceptModules("jdk.compiler")` on its own still finds nothing. Pair it with
@@ -2020,7 +2020,7 @@ single classloader, or under parent-first delegation, nothing changes.
   the wrong kind, the annotation attribute that holds it is logged and skipped, along with the other
   annotations in that attribute, and the class is kept; for the second, 4.x read the entry's bytes
   as the number. The
-  illegal class names are handled in 4.x as well, from the release after 4.8.197, except that 4.x
+  illegal class names are handled in 4.x as well, from 4.8.198, except that 4.x
   skips the whole classfile when an annotation type name is illegal.
 * **An annotation that holds a malformed class reference no longer breaks its class.** A bytecode
   generator can write a `Class` value that is not a type descriptor, such as `java/lang/String`.
@@ -2041,7 +2041,7 @@ single classloader, or under parent-first delegation, nothing changes.
   scanned, as in 4.x. A classfile whose file name has a `.` before `.class`, such as `x.Y.class`, is
   listed as a resource but is not scanned as a class, since the JVM cannot load a class from that
   path. 4.8.197 scanned it as the class `x.Y`, and failed the whole scan when `x/Y.class` was on the
-  classpath too. Fixed in 4.x as well, from the release after 4.8.197.
+  classpath too. Fixed in 4.x as well, from 4.8.198.
 * **`ModuleInfo#getPackageInfo()` is now unmodifiable for a module with no packages too.** It used to
   return a fresh modifiable empty list in that one case, and an unmodifiable one otherwise. Adding to
   the returned list never affected the scan result, so the only change is that it now throws
@@ -2116,7 +2116,7 @@ single classloader, or under parent-first delegation, nothing changes.
 * **An exception thrown by a classloader handler no longer fails the scan.** If a handler throws a
   `RuntimeException` or a `LinkageError`, the exception is logged and the handler is skipped for that
   classloader, keeping any classpath entries it added before it threw. In 4.x the scan failed with
-  `ClassGraphException`. Fixed in 4.x as well, from the release after 4.8.197.
+  `ClassGraphException`. Fixed in 4.x as well, from 4.8.198.
 * **Inside Equinox, a relative `reference:file:` bundle location is resolved against the install
   area**, as Equinox resolves it, rather than against the current directory, so a bundle is found
   when the JVM was not started in the install directory.
@@ -2205,7 +2205,7 @@ single classloader, or under parent-first delegation, nothing changes.
   path may be surrounded by spaces, may be quoted, and may be followed by parameters such as
   `selection-filter`. 4.x split the entry on commas and used each part as it was, so
   `Bundle-ClassPath: ., inner.jar` looked for `" inner.jar"`, and a quoted path or a path with a
-  parameter named nothing. Both are fixed in 4.x as well, from the release after 4.8.195. 6.x also
+  parameter named nothing. Both are fixed in 4.x as well, from 4.8.196. 6.x also
   follows the JVM's rules for which `Class-Path` entries are followed: entries are separated by any
   whitespace, not only spaces; a jarfile of the filesystem follows a URL entry only if it is a `file:`
   URL; a nested jarfile or a jarfile fetched from a URL follows no URL entry; and a jarfile fetched
@@ -2248,17 +2248,17 @@ single classloader, or under parent-first delegation, nothing changes.
   versioned entry by its version number written without leading zeros, so it never reads
   `META-INF/versions/09/`. 4.x read `09` as version 9, and since `09` sorts before `9`, an entry there
   could hide the entry of the same name in `META-INF/versions/9/`. Such an entry is now an ordinary
-  resource, as it is to the JVM. Fixed in 4.x as well, from the release after 4.8.195.
+  resource, as it is to the JVM. Fixed in 4.x as well, from 4.8.196.
 * **Reading a nested jarfile into memory no longer allocates its whole declared length up front.** 4.x
   allocated a buffer as large as the zip entry's declared length, up to `maxBufferedJarRAMSize` (64MB
   by default), before reading anything. The first buffer is now at most 16MB, and it grows as data
-  arrives. Fixed in 4.x as well, from the release after 4.8.195.
+  arrives. Fixed in 4.x as well, from 4.8.196.
 * **Deflated nested jarfiles may inflate to at most 100 times the length of their toplevel jarfile,
   or 256MB if that is more.** 4.x inflated a nested jarfile of any declared length, so a small crafted
   jarfile could fill the heap or the disk. Now all the deflated jarfiles nested within one toplevel
   jarfile, at any depth, may hold at most the larger of 100 times its length and 256MB inflated at one
   time, and opening one beyond that throws `IOException`, which skips that classpath element. Fixed in
-  4.x as well, from the release after 4.8.197.
+  4.x as well, from 4.8.198.
 * **`maxBufferedJarRAMSize` is capped at the largest array the JVM can allocate, and may not be
   negative.** In 4.x, `setMaxBufferedJarRAMSize(Integer.MAX_VALUE)`, meant as "never spill to disk",
   let the buffer for a deflated nested jar or a downloaded jar grow past that size, so a jar of more
@@ -2270,7 +2270,7 @@ single classloader, or under parent-first delegation, nothing changes.
   every classloader, reads the last of two same-named entries in a jarfile's central directory, but
   4.x reported the first as the resource, and opened the first when that entry was a nested jarfile.
   Now the earlier entry is ignored, so ClassGraph sees the same entry the JVM loads. Fixed in 4.x as
-  well, from the release after 4.8.195. In 6.x, an entry stored under exactly the name also wins over
+  well, from 4.8.196. In 6.x, an entry stored under exactly the name also wins over
   one whose name only becomes the same once normalized (e.g. `./a.txt`) or taken from its Unicode path
   extra field, wherever the two are in the central directory, since `JarFile` never finds the second
   under that name; 4.x treats those as the same name, and keeps the last. For the same reason, 6.x
@@ -2286,27 +2286,25 @@ single classloader, or under parent-first delegation, nothing changes.
   jarfile when the nested jarfile was stored in it, but null, or a temporary file, when it was deflated.
   They now return the outermost jarfile either way, and `ScanResult#getClasspathFiles()` and
   `ClassGraph#getClasspathFiles()` list that jarfile once, however many jarfiles are nested within it.
-  Fixed in 4.x as well, from the release after 4.8.195.
+  Fixed in 4.x as well, from 4.8.196.
 * **A local class is no longer reported as an anonymous inner class.** 4.x returned true from
   `ClassInfo#isAnonymousInnerClass()` for a named class declared in a method, constructor or
   initializer. Its 6.x name, `ClassInfo#isAnonymousClass()`, returns true only for an anonymous class,
   as `Class#isAnonymousClass()` does, and the new `ClassInfo#isLocalClass()` returns true for a local
-  class. Fixed in 4.x as well, from the release after 4.8.195 (4.x has no `isLocalClass()`).
+  class. Fixed in 4.x as well, from 4.8.196 (4.x has no `isLocalClass()`).
 * **A local record, enum or interface is reported as static.** These are implicitly static, but
   `ClassInfo#isStatic()` returned false for them, because the `ACC_STATIC` flag is only in the class's
-  own `InnerClasses` entry, which 4.x ignored for a local class. Fixed in 4.x as well, from the release
-  after 4.8.195.
+  own `InnerClasses` entry, which 4.x ignored for a local class. Fixed in 4.x as well, from 4.8.196.
 * **A type annotation on a constructor parameter of a local or anonymous class declared in a static
   method is attached to the right parameter.** 4.x assumed that the constructor of any non-static
   nested class has a leading enclosing-instance parameter, but a local or anonymous class declared in a
   static context has none, so a type annotation on its first parameter was dropped, or attached to the
-  wrong parameter. Fixed in 4.x as well, from the release after 4.8.195.
+  wrong parameter. Fixed in 4.x as well, from 4.8.196.
 * **`ClassInfo#getFullyQualifiedDefiningMethodName()` returns null for a class declared in an
   initializer.** 4.x returned `"Outer.<clinit>"` for an anonymous or local class declared in any
   initializer, including an instance initializer block or an instance field initializer, which javac
   compiles into the constructors. The classfile does not say which initializer the class is declared
-  in, so null is now returned, as `Class#getEnclosingMethod()` does. Fixed in 4.x as well, from the
-  release after 4.8.195.
+  in, so null is now returned, as `Class#getEnclosingMethod()` does. Fixed in 4.x as well, from 4.8.196.
 * **A `'$'` with no name after it no longer turns a class reference into one name.** When a `'$'` in a
   class reference was not followed by a name, as in `"$$"` or a name ending in `'$'`, 4.x took the
   whole reference as one class name with no suffixes, type arguments and `'.'` separators included. So
@@ -2316,14 +2314,13 @@ single classloader, or under parent-first delegation, nothing changes.
   `T` and the suffix `"Inner$"`, and its fully-qualified class name is `"p.Outer$Inner$"`. For
   `Lp/A$$B;` the fully-qualified class name is still `"p.A$$B"`, but `getBaseClassName()` now returns
   `"p.A$"` and `getSuffixes()` returns `["B"]`. A `'.'` with no name after it is now a parse error.
-  Fixed in 4.x as well, from the release after 4.8.195.
+  Fixed in 4.x as well, from 4.8.196.
 * **A `'$'` after a `'.'` in a class reference is part of the nested class name.** javac writes a `'.'`
   before a nested class once an enclosing class has type arguments, and the whole simple name of the
   nested class follows it. 4.x split that name at each `'$'`, so for `Lp/Outer<TT;>.Inner$Name;`
   `ClassRefTypeSignature#getSuffixes()` returned `["Inner", "Name"]`, and a type annotation on
   `Inner$Name` was attached to a class named `Name`. Now the suffix is `"Inner$Name"`. The
-  fully-qualified class name, `"p.Outer$Inner$Name"`, is unchanged. Fixed in 4.x as well, from the
-  release after 4.8.195.
+  fully-qualified class name, `"p.Outer$Inner$Name"`, is unchanged. Fixed in 4.x as well, from 4.8.196.
 * **`getSimpleName()` keeps a `'$'` that does not separate two names.** `ClassInfo#getSimpleName()`
   returns everything after the last `.`, or after the last `$` that separates an enclosing class name
   from a nested class name. A `$` at the end of the name and `$` characters at the start of the name
@@ -2342,7 +2339,7 @@ single classloader, or under parent-first delegation, nothing changes.
   variable used in an inner class, such as `T` in `class Outer<T> { class Inner { T t; } }`, used to
   resolve to an unbounded `TypeParameter` named `T`, because only the class it is used in was
   searched. Now the classes that an inner class is nested in are searched too, innermost first. Fixed
-  in 4.x as well, from the release after 4.8.195.
+  in 4.x as well, from 4.8.196.
 * **`TypeSignature#resolveTypeVariables()` handles arrays, type annotations and raw supertypes.** An
   array type substituted for the element type of an array type adds its dimensions, so `E[]` with
   `E := String[]` resolves to `String[][]`, with two dimensions and the element type `String`; 4.x
@@ -2359,17 +2356,16 @@ single classloader, or under parent-first delegation, nothing changes.
 * **A type variable declared by a method no longer equals one declared by the class.** In
   `class C<T> { <T> void m(T t) {} }`, the `T` of `m`'s parameter used to equal the `T` of a field of
   type `T`, since only the name and the class were compared. Now the two are not equal. Fixed in 4.x
-  as well, from the release after 4.8.195.
+  as well, from 4.8.196.
 * **`ClassTypeSignature#equals()` and `#hashCode()` include the class name and the `throws`
   signatures.** Before, two different classes with the same type parameters, superclass and
   interfaces had equal signatures, so a `Set` or `Map` keyed on them could merge them. Fixed in 4.x
-  as well, from the release after 4.8.195.
+  as well, from 4.8.196.
 * **`AnnotationParameterValue#equals` and `#hashCode` agree with `#compareTo`.** Array values are
   compared element by element, and an array held as `Object[]` equals the `int[]` (or other primitive
   or `String[]` array) holding the same values. This happens for an empty array, which stays
   `Object[]` when the annotation class was not scanned, since its element type cannot then be known.
-  `compareTo` already treated the two as equal, but `equals` did not. Fixed in 4.x as well, from the
-  release after 4.8.195.
+  `compareTo` already treated the two as equal, but `equals` did not. Fixed in 4.x as well, from 4.8.196.
 * **`AnnotationInfo#equals()` and `#hashCode()` count default parameter values**, as
   `Annotation#equals()` does: `@A` and `@A(x = 5)`, where 5 is the default, are equal and have equal
   hash codes. Default values are known only if the annotation class was scanned.
@@ -2385,7 +2381,7 @@ single classloader, or under parent-first delegation, nothing changes.
   `Object[]`.** This happens when the annotation class was changed after the annotated class was
   compiled. 4.x threw `IllegalArgumentException` or `NullPointerException` when the value was read,
   and the whole scan failed when the annotation was a container or `@Repeatable`. Fixed in 4.x as
-  well, from the release after 4.8.197, except that 4.x does not widen `int` values to `long`.
+  well, from 4.8.198, except that 4.x does not widen `int` values to `long`.
 * **Annotation default values that refer to each other no longer overflow the stack.** If an
   element of `@A` has the default value `@B`, and an element of a later version of `@B` has the
   default value `@A`, the JVM still loads both classes. In 4.x, `toString()` of `@A`, which includes
@@ -2411,7 +2407,7 @@ single classloader, or under parent-first delegation, nothing changes.
   signature with more dimensions now fails to parse (the type signature getters throw
   `IllegalArgumentException`), and a classfile whose constant pool names a class with more than 255
   array dimensions is skipped as malformed. 4.8.197 could fail the whole scan with
-  `StackOverflowError` on such a type. Fixed in 4.x as well, from the release after 4.8.197.
+  `StackOverflowError` on such a type. Fixed in 4.x as well, from 4.8.198.
 * **A deep class hierarchy no longer overflows the stack.** `hasMethod()`, `hasField()`,
   `getMethodInfo()`, `getFieldInfo()` and the queries that search inherited annotated members
   recursed once per level of the hierarchy in 4.x, so a chain of a few thousand classes or
@@ -2443,14 +2439,14 @@ single classloader, or under parent-first delegation, nothing changes.
   `ScanResult#getResourcesWithPath(String)`, is always an ordinary character.** 4.x sometimes read it
   as a nested jarfile separator, depending on which files existed on the host, so an entry
   `ab:c!d/./e.txt` could be reported as `ab:c!/d/e.txt`; it is now always reported as
-  `ab:c!d/e.txt`. Fixed in 4.x as well, from the release after 4.8.197.
+  `ab:c!d/e.txt`. Fixed in 4.x as well, from 4.8.198.
 * **Running out of memory or stack while opening a classpath element fails the scan.** If the JVM
   throws an `OutOfMemoryError` or a `StackOverflowError` while a classpath element is being opened,
   `scan()` now throws that error. 4.x caught it, skipped the classpath element, and went on with a
   scan that was missing it. The same now holds when such an error is thrown while a classloader's
   classpath is read by reflection, for example from a call to its `getURLs()` method: 4.x took the
   classloader to have no classpath and returned a scan result without those entries. The first case is
-  fixed in 4.x as well, from the release after 4.8.197; the second is fixed only in 6.x.
+  fixed in 4.x as well, from 4.8.198; the second is fixed only in 6.x.
 * **A symbolic link to a directory no longer hides the directory it links to.** When scanning a
   directory, 4.x skipped any directory it had already scanned by another path, so a link that sorted
   before its target hid the target's classes, which were then reported only under the link's path.
