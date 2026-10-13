@@ -16,6 +16,12 @@
 ClassGraph 6.x does not maintain source or binary compatibility with ClassGraph 4.x. This page is a
 complete, step-by-step guide to porting a project from the 4.x API to the 6.x API.
 
+Where this guide says what 4.x did, it describes the 4.x releases before 4.8.190. Releases 4.8.190
+to 4.8.198 already include some of the 6.x changes listed here, so some items will not apply to you
+if you are on one of those. Those releases also fixed many crashes, resource leaks and hangs, which
+6.x fixes too and which this guide does not list one by one; see the
+[release notes for 4.8.190 to 4.8.198](https://github.com/classgraph/classgraph/releases).
+
 Most of the work is mechanical renaming, and the compiler finds nearly all of it for you. The part
 that needs attention is [Step 8](#step-8-review-the-changes-that-compile-but-behave-differently):
 a small number of changes leave your code compiling, but make it behave differently.
@@ -373,6 +379,9 @@ implicitly static, so it is a local class but not an inner class.
 
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
+`getClasspathContentsLastModifiedMillis()` reads the current timestamp of each file, as its
+documentation says. 4.x before 4.8.191 returned the timestamps recorded during the scan, so the value
+never changed, however the files changed.
 
 **A scan that stops making progress now fails after one minute.** 4.x had no worker timeout: a
 worker thread that never finished, for example one stuck reading a jarfile from a server that stopped
@@ -1524,6 +1533,15 @@ involved. **Search for:** `catch (IllegalArgumentException` anywhere near a Clas
   `IllegalArgumentException` from the other two; test `ClassInfo#getResource() != null` first to
   avoid the exception); and `TypeVariableSignature#resolve()` when the
   declaring class was not found during the scan.
+
+  The "Please call" guards now throw even when there is nothing to test. 4.x returned
+  an empty result from these methods for a class with no methods or fields, a method with no
+  parameters, a scan with no classes, or a call with no annotation names, and threw only otherwise:
+  `ClassInfo#getMethodInfoWithAnnotation()`, `#getDeclaredMethodInfoWithAnnotation()`,
+  `#getFieldInfoWithAnnotation()` and `#getDeclaredFieldInfoWithAnnotation()`,
+  `MethodInfo#hasParameterAnnotation()`, `ScanResult#getClassDependencyMap()` and
+  `#getReverseClassDependencyMap()`, and `ScanResult#getClassesWithAllAnnotations()` and
+  `#getClassesWithAnyAnnotation()` called with no arguments.
 * **`UnsupportedOperationException`** when the receiver does not support the operation at all: every
   mutating method of an unmodifiable `InfoList`.
 
@@ -1606,6 +1624,15 @@ had drifted from the corresponding JDK method:
 * **`ClassInfo#toString()` no longer throws for a record when `enableFieldInfo()` was not called.**
   The types of the record components are read from the field info, so if there is none, the component
   list of a record that has components is left out, and the record renders as `record com.xyz.Range`.
+* **A class in an `extends` or `implements` clause is rendered by name only.** `ClassInfo#toString()`
+  used to render each supertype with its own modifiers, class type and supertypes, producing output
+  such as `public static class Child extends public abstract static Parent extends java.lang.Exception
+  implements public abstract static Marker`. It now renders `public static class Child extends Parent
+  implements Marker`, as Java source does.
+* **`toStringWithSimpleNames()` keeps what simple names should not change.** `List<? extends Object>`
+  is rendered as `List<?>`, as `toString()` renders it; a type variable whose name contains a `$`,
+  such as `T$X`, keeps its whole name, where 4.x cut it to `X`; and the components of a record are
+  rendered with simple names, where 4.x used fully qualified names for them.
 
 ### An annotation reachable more than one way is reported from the most direct way
 
@@ -2554,6 +2581,172 @@ null, so open the path of the WAR file instead.
   `IllegalStateException`, since the `ScanResult` it came from is closed. If your code relied on the
   list being empty after `close()`, for example as a sign that the scan result had been closed, test
   `ScanResult#isClosed()` instead.
+* **Classpath entry paths are resolved as the JVM resolves them.** Each of these changes which
+  directory or jarfile an entry names, or whether it is found at all:
+  * A `..` segment is resolved by the filesystem, not removed as text. Given the symbolic link
+    `link -> real/other`, the entry `link/../classes` names `real/classes`, as it does for the JVM's
+    own classloader; 4.x resolved it to `classes` beside the link.
+  * An empty classpath entry names nothing. 4.x resolved it against the current directory, and so
+    scanned the whole directory tree below it. The entry `/` names the root directory, and on Windows
+    `C:\` names the root of drive C; 4.x resolved both against the current directory.
+  * Off Windows, an entry such as `C:/a/b` is a relative path, not a URL with the scheme `C:`. A URL
+    scheme has at least two characters, and may contain digits, so `s3:` and `vfs2:` are recognized as
+    schemes, which 4.x did not do.
+  * `file://localhost/tmp/a` names `/tmp/a`, since `localhost` means the local machine (RFC 8089);
+    4.x looked for `/localhost/tmp/a`. On Windows it names the UNC path `//localhost/tmp/a`, as
+    `Path.of(URI)` does there.
+  * A URL with an empty authority keeps the slash that begins its path: `custom:///a/b` is no longer
+    turned into `custom://a/b`, which names `a` as the host. A classpath element with a custom scheme
+    is reported under that scheme, where 4.x reported `custom:/dir/x.jar` as
+    `file:custom%3a/dir/x.jar`.
+  * An entry whose path a URI cannot hold, such as a path with a space in it or any Windows path with a
+    backslash, is no longer dropped when a package root is stripped from it.
+* **A resource below a package root within a jarfile has a URI that resolves.** For the classpath
+  entry `app.jar!/BOOT-INF/classes`, `Resource#getURI()` returned
+  `jar:file:/.../app.jar!/BOOT-INF/classes!/hello/Hello.class`, with a second `!/` although there is
+  only one jarfile. A package root is a directory within the jarfile, so the resource is now separated
+  from it by `/`.
+* **The same file reached by two different paths is scanned once.** A jarfile reached through a
+  symbolic link and by its real path, by two names that differ only in case on a filesystem that
+  ignores case (as the module path and the classpath often do on macOS and Windows), or by a URL whose
+  scheme is written in a different case (`S3://` and `s3://`), is one classpath element. 4.x scanned
+  it twice and reported its resources twice.
+* **A Spring Boot 3.2 or later executable jar is scanned.** Since 3.2, Spring Boot's classloader names
+  the entries of an executable jar with its own `nested:` URL scheme, as in
+  `jar:nested:/path/to/app.jar/!BOOT-INF/lib/dependency.jar!/`. 4.x read those URLs as relative file
+  paths and found no classes at all.
+* **The classpath order no longer depends on the order the filesystem lists a directory in.** The
+  jarfiles of an automatic lib directory (`lib/`, `BOOT-INF/lib/`, `WEB-INF/lib/` and the others), and
+  the JRE's own `lib` and `ext` jarfiles, are sorted by file name, so which of two jarfiles holding the
+  same class is reported first no longer varies between machines and between runs. The jarfiles of a
+  `lib/*` wildcard entry keep the order the directory lists them in, as they do for the java
+  launcher. In the same way,
+  `ScanResult#getPackageInfo()` and `#getModuleInfo()` return lists sorted by name, where 4.x returned
+  them in hash order.
+* **A wildcard classpath entry such as `lib/*` adds only jarfiles**, the entries whose names end in
+  `.jar` or `.JAR`, as the java launcher does. 4.x added every entry of the directory, including
+  subdirectories, zipfiles and other files.
+* **A jarfile named by the `Class-Path` of more than one jarfile keeps its position in each.** 4.x
+  gave such a jarfile the lowest of its positions under every jarfile that named it, and a jarfile
+  that was also on the top-level classpath was ordered ahead of its siblings, so which copy of a class
+  was reported first could depend on which scan thread finished first
+  ([#810](https://github.com/classgraph/classgraph/issues/810)).
+* **A classpath element nested in another is not scanned twice.** With the elements `/a/classes`,
+  `/a/classes-extra` and `/a/classes/sub`, 4.x did not see that `/a/classes/sub` is inside
+  `/a/classes`, because `/a/classes-extra` sorts between them, and reported the resources of
+  `/a/classes/sub` twice.
+* **A jarfile whose name contains `---` is matched by its whole name.** ClassGraph names the
+  temporary files it extracts `ClassGraph--<random>---<name>`, and 4.x cut every path at a `---`,
+  so `x---y.jar` was matched against `acceptJars()` and `rejectJars()` as `y.jar`, and a jarfile with
+  `---` in a path within it matched no criterion and was skipped. Only a name that starts with
+  `ClassGraph--` is cut now.
+* **`META-INF/versions/` is read as a multi-release prefix only in a multi-release jarfile**, one
+  whose manifest has `Multi-Release: true`, as the JVM reads it. In any other jarfile, 4.x let an
+  entry under `META-INF/versions/N/` hide the entry of the same path outside it. Conversely, a package
+  root or a nested jarfile that exists only under a version prefix, such as `app.jar!/WEB-INF/classes`
+  when all its classes are versioned, is now found; 4.x reported that the path did not exist.
+* **`rejectClasspathElementsContainingResourcePath()` rejects the whole classpath element.** In 4.8.150
+  to 4.8.189 it rejected nothing, since it compared the reject criteria with the element's own
+  absolute path.
+* **The application classpath is searched at the application classloader's position.** 4.x added the
+  `java.class.path` entries after every classloader, so a class both on the application classpath and
+  in a child classloader that delegates parent-first was reported from the child, although the JVM
+  loads the application classloader's copy. `ignoreParentClassLoaders()` now also keeps the
+  application classloader's own entries when the application classloader is one of the classloaders
+  being scanned; 4.x dropped them.
+* **A module layer named directly keeps the position its name gives it.** 4.x could list a layer more
+  than once when it was reachable from more than one named layer, so naming a parent layer ahead of its
+  child had no effect. Now a layer is reached through `ModuleLayer#parents()` only if it was not named.
+* **Classloaders are no longer merged or repeated.** A classloader that more than one handler can
+  handle is listed once, where 4.x listed it once per handler. Two different classloaders that are
+  `equals()` to each other, as TomEE's `CxfContainerClassLoader` is to the `TomEEWebappClassLoader` it
+  delegates to ([#515](https://github.com/classgraph/classgraph/issues/515)), are both scanned; 4.x
+  kept only one, and ran the other one's handlers on it.
+* **Container classloaders reveal more of their classpath**, so a scan can find classes that 4.x did
+  not: Uno-Jar's extra entries in the `uno-jar.class.path` system property; the location of a JBoss
+  `ResourceLoader` wrapped by another, such as a `FilteredResourceLoader`; the `Content` that a Felix
+  `Content` with no file of its own delegates to; and the fragments of an Equinox bundle. The extra
+  entries of Uno-Jar and One-Jar are split only at `|`, so an entry whose name contains the path
+  separator is no longer lost.
+* **An unrecognized classloader no longer adds a `jrt:/` element for every module of the JDK.** For a
+  classloader with no parent whose classpath ClassGraph could not read, 4.x added one bogus
+  `jrt:/<module>` classpath element per module of the runtime image (21 of them on JDK 26).
+* **More jarfiles can be read.** Zipfiles that the JDK reads but 4.x misread, or could not open: a
+  zipfile larger than 4GB (4.x misread the Zip64 extra field); an entry name in IBM Code Page 437,
+  which zip tools such as Windows Explorer and Info-ZIP write for a name that is not marked as UTF-8
+  (4.x decoded every name as UTF-8); a zipfile comment longer than 65514 bytes, or one containing the
+  bytes `PK\x05\x06`; a manifest whose name has been lower-cased (the JDK matches
+  `META-INF/MANIFEST.MF` in any case); and an Info-ZIP Unicode path field of a version other than 1,
+  which is now ignored, as the JDK ignores it. Entry times are read from the 4-byte Unix timestamp
+  field (4.x read 8 bytes, and fell back to the MS-DOS time), and an MS-DOS time in September to
+  December is no longer read as January to April, nor in a non-Gregorian calendar of the default
+  locale. The `Class-Path` of a jarfile named by a URL is resolved against that URL, where 4.x
+  found none of its jarfiles.
+* **A classfile named `Foo.CLASS` is scanned as the class `Foo`**, as its name differs from
+  `Foo.class` only in case. 4.x failed the whole scan. `module-info.class` and `package-info.class`
+  must still be spelled exactly so.
+* **Fixes to the class graph.** Each of these changes a result:
+  * `ClassInfo#getTypeDescriptor()` lists only the class's direct superinterfaces; 4.x listed every
+    interface reachable from it.
+  * A type variable declared by a class, as in `class C<T extends Number, U extends T>` or
+    `class C<T> extends ArrayList<T>`, can be resolved; 4.x could not resolve one at all.
+  * An annotation that annotates itself is listed once; 4.x listed it a second time as its own
+    meta-annotation.
+  * `java.lang.Object` no longer extends itself, so `getSubclasses()` of `Object` no longer lists
+    `Object`.
+  * The parameter annotations of a method with no annotations of its own are followed when scanning
+    is extended to annotation classes; 4.x skipped them.
+  * A class named once by a type descriptor and once by its name has one `ClassInfo`; 4.x made two.
+  * `ClassInfoList#exclude()`, `AnnotationInfoList#filter()` and `#getRepeatable()` keep the record
+    of which classes or annotations are direct, so `directOnly()` on their result returns only the
+    direct ones.
+  * A `Class`-valued annotation element stored as a `CONSTANT_Class`, as the JVM specification
+    describes, is read. 4.x expected the `CONSTANT_Utf8` that javac writes, and dropped the class.
+  * When one declaration carries both `RUNTIME` and `CLASS` retention type annotations, both are
+    listed; 4.x listed only the `CLASS` ones.
+  * `ScanResult#getArrayClassInfo()` no longer adds the array class to the scan result, so
+    `getClassInfo()` and `getAllClassesAsMap()` do not return it afterward.
+  * A `ConstantValue` attribute on a non-static field that does not fit the field is ignored, as the
+    JVM ignores it; 4.x dropped the class or misread the rest of it.
+  * Annotation parameter values are ordered by their natural order in `compareTo()`, so `9` sorts
+    before `10`; 4.x compared their string forms.
+  * An automatic module name is not derived from a jarfile name that the JDK would reject (with an
+    empty part, a part that starts with a digit, or a part that is a Java keyword).
+  * `rejectModules()` with system modules enabled leaves out only the modules it names; in 4.x,
+    `enableSystemJarsAndModules().rejectModules("jdk.compiler")` scanned no system module at all.
+  * `MethodInfo#isDefault()` is true only for a public, non-abstract, non-static interface method;
+    4.x returned true for any interface method with a body, including private and static ones.
+  * `ClassInfo#getFieldInfo()` searches a class, then its direct superinterfaces, then its
+    superclass, and so on up, as the JVM resolves fields (JVMS 5.4.3.2). 4.x searched the class, then
+    every interface it implements, including those its superclasses implement, then its superclass,
+    so a field of an interface implemented by the superclass hid a field of the same name declared by
+    the superclass itself.
+  * `TypeSignature#equalsIgnoringTypeParams()` compares the suffixes of a class reference, so
+    `Outer<T>.A` and `Outer<T>.B` are not equal, and ignores type annotations on type variables.
+  * A repeated annotation on a private field or method, or on a parameter of a private method, no
+    longer makes `getClassesWithFieldAnnotation()`, `getClassesWithMethodAnnotation()` or
+    `getClassesWithMethodParameterAnnotation()` return the subclasses of its class, since a private
+    member is not inherited.
+  * A method type signature that does not parse is treated as absent: `MethodInfo#getParameterInfo()`
+    and `#toString()` use the type descriptor, where 4.x threw `IllegalArgumentException`, which failed
+    a scan with `enableInterClassDependencies()`. `getTypeSignature()` still throws.
+  * With `enableInterClassDependencies()`, an illegal class name in the constant pool, such as `Q;`,
+    is logged and left out of the dependencies, and the class is kept; 4.x failed the scan or dropped
+    the class.
+  * A type signature whose type arguments nest more than 100 deep is treated as a signature that does
+    not parse, a classfile whose annotation values nest more than 255 deep is skipped, and a classfile
+    longer than 64MB is skipped. 4.x could fail the scan with `StackOverflowError` or
+    `OutOfMemoryError` on such a classfile.
+* **Temporary files are readable only by their owner.** A nested jarfile too large to hold in memory,
+  or a jarfile downloaded from a URL, is written to a temporary file. In 4.x that file had the default
+  permissions, which usually let every local user read it in a shared `/tmp`; it is now mode 0600 on
+  POSIX systems, and on Windows it takes the access control list of the temporary directory.
+* **Interrupting a thread no longer breaks a jarfile for the other threads.** Unless memory mapping is
+  enabled, all reads of a jarfile share one `FileChannel`, and the JDK closes the channel when an
+  interrupted thread reads from it, so in 4.x every later read of that jarfile failed with
+  `ClosedChannelException`. Now the interrupted thread gets an `InterruptedIOException`, and the other
+  threads go on reading. An interrupted scan throws, where 4.x could finish the scan and return a
+  `ScanResult` that was missing a classpath element.
 
 ## Step 9: Rebuild and test
 
