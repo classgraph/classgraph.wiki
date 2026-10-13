@@ -2652,10 +2652,10 @@ directory backed by that view, and the resulting root can be wrapped again. The 
 is borrowed and must remain open while the wrapper is used; closing the wrapper does not close
 the source. Closing a borrowed `asFileSystem()` view closes the streams, channels and directory
 streams opened through that view, but leaves its root open, so a fresh view can be requested.
-`VfsPath#toUri()` identifies the view with a `cgvfs:` URI (`toCgvfsUri()` is an alias);
-`toStorageUri()` instead identifies the underlying storage. A borrowed view is not registered for
-provider lookup, so its URI alone does not reopen it: retain its `Path` or open a provider-owned
-filesystem when URI-to-path lookup is needed.
+`VfsPath#toUri()` returns the `file:`, `jar:` or `jrt:` URI of the underlying storage, and
+`VfsPath#toCgvfsUri()` the `cgvfs:` URI of the path. A borrowed view is not registered for
+provider lookup, so its `cgvfs:` URI alone does not reopen it: retain its `Path`, or open the
+filesystem with `FileSystems#newFileSystem` when URI-to-path lookup is needed.
 
 Directory entries, encrypted entries and entries stored with an unsupported compression method are not
 reported, and for a multi-release jarfile only the newest version of each entry the running JVM can
