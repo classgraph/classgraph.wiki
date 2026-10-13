@@ -374,30 +374,31 @@ implicitly static, so it is a local class but not an inner class.
 Both time values were already in milliseconds since the epoch, and are unchanged; the names now say
 so. `Resource#getLastModifiedMillis()` still returns `0L` when the time is unknown.
 
-`setWorkerTimeout` sets how long the scan waits for a worker thread to finish before throwing
-`ClassGraphException` rather than blocking forever; the default is one minute on both versions, and
-a timeout of zero or less waits indefinitely. In 4.x the time counted from when a unit of work
-(opening or scanning a classpath element, or scanning a classfile) last finished, so a single large
-jarfile downloaded from a slow server could make the scan fail while it was still downloading. In
-6.x the time counts only time in which no thread of the scan made progress, where progress is a unit
+**A scan that stops making progress now fails after one minute.** 4.x had no worker timeout: a
+worker thread that never finished, for example one stuck reading a jarfile from a server that stopped
+responding, blocked the scan forever. 6.x throws `ClassGraphException` once no thread of the scan
+has made progress for one minute. `setWorkerTimeout(Duration)` changes the limit, and a timeout of
+zero or less restores the 4.x behavior of waiting indefinitely. (4.8.195 to 4.8.198 also have a
+worker timeout, set by `setWorkerTimeout(long, TimeUnit)`, with the same default of one minute; if
+you call it, pass a `Duration` instead, as shown below.)
+
+The time counts only time in which no thread of the scan made progress, where progress is a unit
 of work finishing, bytes arriving while a jarfile is downloaded, bytes read while a deflated nested
 jarfile is inflated, bytes written while either is spilled to a temporary file, or an entry listed in
 a directory classpath element. A pause of the whole JVM, for example at a breakpoint that suspends
 all threads, counts as at most one tenth of the timeout or one second, whichever is shorter. The timeout messages also say so: "Timed out
-after ...ms with no progress, waiting for ...". The argument type
-changed: 4.x has to spell the timeout as a `long` and a
-`TimeUnit`, because the public API of 4.x is compiled for Java 7 and `java.time` is Java 8. 6.x
-requires Java 25, so it takes a `Duration` directly: `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes
-`setWorkerTimeout(Duration.ofMinutes(5))`.
+after ...ms with no progress, waiting for ...". It applies both while the calling thread waits for
+the worker threads and while a thread waits for another thread that is already opening the same
+classpath element, jarfile or directory, so a worker thread stuck opening a jarfile, for example one
+served very slowly over the network, makes the scan fail with `ClassGraphException` rather than hang.
 
-In 4.x, the timeout did not apply while the calling thread waited for the worker threads, so
-a worker thread that never finished could still hang the scan. 6.x applies it there too.
-
-In 6.x the timeout also limits how long a thread waits for another thread that is already opening
-the same classpath element, jarfile or directory, counting only time with no progress. In 4.x
-that wait had no limit, so a worker thread stuck opening a jarfile, for example one served very slowly
-over the network, could hang the scan whatever the timeout. Now the scan fails with
-`ClassGraphException` instead. A `Vfs` used on its own takes this limit from
+4.8.198 counts the time in the same way. If you used `setWorkerTimeout(long, TimeUnit)` in 4.8.195
+to 4.8.197, note three differences. There the time counted from when a unit of work (opening or scanning a classpath element, or scanning a
+classfile) last finished, so a single large jarfile downloaded from a slow server could make the scan
+fail while it was still downloading; it did not apply while the calling thread waited for the worker
+threads; and the wait for another thread opening the same element had no limit. In every version
+that has it, the argument type changed: `setWorkerTimeout(5, TimeUnit.MINUTES)` becomes
+`setWorkerTimeout(Duration.ofMinutes(5))`. A `Vfs` used on its own takes this limit from
 `VfsSpec#setOpenWaitTimeout(Duration)` (read back with `getOpenWaitTimeout()`), whose default,
 `Duration.ZERO`, waits indefinitely.
 
@@ -1367,21 +1368,9 @@ traversal rather than at the end.) In the same way, `ClassInfo#getClassesWithFie
 field or method from an external or rejected superclass. The external superclass itself is returned
 only with `enableExternalClasses()`. For an annotated non-private member of an interface, such as a
 default method or a field, these methods now also return the classes that implement the interface,
-their subclasses, and the interface's subinterfaces, provided the member is actually inherited;
-4.x returned only the interface. A static method of an interface is not inherited, so it adds no
-other class.
-
-**Member queries now agree on inheritance.** The forward queries (`getMethodInfo()`, `getFieldInfo()`,
-`hasMethod()`, `hasField()` and the corresponding annotation predicates) exclude private ancestor
-members and static interface methods, even with `ignoreMethodVisibility()` or `ignoreFieldVisibility()`.
-Those options expose declarations; they do not make a private declaration inheritable. A
-package-private member is inherited only while the entire superclass path stays in its declaring
-package; returning to that package after crossing a package boundary does not restore inheritance.
-An overriding method or hiding field also prevents an ancestor's member annotation from causing
-the subclass to appear in a reverse member-annotation query. Constructors remain declarations of
-their own class, never inherited. Use the declaring class's `getDeclared...` queries when the
-ancestor declaration itself is what you need. These corrections apply to 5.x and 6.x; the released
-4.x branch retains its existing member-query behavior.
+their subclasses, and the interface's subinterfaces, since all of them inherit the member; 4.x
+returned only the interface. A static method of an interface is not inherited, so it adds no other
+class.
 
 When a class that scanning is extended to has more than one classfile, 6.x reads the copy the JVM
 would load: the copy in the module that contains the class's package, if there is one, and otherwise
@@ -1579,10 +1568,8 @@ had drifted from the corresponding JDK method:
   characters, `\n` and `\r`.
 * **A field's constant initializer value is rendered the same way**, in `FieldInfo#toString()`,
   apart from a `byte`, which is rendered as a plain number. 4.x already put strings and characters in
-  quotes, and rendered a `long` with `L`, a `float` with `f`,
-  and NaN and the infinities as `Float.NaN`, `Double.POSITIVE_INFINITY` and so on, so the only
-  change for a field is that strings and characters are now escaped as the
-  JDK escapes them, where 4.x escaped only the backslash and the quote character.
+  quotes, but escaped only the backslash and the quote character, and rendered every other value with
+  its own `toString()`, so a `long` had no `L`, a `float` had no `f`, and NaN was rendered as `NaN`.
 * **`PackageInfo#toString()` and `ModuleInfo#toString()` name what they are**: `package com.xyz` and
   `module java.base`, rather than the bare name. Call `getName()` for the name alone.
 * **A supertype that the compiler adds, and that cannot be written in Java source, is left out of
@@ -2052,10 +2039,13 @@ null, so open the path of the WAR file instead.
   a nested or enclosing class an illegal name is logged and skipped. For a name ending in `;`, such
   as `p/S;`, 4.x failed the whole scan with `IllegalArgumentException("Bad class name")`, and for a
   name with an empty segment, such as `p//S`, it reported a class the JVM could never load. If an
-  annotation's type name is illegal, or one of its numeric values refers to a constant pool entry of
-  the wrong kind, the annotation attribute that holds it is logged and skipped, along with the other
-  annotations in that attribute, and the class is kept; for the second, 4.x read the entry's bytes
-  as the number.
+  annotation's type name is illegal or missing, that annotation is left out, along with any
+  annotation whose values hold it, and the class and its other annotations are kept, since the JVM
+  does not check annotation type names; 4.x could fail the whole scan, create a class with an empty
+  name, or give an `AnnotationInfo` whose name was null. If one of an annotation's numeric values
+  refers to a constant pool entry of the wrong kind, the annotation attribute that holds it is logged
+  and skipped, along with the other annotations in that attribute, and the class is kept; 4.x read the
+  entry's bytes as the number.
 * **An annotation that holds a malformed class reference no longer breaks its class.** A bytecode
   generator can write a `Class` value that is not a type descriptor, such as `java/lang/String`.
   As the JVM does, the scan keeps the class and skips the bad reference when it looks for further
@@ -2126,24 +2116,32 @@ null, so open the path of the WAR file instead.
 * **Inside Ant, the classpath of an `AntClassLoader`'s parent is now found, in the order Ant searches
   it.** `AntClassLoader` does not pass its parent to the `ClassLoader` constructor, so its
   `getParent()`, which 4.x read, returns the system classloader; the parent is now read from the
-  classloader itself. A parent-last `AntClassLoader` is now listed ahead of its parent, and when Ant's
+  classloader itself. A parent-last `AntClassLoader` is now listed ahead of its parent, and a
+  parent-first one after it (4.x before 4.8.190 listed every `AntClassLoader` ahead of its parent, and
+  4.8.190 to 4.8.198 listed every one after it), and when Ant's
   `java` task runs code in Ant's own JVM, its isolated classloader's parent is no longer listed, since
   that classloader never loads classes from it.
 * **Inside Quarkus, a classloader's own classpath is now listed ahead of its parent's.**
   `RunnerClassLoader` and `RuntimeClassLoader` always look in their own classpath first, and
-  `QuarkusClassLoader` does unless it was built with `parentFirst` set, but 4.x always listed the
-  parent first. So for a class in both an application jar and the parent's classpath, a scan reported
-  the parent's copy while Quarkus loaded the application's. A `QuarkusClassLoader` with `parentFirst`
-  set, or whose `parentFirst` field cannot be read, is still listed after its parent. Quarkus sends
+  `QuarkusClassLoader` does unless it was built with `parentFirst` set, but 4.8.190 to 4.8.198 always
+  listed the parent first. So for a class in both an application jar and the parent's classpath, a
+  scan reported the parent's copy while Quarkus loaded the application's. A `QuarkusClassLoader` with
+  `parentFirst` set, or whose `parentFirst` field cannot be read, is listed after its parent. (4.x
+  before 4.8.190 listed every classloader ahead of its parent, as the bullet on delegation order
+  above describes, so there the only change is that a `parentFirst` classloader now comes after its
+  parent.) Quarkus sends
   some packages to the parent first in any case (such as JDK packages and configured parent-first
   artifacts), which one classpath order cannot represent, so for those a scan can still report a
   different copy than the one Quarkus loads.
-* **Inside WebSphere Liberty, a classloader is searched in Liberty's own order.** 4.x listed an
-  application classloader's parent first, then its "beforeApp" libraries, its own classpath and its
-  "afterApp" libraries. Liberty searches the "beforeApp" libraries before the parent, and for an
-  application configured with `delegation="parentLast"` it searches the parent last. So for a class
-  in both the parent's classpath and a "beforeApp" library (or a parent-last application), a scan
-  reported the parent's copy while Liberty loaded the other one.
+* **Inside WebSphere Liberty, a classloader is searched in Liberty's own order**: its "beforeApp"
+  libraries, then its parent (last of all, for an application configured with
+  `delegation="parentLast"`), then its own classpath, in the order Liberty gives, then its "afterApp"
+  libraries, then a `ThreadContextClassLoader`'s `followOnClassLoaders`. 4.x before 4.8.190 did not
+  find the "beforeApp" and "afterApp" libraries or the `followOnClassLoaders` at all, listed the
+  classloader ahead of its parent, and listed its own classpath in hash order rather than Liberty's
+  order. 4.8.194 to 4.8.198 found the libraries, but listed the parent first, then the "beforeApp"
+  libraries. Either way, for a class in more than one of these places, a scan could report a
+  different copy than the one Liberty loaded.
 * **Inside Tomcat, a webapp whose directory or archive path holds the path separator character**
   (`:` on Linux and macOS, `;` on Windows), such as `/srv/web:app`, is now on the classpath. 4.x split
   the path at that character, and found neither part.
