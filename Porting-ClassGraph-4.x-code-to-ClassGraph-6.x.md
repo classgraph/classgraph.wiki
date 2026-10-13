@@ -16,15 +16,7 @@
 ClassGraph 6.x does not maintain source or binary compatibility with ClassGraph 4.x. This page is a
 complete, step-by-step guide to porting a project from the 4.x API to the 6.x API.
 
-Where this guide says what 4.x did, it describes the 4.x releases before 4.8.190. Releases 4.8.190
-to 4.8.198 already include some of the 6.x changes listed here, so some items will not apply to you
-if you are on one of those. Those releases also fixed many crashes, resource leaks and hangs, which
-6.x fixes too and which this guide does not list one by one; see the
-[release notes for 4.8.190 to 4.8.198](https://github.com/classgraph/classgraph/releases).
-
-Most of the work is mechanical renaming, and the compiler finds nearly all of it for you. The part
-that needs attention is [Step 8](#step-8-review-the-changes-that-compile-but-behave-differently):
-a small number of changes leave your code compiling, but make it behave differently.
+**NOTE: The best way to port your ClassGraph-4.x code to Classgraph-6.x is to point your coding agent at this porting guide.**
 
 ## Contents
 
