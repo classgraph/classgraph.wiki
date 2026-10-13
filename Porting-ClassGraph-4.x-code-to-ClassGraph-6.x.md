@@ -1433,6 +1433,12 @@ plain `List` returns such as `InfoList#getNames()` and `ResourceList#getPaths()`
 inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`, and the entries
 returned by `ResourceList#findDuplicatePaths()`, whose `setValue()` also throws.
 
+`ClassInfoList#filter()`, and the methods built on it such as `getStandardClasses()`, now keep a
+repeated entry. `MethodInfo#getThrownExceptions()` repeats a class when the `throws` clause names
+two type variables with the same erasure, as in `<T extends Exception, U extends Exception> void m()
+throws T, U`. 4.x's `filter()` dropped the repeat, so even `filter(ci -> true)` could return a
+shorter list.
+
 **Search for:** any call to a mutating method on a value that came from ClassGraph, and any
 `Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`.
 
