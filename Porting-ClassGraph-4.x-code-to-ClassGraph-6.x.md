@@ -1443,6 +1443,13 @@ shorter list.
 **Search for:** any call to a mutating method on a value that came from ClassGraph, and any
 `Collections.sort(...)` over one. Copy first: `new ArrayList<>(list)`, `new HashMap<>(map)`.
 
+The mutating methods of the result lists (`ClassInfoList`, `ResourceList` and the rest) are marked
+`@Deprecated`, so `javac -Xlint:deprecation`, IDEs and the Kotlin compiler flag a call to one made
+through a result-list type. A call made through a variable of type `List` is not flagged, because
+`List`'s own methods are not deprecated. Kotlin still treats the result lists as `MutableList`, so
+it does not reject these calls outright
+([#948](https://github.com/classgraph/classgraph/issues/948)).
+
 The public no-argument and size-hint constructors of the result lists are gone. Each list's public
 `Collection` constructor is the only one left, and it copies the supplied collection into an
 unmodifiable snapshot, so neither the list nor the collection can be used to change the other
