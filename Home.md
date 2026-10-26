@@ -73,6 +73,8 @@ Depending on `classgraph` therefore brings in `classgraph-classpath`, `classgrap
 </dependency>
 ```
 
+A project that depends on only one ClassGraph artifact needs nothing more, since that artifact brings in the others at its own version. A bill of materials, `io.github.classgraph:classgraph-bom` (published from 6.0.1 and 5.0.1 on), is useful only for a project that depends directly on more than one ClassGraph artifact, or whose other dependencies bring in a ClassGraph artifact at a different version; see the [project homepage](https://github.com/classgraph/classgraph#maven-dependency).
+
 The two lower libraries can also be used on their own, without scanning anything: `classgraph-classpath` finds the classpath and the module path of the running JVM, and `classgraph-vfs` reads directories, jarfiles and modules -- including jarfiles nested inside other jarfiles to any depth -- through one read-only virtual filesystem.
 
 `classgraph-base` exports only two types, `ClassGraphLog` and `LogNode`, which together are the verbose log that ClassGraph writes to and hands to any code it calls out to, such as a `ClassLoaderHandler`. It is rarely named directly by a project that uses ClassGraph -- it is listed here mostly because it appears in dependency trees.
