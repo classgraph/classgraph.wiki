@@ -1428,7 +1428,8 @@ were not, with no way to tell from the signature, and several of the modifiable 
 ClassGraph's own internal lists, so writing to a returned list silently corrupted the scan result.
 
 `add`, `remove`, `set`, `clear`, `sort`, `removeIf`, `replaceAll`, `put` and the rest now throw
-`UnsupportedOperationException`, as do the iterators, list iterators and sublists obtained from them.
+`UnsupportedOperationException`, as do the iterators, list iterators, sublists and reversed lists
+obtained from them.
 This includes derived lists (`filter()`, `union()`, `intersect()`, `exclude()`, `directOnly()`), the
 plain `List` returns such as `InfoList#getNames()` and `ResourceList#getPaths()`, the lists nested
 inside returned maps such as `MethodInfoList#asMap()` and `ResourceList#asMap()`, and the entries
