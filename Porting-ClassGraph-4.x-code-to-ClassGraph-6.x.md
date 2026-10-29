@@ -2863,6 +2863,13 @@ closed, and it must stay open for as long as its entries are being read; a singl
 early, to release what it holds while the `Vfs` stays open. It is also safe to use from many threads at once, unlike
 `java.util.zip.ZipFile`, which serializes every public method on the instance monitor.
 
+`VfsRoot#getEntry(name)` returns the entry if a file with that name is present, whether or not the
+process can read it; reading a file it cannot read throws `IOException`. A directory root remembers
+the entries it has listed or looked up, so an entry it returns may name a file deleted since, and
+reading that throws `IOException` too. `VfsRoot#getEntryCaseInsensitive(name)` returns the entry stored
+under exactly that name if there is one, and otherwise the first entry whose name matches with case
+ignored.
+
 The scanner and the virtual filesystem are not separate worlds. `Resource#getVfsEntry()` returns the
 `VfsEntry` that a scanned resource is read from, so everything above is available for a resource the
 scanner found (reading it as a channel, addressing it as a `Path`, asking for its compressed size),
