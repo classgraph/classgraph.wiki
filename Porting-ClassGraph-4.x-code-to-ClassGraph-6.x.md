@@ -2865,8 +2865,9 @@ early, to release what it holds while the `Vfs` stays open. It is also safe to u
 
 `VfsRoot#getEntry(name)` returns the entry if a file with that name is present, whether or not the
 process can read it; reading a file it cannot read throws `IOException`. A directory root remembers
-the entries it has listed or looked up, so an entry it returns may name a file deleted since, and
-reading that throws `IOException` too. `VfsRoot#getEntryCaseInsensitive(name)` returns the entry stored
+the entries it has listed or looked up, and on Windows the listings of the directories it has looked
+entries up in, so an entry it returns may name a file deleted since, and reading that throws
+`IOException` too. `VfsRoot#getEntryCaseInsensitive(name)` returns the entry stored
 under exactly that name if there is one, and otherwise the first entry whose name matches with case
 ignored.
 
