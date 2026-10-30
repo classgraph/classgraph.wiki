@@ -2117,14 +2117,6 @@ null, so open the path of the WAR file instead.
   cell wrapped, so a class with heavily annotated methods produced a node many times wider than it
   needed to be. The annotation cell now wraps at the same width. The same annotations, methods and
   parameters are listed; only the layout changes.
-* **`getResourcesWithPathIgnoringAccept()` now matches the path exactly on every operating system.**
-  For a directory classpath element, 4.x looked the path up through the filesystem, and the
-  filesystems of Windows and macOS ignore case, so on those two,
-  `getResourcesWithPathIgnoringAccept("com/xyz/widget.xml")` found a file stored as
-  `com/xyz/Widget.xml`, while the same call found nothing on Linux, and nothing on any of the three
-  for the same tree packaged as a jarfile. 6.x matches the case of every character everywhere, so a
-  path it finds is a path a classloader will also find. `getResourcesWithPath()` was already an
-  exact-case match and is unchanged.
 * **`ResourceList#get(String)` normalizes the path** in the same way as
   `ScanResult#getResourcesWithPath()`: a leading or trailing `/`, empty and `.` segments are removed,
   and each `..` removes the segment before it, so `"/a/b.txt"`, `"a//b.txt"` and `"a/./b.txt"` all
@@ -2865,10 +2857,11 @@ early, to release what it holds while the `Vfs` stays open. It is also safe to u
 
 `VfsRoot#getEntry(name)` returns the entry if a file with that name is present, whether or not the
 process can read it; reading a file it cannot read throws `IOException`. A directory root remembers
-the entries it has listed or looked up, and on Windows the listings of the directories it has looked
-entries up in, so an entry it returns may name a file deleted since, and reading that throws
-`IOException` too. `VfsRoot#getEntryCaseInsensitive(name)` returns the entry stored
-under exactly that name if there is one, and otherwise the first entry whose name matches with case
+the entries it has listed or looked up, so an entry it returns may name a file deleted since, and
+reading that throws `IOException` too. A directory root matches a name the way the filesystem does,
+so on Windows and macOS a name whose case differs from the stored name finds the file, and the entry
+is named as asked; a jarfile or module matches exactly. `VfsRoot#getEntryCaseInsensitive(name)`
+returns the entry `getEntry(name)` finds if there is one, and otherwise the first entry whose name matches with case
 ignored. Except on Windows (and on macOS below JDK 24, for 5.x), directory roots keep handles open on the directories they read files in,
 at most 256 for the whole process, until the root is closed or the handle is needed for another
 directory; see [Lifetime and closing](https://github.com/classgraph/classgraph/wiki/Vfs-API#lifetime-and-closing).
