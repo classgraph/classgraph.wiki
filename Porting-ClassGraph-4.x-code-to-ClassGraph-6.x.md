@@ -2869,7 +2869,7 @@ the entries it has listed or looked up, and on Windows the listings of the direc
 entries up in, so an entry it returns may name a file deleted since, and reading that throws
 `IOException` too. `VfsRoot#getEntryCaseInsensitive(name)` returns the entry stored
 under exactly that name if there is one, and otherwise the first entry whose name matches with case
-ignored. Except on Windows, directory roots keep handles open on the directories they read files in,
+ignored. Except on Windows (and on macOS below JDK 24, for 5.x), directory roots keep handles open on the directories they read files in,
 at most 256 for the whole process, until the root is closed or the handle is needed for another
 directory; see [Lifetime and closing](https://github.com/classgraph/classgraph/wiki/Vfs-API#lifetime-and-closing).
 
