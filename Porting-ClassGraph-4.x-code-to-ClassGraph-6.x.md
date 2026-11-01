@@ -2495,9 +2495,9 @@ null, so open the path of the WAR file instead.
 * **A symbolic link to a directory no longer hides the directory it links to.** When scanning a
   directory, 4.x skipped any directory it had already scanned by another path, so a link that sorted
   before its target hid the target's classes, which were then reported only under the link's path.
-  Now the files under a linked directory are reported under the link's path as well as under their
-  real path. Only a link to a directory that the link is itself inside is not followed, which is what
-  stops a cycle.
+  Each directory is still scanned once, but the links are now followed after every directory that is
+  not a link, so the classes of a directory within the scanned directory are reported under their
+  real path. A directory outside it is reported under the first link that reaches it.
 * **`ClassInfo#isEnum()` matches `Class.isEnum()`.** It is now false for the anonymous class that
   holds the body of an enum constant (`Op$1` for the constant `PLUS { ... }` of an enum `Op`), which
   has the `ACC_ENUM` flag but is a subclass of the enum, not an enum type. So
