@@ -2226,15 +2226,12 @@ null, so open the path of the WAR file instead.
   `ResourceList#getURLs()` were documented to throw `IllegalStateException` for a `jrt:` location.
   That has not been true since JDK 9, and the documented exception is gone. If you wrote a fallback
   path for it, you can delete it.
-* **The default number of worker threads is now capped at 16.** 4.x scaled the default with the
-  number of available processors and never stopped, so a 32-processor machine scanned with 44 worker
-  threads and a 128-processor machine with 164. Reading a zipfile stops getting faster well below
-  that, and past it the extra threads only contend for memory bandwidth and for the cores the JVM's
-  own GC and JIT threads need (see the
-  [benchmarks](https://github.com/classgraph/classgraph/blob/main/classgraph-vfs/README.md#benchmarks)).
-  The default is unchanged on machines with fewer than 10 processors. `scan(int)` and the
-  `ExecutorService` overloads still take whatever thread count you give them, so pass your own if you
-  want the old number.
+* **The default number of worker threads is now 8.** 4.x scaled the default with the number of
+  available processors and never stopped, so a 32-processor machine scanned with 44 worker threads
+  and a 128-processor machine with 164. A scan stops getting faster at about 8 threads, since linking
+  the classes and building the `ScanResult` run on one thread, and past that the extra threads only
+  wait for work. `scan(int)` and the `ExecutorService` overloads still take whatever thread count you
+  give them, so pass your own if you want a different number.
 * **A type annotation can now reach its own annotation class, including on a primitive type.**
   In 4.x, a type annotation was attached
   to its type signature after the signature had been given the `ScanResult`, so the annotation was left
