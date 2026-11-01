@@ -109,7 +109,7 @@ ClassGraph looks Narcissus up reflectively, and uses it automatically if it is o
 
 Two caveats:
 
-* Narcissus includes a native library, and only Linux x64, Linux arm64, Windows x64, macOS x64 and macOS arm64 are currently supported. (Feel free to contribute native code builds for other platforms or architectures.)
+* Narcissus includes a native library, and only Linux x64, Linux arm64, Windows x64, Windows arm64, macOS x64 and macOS arm64 are currently supported. (Feel free to contribute native code builds for other platforms or architectures.)
 * To avoid the warning `WARNING: java.lang.System::load has been called by io.github.toolfactory.narcissus.LibraryLoader in an unnamed module` on the commandline, add `--enable-native-access=ALL-UNNAMED` to your JVM launch arguments (`--enable-native-access=io.github.toolfactory.narcissus` if Narcissus is on the module path). The JDK always warns when a native library is loaded without this argument.
 
 If you need Narcissus to read your classpath, **please ask the maintainers of your runtime environment to expose the full classpath from their classloader using a public method or field.** Narcissus is a stopgap, not a permanent answer: the JDK is progressively restricting the use of JNI, and the `--enable-native-access` warning above is scheduled to become a hard error, at which point Narcissus will not load at all unless the JVM is launched with that flag. A public accessor on the classloader is the only fix that keeps working without a commandline flag.
