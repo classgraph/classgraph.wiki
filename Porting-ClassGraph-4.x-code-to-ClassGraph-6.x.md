@@ -2775,7 +2775,7 @@ rule as `ClassGraph`, and has the same source-enabling methods (`enableClasspath
 the same module layer methods (`enableModuleLayers`, `enableDetectedModuleLayers`,
 `ignoreParentModuleLayers`), and the same other options (`ignoreParentClassLoaders`,
 `registerClassLoaderHandler`, `allowURLScheme`, `denyURLScheme`, `disableNestedJarScanning`,
-`disableMultiReleaseVersions`, `setMaxBufferedJarRAMSize`, `verbose`, `enableRealtimeLogging`),
+`disableMultiReleaseVersions`, `setMaxBufferedJarRAMSize`, `setMaxEntryDecompressionSize`, `verbose`, `enableRealtimeLogging`),
 plus `filterClasspathEntries` in place of the classpath element filters, and finds classpath elements
 from the same custom container classloaders: Spring Boot, Tomcat, JBoss, WebLogic, Quarkus and the
 rest.
